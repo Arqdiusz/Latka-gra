@@ -133,7 +133,10 @@ function ambientUpdate(dt) {
         if (ambient.length) ambient.length = 0;
         return;
     }
-    if (ambient.length < AMBIENT_MAX && clock >= nextAmbientSpawn && !wildlifeBusy("ambient")) ambientSpawn();
+    // v0.8.257: motylki-tło to dekoracja — nie startują, gdy czeka kret/kostka/motylek do złapania,
+    // a już lecące odlatują (spokojnie, tą samą drogą co zwykły wylot), żeby zwolnić scenę
+    const wanted = casual() && !sleeping && !dirty() && !menu.drag && !gesture && wlWantedDue();
+    if (ambient.length < AMBIENT_MAX && clock >= nextAmbientSpawn && !wanted && !wlWantedDue() && !wildlifeBusy("ambient")) ambientSpawn();
     const dtS = dt / 1000;
     for (let i = ambient.length - 1; i >= 0; i--) {
         const b = ambient[i];
@@ -154,7 +157,8 @@ function ambientUpdate(dt) {
                     // Czas, po jakim zacznie wylatywać, liczony dopiero od
                     // startu realnego "wander" (nie od wlotu, który trwa
                     // różnie długo zależnie od odległości).
-                    b.leaveAt = clock + 5000 + Math.random() * 6000;
+                    b.wanderAt = clock;
+                    b.leaveAt = clock + 4000 + Math.random() * 4000;
                 } else {
                     ambient.splice(i, 1);
                     // Po spłoszeniu kolejny motylek wraca szybciej niż po
@@ -162,14 +166,14 @@ function ambientUpdate(dt) {
                     // interakcję gracza.
                     nextAmbientSpawn =
                         b.state === "fleeing"
-                            ? clock + 7500 + Math.random() * 7500
-                            : clock + 12500 + Math.random() * 17500;
+                            ? clock + 10000 + Math.random() * 8000
+                            : clock + 20000 + Math.random() * 18000;
                 }
             }
             continue;
         }
         // state === "wander"
-        if (clock >= b.leaveAt) {
+        if (clock >= b.leaveAt || (wanted && clock - (b.wanderAt || 0) > 2500)) {
             // Strona wylotu losowana od nowa — niezależnie od strony, z
             // której wleciał, i od tego, dokąd akurat dryfował. Ta sama
             // prędkość co "wander" (b.speed), żeby wylot nie przyspieszał
@@ -620,7 +624,7 @@ function hedgehogUpdate(dt) {
     if (h.state === "leaving" || h.state === "fleeing") {
         if (h.x < -HEDGEHOG_SIZE || h.x > W + HEDGEHOG_SIZE) {
             hedgehog = null;
-            nextHedgehogSpawn = clock + 8000 + Math.random() * 10000;
+            nextHedgehogSpawn = clock + 18000 + Math.random() * 14000; // v0.8.257: rzadziej (było 8–18 s) — scena ma miejsce dla kreta, kostki i motylka
         }
         return;
     }

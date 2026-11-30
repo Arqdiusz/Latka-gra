@@ -17,8 +17,8 @@ const BONE_MOLE = {
     moundX: 0.62, // kopiec: środek ekranu + „reach” — po wykopaniu i obrocie piesek stoi na środku
     peekMs: 1300, // jak długo kret się rozgląda
     reach: 46, // piesek stoi tak, by kopiec z animacji kopania (≈ +46 px przed nim) wypadł na kopcu kreta
-    first: [15000, 40000], // po wejściu do pokoju (wspólnie z kopaniem pieska; v0.8.256: wcześniej, było 30–90 s)
-    next: [70000, 110000], // po zakończeniu — ok. 1–2 min spokoju (było 2–3 min)
+    first: [8000, 25000], // po wejściu do pokoju (wspólnie z kopaniem pieska; v0.8.257; v0.8.256: 15–40 s; wcześniej 30–90 s)
+    next: [40000, 65000], // po zakończeniu (v0.8.257; v0.8.256: 70–110 s; wcześniej 2–3 min)
     cardAfter: 1900, // ile piesek stoi z kostką, zanim pokaże się karta
 };
 let boneMole = null, // { x, room, state: pending|emerging|peek|retreating|mound|dig, t }
@@ -26,7 +26,7 @@ let boneMole = null, // { x, room, state: pending|emerging|peek|retreating|mound
     boneMoleRoom = null,
     boneGapUntil = 0; // wspólny odstęp: kret z kostką, kopanie pieska i gra w kostki nie następują jedno po drugim
 // Odstęp po zdarzeniu / po grze w kostki: nic z kostkami przez kilka minut
-function boneGapSet(a = 55000, b = 90000) {
+function boneGapSet(a = 30000, b = 50000) {
     boneGapUntil = Math.max(boneGapUntil, clock + a + Math.random() * (b - a));
 }
 
@@ -40,7 +40,7 @@ function boneMoleSchedule(first) {
 // bliżej środka, po drugiej stronie — wtedy kopanie dzieje się na środku ekranu.
 function boneMoleSpawn() {
     wildlifeCooldown();
-    boneGapSet(50000, 80000);
+    boneGapSet(30000, 50000);
     const toLeft = x < 0.5,
         ex = toLeft ? BONE_MOLE.edge : 1 - BONE_MOLE.edge,
         dist = Math.abs(ex - x) * W;
@@ -231,7 +231,7 @@ function boneMoleEnd() {
     boneMoleSchedule(false);
     boneGapSet();
     // po kostce długo spokój od zwykłego kreta w tym pokoju (zmiana pokoju losuje od nowa)
-    nextMoleSpawn = Math.max(nextMoleSpawn, clock + 60000 + Math.random() * 30000);
+    nextMoleSpawn = Math.max(nextMoleSpawn, clock + 30000 + Math.random() * 15000);
 }
 
 $("#boneMolePopup .moleOk").onclick = () => {

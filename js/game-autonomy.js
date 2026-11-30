@@ -168,23 +168,60 @@ const BUTTERFLY_LINE_Y = 200,
 const WILDLIFE_STAGGER_MS = 3000;
 let wlWasBusy = false,
     wlPick = "",
+    wlSkip = "", // wylosowany, ale nie wystartował w oknie — przy następnym losowaniu pomijany
     wlFreeAt = 0;
 function wildlifeBusy(who) {
-    // motylek do złapania i motylek-tło (5 kolorów to tylko losowy kolor) to jedna "grupa"
-    if (who === "butterfly" || who === "ambient") who = "butterflies";
     // zgubiony przez jeżyka owoc też "zajmuje scenę" — póki leży, nikt nowy nie wychodzi (np. kret na owoc)
     if (moleTeaser || hedgehog || hedgeFruit || butterfly || ambient.length || (typeof boneMole !== "undefined" && boneMole) || (typeof boneDig !== "undefined" && boneDig)) {
         wlWasBusy = true;
+        wlSkip = "";
         return true;
     }
-    // Scena właśnie się zwolniła: przez 5 s pierwszeństwo ma losowo wybrany
-    // zwierzak — inaczej zawsze wygrywałby ten sprawdzany w pętli jako pierwszy.
+    // Pierwszeństwo ma losowo wybrany zwierzak — inaczej zawsze wygrywałby ten sprawdzany
+    // w pętli jako pierwszy (kret przed kostką). v0.8.257: losowanie tylko spośród tych, którym
+    // już „minął czas” (wlDue), z wagami (kret, kostki, motylek częściej niż jeżyk i tło),
+    // powtarzane też wtedy, gdy zwolnił go sam piach po krecie albo kończący się odstęp —
+    // nie tylko po zniknięciu poprzedniego zwierzaka. Okno pierwszeństwa trwa 3 s.
     if (wlWasBusy) {
         wlWasBusy = false;
-        wlPick = ["mole", "boneMole", "boneDig", "hedgehog", "butterflies"][Math.floor(Math.random() * 5)];
-        wlFreeAt = clock;
+        wlRoll();
+    } else if (!wlPick) wlRoll();
+    else if (clock - wlFreeAt >= 3000) {
+        wlSkip = wlPick; // nie wystartował (np. piesek w złym miejscu) — niech szansę dostanie ktoś inny
+        wlPick = "";
+        wlRoll();
     }
-    return !!wlPick && who !== wlPick && clock - wlFreeAt < 5000;
+    return !!wlPick && who !== wlPick;
+}
+function wlRoll() {
+    let pool = WL_WEIGHTS.filter(([k]) => wlDue(k) && k !== wlSkip);
+    if (!pool.length) pool = WL_WEIGHTS.filter(([k]) => wlDue(k));
+    let r = Math.random() * pool.reduce((a, [, w]) => a + w, 0);
+    wlPick = "";
+    for (const [k, w] of pool)
+        if ((r -= w) < 0) {
+            wlPick = k;
+            break;
+        }
+    if (wlPick) wlFreeAt = clock;
+}
+// motylek do złapania („butterfly”) i motylki-tło („ambient”) to osobne wpisy; tło i jeżyk mają małą wagę
+const WL_WEIGHTS = [["mole", 3], ["boneMole", 3], ["boneDig", 3], ["butterfly", 5], ["hedgehog", 1], ["ambient", 1]];
+// Czy dany zwierzak ma już „minięty czas” (i nic go na stałe nie blokuje) — patrz wildlifeBusy()
+function wlDue(k) {
+    const dirt = !!moleDirts[room],
+        gap = typeof boneGapUntil === "undefined" ? 0 : boneGapUntil;
+    if (k === "mole") return clock >= nextMoleSpawn && !dirt;
+    if (k === "boneMole") return typeof nextBoneMole !== "undefined" && clock >= nextBoneMole && clock >= gap && !dirt;
+    if (k === "boneDig") return typeof nextBoneDig !== "undefined" && clock >= nextBoneDig && clock >= gap && !dirt;
+    if (k === "hedgehog") return clock >= nextHedgehogSpawn;
+    if (k === "butterfly") return clock >= nextButterfly && ["garden", "yard"].includes(room);
+    if (k === "ambient") return clock >= nextAmbientSpawn;
+    return false;
+}
+// Czy czeka któreś z „ważnych” zdarzeń (kret, kostki, motylek do złapania)
+function wlWantedDue() {
+    return ["mole", "boneMole", "boneDig", "butterfly"].some(wlDue);
 }
 function wildlifeCooldown() {
     const t = clock + WILDLIFE_STAGGER_MS + Math.random() * 1000;
@@ -290,7 +327,7 @@ function butterflyFreeUpdate() {
         const p = (clock - b.start) / BUTTERFLY_CROSS_MS;
         if (p >= 1) {
             butterfly = null;
-            nextButterfly = clock + 6000 + Math.random() * 8000;
+            nextButterfly = clock + 4000 + Math.random() * 5000;
             return;
         }
         const x0 = b.dir > 0 ? -25 : W + 25,
@@ -454,7 +491,7 @@ function butterflyCatch() {
             },
             onEnd: () => {
                 changeNeeds(ACTION_EFFECTS.butterfly);
-                nextButterfly = clock + 6000 + Math.random() * 8000;
+                nextButterfly = clock + 4000 + Math.random() * 5000;
                 butterfly = null;
             },
         },
