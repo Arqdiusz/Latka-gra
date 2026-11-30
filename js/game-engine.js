@@ -51,7 +51,7 @@ function interrupt() {
     segment = null;
     if (phase === "butterfly") {
         butterfly = null;
-        nextButterfly = clock + 22500;
+        nextButterfly = clock + 12000;
     }
     phase = "idle";
     jumpY = 0;

@@ -434,7 +434,7 @@ function cleanMoleDirt() {
     updateMoleDirtAccess();
     say("heart", 1600);
     // Dopiero teraz zaczyna się odliczanie do kolejnego kreta.
-    nextMoleSpawn = clock + 6000 + Math.random() * 9000;
+    nextMoleSpawn = clock + 5000 + Math.random() * 5000;
     save();
 }
 $(".moleDirtAccess").onclick = cleanMoleDirt;

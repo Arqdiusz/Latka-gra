@@ -5,7 +5,7 @@
 
 function chooseDestination() {
     const a = order.filter((r) => r !== room),
-        weights = a.map((r) => (r === "garden" ? 5 : r === "yard" ? 2 : 1));
+        weights = a.map((r) => (r === "garden" ? 6 : r === "yard" ? 3 : r === "meadow" ? 2 : 1)); // pokoje ogrodowe chętniej: tam dzieją się zdarzenia (kret, kostka, motylek)
     let n = Math.random() * weights.reduce((s, v) => s + v, 0);
     for (let i = 0; i < a.length; i++) {
         n -= weights[i];
@@ -290,7 +290,7 @@ function butterflyFreeUpdate() {
         const p = (clock - b.start) / BUTTERFLY_CROSS_MS;
         if (p >= 1) {
             butterfly = null;
-            nextButterfly = clock + 8000 + Math.random() * 12000;
+            nextButterfly = clock + 6000 + Math.random() * 8000;
             return;
         }
         const x0 = b.dir > 0 ? -25 : W + 25,
@@ -454,7 +454,7 @@ function butterflyCatch() {
             },
             onEnd: () => {
                 changeNeeds(ACTION_EFFECTS.butterfly);
-                nextButterfly = clock + 8000 + Math.random() * 12000;
+                nextButterfly = clock + 6000 + Math.random() * 8000;
                 butterfly = null;
             },
         },

@@ -90,11 +90,11 @@ function setRoom(r) {
     ambient.length = 0;
     nextAmbientSpawn = clock + 3000 + Math.random() * 7000;
     moleTeaser = null;
-    nextMoleSpawn = clock + 5000 + Math.random() * 12500;
+    nextMoleSpawn = clock + 4000 + Math.random() * 8000;
     hedgehog = null;
     hedgeFruit = null;
     nextHedgehogSpawn = clock + 6000 + Math.random() * 14000;
-    nextButterfly = clock + 4000 + Math.random() * 8500;
+    nextButterfly = clock + 3000 + Math.random() * 5000;
     if (butterfly?.free) butterfly = null;
     updateMoleDirtAccess();
     buildRooms();

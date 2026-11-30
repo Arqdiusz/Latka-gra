@@ -534,3 +534,15 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - Właściciel po wypróbowaniu zdecydował, że zajawka sąsiedniego pokoju przy przeciąganiu (v0.8.254, wariant A) mu się nie podoba. **Przeciąganie palcem działa znów tak jak do v0.8.253:** scena stoi w miejscu, a po przesunięciu o ≥ 45 px w poziomie (i bardziej poziomo niż pionowo) piesek biegnie do krawędzi i wskakuje do sąsiedniego pokoju (`stepRoom()`, animacja strzałek); krótsze muśnięcie nic nie robi.
 - Zrobione przez `git revert` zmiany v0.8.254 (kod, `index.html`, REGULY); wersja podbita do v0.8.255 / `?v=275`, żeby przeglądarki nie trzymały starych plików. Pozostałe zmiany (trawnik ekranu startowego v0.8.252, rzadsze biegi i pula zachowań v0.8.253) zostają.
 - **Nie wracać do tego bez prośby.** Próby (zajawka 15 % / 30 % z ikonką pokoju / samo tło) i pełne „pokój jedzie za palcem” (v0.8.170, cofnięte) — kod zajawki jest w historii gita: `git show bacd7ee`.
+
+## §70 Zdarzenia (kret, kostka, motylek) pojawiają się wcześniej i częściej (v0.8.256)
+- **Powód:** po v0.8.253 (rzadsze biegi) piesek dłużej stał w pokoju startowym, gdzie nic się nie dzieje (kret, kostka i motylek występują tylko w pokojach ogrodowych: łąka, ogród, podwórko), a w ogrodzie zdarzenia też potrafiły kazać długo czekać.
+- **Czasy skrócone** (wszystko w ms od wejścia do pokoju lub od końca poprzedniego zdarzenia):
+  - piesek kopie kostkę (`BONE_DIG`): pierwsze 45–110 s → **20–50 s**, następne 120–180 s → **70–110 s**;
+  - kret z kostką (`BONE_MOLE`): pierwszy 30–90 s → **15–40 s**, następny 120–180 s → **70–110 s**;
+  - wspólny odstęp „kostkowy” `boneGapSet`: 90–150 s → **55–90 s** (po starcie zdarzenia 90–120 s → 50–80 s);
+  - kret-zapowiedź po wejściu do pokoju: 5–17,5 s → **4–12 s**, po sprzątnięciu kopca 6–15 s → **5–10 s**;
+  - motylek do złapania: po wejściu do pokoju 4–12,5 s → **3–8 s**, po zdarzeniu 8–20 s → **6–14 s**, po przerwaniu 22,5 s → **12 s**, pierwszy po starcie 28 s → **15 s**.
+- **Samodzielne wycieczki:** pierwsza po **35 s** (było 50 s), a wybór pokoju faworyzuje pokoje ogrodowe (ogród 6, podwórko 3, łąka 2, reszta 1 — dotąd 5/2/1/1), bo tam dzieją się zdarzenia; z pokoju startowego trafia do ogrodowego w ok. 85 % przypadków.
+- **Zdarzenia dalej wykluczają się nawzajem** (jedno na scenie, `wildlifeBusy`), kopiec kreta czeka 2 min na dotyk, a kostkowe zdarzenia czekają, aż ktoś posprząta kopiec po krecie — to się nie zmieniło, więc w praktyce „częściej” znaczy „krótsze przerwy”, nie „kilka naraz”.
+- Pomiar symulacją 10 min w ogrodzie (14 przebiegów, bez dotyku — kopce czekają pełne 2 min): pierwsze zdarzenie z kostką średnio po 62 s zamiast 80 s; po dotykach dziecka przerwy są krótsze, bo zdarzenia kończą się szybciej. Jeśli nadal za rzadko: najpierw zmniejszać `next` w `BONE_DIG`/`BONE_MOLE` oraz `boneGapSet` (jedna liczba każdy).
