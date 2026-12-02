@@ -17,7 +17,7 @@ function chooseDestination() {
 // Coś dzieje się w świecie (kret, jeżyk, motylek do złapania) — piesek wtedy
 // stoi spokojnie, żeby dało się to kliknąć, i nie wybiega sam w drogę.
 function worldBusy() {
-    return !!(moleTeaser || hedgehog || butterfly || (typeof boneMole !== "undefined" && boneMole) || (typeof boneDig !== "undefined" && boneDig));
+    return !!(moleTeaser || hedgehog || butterfly || (typeof boneMole !== "undefined" && boneMole && boneMole.room === room) || (typeof boneDig !== "undefined" && boneDig));
 }
 
 // Zdarzenie (motylek do złapania, kopiec z kostką) da się kliknąć też wtedy,
@@ -172,7 +172,8 @@ let wlWasBusy = false,
     wlFreeAt = 0;
 function wildlifeBusy(who) {
     // zgubiony przez jeżyka owoc też "zajmuje scenę" — póki leży, nikt nowy nie wychodzi (np. kret na owoc)
-    if (moleTeaser || hedgehog || hedgeFruit || butterfly || ambient.length || (typeof boneMole !== "undefined" && boneMole) || (typeof boneDig !== "undefined" && boneDig)) {
+    // (kopiec kreta z kostką w INNYM pokoju nie zajmuje sceny tutaj — v0.8.258)
+    if (moleTeaser || hedgehog || hedgeFruit || butterfly || ambient.length || (typeof boneMole !== "undefined" && boneMole && boneMole.room === room) || (typeof boneDig !== "undefined" && boneDig)) {
         wlWasBusy = true;
         wlSkip = "";
         return true;
@@ -212,8 +213,8 @@ function wlDue(k) {
     const dirt = !!moleDirts[room],
         gap = typeof boneGapUntil === "undefined" ? 0 : boneGapUntil;
     if (k === "mole") return clock >= nextMoleSpawn && !dirt;
-    if (k === "boneMole") return typeof nextBoneMole !== "undefined" && clock >= nextBoneMole && clock >= gap && !dirt;
-    if (k === "boneDig") return typeof nextBoneDig !== "undefined" && clock >= nextBoneDig && clock >= gap && !dirt;
+    if (k === "boneMole") return typeof nextBoneMole !== "undefined" && clock >= nextBoneMole && clock >= gap && !dirt && !boneMole;
+    if (k === "boneDig") return typeof nextBoneDig !== "undefined" && clock >= nextBoneDig && clock >= gap && !dirt && !boneMole;
     if (k === "hedgehog") return clock >= nextHedgehogSpawn;
     if (k === "butterfly") return clock >= nextButterfly && ["garden", "yard"].includes(room);
     if (k === "ambient") return clock >= nextAmbientSpawn;

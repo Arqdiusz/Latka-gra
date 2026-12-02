@@ -62,16 +62,18 @@ function boneMoleEmerge() {
 function boneMoleUpdate() {
     if (!loaded || !cells.kret.length) return;
     if (room !== boneMoleRoom) {
+        if (boneMoleRoom === null) boneMoleSchedule(true); // tylko przy starcie gry — potem zegar idzie w czasie rzeczywistym
         boneMoleRoom = room;
-        boneMoleSchedule(true);
     }
     const m = boneMole;
     if (!m) {
         if (GARDEN_ROOMS.includes(room) && !moleDirts[room] && clock >= nextBoneMole && clock >= boneGapUntil && casual() && !sleeping && !dirty() && !menu.drag && !gesture && !wildlifeBusy("boneMole")) boneMoleSpawn();
         return;
     }
-    // piesek wyszedł z ogrodu, zanim kopiec rozkopał — kopiec znika (wróci innym razem)
-    if (m.room !== room && m.state !== "dig") {
+    // v0.8.258: zdarzenie żyje w czasie rzeczywistym w SWOIM pokoju także wtedy, gdy piesek z niego wyszedł
+    // (kret wychodzi, rozgląda się, chowa i zostawia kopiec, który czeka na dotyk). Wyjątek: stan „dig”
+    // (piesek kopie) nie może trwać bez pieska — wtedy zdarzenie się kończy.
+    if (m.room !== room && m.state === "dig") {
         boneMole = null;
         boneMoleSchedule(false);
         return;
@@ -88,8 +90,8 @@ function boneMoleUpdate() {
     } else if (m.state === "emerging" && el >= moleTeaserDuration(1)) to("peek");
     else if (m.state === "peek" && el >= BONE_MOLE.peekMs) to("retreating");
     else if (m.state === "retreating" && el >= moleTeaserDuration(3)) to("mound");
-    else if (m.state === "mound" && el >= 120000 && casual()) {
-        // nikt nie kliknął przez 2 min — kopiec znika (kret wrócił po kostkę)
+    else if (m.state === "mound" && el >= 120000 && (m.room !== room || casual())) {
+        // nikt nie kliknął przez 2 min (także gdy piesek jest w innym pokoju) — kopiec znika (kret wrócił po kostkę)
         boneMole = null;
         boneMoleSchedule(false);
     }

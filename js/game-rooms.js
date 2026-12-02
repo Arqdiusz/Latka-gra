@@ -82,20 +82,30 @@ function buildRooms() {
 }
 
 function setRoom(r) {
+    const prevRoom = room;
     room = r;
     // Motylki-tło generowane od nowa w każdym pokoju (nie mają "przelatywać"
     // ze sobą między planszami) — i własny, świeży odliczany czas do
     // następnego wlotu, niezależny od tego, ile zostało w poprzednim
     // pokoju (inaczej potrafiły długo nie pojawić się w nowym pokoju).
     ambient.length = 0;
-    nextAmbientSpawn = clock + 3000 + Math.random() * 7000;
+    // kret, który właśnie wystawał, w czasie rzeczywistym schowałby się i zostawił piach — tak jak po kliknięciu
+    // albo po upływie czasu; piesek wyszedł, ale ślad w pokoju zostaje (v0.8.258)
+    if (moleTeaser && !moleTeaser.permanent && prevRoom !== r && GARDEN_ROOMS.includes(prevRoom) && !moleDirts[prevRoom] && !phase.startsWith("mole")) moleDirts[prevRoom] = { x: moleTeaser.x / W, y: moleTeaser.y };
     moleTeaser = null;
-    nextMoleSpawn = clock + 4000 + Math.random() * 8000;
     hedgehog = null;
     hedgeFruit = null;
-    nextHedgehogSpawn = clock + 6000 + Math.random() * 14000;
-    nextButterfly = clock + 3000 + Math.random() * 5000;
     if (butterfly?.free) butterfly = null;
+    // v0.8.258: zegary zdarzeń (kret, kostki, motylek, jeżyk) idą w CZASIE RZECZYWISTYM — zmiana pokoju
+    // ich nie zeruje (dawniej każde przejście losowało je od nowa, więc przy przechodzeniu między
+    // pokojami nic nie zdążyło się zdarzyć). Zmiana pokoju daje tylko 2–4,5 s na „rozejrzenie się”.
+    const arrive = clock + 2000 + Math.random() * 2500;
+    nextAmbientSpawn = arrive + 1000 + Math.random() * 6000; // motylki-tło dopiero po ewentualnym zdarzeniu, nie przed nim
+    nextMoleSpawn = Math.max(nextMoleSpawn, arrive);
+    nextHedgehogSpawn = Math.max(nextHedgehogSpawn, arrive);
+    nextButterfly = Math.max(nextButterfly, arrive);
+    if (typeof nextBoneMole !== "undefined") nextBoneMole = Math.max(nextBoneMole, arrive);
+    if (typeof nextBoneDig !== "undefined") nextBoneDig = Math.max(nextBoneDig, arrive);
     updateMoleDirtAccess();
     buildRooms();
     setOffset(0);

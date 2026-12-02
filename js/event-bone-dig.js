@@ -62,12 +62,12 @@ function boneWishUpdate() {
 function boneDigUpdate() {
     if (!loaded) return;
     if (room !== boneDigRoom) {
+        if (boneDigRoom === null) boneDigSchedule(true); // tylko przy starcie gry — potem zegar idzie w czasie rzeczywistym
         boneDigRoom = room;
-        boneDigSchedule(true);
     }
     boneWishUpdate();
     if (boneDig) return;
-    if (GARDEN_ROOMS.includes(room) && clock >= nextBoneDig && clock >= boneGapUntil && x >= BONE_DIG.xMin && x <= BONE_DIG.xMax && !moleDirts[room] && casual() && !sleeping && !dirty() && !sadNeed() && !menu.drag && !gesture && !wildlifeBusy("boneDig")) boneDigSpawn();
+    if (GARDEN_ROOMS.includes(room) && clock >= nextBoneDig && clock >= boneGapUntil && x >= BONE_DIG.xMin && x <= BONE_DIG.xMax && !moleDirts[room] && !boneMole && casual() && !sleeping && !dirty() && !sadNeed() && !menu.drag && !gesture && !wildlifeBusy("boneDig")) boneDigSpawn();
 }
 
 function boneDigSpawn() {
