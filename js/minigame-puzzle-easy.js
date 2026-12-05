@@ -1,10 +1,11 @@
 "use strict";
 // ═══════════════════════════════════════════════════════════════
-// PUZZLE ŁATWE (v0.8.263) — klasyczne układanki z wypustkami: 4 (2×2), 9 (3×3) albo 16 (4×4)
-// kawałków. Na planszy leży blady obrazek z zarysem kawałków, na belce u dołu — jeden KOMPLET
-// kawałków (rząd obrazka); dziecko łapie kawałek palcem, przeciąga go na plansze i puszcza.
-// Trafiony kawałek wskakuje na miejsce, chybiony wraca na belkę (bez kary — liczy się tylko czas).
-// Gdy komplet jest ułożony, na belkę „wjeżdża” następny (kolejne rzędy od góry).
+// PUZZLE ŁATWE (v0.8.263, zmiany v0.8.264) — klasyczne układanki z wypustkami: 4 (2×2), 9 (3×3) albo 16 (4×4)
+// kawałków. Plansza jest PUSTA — ani obrazka, ani zarysu kawałków (v0.8.264), więc miejsce trzeba
+// znaleźć samemu; wzór pokazuje przycisk „Podgląd” z lupką nad planszą. Na belce u dołu leży jeden KOMPLET kawałków — LOSOWY MIX
+// z całego obrazka, nie rząd (v0.8.264); dziecko łapie kawałek palcem, przeciąga go na planszę
+// i puszcza. Trafiony kawałek wskakuje na miejsce, chybiony wraca na belkę (bez kary — liczy się
+// tylko czas). Gdy komplet jest ułożony, na belkę „wjeżdża” następny.
 // Wczytywany PO minigame-puzzle.js, który woła pzBegin()/pzStop() z puzzleBegin()/puzzleStop();
 // ten sam stan (`puzzleGame`, kind "jig"), ten sam zegar, karta wygranej i rekordy.
 // Układ ruchów na belce: pionowo w górę = chwyta kawałek, poziomo = przewija belkę (gdy się nie
@@ -90,25 +91,6 @@ function pzClone(src) {
     cv.getContext("2d").drawImage(src, 0, 0);
     return cv;
 }
-// Plansza: blady obrazek + zarysy wszystkich kawałków (miejsca do wypełnienia)
-function pzDrawGhost(cv, img, N, px) {
-    const g = cv.getContext("2d"),
-        cell = px / N;
-    cv.width = cv.height = px;
-    g.globalAlpha = 0.2;
-    g.drawImage(img, 0, 0, px, px);
-    g.globalAlpha = 1;
-    g.lineJoin = "round";
-    g.strokeStyle = "rgba(110,75,35,0.5)";
-    for (let r = 0; r < N; r++)
-        for (let c = 0; c < N; c++) {
-            g.setTransform(cell, 0, 0, cell, c * cell, r * cell);
-            pzPath(g, pzSigns(N, r, c));
-            g.lineWidth = 2.6 / cell;
-            g.stroke();
-        }
-}
-
 // Skala układu gry (#game ma transform: scale): piksele ekranu na piksele układu
 const pzK = () => {
     const o = $(".puzzleFull");
@@ -135,12 +117,15 @@ function pzBegin(g) {
     $(".pzBoard").classList.remove("solved");
     $(".pzWhole").classList.remove("on");
     $(".pzWhole").style.backgroundImage = `url(${g.art})`;
+    $(".pzPeek").style.backgroundImage = `url(${g.art})`; // miniatura przycisku „Podgląd”
+    $(".pzPreviewImg").src = g.art;
+    $(".pzPreview").hidden = true;
     grid.querySelectorAll(".pzPiece").forEach((e) => e.remove());
     $(".pzBeltIn").innerHTML = "";
     $(".pzDrag").innerHTML = "";
-    pzDrawGhost($(".pzGhost"), img, N, Math.round(gw * 2));
     g.cv = [];
     for (let id = 0; id < N * N; id++) g.cv[id] = pzMakePiece(img, N, Math.floor(id / N), id % N, cellPx);
+    g.order = pzShuffle(Array.from({ length: N * N }, (_, i) => i)); // komplety = kolejne N z losowej kolejności (miks z całego obrazka)
     g.placed = 0;
     g.left = 0;
     g.setIdx = 0;
@@ -148,11 +133,10 @@ function pzBegin(g) {
     g.press = null;
     pzLoadSet(g);
 }
-// Belka: kawałki bieżącego kompletu (rząd obrazka) w losowej kolejności; nowy komplet „wjeżdża” z prawej
+// Belka: kawałki bieżącego kompletu (N losowych z całego obrazka); nowy komplet „wjeżdża” z prawej
 function pzLoadSet(g) {
     const N = g.n,
-        row = g.setIdx,
-        ids = pzShuffle(Array.from({ length: N }, (_, c) => row * N + c)),
+        ids = g.order.slice(g.setIdx * N, g.setIdx * N + N),
         inner = $(".pzBeltIn");
     inner.innerHTML = "";
     for (const id of ids) {
@@ -174,7 +158,7 @@ function pzLoadSet(g) {
 // ── Chwytanie i przeciąganie ─────────────────────────────────────
 function pzBeltDown(e) {
     const g = puzzleGame;
-    if (!g || g.kind !== "jig" || g.over || g.drag || g.press) return;
+    if (!g || g.kind !== "jig" || g.over || g.drag || g.press || !$(".pzPreview").hidden) return;
     const th = e.target.closest?.(".pzThumb"),
         belt = $(".pzBelt");
     g.press = { id: th ? +th.dataset.id : -1, th, x0: e.clientX, y0: e.clientY, sl0: belt.scrollLeft, mode: "", pid: e.pointerId };
@@ -334,9 +318,22 @@ function pzStop() {
         g.drag = null;
     }
     $(".pzDrag").innerHTML = "";
+    $(".pzPreview").hidden = true;
     $(".pzEasy").hidden = true;
     $(".puzzleFull").classList.remove("easy");
 }
+// „Podgląd”: miniatura oryginału z lupką obok czasu; dotknięcie pokazuje wzór w dużym formacie
+// (czas płynie dalej), dotknięcie gdziekolwiek zamyka. Nie otwiera się w trakcie przeciągania.
+$(".pzPeek").onclick = () => {
+    const g = puzzleGame;
+    if (!g || g.kind !== "jig" || g.over || g.drag) return;
+    $(".pzPreview").hidden = false;
+    sfx("flip");
+};
+$(".pzPreview").onclick = () => {
+    $(".pzPreview").hidden = true;
+    sfx("flip");
+};
 $(".pzBelt").addEventListener("pointerdown", pzBeltDown);
 $(".pzBelt").addEventListener(
     "wheel",
