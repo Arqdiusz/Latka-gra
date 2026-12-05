@@ -532,7 +532,9 @@ function ballLaunch(fvx, fvh) {
         if (extra) {
             // naczynie rozbija się w lewej połowie pokoju, piłka dotoczy się ZA nim
             const touchT = path.find((q, i) => i > 0 && q.hb === 0)?.t ?? path[path.length - 1].t;
-            dishMess = { room: order[restIdx], x: clamp(path.touchX / W - restIdx, 0.12, 0.4), idx: Math.floor(Math.random() * 4), shown: false, touchT, armed: false };
+            // obrazek puzzli losuje minigame-puzzle.js (data/puzzle.json); jego skorupy → idx
+            const pic = typeof puzzlePick === "function" ? puzzlePick() : null;
+            dishMess = { room: order[restIdx], x: clamp(path.touchX / W - restIdx, 0.12, 0.4), idx: typeof puzzleShardIdx === "function" ? puzzleShardIdx(pic) : Math.floor(Math.random() * 4), pic: pic?.id, shown: false, touchT, armed: false };
             dishBubbleIdx = dishMess.idx;
             setTimeout(() => dishMess && !dishMess.shown && fetchGame && sfx("glass"), touchT);
         }

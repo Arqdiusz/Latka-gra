@@ -1,0 +1,25 @@
+{
+  "_opis": "Lista obrazków puzzli „Naprawiamy naczynie” (js/minigame-puzzle.js). Nowe wpisy dodaje tools/puzzle-dodaj.py. id = nazwa pliku, file = plik w assets/puzzle/, shards = numer skorup (0–3) w assets/sprites/naczynia.webp, które leżą na podłodze przy tym obrazku (bez tego: losowe).",
+  "pictures": [
+    {
+      "id": "doniczka",
+      "file": "doniczka.webp",
+      "shards": 0
+    },
+    {
+      "id": "kubek",
+      "file": "kubek.webp",
+      "shards": 1
+    },
+    {
+      "id": "szklanka",
+      "file": "szklanka.webp",
+      "shards": 2
+    },
+    {
+      "id": "dzbanek",
+      "file": "dzbanek.webp",
+      "shards": 3
+    }
+  ]
+}

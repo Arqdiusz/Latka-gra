@@ -21,9 +21,10 @@ python3 -m http.server 8793      # w katalogu głównym repozytorium
 | `assets/backgrounds/` | `rooms/` (tła pokoi 768×2136), `games/` (łąka gier), `start-sky/lawn` (ekran startowy) |
 | `assets/fonts/` | Ranchers, Baloo 2, Quicksand (+ licencje OFL) |
 | `data/config.json` | ścieżki grafik, ikony, ramki animacji (`meta`), środki dymków |
+| `data/puzzle.json`, `assets/puzzle/` | lista i pliki obrazków puzzli naprawy naczynia (dodaje `tools/puzzle-dodaj.py`) |
 | `data/animations/` | ustawienia animacji z edytora (klatki, presety, `szkielet.json` = punkty łap) |
 | `source/` | **źródłowe PNG** (z tych powstają pliki w `assets/`), pełne czcionki |
-| `tools/` | edytor animacji, `png-to-webp.py`, `make-icons.py`, `szkielet.py`, `tlo-gry.py` |
+| `tools/` | edytor animacji, `png-to-webp.py`, `puzzle-dodaj.py`, `make-icons.py`, `szkielet.py`, `tlo-gry.py` |
 | `docs/` | `REGULY.md` (zasady i dziennik zmian), `AUDYT.md` (audyt z 27.11.2026) |
 | `archive/` | stare, nieużywane pliki (workflow, prototyp koła, stare arkusze) — zostają jako archiwum |
 
@@ -31,6 +32,11 @@ python3 -m http.server 8793      # w katalogu głównym repozytorium
 1. PNG wrzuć do `source/…` (te same podkatalogi co dotąd).
 2. `python3 tools/png-to-webp.py` — bezstratna konwersja do `assets/…` (nowy plik dopisz do `MAP` w skrypcie).
 3. Jeśli podmieniasz plik o tej samej nazwie: podbij `window.ART_V` w `index.html` (inaczej przeglądarki zostaną przy starej kopii).
+
+### Nowy obrazek do puzzli („Naprawiamy naczynie”)
+Jedno polecenie, w kodzie nic się nie zmienia: `python3 tools/puzzle-dodaj.py arkusz.png --nazwy a,b,c,d --skorupy 0,1,2,3`
+(arkusz z **różowymi liniami** tnie sam; pojedynczy obrazek: `plik.png --nazwa kotek --skorupy 1`). Powstaje
+`source/puzzle/<nazwa>.png`, `assets/puzzle/<nazwa>.webp` i wpis w `data/puzzle.json`. Szczegóły: `docs/REGULY.md` §74.
 
 ## Wersje
 Numer wersji jest w `<title>` w `index.html`, a `?v=NNN` przy skryptach/stylach wymusza pobranie nowego kodu. Zasady pracy,

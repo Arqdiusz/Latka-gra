@@ -8,26 +8,69 @@
 // każde dotknięcie, które coś przesunęło. Rekord zapisuje się w localStorage.
 // Uruchamia je dotknięcie skorup (js/game-input.js) albo ukryty przycisk
 // .dishAccess → dishRepairStart(); po wygranej dishFixed() sprząta skorupy.
-// Obrazki: assets/sprites/naczynia-cale.webp (4 × 48×48; tools/rysuj-naczynia.py).
+// OBRAZKI: lista w data/puzzle.json, pliki w assets/puzzle/ (źródła w source/puzzle/).
+// Nowy obrazek = jedno polecenie: python3 tools/puzzle-dodaj.py plik.png (tnie też arkusze
+// z różowymi liniami) — w kodzie nic się nie zmienia. Obrazek losuje się przy stłuczeniu
+// naczynia (puzzlePick) i trafia do dishMess.pic; jego pole `shards` wybiera, jakie skorupy
+// leżą na podłodze (numer 40×40 px w assets/sprites/naczynia.webp).
 // Wczytywany PO minigame-pairs.js (korzysta z pairsFmt()).
 // ═══════════════════════════════════════════════════════════════
 
 let puzzleGame = null;
 
 const PUZZLE_RECORDS = "puzzleRecords",
-    PUZZLE_N = 3, // plansza N×N; płytek N*N−1, ostatnie pole to dziurka
-    PUZZLE_PIC = 48; // bok obrazka w arkuszu naczynia-cale.webp
+    PUZZLE_DIR = "assets/puzzle/",
+    PUZZLE_N = 3; // plansza N×N; płytek N*N−1, ostatnie pole to dziurka
 
-const puzzleArtCache = [];
-// Obrazek całego naczynia (idx 0–3 jak w naczynia.webp) jako data URL
-function puzzleArt(idx) {
-    if (puzzleArtCache[idx]) return puzzleArtCache[idx];
-    const im = images.dishWhole;
-    if (!im) return "";
-    const c = document.createElement("canvas");
-    c.width = c.height = PUZZLE_PIC;
-    c.getContext("2d").drawImage(im, idx * PUZZLE_PIC, 0, PUZZLE_PIC, PUZZLE_PIC, 0, 0, PUZZLE_PIC, PUZZLE_PIC);
-    return (puzzleArtCache[idx] = c.toDataURL("image/png"));
+// ── Lista obrazków (data/puzzle.json) ────────────────────────────
+// Wczytuje się od razu przy starcie strony (przed pierwszym rzutem piłką); gdy pliku
+// nie ma, naczynie naprawia się jednym dotknięciem (jak dawniej) — gra się nie zacina.
+let puzzlePictures = [],
+    puzzleLastPic = "";
+fetch("data/puzzle.json", { cache: "no-cache" })
+    .then((r) => r.json())
+    .then((j) => {
+        puzzlePictures = (j.pictures || []).filter((p) => p && p.id && p.file);
+        if (dishMess?.pic) puzzleLoad(puzzleFind(dishMess.pic)); // zapisane naczynie z poprzedniej sesji
+    })
+    .catch(() => {});
+
+const puzzleUrl = (pic) => artUrl(PUZZLE_DIR + pic.file);
+function puzzleFind(id) {
+    return puzzlePictures.find((p) => p.id === id) || null;
+}
+// Obrazek do nowego stłuczenia: losowy, inny niż ostatnio (gdy jest z czego wybierać)
+function puzzlePick() {
+    const pool = puzzlePictures.length > 1 ? puzzlePictures.filter((p) => p.id !== puzzleLastPic) : puzzlePictures,
+        pic = pool[Math.floor(Math.random() * pool.length)] || null;
+    if (pic) {
+        puzzleLastPic = pic.id;
+        puzzleLoad(pic); // pobierz z wyprzedzeniem — do dotknięcia skorup będzie gotowy
+    }
+    return pic;
+}
+// Skorupy w naczynia.webp: ile ich jest (40 px na sztukę) — nowe rodzaje dopisuje się z prawej
+const puzzleShardCount = () => Math.max(1, Math.floor((images.dish?.width || 160) / 40));
+function puzzleShardIdx(pic) {
+    return pic && Number.isInteger(pic.shards) && pic.shards >= 0 && pic.shards < puzzleShardCount() ? pic.shards : Math.floor(Math.random() * puzzleShardCount());
+}
+// Obrazek dla naczynia leżącego na podłodze: ten zapisany, a przy starym zapisie (tylko idx) —
+// losowy pasujący do skorup
+function puzzleFor(dish) {
+    const byId = puzzleFind(dish.pic);
+    if (byId) return byId;
+    const same = puzzlePictures.filter((p) => p.shards === dish.idx),
+        pool = same.length ? same : puzzlePictures;
+    return pool[Math.floor(Math.random() * pool.length)] || null;
+}
+const puzzleLoaded = new Set();
+function puzzleLoad(pic) {
+    if (!pic) return Promise.reject(new Error("brak obrazka"));
+    return loadImage(PUZZLE_DIR + pic.file).then((im) => {
+        if (!im || !im.naturalWidth) throw new Error("zły obrazek");
+        puzzleLoaded.add(pic.id);
+        return im;
+    });
 }
 
 // ── Układ i mieszanie ────────────────────────────────────────────
@@ -85,11 +128,39 @@ function puzzleRecords() {
 // Wołane z dotknięcia skorup / przycisku dostępności. Gdy piesek siedzi
 // smutny przy naczyniu (aport), jego pozę zostawiamy — po wygranej wstaje
 // i biegnie po piłkę (dishResume()), po ✕ dalej czeka.
+let puzzleLoading = false;
+function puzzleCanStart() {
+    return !puzzleGame && (casual() || stage === "dish-sad") && !!dishMess?.shown && dishMess.room === room;
+}
 function dishRepairStart() {
+    if (!puzzleCanStart() || puzzleLoading) return;
+    const pic = puzzleFor(dishMess);
+    if (!pic) return puzzleSkip(); // brak listy obrazków — naprawa od razu
+    if (puzzleLoaded.has(pic.id)) return puzzleBegin(pic);
+    // obrazek jeszcze się pobiera (rzadko) — poczekaj chwilę i zacznij
+    puzzleLoading = true;
+    puzzleLoad(pic).then(
+        () => {
+            puzzleLoading = false;
+            if (puzzleCanStart()) puzzleBegin(pic);
+        },
+        () => {
+            puzzleLoading = false;
+            if (puzzleCanStart()) puzzleSkip(); // plik nie wczytał się — nie zostawiaj dziecka z naczyniem, którego nie da się naprawić
+        }
+    );
+}
+// Awaryjnie, bez puzzli: skorupy znikają od razu (jak w v0.8.258)
+function puzzleSkip() {
     const waiting = stage === "dish-sad";
-    if (puzzleGame || !(casual() || waiting) || !dishMess?.shown || dishMess.room !== room) return;
-    const art = puzzleArt(dishMess.idx),
-        g = (puzzleGame = { idx: dishMess.idx, art, waiting, tiles: puzzleShuffled(), els: [], moves: 0, ms: 0, t0: 0, tick: 0, over: false });
+    dishFixed(waiting);
+    if (waiting) dishResume();
+}
+
+function puzzleBegin(pic) {
+    const waiting = stage === "dish-sad",
+        art = puzzleUrl(pic),
+        g = (puzzleGame = { idx: dishMess.idx, pic, art, waiting, tiles: puzzleShuffled(), els: [], moves: 0, ms: 0, t0: 0, tick: 0, over: false });
     const grid = $(".puzzleGrid"),
         total = PUZZLE_N * PUZZLE_N;
     grid.innerHTML = "";

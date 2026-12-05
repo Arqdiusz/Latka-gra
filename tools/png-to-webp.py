@@ -19,7 +19,7 @@ MAP = {
     **{S + f"animacje/{n}.png": A + f"sprites/{n}.webp" for n in (
         "latka-animacje-01", "latka-animacje-02-X", "latka-animacje-03", "motyle-new", "kret",
         "hedgehog", "hedgehog-game", "ball-1", "ball-2", "ball-3", "ball-4", "bubble-001",
-        "bubble-002", "star-check", "wrong-check", "naczynia", "naczynia-cale", "szmatka")},
+        "bubble-002", "star-check", "wrong-check", "naczynia", "szmatka")},
     S + "inne/kupka.png": A + "sprites/kupka.webp",
     S + "ikony/latka-ikony.png": A + "ui/latka-ikony.webp",
     # tła pokoi (wysokie 768×2136) i planszy gier
