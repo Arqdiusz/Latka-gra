@@ -239,7 +239,15 @@ function packStamps(region, stamps, pickFood) {
                 const keys = pxKeys(st);
                 if (keys.every((k) => !taken.has(k)) && keys.some((k) => region.has(k))) ok = st;
             }
-            if (!ok) continue;
+            if (!ok) {
+                // za ciasno na cały kawałek → okruch 1 px (żeby nie było pustych ciemnych plam)
+                if (Math.random() < 0.55) {
+                    ok = { f, x, y, sh: [[0, 0, Math.random() < 0.5 ? "m" : "s"]], t: pick(TONES[f]) };
+                    taken.add(x + "," + y);
+                    kept.unshift(ok);
+                }
+                continue;
+            }
             for (const k of haloKeys(ok)) taken.add(k);
             kept.unshift(ok);
         }
@@ -256,7 +264,7 @@ function packStamps(region, stamps, pickFood) {
 const VFULL = 100, // objętość do równa z brzegiem
     VMAX = 142, // z kopczykiem
     DEPTH = 3.4, // ile wierszy pod brzegiem jest dno (powierzchnia przy pustej misce)
-    DOME = 3.6; // wysokość kopczyka nad brzegiem przy VMAX
+    DOME = 2.2; // wysokość kopczyka nad brzegiem przy VMAX (niski, płaski na górze — nie szpiczasty)
 const food = {
     V: 0,
     comp: {}, // objętość każdej karmy (do odsłaniania „spodu” przy jedzeniu)
@@ -287,7 +295,8 @@ const food = {
         } else {
             if (Math.abs(dx) > BOWL.irx) return Infinity;
             const m = (DOME * (f - 1)) / ((VMAX - VFULL) / VFULL);
-            y = BOWL.cy - BOWL.iry * Math.sqrt(1 - (dx / BOWL.irx) ** 2) - m * Math.sqrt(Math.max(0, 1 - (dx / (BOWL.irx + 0.6)) ** 2)) ** 1.3;
+            const u = Math.abs(dx) / (BOWL.irx + 0.6);
+            y = BOWL.cy - BOWL.iry * Math.sqrt(1 - (dx / BOWL.irx) ** 2) - m * Math.max(0, 1 - u ** 2.6) ** 0.6; // płaska czapa
         }
         return y + (this.dent[x] || 0);
     },
@@ -748,12 +757,13 @@ function updateCrumbs(dt) {
 function art(img, x, y, k, sx = 0, sy = 0, sw = img.width, sh = img.height) {
     ctx.drawImage(img, sx, sy, sw, sh, Math.round(x), Math.round(y), sw * k, sh * k);
 }
-// warstwy: tył miski (z wnętrzem) → [piesek] → karma (zakrywa koniec pyska) → przednia ścianka
-function drawBowl(x, y, k, dog) {
+// warstwy: tył miski (z wnętrzem) → [żuchwa] → karma → [nos i górna szczęka] → przednia ścianka
+function drawBowl(x, y, k, under, over) {
     heapRender();
     art(BOWL.back, x, y, k);
-    dog && dog();
+    under && under();
     art(heapCv, x, y, k);
+    over && over();
     art(BOWL.front, x, y, k);
 }
 function drawScoop() {
@@ -785,17 +795,39 @@ function drawPart(p, k) {
 // Granice z mapy pikseli klatek: w 2 szczęka zaczyna się w kolumnie 33 (na lewo dalsza przednia
 // łapa), w 6 w kolumnie 30, w 7 w kolumnie 34 (na lewo łapa).
 const HEAD_X = { 2: 33, 6: 30, 7: 34 };
+// Głowa jeszcze raz dzielona: ŻUCHWA (z językiem) chowa się w karmie, a NOS i GÓRNA SZCZĘKA są
+// rysowane nad karmą — przy pełnej misce widać, że piesek wkłada pysk, a nie znika w misce.
+// Granice z mapy pikseli: klatka 2 — linia pyska w kolumnie 34–35 od wiersza 30, spód od 33;
+// klatka 6 (otwarty pysk) — żuchwa z językiem x ≤ 36 od wiersza 29, spód od 34; klatka 7 — podbródek od 30.
+const JAW = {
+    2: (x, y) => (x <= 35 && y >= 30) || y >= 33,
+    6: (x, y) => (x <= 36 && y >= 29) || y >= 34,
+    7: (x, y) => y >= 30,
+};
 function splitDog() {
     for (let k = 1; k <= 8; k++) {
         const im = IMG["dog" + k];
         if (!im) continue;
-        const hx = HEAD_X[k] ?? 999,
-            body = pixCanvas(im.width, im.height),
-            head = pixCanvas(im.width, im.height);
-        body.getContext("2d").drawImage(im, 0, 0, Math.min(hx, im.width), im.height, 0, 0, Math.min(hx, im.width), im.height);
-        if (hx < im.width) head.getContext("2d").drawImage(im, hx, 0, im.width - hx, im.height, hx, 0, im.width - hx, im.height);
-        IMG["dogBody" + k] = body;
-        IMG["dogHead" + k] = head;
+        const W = im.width,
+            H = im.height,
+            hx = HEAD_X[k] ?? 999,
+            src = pixCanvas(W, H);
+        src.getContext("2d").drawImage(im, 0, 0);
+        const d = src.getContext("2d").getImageData(0, 0, W, H),
+            parts = { Body: pixCanvas(W, H), Jaw: pixCanvas(W, H), Head: pixCanvas(W, H) },
+            data = {};
+        for (const n in parts) data[n] = parts[n].getContext("2d").createImageData(W, H);
+        for (let y = 0; y < H; y++)
+            for (let x = 0; x < W; x++) {
+                const i = (y * W + x) * 4;
+                if (!d.data[i + 3]) continue;
+                const n = x < hx ? "Body" : JAW[k] && JAW[k](x, y) ? "Jaw" : "Head";
+                for (let c = 0; c < 4; c++) data[n].data[i + c] = d.data[i + c];
+            }
+        for (const n in parts) {
+            parts[n].getContext("2d").putImageData(data[n], 0, 0);
+            IMG["dog" + n + k] = parts[n];
+        }
     }
 }
 function drawDogPart(part, frame, x0, ground, k) {
@@ -876,7 +908,13 @@ function draw() {
         ctx.fill();
         for (const p of crumbs) if (p.rest) drawPart(p, KE);
         drawDogPart("Body", eat.frame, X0, EG, KE); // tułów i łapy — za miską
-        drawBowl(eat.bowlX, by, KE, () => drawDogPart("Head", eat.frame, X0, EG, KE)); // głowa nad tyłem miski, pod karmą
+        drawBowl(
+            eat.bowlX,
+            by,
+            KE,
+            () => drawDogPart("Jaw", eat.frame, X0, EG, KE), // żuchwa — pod karmą
+            () => drawDogPart("Head", eat.frame, X0, EG, KE) // nos i górna szczęka — nad karmą
+        );
         for (const p of crumbs) if (!p.rest) drawPart(p, KE);
     }
 }
