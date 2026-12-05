@@ -118,29 +118,25 @@
                 color: #8a6a44;
                 font-size: 20px;
             }
+            /* zamówienie pieska: sam dymek na całą szerokość (bez pieska) */
             .bubble {
                 position: absolute;
-                left: 150px;
+                left: 12px;
                 right: 12px;
-                top: 84px;
-                min-height: 92px;
+                top: 80px;
                 background: #fff;
                 border-radius: 24px;
-                padding: 8px 12px 10px;
+                padding: 6px 12px 10px;
                 box-sizing: border-box;
                 box-shadow: 0 3px 8px #0003;
                 z-index: 4;
-            }
-            .bubble::before {
-                content: "";
-                position: absolute;
-                left: -14px;
-                top: 40px;
-                border: 10px solid transparent;
-                border-right: 16px solid #fff;
+                text-align: center;
             }
             .bubble.shake {
                 animation: shake 0.4s;
+            }
+            .bubble.happy {
+                animation: happy 0.45s;
             }
             @keyframes shake {
                 20%,
@@ -152,14 +148,20 @@
                     transform: translateX(8px);
                 }
             }
+            @keyframes happy {
+                40% {
+                    transform: scale(1.06);
+                }
+            }
             .bt {
                 font: 800 15px "Baloo 2", sans-serif;
                 color: #8a6a44;
             }
             .want {
                 display: flex;
-                gap: 12px;
+                gap: 22px;
                 flex-wrap: wrap;
+                justify-content: center;
             }
             .want span {
                 position: relative;
@@ -170,7 +172,7 @@
                 color: #5a3a1e;
             }
             .want img {
-                width: 46px;
+                width: 54px;
                 image-rendering: pixelated;
             }
             .want span.done img {
@@ -189,7 +191,7 @@
                 position: absolute;
                 left: 50%;
                 transform: translateX(-50%);
-                top: 196px;
+                top: 190px;
                 background: #fffdf3e8;
                 border-radius: 16px;
                 padding: 3px 14px;

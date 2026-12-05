@@ -190,14 +190,25 @@ function paintStamps(g, region, stamps, k = 1, ox = 0, oy = 0) {
         }
     return owner; // piksel → stempel na wierzchu
 }
-// jeden spadający kawałek (poza miską): kształt w skali k z ciemnym obrysem
-function drawStampFree(g, st, x, y, k) {
-    g.fillStyle = "#2a160b";
-    for (const [dx, dy] of st.sh) g.fillRect(Math.round(x + dx * k) - 1, Math.round(y + dy * k) - 1, k + 2, k + 2);
+// jeden kawałek poza miską (w powietrzu albo na podłodze): ten sam rozmiar pikseli co miska,
+// przyklejony do jej siatki pikseli (gx, gy = początek siatki), BEZ czarnego konturu;
+// w powietrzu delikatny cień 1 px pod spodem, żeby jasne kosteczki odcinały się od ściany.
+function drawStampFree(g, st, x, y, k, gx = 0, gy = 0, shadow = false) {
+    const sx = gx + Math.round((x - gx) / k) * k,
+        sy = gy + Math.round((y - gy) / k) * k;
+    if (shadow) {
+        g.fillStyle = "rgba(90,50,20,0.28)";
+        for (const [dx, dy] of st.sh) g.fillRect(sx + dx * k, sy + (dy + 1) * k, k, k);
+    }
     for (const [dx, dy, c] of st.sh) {
         g.fillStyle = st.t[c];
-        g.fillRect(Math.round(x + dx * k), Math.round(y + dy * k), k, k);
+        g.fillRect(sx + dx * k, sy + dy * k, k, k);
     }
+}
+// okruch: 1 px karmy albo cały mały kawałek
+function crumbStamp(f) {
+    if (Math.random() < 0.55) return { f, x: 0, y: 0, sh: [[0, 0, Math.random() < 0.5 ? "m" : "s"]], t: pick(TONES[f]) };
+    return stamp(f, 0, 0);
 }
 
 // Układanie kawałków BEZ nakładania: każdy ma wokół siebie 1 px szpary (ciemne tło), dzięki
@@ -393,11 +404,13 @@ function heapRender() {
     const px = food.pixels(),
         region = new Set(px.map(([x, y]) => x + "," + y));
     food.stamps = packStamps(region, food.stamps, (x) => food.foodFor(x));
-    paintStamps(g, region, food.stamps);
-    g.fillStyle = "#000";
+    const owner = paintStamps(g, region, food.stamps);
+    // bez czarnego konturu: nad brzegiem miski kształt kopczyka robią same kawałki —
+    // szpary na jego brzegu są przezroczyste (żadnej ciemnej obwódki)
     for (const [x, y] of px) {
-        if (BOWL.inside(x, y)) continue;
-        for (const [x2, y2] of [[x, y - 1], [x - 1, y], [x + 1, y]]) if (!region.has(x2 + "," + y2) && !BOWL.inside(x2, y2)) g.fillRect(x2, y2, 1, 1);
+        const key = x + "," + y;
+        if (BOWL.inside(x, y) || owner.has(key)) continue;
+        if ([[x, y - 1], [x - 1, y], [x + 1, y]].some(([a, b]) => !region.has(a + "," + b))) g.clearRect(x, y, 1, 1);
     }
 }
 
@@ -441,7 +454,7 @@ const cv = $("#cv"),
 let q = 1; // rozdzielczość canvasu względem układu 384×768
 const K_B = 8, // skala miski w mini grze
     K_S = 6, // skala worka i miarki
-    GROUND = 604;
+    GROUND = 584;
 const SACK = { x: 14, y: 0, w: 0, h: 0 },
     BOWLPOS = { x: 0, y: 0 };
 let scene = "load",
@@ -449,8 +462,8 @@ let scene = "load",
     active = null, // wybrany worek
     sc = null, // miarka: { x, y, a, full, food, cells[], state }
     parts = [], // spadająca karma
+    mess = [], // karma rozsypana na podłodze (mini gra)
     crumbs = [],
-    dogFace = { f: 4, until: 0, shake: 0 },
     eat = null,
     t = 0,
     perScoop = 20,
@@ -499,6 +512,12 @@ function renderOrder() {
         .map(([f, n]) => `<span class="${order.left[f] ? "" : "done"}"><img src="img/sack-${f}.png" alt="${NAMES[f]}"><b>×${n}</b></span>`)
         .join("");
 }
+function bubbleFx(c) {
+    const b = $(".bubble");
+    b.classList.remove("shake", "happy");
+    void b.offsetWidth;
+    b.classList.add(c);
+}
 function hint(t) {
     $(".hint").textContent = t;
 }
@@ -510,6 +529,7 @@ function startGame() {
     $(".kitchen").hidden = true;
     $(".over").hidden = true;
     food.clear();
+    mess = [];
     parts = [];
     crumbs = [];
     active = null;
@@ -518,7 +538,6 @@ function startGame() {
     document.querySelectorAll(".sk").forEach((b) => b.classList.remove("on"));
     newOrder();
     hint("Wybierz worek z półki");
-    dogFace = { f: 4, until: 0, shake: 0 };
 }
 function selectSack(f) {
     if (scene !== "fill" || (sc && sc.state === "pour")) return;
@@ -534,7 +553,7 @@ function fillScoop() {
     sc.food = active;
     sc.region = SCOOP.slots.slice();
     sc.stamps = scoopStamps(active);
-    for (let i = 0; i < 4; i++) parts.push({ x: sc.x + rnd(-20, 20), y: sc.y - 6, vx: rnd(-90, 90), vy: rnd(-260, -120), st: stamp(active, 0, 0), life: 0.5, fly: true });
+    for (let i = 0; i < 5; i++) parts.push({ x: sc.x + rnd(-20, 20), y: sc.y - 6, vx: rnd(-120, 120), vy: rnd(-280, -120), st: crumbStamp(active), spill: true, floor: GROUND + rnd(-30, 22) });
     hint("Przenieś do miski i puść");
 }
 function overBowl(x, y) {
@@ -548,10 +567,7 @@ function scoopBack() {
     sc.to = r;
 }
 function reject() {
-    $(".bubble").classList.remove("shake");
-    void $(".bubble").offsetWidth;
-    $(".bubble").classList.add("shake");
-    dogFace = { f: 3, until: t + 900, shake: t };
+    bubbleFx("shake");
     hint(order.left[sc.food] === undefined ? "Piesek tego nie zamówił" : "Tej karmy już wystarczy");
     // karma wraca do worka
     sc.full = false;
@@ -567,7 +583,7 @@ function startPour() {
     sc.to = { x: o.x + o.w * 0.62, y: o.y - 92, a: -1.25 };
     sc.emitted = 0;
     sc.pourT = t + 260;
-    dogFace = { f: 8, until: t + 700, shake: 0 };
+    bubbleFx("happy");
     hint("");
 }
 function lipPoint() {
@@ -623,13 +639,13 @@ function updateParts(dt) {
         p.vy += 1700 * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        if (p.fly) {
-            p.life -= dt;
-            if (p.life <= 0) p.dead = true;
-            continue;
-        }
-        if (p.x < o.x - 3 * K_B || p.x > o.x + o.w + 3 * K_B) {
-            if (p.y > GROUND - 6) p.dead = true; // obok miski — znika na podłodze
+        // obok miski / odbite od brzegu / rozsypane przy nabieraniu → zostają na podłodze
+        if (p.spill || p.bounced || p.x < o.x - 2 * K_B || p.x > o.x + o.w + 2 * K_B) {
+            if (p.floor === undefined) p.floor = GROUND + rnd(-30, 22);
+            if (p.y >= p.floor) {
+                mess.push({ st: p.st, x: p.x, y: p.floor });
+                p.dead = true;
+            }
             continue;
         }
         const ax = Math.max(0, Math.min(BOWL.W - 1, Math.round((p.x - BOWLPOS.x) / K_B))),
@@ -637,14 +653,21 @@ function updateParts(dt) {
             front = BOWL.cy + BOWL.iry * Math.sqrt(Math.max(0, 1 - ((ax - BOWL.cx) / BOWL.irx) ** 2)),
             landY = BOWLPOS.y + Math.min(t0, front) * K_B;
         if (p.y >= landY) {
-            food.add(p.f, ax, p.amt || 1);
+            // część kawałków odbija się od kopczyka / brzegu i wypada na podłogę
+            const edge = Math.abs(ax - BOWL.cx) > BOWL.irx - 2.5;
+            food.add(p.f, ax, p.amt || 1); // objętość zawsze trafia do miski
             p.dead = true;
+            if (Math.random() < (edge ? 0.35 : 0.12) + (food.frac() > 1.1 ? 0.12 : 0)) {
+                // …a okruch odbija się od kopczyka / brzegu i wypada na podłogę
+                const side = Math.sign(p.x - (o.x + o.w / 2) || 1);
+                parts.push({ x: p.x, y: p.y - K_B, vx: side * rnd(90, 200), vy: -rnd(220, 380), st: crumbStamp(p.f), bounced: true, floor: GROUND + rnd(-30, 22) });
+            }
         }
     }
     parts = parts.filter((p) => !p.dead);
     if (scene === "done" && !parts.length && sc && sc.state === "rest" && !eat) {
         scene = "toEat";
-        dogFace = { f: 8, until: t + 1000, shake: 0 };
+        bubbleFx("happy");
         setTimeout(() => startEat(), 1000);
     }
 }
@@ -709,7 +732,7 @@ function updateEat(dt) {
         const seq = eatSeq(e.cycle);
         e.frame = seq[e.step];
         if (e.frame === 6) biteOnce();
-        if (e.frame === 3) for (let i = 0; i < 2; i++) crumbFrom(3, pick(Object.keys(food.comp).length ? Object.keys(food.comp) : ["brown"]));
+        if (e.frame === 3) for (let i = 0; i < 3; i++) crumbFrom(3, pick(Object.keys(food.comp).length ? Object.keys(food.comp) : ["brown"]));
         e.step++;
         if (e.step >= seq.length) {
             e.step = 0;
@@ -731,12 +754,16 @@ function updateEat(dt) {
 }
 function crumbFrom(frame, f) {
     const m = MOUTH[frame] || MOUTH[2];
-    crumbs.push({ x: X0 + m[0] * KE + rnd(-4, 4), y: EG - m[1] * KE, vx: rnd(-40, 90), vy: rnd(-120, -30), c: pick(TONES[f]).m, rest: false, floor: EG + rnd(2, 18) });
+    crumbs.push({ x: X0 + m[0] * KE + rnd(-6, 6), y: EG - m[1] * KE, vx: rnd(-170, 230), vy: rnd(-260, -60), st: crumbStamp(f), rest: false, floor: EG + rnd(-14, 30) });
 }
 // gryz: ubywa karmy (cała powierzchnia obniża się), przy pysku zostaje dołek, czasem okruszek
 function biteOnce() {
     const eaten = food.eat(eat.bite, Math.round(BOWL.cx - 2));
-    if (eaten.length && Math.random() < 0.45) crumbFrom(6, pick(eaten));
+    if (eaten.length) {
+        const r = Math.random(),
+            n = r < 0.1 ? 0 : r < 0.55 ? 1 : r < 0.9 ? 2 : 3; // piesek brudzi wokół miski
+        for (let i = 0; i < n; i++) crumbFrom(6, pick(eaten));
+    }
 }
 function updateCrumbs(dt) {
     for (const p of crumbs) {
@@ -750,7 +777,7 @@ function updateCrumbs(dt) {
             p.restT = t;
         }
     }
-    crumbs = crumbs.filter((p) => !p.rest || t - p.restT < 6000);
+    // okruchy zostają do końca jedzenia
 }
 
 // ── rysowanie ────────────────────────────────────────────────────
@@ -845,25 +872,14 @@ function draw() {
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, 384, 768);
     if (scene === "fill" || scene === "done" || scene === "toEat") {
-        // piesek przy dymku (reakcje: radość / kręci nosem)
-        let f = t < dogFace.until ? dogFace.f : 4,
-            jx = 0;
-        if (dogFace.shake && t < dogFace.until) {
-            f = Math.floor((t - dogFace.shake) / 150) % 2 ? 3 : 4;
-            jx = Math.sin((t - dogFace.shake) / 40) * 3;
-        }
-        drawDog(f, 18 + jx, 206, 3);
-        // cienie na podłodze
-        ctx.fillStyle = "#7a4a2244";
-        ctx.beginPath();
-        ctx.ellipse(BOWLPOS.x + (BOWL.W * K_B) / 2, GROUND - 2, (BOWL.W * K_B) / 2 - 4, 9, 0, 0, Math.PI * 2);
-        ctx.fill();
-        if (active) {
-            ctx.beginPath();
-            ctx.ellipse(SACK.x + SACK.w / 2, GROUND - 2, SACK.w / 2 - 2, 9, 0, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        drawBowl(BOWLPOS.x, BOWLPOS.y, K_B);
+        // karma na podłodze: za miską (wyżej) przed nią, przed miską (niżej) po niej
+        const bowlFoot = BOWLPOS.y + (BOWL.bottom + 1) * K_B;
+        for (const m of mess) if (m.y < bowlFoot - K_B) drawStampFree(ctx, m.st, m.x, m.y, K_B, BOWLPOS.x, BOWLPOS.y);
+        // spadające kawałki rysowane przed przednią ścianką: wpadając do miski chowają się za nią
+        drawBowl(BOWLPOS.x, BOWLPOS.y, K_B, null, () => {
+            for (const p of parts) drawStampFree(ctx, p.st, p.x, p.y, K_B, BOWLPOS.x, BOWLPOS.y);
+        });
+        for (const m of mess) if (m.y >= bowlFoot - K_B) drawStampFree(ctx, m.st, m.x, m.y, K_B, BOWLPOS.x, BOWLPOS.y);
         if (active) {
             const im = IMG["sack-" + active + "-open"],
                 pop = Math.min(1, (t - sc.pop) / 220),
@@ -896,17 +912,10 @@ function draw() {
             ctx.stroke();
             ctx.setLineDash([]);
         }
-        for (const p of parts) drawStampFree(ctx, p.st, p.x, p.y, K_B - 3);
     } else if (eat) {
-        const by = bowlYEat();
-        ctx.fillStyle = "#7a4a2244";
-        ctx.beginPath();
-        ctx.ellipse(X0 + 56, EG + 2, 86, 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(eat.bowlX + (BOWL.W * KE) / 2, by + (BOWL.bottom + 1) * KE - 2, (BOWL.W * KE) / 2 - 2, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        for (const p of crumbs) if (p.rest) drawPart(p, KE);
+        const by = bowlYEat(),
+            foot = by + (BOWL.bottom + 1) * KE;
+        for (const p of crumbs) if (p.rest && p.y < foot - KE) drawStampFree(ctx, p.st, p.x, p.y, KE, eat.bowlX, by);
         drawDogPart("Body", eat.frame, X0, EG, KE); // tułów i łapy — za miską
         drawBowl(
             eat.bowlX,
@@ -915,7 +924,8 @@ function draw() {
             () => drawDogPart("Jaw", eat.frame, X0, EG, KE), // żuchwa — pod karmą
             () => drawDogPart("Head", eat.frame, X0, EG, KE) // nos i górna szczęka — nad karmą
         );
-        for (const p of crumbs) if (!p.rest) drawPart(p, KE);
+        for (const p of crumbs) if (p.rest && p.y >= foot - KE) drawStampFree(ctx, p.st, p.x, p.y, KE, eat.bowlX, by);
+        for (const p of crumbs) if (!p.rest) drawStampFree(ctx, p.st, p.x, p.y, KE, eat.bowlX, by);
     }
 }
 
