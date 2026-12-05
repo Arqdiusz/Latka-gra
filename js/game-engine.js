@@ -114,6 +114,7 @@ function idle(which = null) {
         pairsGame = null;
         $(".pairsFull").hidden = true;
     }
+    if (typeof puzzleGame !== "undefined" && puzzleGame) puzzleStop(); // naprawa naczynia (minigame-puzzle.js)
     setOffset(0);
     setAnim("a01", which ?? (Math.random() < 0.35 ? 18 : 16));
     idleUntil = clock + Math.max(frames.length * ms, 1800) + Math.random() * 2000;

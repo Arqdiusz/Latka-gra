@@ -130,7 +130,7 @@ async function boot() {
     };
     {
         const a = P.assets,
-            urls = ["assets/sprites/latka-animacje-03.webp", "assets/sprites/naczynia.webp", "assets/sprites/star-check.webp", "assets/sprites/szmatka.webp", a.a01, a.a02, a.ui, a.poop, a.motyle, a.kret, a.hedgehog, a.hedgehogGame, a.bubbleStar, a.bubbleWrong, ...(a.balls || []), ...(a.bubbles || []), ...nearRooms().map(roomSrc)].filter(Boolean);
+            urls = ["assets/sprites/latka-animacje-03.webp", "assets/sprites/naczynia.webp", "assets/sprites/naczynia-cale.webp", "assets/sprites/star-check.webp", "assets/sprites/szmatka.webp", a.a01, a.a02, a.ui, a.poop, a.motyle, a.kret, a.hedgehog, a.hedgehogGame, a.bubbleStar, a.bubbleWrong, ...(a.balls || []), ...(a.bubbles || []), ...nearRooms().map(roomSrc)].filter(Boolean);
         let done = 0;
         window.bootImages = Promise.all(
             urls.map((u) =>
@@ -153,6 +153,7 @@ async function boot() {
     for (const k of ["a01", "a02", "ui", "poop"]) images[k] = await loadImage(P.assets[k]);
     images.a03 = await loadImage("assets/sprites/latka-animacje-03.webp");
     images.dish = await loadImage("assets/sprites/naczynia.webp");
+    images.dishWhole = await loadImage("assets/sprites/naczynia-cale.webp"); // całe naczynia do puzzli (js/minigame-puzzle.js)
     images.sparkle = await loadImage("assets/sprites/star-check.webp");
     images.cloth = await loadImage("assets/sprites/szmatka.webp");
     // Cały butterflyEvent() lata jedną, spójną grafiką z motyle-new

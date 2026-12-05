@@ -33,7 +33,7 @@
         SAVE_KEY = "latkaGame0288",
         FS_KEY = "latka-fullscreen",
         // zapis, który „Zacznij od nowa” kasuje (blokada rodzica i dźwięk zostają)
-        RESET_KEYS = [SAVE_KEY, "latka-potrzeby-v1", "latka-liczenie-v1", "memoLevelsDone", "memoTimes", "pairsLevelsDone", "pairsRecords"],
+        RESET_KEYS = [SAVE_KEY, "latka-potrzeby-v1", "latka-liczenie-v1", "memoLevelsDone", "memoTimes", "pairsLevelsDone", "pairsRecords", "puzzleRecords"],
         U = cv.width / 100, // pikseli płótna na 1 cqw
         CELL = 128,
         // rysowanie pieska jak w grze: łapy na linii gruntu klatki (113 px z 128), skala 2,35×0,7

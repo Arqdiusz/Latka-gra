@@ -347,15 +347,21 @@ body {
     height: 22px;
 }
 
-/* Przyciski sterujące aportem: czerwony X (koniec) + zielony reset */
+/* Przyciski sterujące aportem: czerwony X (koniec) + zielony reset.
+   v0.8.259: kolumna w lewym górnym rogu, na wysokości licznika piłek — na dole (środek koła menu,
+   które od v0.8.239 sięga wysoko) czerwony X chował się pod kołem. Przy czyszczeniu łapek
+   (pasek postępu na całą szerokość) kolumna siada pod paskiem. */
 .fetchControls {
     position: absolute;
-    left: 50%;
-    bottom: 14px;
-    transform: translateX(-50%);
+    left: 14px;
+    top: 34px;
     z-index: 6;
     display: flex;
-    gap: 16px;
+    flex-direction: column;
+    gap: 12px;
+}
+.pawsBadge:not([hidden]) ~ .fetchControls {
+    top: 92px;
 }
 
 .fetchEnd,
@@ -4203,6 +4209,7 @@ h3,
 
 .moleFull,
 .pairsFull,
+.puzzleFull,
 .hedgeFull,
 .mole2Full,
 .memoFull,
@@ -4212,6 +4219,7 @@ h3,
 }
 .moleFull::before,
 .pairsFull::before,
+.puzzleFull::before,
 .hedgeFull::before,
 .mole2Full::before,
 .memoFull::before,
@@ -4269,4 +4277,172 @@ h3,
     color: #d0453c;
     font-size: 30px;
     white-space: nowrap;
+}
+
+/* ── Naprawa naczynia — puzzle przesuwane 3×3 (js/minigame-puzzle.js) ────────
+   Nakładka jak „Znajdź pary”: łąka w tle, kremowa belka z ✕, pigułki Czas i
+   Ruchy (wspólne klasy .pairsHud/.pairsPill), pod nimi wzór i plansza. Płytki
+   to przyciski ustawiane procentami (left/top) — przesuwa je przejście CSS,
+   więc plansza skaluje się sama. Po ułożeniu szczeliny znikają (obrazek
+   „zrasta się”) i dochodzi ostatni róg. */
+.puzzleFull {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    background: #a3d45c url("../assets/backgrounds/games/meadow-games.webp") top center / 100% auto no-repeat;
+}
+.puzzleFull[hidden] {
+    display: none;
+}
+.puzzleStage {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 118px;
+    bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+}
+.puzzleRef {
+    position: relative;
+    flex: none;
+    width: 96px;
+    height: 96px;
+    padding: 4px;
+    box-sizing: border-box;
+    border-radius: 18px;
+    background: #fffdf3;
+    border: 3px solid #fff;
+    box-shadow: 0 3px 6px #0002;
+}
+.puzzleRefImg {
+    width: 100%;
+    height: 100%;
+    border-radius: 11px;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+.puzzleRefTtl {
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%);
+    padding: 1px 14px 2px;
+    border-radius: 13px;
+    border: 3px solid #fff;
+    background: #f6a93b;
+    color: #fff;
+    font: 800 14px/1.25 "Baloo 2", "Quicksand", sans-serif;
+    text-shadow: 0 1px 0 #b8691a;
+    box-shadow: 0 2px 4px #0002;
+}
+.puzzleBoard {
+    position: relative;
+    flex: none;
+    width: min(100%, 360px);
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    padding: 9px;
+    border-radius: 24px;
+    background: #fff8ea;
+    border: 4px solid #d9c9a8;
+    box-shadow: 0 5px 0 #c9b88f, 0 9px 16px #0003;
+}
+.puzzleGrid {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    background: #ecdcb8;
+    box-shadow: inset 0 3px 8px #0003;
+    --pzGap: 3px;
+}
+.puzzleBoard.solved .puzzleGrid {
+    --pzGap: 0px;
+}
+.puzzleTile {
+    position: absolute;
+    width: 33.3334%;
+    height: 33.3334%;
+    margin: 0;
+    padding: var(--pzGap);
+    box-sizing: border-box;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: left 0.17s ease-out, top 0.17s ease-out, padding 0.45s ease-out, opacity 0.45s ease-out;
+}
+.puzzleTile i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 11px;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    box-shadow: inset 0 0 0 3px #fff, 0 3px 0 #0003;
+    transition: border-radius 0.45s ease-out, box-shadow 0.3s;
+}
+.puzzleTile:active i {
+    transform: scale(0.96);
+}
+.puzzleTile.ok i {
+    box-shadow: inset 0 0 0 3px #a9e48a, 0 3px 0 #0003; /* płytka na swoim miejscu: zielona ramka */
+}
+.puzzleTile.nudge {
+    animation: puzzleNudge 0.28s ease-in-out;
+}
+@keyframes puzzleNudge {
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+/* ostatni róg obrazka — widać dopiero po ułożeniu */
+.puzzleTile.last {
+    left: 66.6667%;
+    top: 66.6667%;
+    opacity: 0;
+    pointer-events: none;
+}
+.puzzleBoard.solved .puzzleTile.last {
+    opacity: 1;
+}
+.puzzleBoard.solved .puzzleTile i {
+    border-radius: 0;
+    box-shadow: none;
+}
+.puzzleBoard.solved .puzzleGrid {
+    box-shadow: 0 0 0 4px #a9e48a, 0 0 18px #a9e48a;
+}
+.puzzleGrid.whole {
+    overflow: hidden;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+.puzzleGrid.whole .puzzleTile {
+    visibility: hidden;
+}
+#puzzleWinPopup .moleWinTrophyWrap {
+    width: 150px;
+    height: 150px;
+}
+#puzzleWinPopup .puzzleWinImg {
+    border-radius: 18px;
+    border: 4px solid #fff;
+    box-shadow: 0 4px 10px #0003;
+    box-sizing: border-box;
+}
+@media (prefers-reduced-motion: reduce) {
+    .puzzleTile,
+    .puzzleTile i {
+        transition: none;
+    }
+    .puzzleTile.nudge {
+        animation: none;
+    }
 }

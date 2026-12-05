@@ -208,6 +208,8 @@ const ACTION_EFFECTS = {
     // Posprzątanie kupki / piachu po krecie.
     poop: { clean: 6 },
     moleDirt: { clean: 2 },
+    // Naprawa stłuczonego naczynia — puzzle (minigame-puzzle.js)
+    dishFix: { fun: 4, clean: 3 },
     // Czyste łapki (minigame-paws.js)
     paws: { clean: 25, fun: 6 },
 };

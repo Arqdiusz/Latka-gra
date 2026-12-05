@@ -152,10 +152,10 @@ Przy 10% i niżej piesek jest smutny (patrz pkt 1).
 - Bieg do wybranego pokoju (menu, autonomiczny): 320–340 px/s do sąsiedniego pokoju, a przy dwóch i więcej pokojach zawsze jedna prędkość 520 px/s. Strzałki i przesunięcie palcem też szybsze. Nogi pieska dopasowują się same (krok liczony z przebytej drogi).
 
 ## 15. Stłuczone naczynie (Aport)
-- Mocny rzut w PRAWO (próg 3 i 4 z `BALL_TIERS`) ma 20% szansy, że piłka poleci o 1 pokój dalej (40% z tego: próba o 2; gdy nie ma toru → 1 pokój). Jedno naczynie naraz.
+- Rzut w PRAWO od 2. stopnia mocy (`BALL_TIERS[1..3]`, od v0.8.259) ma 30% (2. stopień) lub 60% (3. i 4.) szans, że piłka poleci o 1 pokój dalej (40% z tego: próba o 2; gdy nie ma toru → 1 pokój). Jedno naczynie naraz. (Do v0.8.258: tylko 3.–4. stopień i 20%.)
 - Naczynie rozbija się w LEWEJ połowie pokoju lądowania (x 0,12–0,38), piłka dotacza się ZA nim (x ≥ 0,62). Brzęk `sfx("glass")` w chwili pierwszego kontaktu z ziemią, przed przybiegnięciem pieska. Skorupy: losowe z 4 (`animacje/naczynia.png`, 4×40 px), rysowane 109 px, podstawą 26 px poniżej linii pieska/piłki.
-- Skorupy leżą od chwili, gdy pokój wchodzi w kadr; piłka pokazuje się dopiero, gdy toczy się za nimi (nie widać uderzenia w naczynie). Gdy piesek wbiega do tego pokoju: staje na x 0,46, siada tyłem (a02 „28. Smutek — obrażony tyłem”), w dymku pulsują skorupy (`say("dish")`), etap `dish-sad`. Dopiero po posprzątaniu (dotyk skorup lub ukryty `.dishAccess`) cieszy się merdaniem ogona (a01 #22 „Radość z powrotem”, 2 cykle, dymek ⭐ 3,2 s) i od razu biegnie do piłki, podnosi ją i wraca (`dishResume`).
-- `dishMess = {room, x, idx, shown}` zapisuje się w `save()` (tylko gdy `shown`). Sprzątanie +2 czystości.
+- Skorupy leżą od chwili, gdy pokój wchodzi w kadr; piłka pokazuje się dopiero, gdy toczy się za nimi (nie widać uderzenia w naczynie). Gdy piesek wbiega do tego pokoju: staje na x 0,46, siada tyłem (a02 „28. Smutek — obrażony tyłem”), w dymku pulsują skorupy (`say("dish")`), etap `dish-sad`. Dopiero po NAPRAWIE naczynia (§73: dotyk skorup lub ukryty `.dishAccess` → puzzle, wygrana → `dishFixed`) cieszy się merdaniem ogona (a01 #22 „Radość z powrotem”, 2 cykle, dymek ⭐ 3,2 s) i od razu biegnie do piłki, podnosi ją i wraca (`dishResume`).
+- `dishMess = {room, x, idx, shown}` zapisuje się w `save()` (tylko gdy `shown`). Naprawa naczynia: `ACTION_EFFECTS.dishFix` = zabawa +4, czystość +3 (do v0.8.258: czystość +2).
 - `window.dishForce = N` wymusza próbę przerzutu o N pokoi (testy).
 
 ## 16. Tempo statusów (v0.8.161)
@@ -219,7 +219,7 @@ Przy 10% i niżej piesek jest smutny (patrz pkt 1).
 
 ## 24. Iskierki po sprzątaniu (v0.8.195)
 - Grafika `animacje/star-check.png` (arkusz 2×2 po 64 px). `sparkleBurst(cx, cy, pts)` w `game.js`: w miejscu sprzątnięcia zapalają się po kolei 5 gwiazdek (~1,1 s), unoszą się i gasną; rysowane nad pieskiem (`sparklesDraw`).
-- Wywołują je: `cleanPoop`, `cleanMoleDirt`, `cleanDish` (duży wariant) i `cleanLump` (mały). Przy czystych łapkach (`pawsEnd(true)`) każda łapa dostaje małe iskierki po kolei (punkty łap ze szkieletu: `pawScreenPoints`).
+- Wywołują je: `cleanPoop`, `cleanMoleDirt`, `dishFixed` po puzzlach (§73; dawniej `cleanDish`, duży wariant) i `cleanLump` (mały). Przy czystych łapkach (`pawsEnd(true)`) każda łapa dostaje małe iskierki po kolei (punkty łap ze szkieletu: `pawScreenPoints`).
 - Uwaga: `clamp` w tej grze wymaga 3 argumentów (`clamp(v, min, max)`), bez domyślnych.
 - Czyszczenie łapek (v0.8.196): każda łapka, która zrobi się czysta, dostaje iskierki od razu (pierwsza, druga, …) i „plink”. Blobs brudu mają numer łapy (`paw`), `pawsDone` pilnuje, które już świeciły.
 - Karta „Brawo!” po łapkach pojawia się po ~0,9 s (żeby było widać ostatnie iskierki), z fanfarami i konfetti. Zamiast pucharu jest wesoły piesek („Radość z powrotem” a01, klatki wyrównane stopami), a przy jego łapkach mrugają iskierki (`pawsWinDogStart`).
@@ -459,7 +459,7 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 
 | Było | Jest |
 |---|---|
-| `animacje/*.webp` (arkusze, zwierzęta, piłki, bańki, `star-check`, `wrong-check`, `naczynia`, `szmatka`) | `assets/sprites/` (te same nazwy) |
+| `animacje/*.webp` (arkusze, zwierzęta, piłki, bańki, `star-check`, `wrong-check`, `naczynia`, `naczynia-cale`, `szmatka`) | `assets/sprites/` (te same nazwy) |
 | `inne/kupka.webp` | `assets/sprites/kupka.webp` |
 | `ikony/latka-ikony.webp` | `assets/ui/latka-ikony.webp` |
 | `tla/wysokie/00N.webp` | `assets/backgrounds/rooms/00N.webp` (ścieżki w `data/config.json → assets.rooms`, `roomSrc()` bierze je wprost) |
@@ -489,7 +489,7 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 | `game-paws.js` | czyszczenie łapek szmatką w łazience |
 | `game-input.js` | trafianie w obiekty, kupka, obsługa dotyku (`pointer*`) |
 | `game-autonomy.js` | samodzielne zachowania (pula `IDLE_POOL`) i wycieczki, harmonogram zdarzeń w tle, motylek do złapania |
-| `game-wildlife.js` | motylki w tle, kret i kopce, naczynia, jeżyk i owoce |
+| `game-wildlife.js` | motylki w tle, kret i kopce, naczynia (rysowanie, `dishFixed`), jeżyk i owoce |
 | `game-bubbles.js` | rysowanie dymków i ikon, iskierki |
 | `game-draw.js` | mignięcia „czystego pieska”, `draw()`, `loopFrame()` |
 | `game-boot.js` | wczytywanie grafik, `boot()`, nasłuchiwacze globalne, haczyk testowy `window.gameTest` |
@@ -564,3 +564,17 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - **Kret-zapowiedź:** jeśli piesek wyjdzie z pokoju, gdy kret wystaje, kret chowa się „w czasie rzeczywistym” i **zostawia piach** w tym pokoju (jak po kliknięciu lub po upływie czasu) — dawniej znikał bez śladu. Tylko pokoje ogrodowe, nie przy grze w kreta (`phase` zaczyna się od `mole`). Piach blokuje kolejnych kretów i kostki w tym pokoju do sprzątnięcia (tak jak zawsze).
 - **Czego nie zmieniono:** motylek do złapania i jeżyk to krótkie wizyty — przy wyjściu z pokoju znikają (jak dotąd). Kopanie pieska nie pozwala wyjść z pokoju (faza nie jest „casual”).
 - **Testy:** `rooms-rt.js` (zegary bez zmian po `setRoom`, zwłoka 2–4,5 s, kret wychodzi sam, kopiec zostaje po wyjściu i po powrocie jest klikalny, znika po 120 s także przy nieobecności, wyjście w trakcie wychodzenia kreta, piach po kreciku-zapowiedzi), `rooms-step.js` (prawdziwe przejście strzałką), symulacja 10 min z przeskokiem pokoju co 20 s (przed: kość 4,8 / kret 13,5 / motylek 13,7; po: kość 6,4 / kret 13,0 / motylek 11,8), `regress.js`, `gm2.js` — bez błędów i 404.
+
+## §73 Naprawa naczynia to puzzle 3×3; X aportu nie chowa się pod kołem; więcej rzutów i stłuczeń (v0.8.259)
+- **Przycisk X zabawy w piłkę** (`.fetchControls` w `css/style.css`): stał na dole, na środku — dokładnie pod środkiem łuku z menu (`.dock`), więc znikał. Teraz kolumna w **lewym górnym rogu**, na wysokości licznika piłek (`left:14px; top:34px`; gdy widać `.pawsBadge` — czyszczenie łapek — `top:92px`, bo ten pasek zajmuje całą szerokość). Zielony reset jest pod X. Sprawdzone na ekranach 410×838, 360×800 (nic nie zasłania przycisków).
+- **Więcej rzutów poza pokój:** `BALL_LIGHT_SPEED` 330 → 280, progi stopni mocy `BALL_TIERS.from` 330/750/1300/2000 → **280/650/1050/1700** px/s. **Więcej stłuczeń:** patrz §15 (od 2. stopnia, 30% / 60%). Pomiar 200 rzutów na stopień (`ballLaunch` w pętli): stopień 2. ok. 29%, 3. i 4. ok. 61–63%, wylot z pokoju ≥ 280 px/s w 100%.
+- **Puzzle „Naprawiamy naczynie!”** (`js/minigame-puzzle.js`, nakładka `.puzzleFull` w `index.html`, CSS na końcu `style.css`): plansza **3×3, 8 płytek + dziurka**, obrazek = całe naczynie z `assets/sprites/naczynia-cale.webp` (4 × 48×48 px: doniczka z kwiatkiem, kubek z serduszkiem, wazon, dzbanek — ten sam numer `idx` co skorupy w `naczynia.webp`; źródło `source/animacje/naczynia-cale.png` rysuje `tools/rysuj-naczynia.py`, każdy obrazek ma wzorzyste tło i półkę, żeby płytki dało się odróżnić). Wczytywany w `game-boot.js` (`images.dishWhole`, także w partii preload).
+- **Mieszanie:** losowy spacer dziurki od układu docelowego (min. 36 kroków, aż ≥ 6 płytek jest na złych miejscach i nie jest ułożone) — zawsze rozwiązywalne (test 2000 mieszań: parzystość inwersji, 0 błędów). Optymalne rozwiązania ok. 15–25 ruchów.
+- **Sterowanie:** dotknięcie płytki obok dziurki przesuwa ją; płytki w jednej linii z dziurką przesuwają się razem (**to jeden ruch**). Płytka spoza linii dziurki tylko drga (bez dźwięku i bez liczenia). Płytka na swoim miejscu ma zieloną ramkę. Płytki ustawiane procentami `left/top` + przejście CSS 0,17 s (plansza skaluje się sama).
+- **Czas i ruchy:** pigułki `Czas` i `Ruchy` (klasy `.pairsHud/.pairsPill` jak w „Znajdź pary”). **Czas liczy się od pierwszego ruchu** (jak w parach — od pierwszej karty) do ułożenia ostatniej płytki; ruch = jedno dotknięcie, które coś przesunęło. U góry belka `.gBar` z tytułem i czerwonym ✕; pod HUD-em ramka „Wzór” (podgląd gotowego obrazka), niżej plansza.
+- **Wygrana:** czas staje, szczeliny między płytkami zamykają się (0,45 s), dochodzi brakujący róg, po 0,48 s całość zastępuje jeden obrazek (bez szwów), po 1,1 s karta `#puzzleWinPopup` (klasa `.moleWinPopup` jak w innych grach: obrazek naczynia z zielonym ✓, konfetti, `sfx("win")`, wynik „4,2 s · 18 ruchów”, „Rekord…”, „Poprzednio…”, naklejka REKORD CZASU / RUCHÓW / NOWE REKORDY). Jeden zielony przycisk „Dalej” (naprawy nie powtarza się z karty). Rekord w `localStorage` `puzzleRecords` (`{bestT,lastT,bestN,lastN}`), dopisany do `RESET_KEYS` w `js/loader.js` (wyczyści go „reset gry”).
+- **Wejście:** dotyk skorup (`game-input.js`) i ukryty `.dishAccess` wołają `dishRepairStart()` (dawniej `cleanDish()` kasował naczynie od razu). Dostępne zawsze, także przy smutnym piesku (to naprawa, nie zabawa — `sadBlocks` nie dotyczy).
+- **Dwa tryby:** (1) piesek stoi zwykle (`casual()`): `startQueue` z pozą a01 #16, `phase="puzzle-game"` (zablokowane zdarzenia w tle: kret, jeżyk — `phase.startsWith("puzzle")` w `game-wildlife.js`), po wygranej poza a01 #13 i po „Dalej” `idle(16)` + `dishFixed(false)`; (2) piesek czeka smutny po aporcie (`stage==="dish-sad"`, `puzzleGame.waiting`): jego kolejka **nie jest ruszana** — nakładka tylko go zasłania; ✕ chowa nakładkę, a piesek dalej siedzi smutny (naczynie nadal rozbite, można wejść ponownie), po „Dalej” `dishFixed(true)` + `dishResume()` (radość, bieg po piłkę, powrót).
+- **✕ w trybie zwykłym:** `puzzleLeave()` → naczynie zostaje rozbite, `idle(16)` + zwłoka 4–6,5 s dla zdarzeń w tle (jak po parach). `idle()` w razie czego sam sprząta puzzle (`puzzleStop()`), tak samo jak nakładkę par.
+- **`dishFixed(waiting)`** (`game-wildlife.js`): iskierki w miejscu skorup, `dishMess=null`, `sfx("good")`, ❤ w dymku, `ACTION_EFFECTS.dishFix` (zabawa +4, czystość +3), `save()`.
+- **Testy** (Playwright, poza repo): mieszanie ×2000; zwykły tryb — dotyk skorup prawdziwym kliknięciem, drgnięcie płytki spoza linii (0 ruchów, czas stoi), 3 ruchy (HUD: czas biegnie), rozwiązanie BFS (18 ruchów = licznik), karta i rekord w `localStorage`, „Dalej” → naczynie znika, ✕ zostawia naczynie; tryb aportu — prawdziwy rzut (`dishForce=1`), `dish-sad`, wejście, ✕ (piesek dalej smutny, aport trwa), ponowne wejście i rozwiązanie prawdziwymi kliknięciami w płytki, „Dalej” → `dish-joy` → piłka wraca (`ball-ready`); ekrany 360×800, 390×700 (niski), 430×932 (wysoki, `--bleed`); brak błędów w konsoli.

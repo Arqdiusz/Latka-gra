@@ -425,14 +425,14 @@ function ballVisibleIn(s, ri) {
 //    spójna od wyrzutu aż do zatrzymania.
 // Prędkość wyrzutu dobiera bisekcja tak, żeby piłka stanęła na zadanej
 // głębokości — więc nigdy nie poleci dalej niż do sąsiedniego pokoju.
-const BALL_LIGHT_SPEED = 330; // palec wolniej [px/s] — lekki rzut: piłka toczy się kawałek w tym pokoju
+const BALL_LIGHT_SPEED = 280; // palec wolniej [px/s] — lekki rzut: piłka toczy się kawałek w tym pokoju (v0.8.259: z 330 — piłka częściej wylatuje do sąsiedniego pokoju)
 const BALL_MAX_APEX = 640; // najwyższy szczyt łuku (dół piłki nad ziemią) — wyżej to już "świeca"
 const BALL_TIERS = [
     // od prędkości palca → tempo s, maks. kąt, jak głęboko stanie w sąsiednim pokoju
-    { from: 330, s: 1.0, maxDeg: 60, depth: 0.3 },
-    { from: 750, s: 1.2, maxDeg: 70, depth: 0.42 },
-    { from: 1300, s: 1.42, maxDeg: 78, depth: 0.54 },
-    { from: 2000, s: 1.68, maxDeg: 80, depth: 0.64 },
+    { from: 280, s: 1.0, maxDeg: 60, depth: 0.3 },
+    { from: 650, s: 1.2, maxDeg: 70, depth: 0.42 },
+    { from: 1050, s: 1.42, maxDeg: 78, depth: 0.54 },
+    { from: 1700, s: 1.68, maxDeg: 80, depth: 0.64 },
 ];
 
 // Prędkość pozioma (przy danej pionowej), dla której piłka stanie w X —
@@ -475,13 +475,15 @@ function ballLaunch(fvx, fvh) {
             edgeX = dir > 0 ? nextIdx * W : (nextIdx + 1) * W, // granica z sąsiednim pokojem
             { w: bw } = ballSize();
         // prędkość wyrzutu dla kąta: bisekcja → piłka staje na głębokości d
-        // Zbyt mocny rzut w prawo: czasem 1–2 pokoje za daleko → stłuczone naczynie
-        // (window.dishForce — wymuszenie do testów: liczba dodatkowych pokoi)
+        // Mocniejszy rzut w prawo: często 1–2 pokoje za daleko → stłuczone naczynie
+        // (v0.8.259: od drugiego stopnia mocy, szansa 30% / 60% zamiast 20% od trzeciego;
+        // window.dishForce — wymuszenie do testów: liczba dodatkowych pokoi)
         let extra = 0;
-        if (dir > 0 && BALL_TIERS.indexOf(tier) >= 2 && !dishMess) {
+        const tierIdx = BALL_TIERS.indexOf(tier);
+        if (dir > 0 && tierIdx >= 1 && !dishMess) {
             const max = order.length - 1 - nextIdx;
             if (window.dishForce) extra = Math.min(window.dishForce, max);
-            else if (Math.random() < 0.2) extra = Math.min(1 + (Math.random() < 0.4 ? 1 : 0), max);
+            else if (Math.random() < (tierIdx >= 2 ? 0.6 : 0.3)) extra = Math.min(1 + (Math.random() < 0.4 ? 1 : 0), max);
         }
         const solve = (deg, d) => {
             const targetX = (nextIdx + extra + (dir > 0 ? d : 1 - d)) * W,

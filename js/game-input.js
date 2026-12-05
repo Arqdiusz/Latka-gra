@@ -275,7 +275,7 @@ function pointerEnd(e, cancel = false) {
         else if (g.hedge && hedgePeekHit(p.x, p.y)) hedgePeekTap();
         else if (g.poop && poopHit(p.x, p.y)) cleanPoop();
         else if (g.moleDirt && moleDirtHit(p.x, p.y)) cleanMoleDirt();
-        else if (g.dish && dishHit(p.x, p.y)) cleanDish();
+        else if (g.dish && dishHit(p.x, p.y)) dishRepairStart();
         else if (g.lump && lumpHit(p.x, p.y) >= 0) cleanLump(lumpHit(p.x, p.y));
         else if (g.catchFly && butterflyHit(p.x, p.y)) stopAutoTrip() || butterflyCatch();
         else if (g.dog && petHit(p.x, p.y)) react();

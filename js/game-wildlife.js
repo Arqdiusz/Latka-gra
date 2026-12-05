@@ -292,7 +292,7 @@ function moleTeaserSpawn() {
 function moleTeaserUpdate() {
     // Kret może wychodzić na KAŻDEJ mapce (nie tylko w ogrodzie/na łące) —
     // jedyne co go blokuje to brak grafiki albo trwająca pełna mini-gra.
-    if (!cells.kret.length || !GARDEN_ROOMS.includes(room) || phase === "mole-game" || phase.startsWith("hedge") || phase.startsWith("mole2") || phase.startsWith("memo") || phase.startsWith("pairs") || phase.startsWith("bones")) {
+    if (!cells.kret.length || !GARDEN_ROOMS.includes(room) || phase === "mole-game" || phase.startsWith("hedge") || phase.startsWith("mole2") || phase.startsWith("memo") || phase.startsWith("pairs") || phase.startsWith("puzzle") || phase.startsWith("bones")) {
         if (moleTeaser) moleTeaser = null;
         return;
     }
@@ -461,20 +461,21 @@ function updateDishAccess() {
     const btn = $(".dishAccess");
     if (btn) btn.hidden = !(dishMess?.shown && dishMess.room === room);
 }
-function cleanDish() {
-    const waiting = stage === "dish-sad"; // piesek siedzi smutny i czeka na sprzątanie
-    if (!(casual() || waiting) || !dishMess?.shown || dishMess.room !== room) return;
+// Dotknięcie skorup (albo ukryty przycisk dostępności) uruchamia puzzle
+// „Naprawa naczynia” (js/minigame-puzzle.js → dishRepairStart()); dopiero po ich
+// ułożeniu naczynie znika — dishFixed(). `waiting`: piesek czekał smutny (aport).
+function dishFixed(waiting) {
+    if (!dishMess) return;
     const dr = dishRect();
     sparkleBurst(dr.x + dr.w / 2, dr.y + dr.h / 2);
     dishMess = null;
     updateMoleDirtAccess();
-    sfx("wipe");
+    sfx("good");
     say("heart", waiting ? 3200 : 1600);
-    changeNeeds({ clean: 2 });
+    changeNeeds(ACTION_EFFECTS.dishFix);
     save();
-    if (waiting) dishResume(); // piesek wstaje, łapie piłkę i wraca
 }
-$(".dishAccess").onclick = cleanDish;
+$(".dishAccess").onclick = () => dishRepairStart();
 function dishDraw() {
     const im = images.dish;
     if (!im || !dishMess?.shown || Math.abs(order.indexOf(dishMess.room) - order.indexOf(room)) > 1) return;
@@ -604,7 +605,7 @@ function hedgehogRollFruit() {
 function hedgehogUpdate(dt) {
     if (hedgeFruit && clock - hedgeFruit.born > HEDGEHOG_FRUIT_LIFE) hedgeFruit = null;
     if (!GARDEN_ROOMS.includes(room)) hedgeFruit = null;
-    if (!cells.hedgehog.length || !GARDEN_ROOMS.includes(room) || phase === "mole-game" || phase.startsWith("hedge") || phase.startsWith("mole2") || phase.startsWith("memo") || phase.startsWith("pairs") || phase.startsWith("bones")) {
+    if (!cells.hedgehog.length || !GARDEN_ROOMS.includes(room) || phase === "mole-game" || phase.startsWith("hedge") || phase.startsWith("mole2") || phase.startsWith("memo") || phase.startsWith("pairs") || phase.startsWith("puzzle") || phase.startsWith("bones")) {
         hedgehog = null;
         return;
     }
