@@ -70,16 +70,18 @@ function addOutline(cv, skip) {
 }
 
 // ── MISKA (art px) ───────────────────────────────────────────────
-// Ta sama geometria co w makiecie: otwór = elipsa, ścianka czerwona, łapka z przodu.
+// Mniejsza niż w pierwszej wersji (ok. 40 % długości pieska — jak miska w obecnej animacji gry),
+// otwór lekko z góry (elipsa), czerwona ścianka, odblask i łapka z przodu.
 const BOWL = (() => {
-    const W = 27,
-        H = 23,
-        cx = 13,
-        cy = 9.5,
-        rx = 11.6,
-        ry = 3.0,
-        irx = 9.4,
-        iry = 1.9;
+    const W = 23,
+        H = 21,
+        cx = 11,
+        cy = 8.5,
+        rx = 9.6,
+        ry = 3.2,
+        irx = 7.8,
+        iry = 2.2,
+        body = 6.2;
     const full = pixCanvas(W, H),
         g = full.getContext("2d");
     const inside = (x, y) => ((x - cx) / irx) ** 2 + ((y - cy) / iry) ** 2 <= 1;
@@ -87,25 +89,25 @@ const BOWL = (() => {
         for (let x = 0; x < W; x++) {
             const dx = x - cx,
                 yb = y - cy,
-                hw = rx + Math.max(0, yb) * 0.14,
+                hw = rx + Math.max(0, yb) * 0.1,
                 inRim = (dx / rx) ** 2 + (yb / ry) ** 2 <= 1,
-                inBody = yb >= 0 && yb <= 7.6 && Math.abs(dx) <= hw - (yb > 6.8 ? 0.6 : 0),
-                inBot = (dx / (hw - 0.5)) ** 2 + ((y - (cy + 6.8)) / 1.5) ** 2 <= 1;
+                inBody = yb >= 0 && yb <= body && Math.abs(dx) <= hw - (yb > body - 0.8 ? 0.6 : 0),
+                inBot = (dx / (hw - 0.5)) ** 2 + ((y - (cy + body - 0.6)) / 1.4) ** 2 <= 1;
             if (!(inRim || inBody || inBot)) continue;
             let c;
-            if (inside(x, y)) c = y < cy ? "#4d1715" : "#6e2320";
+            if (inside(x, y)) c = y < cy - 0.5 ? "#4d1715" : "#6e2320";
             else if (inRim && y <= cy + 0.8) c = y < cy - 1 ? "#f9b0a4" : "#f2877a";
             else {
-                c = yb >= 6 ? "#a7332d" : yb >= 5 ? "#c23d35" : "#d8473d";
-                if (dx >= -10.4 && dx <= -9.2 && yb >= 1.5 && yb <= 5) c = "#f39a8f";
+                c = yb >= body - 1.2 ? "#a7332d" : yb >= body - 2.2 ? "#c23d35" : "#d8473d";
+                if (dx >= -8.6 && dx <= -7.5 && yb >= 1.5 && yb <= body - 2) c = "#f39a8f";
             }
             g.fillStyle = c;
             g.fillRect(x, y, 1, 1);
         }
     g.fillStyle = "#f6c0b8";
     const px = Math.round(cx),
-        py = Math.floor(cy + 3);
-    for (const [ox, oy] of [[-2, 0], [0, -1], [2, 0], [-1, 2], [0, 2], [1, 2], [-1, 3], [0, 3], [1, 3]]) g.fillRect(px + ox, py + oy, 1, 1);
+        py = Math.floor(cy + 2.6);
+    for (const [ox, oy] of [[-1, 0], [1, 0], [0, 1], [-1, 2], [0, 2], [1, 2]]) g.fillRect(px + ox, py + oy, 1, 1);
     addOutline(full);
     // warstwy: przód (ścianka i dolna część brzegu, bez wnętrza) rysowany NAD karmą i pyskiem
     const split = Math.ceil(cy),
@@ -125,112 +127,152 @@ const BOWL = (() => {
         }
     back.getContext("2d").putImageData(bd, 0, 0);
     front.getContext("2d").putImageData(fd, 0, 0);
-    // kolumny wnętrza: najniższy wiersz w otworze (base) i ile karmy mieści się w kolumnie (kopiec)
-    const cols = [];
-    for (let x = 0; x < W; x++) {
-        const dx = x - cx;
-        if (Math.abs(dx) > irx) continue;
-        let base = -1;
-        for (let y = H - 1; y >= 0; y--)
-            if (inside(x, y)) {
-                base = y;
-                break;
-            }
-        if (base < 0) continue;
-        const half = iry * Math.sqrt(Math.max(0, 1 - (dx / irx) ** 2)),
-            limit = cy - half - 3.6 * Math.sqrt(Math.max(0, 1 - (dx / (irx + 0.3)) ** 2));
-        cols.push({ x, base, max: base - Math.ceil(limit) + 1, cells: [] });
-    }
-    return { W, H, cx, cy, irx, iry, back, front, bottom, cols, inside, cap: cols.reduce((s, c) => s + c.max, 0) };
+    return { W, H, cx, cy, irx, iry, back, front, bottom, inside };
 })();
 
-// Kopiec karmy w misce (wspólny dla mini gry i jedzenia)
-const heap = {
-    cols: BOWL.cols,
-    count() {
-        return this.cols.reduce((s, c) => s + c.cells.length, 0);
-    },
+// ── KARMA W MISCE: poziom + malowana powierzchnia ────────────────
+// Miskę widać lekko z góry, więc karma to POWIERZCHNIA: elipsa, która przy napełnianiu
+// podnosi się od dna (widać wtedy coraz mniej tylnej ścianki), a ponad brzegiem rośnie
+// z niej kopczyk. Każdy wpadający kawałek dodaje objętość i „maluje” kilka pikseli
+// powierzchni w swoim kolorze koło miejsca, gdzie spadł — tak powstaje miks i widać,
+// co dosypano na końcu. Jedzenie zmniejsza objętość i robi dołek przy pysku.
+const VFULL = 100, // objętość do równa z brzegiem
+    VMAX = 142, // z kopczykiem
+    DEPTH = 3.4, // ile wierszy pod brzegiem jest dno (powierzchnia przy pustej misce)
+    DOME = 3.6; // wysokość kopczyka nad brzegiem przy VMAX
+const food = {
+    V: 0,
+    comp: {}, // objętość każdej karmy (do odsłaniania „spodu” przy jedzeniu)
+    paint: new Map(), // "x,y" → kolor
+    near: [], // ostatnio dosypana karma przy kolumnie x
+    dent: new Float32Array(BOWL.W), // dołek przy pysku (w wierszach), wygasa
     clear() {
-        for (const c of this.cols) c.cells = [];
-        this.dirty = true;
+        this.V = 0;
+        this.comp = {};
+        this.paint.clear();
+        this.near = [];
+        this.dent.fill(0);
     },
-    top(c) {
-        return c.base - c.cells.length; // wiersz, w który trafi następna komórka
+    frac() {
+        return this.V / VFULL;
     },
-    colAt(ax) {
-        let best = this.cols[0];
-        for (const c of this.cols) if (Math.abs(c.x - ax) < Math.abs(best.x - ax)) best = c;
-        return best;
-    },
-    add(col, cell) {
-        let c = col;
-        if (c.cells.length >= c.max) {
-            const i = this.cols.indexOf(col);
-            c = null;
-            for (let r = 1; r < this.cols.length && !c; r++)
-                for (const j of [i - r, i + r]) if (this.cols[j] && this.cols[j].cells.length < this.cols[j].max) c = c || this.cols[j];
-            if (!c) return false;
+    // górna granica karmy w kolumnie x (wiersz, ułamkowy); Infinity = w tej kolumnie nie widać karmy
+    top(x) {
+        const f = this.frac(),
+            dx = x - BOWL.cx;
+        if (f <= 0) return Infinity;
+        let y;
+        if (f <= 1) {
+            const rs = 1 - 0.2 * (1 - f),
+                a = BOWL.irx * rs;
+            if (Math.abs(dx) > a) return Infinity;
+            y = BOWL.cy + DEPTH * (1 - f) - BOWL.iry * rs * Math.sqrt(1 - (dx / a) ** 2);
+        } else {
+            if (Math.abs(dx) > BOWL.irx) return Infinity;
+            const m = (DOME * (f - 1)) / ((VMAX - VFULL) / VFULL);
+            y = BOWL.cy - BOWL.iry * Math.sqrt(1 - (dx / BOWL.irx) ** 2) - m * Math.sqrt(Math.max(0, 1 - (dx / (BOWL.irx + 0.6)) ** 2)) ** 1.3;
         }
-        c.cells.push(cell);
-        this.relax();
+        return y + (this.dent[x] || 0);
+    },
+    // czy piksel (x, y) jest karmą
+    is(x, y) {
+        const t = this.top(x);
+        if (y + 0.5 < t) return false;
+        if (BOWL.inside(x, y)) return true;
+        return this.frac() > 1 && y < BOWL.cy && Math.abs(x - BOWL.cx) <= BOWL.irx; // kopczyk nad brzegiem
+    },
+    pixels() {
+        const out = [];
+        for (let y = 0; y < BOWL.H; y++) for (let x = 0; x < BOWL.W; x++) if (this.is(x, y)) out.push([x, y]);
+        return out;
+    },
+    // kolor nowo odsłoniętego piksela: karma ostatnio dosypana w pobliżu, inaczej losowo wg składu
+    colorFor(x) {
+        for (let r = 0; r < 4; r++) for (const xx of [x - r, x + r]) if (this.near[xx]) return foodColor(this.near[xx]);
+        return foodColor(this.pickComp());
+    },
+    pickComp() {
+        const tot = Object.values(this.comp).reduce((s, v) => s + v, 0);
+        let r = Math.random() * tot;
+        for (const [f, v] of Object.entries(this.comp)) if ((r -= v) <= 0) return f;
+        return Object.keys(this.comp)[0] || "brown";
+    },
+    add(f, x, amount = 1) {
+        if (this.V >= VMAX) return false;
+        this.V = Math.min(VMAX, this.V + amount);
+        this.comp[f] = (this.comp[f] || 0) + amount;
+        // kawałki rozsypują się po powierzchni: miejsce upadku ± kilka px
+        const cxl = Math.max(1, Math.min(BOWL.W - 2, Math.round(x + rnd(-2.5, 2.5) + (BOWL.cx - x) * 0.25)));
+        for (let k = -2; k <= 2; k++) this.near[cxl + k] = f;
+        const px = this.pixels().filter(([px2]) => Math.abs(px2 - cxl) <= 3);
+        for (let i = 0; i < 3 && px.length; i++) {
+            const [a, b] = px.splice(Math.floor(Math.random() * px.length), 1)[0];
+            this.paint.set(a + "," + b, foodColor(f));
+        }
         return true;
     },
-    // osypywanie jak piasek: komórka spada do sąsiada, gdy jego powierzchnia jest ≥ 2 wiersze niżej
-    relax() {
-        for (let pass = 0; pass < 60; pass++) {
-            let moved = false;
-            for (let i = 0; i < this.cols.length; i++) {
-                const a = this.cols[i];
-                if (!a.cells.length) continue;
-                const order = Math.random() < 0.5 ? [i - 1, i + 1] : [i + 1, i - 1];
-                for (const j of order) {
-                    const b = this.cols[j];
-                    if (!b || b.cells.length >= b.max || !a.cells.length) continue;
-                    if (this.top(b) - this.top(a) >= 2) {
-                        b.cells.push(a.cells.pop());
-                        moved = true;
-                    }
-                }
-            }
-            if (!moved) break;
+    // gryz: mniej karmy, dołek przy pysku, spod spodu wychodzi miks wg składu
+    eat(amount, mouthX) {
+        const tot = this.V;
+        if (tot <= 0) return [];
+        const take = Math.min(amount, tot),
+            eaten = [];
+        for (const f of Object.keys(this.comp)) {
+            const d = (this.comp[f] / tot) * take;
+            this.comp[f] -= d;
+            if (d > 0.3) eaten.push(f);
+            if (this.comp[f] < 0.01) delete this.comp[f];
         }
-        this.dirty = true;
+        this.V = Math.max(0, tot - take);
+        if (this.V < 0.5) {
+            this.V = 0;
+            this.comp = {};
+        }
+        for (let k = -3; k <= 3; k++) {
+            const x = mouthX + k;
+            if (x >= 0 && x < BOWL.W) this.dent[x] = Math.max(this.dent[x], 1.4 * (1 - Math.abs(k) / 4));
+        }
+        this.near = [];
+        for (const [x, y] of this.pixels()) if (Math.abs(x - mouthX) <= 3 && Math.random() < 0.35) this.paint.set(x + "," + y, foodColor(this.pickComp()));
+        return eaten;
+    },
+    update(dt) {
+        for (let x = 0; x < BOWL.W; x++) this.dent[x] = Math.max(0, this.dent[x] - dt * 1.6); // karma się osypuje
     },
     snapshot() {
-        return this.cols.map((c) => c.cells.slice());
+        return { V: this.V, comp: { ...this.comp }, paint: new Map(this.paint) };
     },
     restore(s) {
-        this.cols.forEach((c, i) => (c.cells = s[i].slice()));
-        this.dirty = true;
+        this.clear();
+        this.V = s.V;
+        this.comp = { ...s.comp };
+        this.paint = new Map(s.paint);
     },
 };
-function foodCell(food) {
-    const sp = SPECK[food];
-    return { f: food, c: sp && Math.random() < 0.14 ? sp : pick(FOODS[food]) };
+function foodColor(f) {
+    const sp = SPECK[f];
+    return sp && Math.random() < 0.13 ? sp : pick(FOODS[f]);
 }
-// Kopiec rysowany do canvasu w px miski (z konturem nad brzegiem, jak w makiecie)
+// Karma rysowana do canvasu w px miski (kopczyk nad brzegiem z czarnym konturem)
 const heapCv = pixCanvas(BOWL.W, BOWL.H);
 function heapRender() {
-    if (!heap.dirty) return;
-    heap.dirty = false;
     const g = heapCv.getContext("2d");
     g.clearRect(0, 0, BOWL.W, BOWL.H);
-    const occ = new Set();
-    for (const c of heap.cols)
-        c.cells.forEach((cell, k) => {
-            const y = c.base - k;
-            g.fillStyle = cell.c;
-            g.fillRect(c.x, y, 1, 1);
-            occ.add(c.x + "," + y);
-        });
+    const px = food.pixels(),
+        occ = new Set(px.map(([x, y]) => x + "," + y));
+    for (const key of [...food.paint.keys()]) if (!occ.has(key)) food.paint.delete(key); // zjedzone / zakryte
+    for (const [x, y] of px) {
+        const key = x + "," + y;
+        let c = food.paint.get(key);
+        if (!c) food.paint.set(key, (c = food.colorFor(x)));
+        g.fillStyle = c;
+        g.fillRect(x, y, 1, 1);
+    }
     g.fillStyle = "#000";
-    for (const c of heap.cols)
-        c.cells.forEach((_, k) => {
-            const y = c.base - k;
-            if (BOWL.inside(c.x, y)) return;
-            for (const [x2, y2] of [[c.x, y - 1], [c.x - 1, y], [c.x + 1, y]])
-                if (!occ.has(x2 + "," + y2) && !BOWL.inside(x2, y2)) g.fillRect(x2, y2, 1, 1);
-        });
+    for (const [x, y] of px) {
+        if (BOWL.inside(x, y)) continue;
+        for (const [x2, y2] of [[x, y - 1], [x - 1, y], [x + 1, y]]) if (!occ.has(x2 + "," + y2) && !BOWL.inside(x2, y2)) g.fillRect(x2, y2, 1, 1);
+    }
 }
 
 // ── MIARKA (art px) ──────────────────────────────────────────────
@@ -265,7 +307,7 @@ const cv = $("#cv"),
     ctx = cv.getContext("2d"),
     app = $("#app");
 let q = 1; // rozdzielczość canvasu względem układu 384×768
-const K_B = 7, // skala miski w mini grze
+const K_B = 8, // skala miski w mini grze
     K_S = 6, // skala worka i miarki
     GROUND = 604;
 const SACK = { x: 14, y: 0, w: 0, h: 0 },
@@ -317,7 +359,7 @@ function newOrder() {
     foods.forEach((f) => (need[f] = 1));
     for (let i = k; i < n; i++) need[pick(foods)]++;
     order = { need, total: n, left: { ...need } };
-    perScoop = Math.floor((BOWL.cap * 0.92) / n);
+    perScoop = Math.floor(VMAX / n); // ostatnia miarka robi kopczyk
     renderOrder();
 }
 function renderOrder() {
@@ -335,7 +377,7 @@ function startGame() {
     for (const e of [".wall", ".floor", ".bubble", ".shelf", ".hint"]) $(e).hidden = false;
     $(".kitchen").hidden = true;
     $(".over").hidden = true;
-    heap.clear();
+    food.clear();
     parts = [];
     crumbs = [];
     active = null;
@@ -358,7 +400,7 @@ function selectSack(f) {
 function fillScoop() {
     sc.full = true;
     sc.food = active;
-    sc.cells = SCOOP.slots.map(() => foodCell(active).c);
+    sc.cells = SCOOP.slots.map(() => foodColor(active));
     for (let i = 0; i < 6; i++) parts.push({ x: sc.x + rnd(-20, 20), y: sc.y - 6, vx: rnd(-90, 90), vy: rnd(-260, -120), c: pick(FOODS[active]), life: 0.5, fly: true });
     hint("Przenieś do miski i puść");
 }
@@ -389,7 +431,7 @@ function startPour() {
     renderOrder();
     sc.state = "pour";
     sc.from = { x: sc.x, y: sc.y, a: sc.a, t };
-    sc.to = { x: o.x + o.w * 0.55, y: o.y - 95, a: -1.95 };
+    sc.to = { x: o.x + o.w * 0.62, y: o.y - 92, a: -1.25 };
     sc.emitted = 0;
     sc.pourT = t + 260;
     dogFace = { f: 8, until: t + 700, shake: 0 };
@@ -421,7 +463,7 @@ function updateScoop(dt) {
             const want = Math.min(perScoop, Math.round((perScoop * (t - sc.pourT)) / S.pourMs));
             while (sc.emitted < want) {
                 const p = lipPoint();
-                parts.push({ x: p.x + rnd(-4, 4), y: p.y + rnd(-2, 4), vx: rnd(-35, 35), vy: rnd(0, 60), c: foodCell(sc.food).c, f: sc.food });
+                parts.push({ x: p.x + rnd(-4, 4), y: p.y + rnd(-2, 4), vx: rnd(-35, 35), vy: rnd(0, 60), c: foodColor(sc.food), f: sc.food });
                 sc.emitted++;
                 // miarka pustoszeje
                 const keep = Math.ceil(SCOOP.slots.length * (1 - sc.emitted / perScoop));
@@ -452,15 +494,16 @@ function updateParts(dt) {
             if (p.life <= 0) p.dead = true;
             continue;
         }
-        const ax = (p.x - BOWLPOS.x) / K_B,
-            col = heap.colAt(Math.max(BOWL.cx - BOWL.irx + 0.5, Math.min(BOWL.cx + BOWL.irx - 0.5, ax)));
-        if (p.x < o.x - 4 * K_B || p.x > o.x + o.w + 4 * K_B) {
+        if (p.x < o.x - 3 * K_B || p.x > o.x + o.w + 3 * K_B) {
             if (p.y > GROUND - 6) p.dead = true; // obok miski — znika na podłodze
             continue;
         }
-        const landY = BOWLPOS.y + heap.top(col) * K_B;
+        const ax = Math.max(0, Math.min(BOWL.W - 1, Math.round((p.x - BOWLPOS.x) / K_B))),
+            t0 = food.top(ax),
+            front = BOWL.cy + BOWL.iry * Math.sqrt(Math.max(0, 1 - ((ax - BOWL.cx) / BOWL.irx) ** 2)),
+            landY = BOWLPOS.y + Math.min(t0, front) * K_B;
         if (p.y >= landY) {
-            heap.add(col, { f: p.f, c: p.c });
+            food.add(p.f, ax);
             p.dead = true;
         }
     }
@@ -474,32 +517,40 @@ function updateParts(dt) {
 
 // ── jedzenie ─────────────────────────────────────────────────────
 const KE = 4, // skala sceny jedzenia (art px → px)
-    EG = 650, // linia podłogi (spód łap)
-    X0 = 70; // gdzie stoi tułów pieska (px)
+    EG = 640, // linia podłogi (spód łap)
+    X0 = 64, // gdzie stoi tułów pieska (px)
+    BOWL_REL = 35, // środek miski względem tułowia pieska (art px) — pod pyskiem, przed przednimi łapami
+    RIM_UP = 3.5; // brzeg miski tyle wierszy nad linią łap → miska stoi bliżej widza niż łapy (jak w grze)
+// pysk w klatkach (względem tułowia, art px; y od linii łap w górę) — do okruszków
+const MOUTH = { 2: [36, 4], 6: [32, 5], 7: [37, 7], 3: [36, 11], 1: [40, 12] };
+const bowlXEat = () => X0 + (BOWL_REL - BOWL.cx) * KE,
+    bowlYEat = () => EG - RIM_UP * KE - BOWL.cy * KE;
 function startEat(fromSnap) {
     scene = "eat";
-    snap = fromSnap ? snap : heap.snapshot();
-    if (fromSnap) heap.restore(snap);
+    if (fromSnap) food.restore(snap);
+    else snap = food.snapshot();
     for (const e of [".wall", ".floor", ".bubble", ".shelf", ".hint"]) $(e).hidden = true;
     $(".kitchen").hidden = false;
     $(".over").hidden = true;
     parts = [];
     crumbs = [];
-    const total = heap.count();
     eat = {
         t0: t,
         phase: "slide",
         bowlX: 430,
-        targetX: X0 + 33 * KE,
+        targetX: bowlXEat(),
         frame: 4,
         nextAt: t + 900,
         step: 0,
         cycle: 0,
-        bite: Math.max(1, Math.ceil(total / S.bites)),
-        total,
+        bite: Math.max(1, food.V / S.bites),
     };
 }
-const EAT_LOOP = [2, 6, 2, 7];
+// pętla jedzenia: głowa w misce (2), gryz z otwartym pyskiem (6), co drugą pętlę unosi łeb (7)
+// i żuje z podniesioną głową (3) — wtedy z pyska spadają okruszki
+function eatSeq(cycle) {
+    return cycle % 2 ? [2, 6, 2, 6, 7, 3] : [2, 6, 2, 6];
+}
 function updateEat(dt) {
     const e = eat;
     if (!e) return;
@@ -510,7 +561,7 @@ function updateEat(dt) {
         if (u >= 1) {
             e.phase = "lick";
             e.frame = 1;
-            e.nextAt = t + 450;
+            e.nextAt = t + 500;
         }
         return;
     }
@@ -521,54 +572,38 @@ function updateEat(dt) {
         e.step = 0;
     }
     if (e.phase === "eat") {
-        let seq = EAT_LOOP.slice();
-        if (e.cycle % 3 === 2) seq = seq.concat([3]); // co trzecią pętlę podnosi głowę i żuje
+        const seq = eatSeq(e.cycle);
         e.frame = seq[e.step];
-        if (e.frame === 6 || e.frame === 7) biteOnce();
+        if (e.frame === 6) biteOnce();
+        if (e.frame === 3) for (let i = 0; i < 2; i++) crumbFrom(3, pick(Object.keys(food.comp).length ? Object.keys(food.comp) : ["brown"]));
         e.step++;
         if (e.step >= seq.length) {
             e.step = 0;
             e.cycle++;
         }
-        if (!heap.count() && e.frame !== 6 && e.frame !== 7) {
+        if (food.V <= 0 && e.frame === 6) {
             e.phase = "happy";
-            e.seq = [3, 1, 5, 4, 8];
+            e.seq = [7, 3, 1, 5, 4, 8];
             e.step = 0;
         }
     } else if (e.phase === "happy") {
         e.frame = e.seq[e.step++];
-        e.nextAt = t + (e.frame === 8 ? 900 : S.frameMs + 80);
+        e.nextAt = t + (e.frame === 8 ? 900 : S.frameMs + 60);
         if (e.step >= e.seq.length) {
             e.phase = "end";
             setTimeout(() => ($(".over").hidden = false), 900);
         }
     }
 }
-// gryz: znika kawałek z wierzchu kopca przy pysku, reszta się osypuje, czasem okruszek spada
-function biteOnce() {
-    const mouth = 11; // kolumna miski pod pyskiem (art px miski)
-    for (let n = 0; n < eat.bite; n++) {
-        let best = null;
-        for (const c of heap.cols) {
-            if (!c.cells.length) continue;
-            const d = Math.abs(c.x - mouth),
-                score = heap.top(c) + d * 0.9; // najwyżej leżące, blisko pyska
-            if (d <= 4 && (!best || score < best.score)) best = { c, score };
-        }
-        if (!best)
-            for (const c of heap.cols)
-                if (c.cells.length && (!best || Math.abs(c.x - mouth) < Math.abs(best.c.x - mouth))) best = { c };
-        if (!best) break;
-        const cell = best.c.cells.pop();
-        if (Math.random() < 0.22) {
-            const bx = eat.bowlX + best.c.x * KE,
-                by = bowlYEat() + heap.top(best.c) * KE;
-            crumbs.push({ x: bx, y: by, vx: rnd(-70, 110), vy: rnd(-170, -70), c: cell.c, rest: false, born: t, floor: EG + rnd(-2, 14) });
-        }
-    }
-    heap.relax();
+function crumbFrom(frame, f) {
+    const m = MOUTH[frame] || MOUTH[2];
+    crumbs.push({ x: X0 + m[0] * KE + rnd(-4, 4), y: EG - m[1] * KE, vx: rnd(-40, 90), vy: rnd(-120, -30), c: foodColor(f), rest: false, floor: EG + rnd(2, 18) });
 }
-const bowlYEat = () => EG + KE - (BOWL.bottom + 1) * KE;
+// gryz: ubywa karmy (cała powierzchnia obniża się), przy pysku zostaje dołek, czasem okruszek
+function biteOnce() {
+    const eaten = food.eat(eat.bite, Math.round(BOWL.cx - 2));
+    if (eaten.length && Math.random() < 0.45) crumbFrom(6, pick(eaten));
+}
 function updateCrumbs(dt) {
     for (const p of crumbs) {
         if (p.rest) continue;
@@ -588,11 +623,12 @@ function updateCrumbs(dt) {
 function art(img, x, y, k, sx = 0, sy = 0, sw = img.width, sh = img.height) {
     ctx.drawImage(img, sx, sy, sw, sh, Math.round(x), Math.round(y), sw * k, sh * k);
 }
-function drawBowl(x, y, k, between) {
+// warstwy: tył miski (z wnętrzem) → [piesek] → karma (zakrywa koniec pyska) → przednia ścianka
+function drawBowl(x, y, k, dog) {
     heapRender();
     art(BOWL.back, x, y, k);
+    dog && dog();
     art(heapCv, x, y, k);
-    between && between();
     art(BOWL.front, x, y, k);
 }
 function drawScoop() {
@@ -692,7 +728,10 @@ function draw() {
         const by = bowlYEat();
         ctx.fillStyle = "#7a4a2244";
         ctx.beginPath();
-        ctx.ellipse(X0 + 60, EG + 2, 92, 9, 0, 0, Math.PI * 2);
+        ctx.ellipse(X0 + 56, EG + 2, 86, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(eat.bowlX + (BOWL.W * KE) / 2, by + (BOWL.bottom + 1) * KE - 2, (BOWL.W * KE) / 2 - 2, 7, 0, 0, Math.PI * 2);
         ctx.fill();
         for (const p of crumbs) if (p.rest) drawPart(p, KE);
         drawBowl(eat.bowlX, by, KE, () => drawDog(eat.frame, X0, EG, KE));
@@ -757,10 +796,10 @@ document.querySelectorAll(".dev [data-test]").forEach(
             const w = b.dataset.test;
             $(".dev").hidden = true;
             if (w === "close") return;
-            heap.clear();
+            food.clear();
             const layers = w === "mix" ? ["brown", "bones", "color"] : [w, w, w],
-                per = Math.floor((BOWL.cap * 0.92) / 3);
-            for (const f of layers) for (let i = 0; i < per; i++) heap.add(heap.colAt(BOWL.cx + rnd(-3, 3)), foodCell(f));
+                per = VMAX / 3;
+            for (const f of layers) for (let i = 0; i < per; i++) food.add(f, BOWL.cx + rnd(-4, 4));
             startEat();
         })
 );
@@ -774,6 +813,7 @@ function loop(now) {
     updateScoop(dt);
     updateParts(dt);
     updateEat(dt);
+    food.update(dt);
     updateCrumbs(dt);
     draw();
     requestAnimationFrame(loop);
@@ -791,4 +831,4 @@ function loop(now) {
     requestAnimationFrame(loop);
 })();
 // do testów automatycznych
-window.__miska = { heap, BOWL, get order() { return order; }, get sc() { return sc; }, get scene() { return scene; }, get eat() { return eat; }, mouthRect, opening, S };
+window.__miska = { food, BOWL, get order() { return order; }, get sc() { return sc; }, get scene() { return scene; }, get eat() { return eat; }, mouthRect, opening, S };
