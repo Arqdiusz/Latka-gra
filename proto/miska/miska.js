@@ -130,6 +130,123 @@ const BOWL = (() => {
     return { W, H, cx, cy, irx, iry, back, front, bottom, inside };
 })();
 
+// ── KAWAŁKI KARMY (stemple w px) ─────────────────────────────────
+// Każda karma ma swoje kształty: kosteczki = małe kości (5×3 lub 3×5), chrupki = brązowe
+// kwadraciki 2×2 / 3×2, kolorowe = kwadraciki 2×2 i kuleczki 3×3. Kolory: m główny, l jasny, s cień.
+const GAP = "#4e2c15"; // szpary między kawałkami
+const SHAPES = {
+    bones: [
+        [[0, 0, "m"], [4, 0, "m"], [0, 1, "m"], [1, 1, "l"], [2, 1, "l"], [3, 1, "m"], [4, 1, "m"], [0, 2, "s"], [4, 2, "s"]],
+        [[0, 0, "m"], [2, 0, "m"], [0, 1, "l"], [1, 1, "m"], [2, 1, "m"], [1, 2, "m"], [1, 3, "s"], [0, 4, "s"], [1, 4, "s"], [2, 4, "s"]].map(([x, y, c]) => [x, y, c]),
+    ],
+    brown: [
+        [[0, 0, "l"], [1, 0, "m"], [0, 1, "m"], [1, 1, "s"]],
+        [[0, 0, "l"], [1, 0, "m"], [2, 0, "m"], [0, 1, "m"], [1, 1, "s"], [2, 1, "s"]],
+    ],
+    color: [
+        [[0, 0, "l"], [1, 0, "m"], [0, 1, "m"], [1, 1, "s"]],
+        [[1, 0, "l"], [0, 1, "m"], [1, 1, "m"], [2, 1, "m"], [1, 2, "s"]],
+    ],
+};
+// pionowa kość: poprawny kształt (gałki u góry i u dołu)
+SHAPES.bones[1] = [[0, 0, "m"], [2, 0, "m"], [0, 1, "l"], [1, 1, "l"], [2, 1, "m"], [1, 2, "m"], [0, 3, "m"], [1, 3, "m"], [2, 3, "s"], [0, 4, "s"], [2, 4, "s"]];
+const TONES = {
+    bones: [{ m: "#f1dba8", l: "#fff3d6", s: "#c99a5a" }, { m: "#e8c98e", l: "#f8e6bd", s: "#b8874a" }],
+    brown: [
+        { m: "#7d4422", l: "#a0612f", s: "#5b2f17" },
+        { m: "#a0612f", l: "#c4874a", s: "#7d4422" },
+        { m: "#5b2f17", l: "#7d4422", s: "#3f200f" },
+        { m: "#c4874a", l: "#ddb07a", s: "#a0612f" },
+    ],
+    color: ["#e0483e", "#f2c23a", "#6cbf4a", "#f08a3a", "#5aa0dc"].map((m) => ({ m, l: shade(m, 0.35), s: shade(m, -0.3) })),
+};
+function shade(h, k) {
+    const c = hex(h).map((v) => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)));
+    return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+}
+// stempel: kawałek karmy f w (x, y) (lewy górny róg); w = 0 → kształt losowy (kości częściej poziomo)
+function stamp(f, x, y) {
+    const shs = SHAPES[f],
+        sh = f === "bones" ? (Math.random() < 0.75 ? shs[0] : shs[1]) : pick(shs);
+    return { f, x, y, sh, t: pick(TONES[f]) };
+}
+const stampW = (st) => 1 + Math.max(...st.sh.map((p) => p[0])),
+    stampH = (st) => 1 + Math.max(...st.sh.map((p) => p[1]));
+// rysuje stemple przycięte do obszaru (Set "x,y") na kontekście g w skali k z przesunięciem (ox, oy)
+function paintStamps(g, region, stamps, k = 1, ox = 0, oy = 0) {
+    g.fillStyle = GAP;
+    for (const key of region) {
+        const [x, y] = key.split(",").map(Number);
+        g.fillRect(ox + x * k, oy + y * k, k, k);
+    }
+    const owner = new Map();
+    for (const st of stamps)
+        for (const [dx, dy, c] of st.sh) {
+            const key = st.x + dx + "," + (st.y + dy);
+            if (!region.has(key)) continue;
+            g.fillStyle = st.t[c];
+            g.fillRect(ox + (st.x + dx) * k, oy + (st.y + dy) * k, k, k);
+            owner.set(key, st);
+        }
+    return owner; // piksel → stempel na wierzchu
+}
+// jeden spadający kawałek (poza miską): kształt w skali k z ciemnym obrysem
+function drawStampFree(g, st, x, y, k) {
+    g.fillStyle = "#2a160b";
+    for (const [dx, dy] of st.sh) g.fillRect(Math.round(x + dx * k) - 1, Math.round(y + dy * k) - 1, k + 2, k + 2);
+    for (const [dx, dy, c] of st.sh) {
+        g.fillStyle = st.t[c];
+        g.fillRect(Math.round(x + dx * k), Math.round(y + dy * k), k, k);
+    }
+}
+
+// Układanie kawałków BEZ nakładania: każdy ma wokół siebie 1 px szpary (ciemne tło), dzięki
+// czemu widać kształt (kość, kwadracik, kuleczka). Najpierw zostają te z wierzchu (późniejsze),
+// potem dziury w obszarze są dopełniane nowymi kawałkami karmy wybranej przez pick(x).
+const pxKeys = (st) => st.sh.map(([dx, dy]) => st.x + dx + "," + (st.y + dy));
+function haloKeys(st) {
+    const out = new Set();
+    for (const [dx, dy] of st.sh) for (const [ex, ey] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) out.add(st.x + dx + ex + "," + (st.y + dy + ey));
+    return out;
+}
+function packStamps(region, stamps, pickFood) {
+    const taken = new Set(),
+        kept = [];
+    for (let i = stamps.length - 1; i >= 0; i--) {
+        const st = stamps[i],
+            keys = pxKeys(st);
+        if (!keys.some((k) => region.has(k)) || keys.some((k) => taken.has(k))) continue;
+        for (const k of haloKeys(st)) taken.add(k);
+        kept.unshift(st);
+    }
+    if (pickFood) {
+        // dopełnianie wierszami od góry (gęste ułożenie): w każdej dziurze próbujemy kształtów tak,
+        // żeby ten piksel był ich lewym górnym rogiem; za ciasno → zostaje szpara
+        const bare = [...region]
+            .filter((k) => !taken.has(k))
+            .map((k) => k.split(",").map(Number))
+            .sort((p, q) => p[1] - q[1] || p[0] - q[0]);
+        for (const [x, y] of bare) {
+            if (taken.has(x + "," + y)) continue;
+            const f = pickFood(x);
+            let ok = null;
+            for (let tr = 0; tr < 8 && !ok; tr++) {
+                const st = stamp(f, 0, 0),
+                    top = st.sh.filter((p) => p[1] === 0),
+                    [ax, ay] = tr < 4 ? top[0] : pick(st.sh);
+                st.x = x - ax + (tr >= 6 ? -1 : 0);
+                st.y = y - ay;
+                const keys = pxKeys(st);
+                if (keys.every((k) => !taken.has(k)) && keys.some((k) => region.has(k))) ok = st;
+            }
+            if (!ok) continue;
+            for (const k of haloKeys(ok)) taken.add(k);
+            kept.unshift(ok);
+        }
+    }
+    return kept;
+}
+
 // ── KARMA W MISCE: poziom + malowana powierzchnia ────────────────
 // Miskę widać lekko z góry, więc karma to POWIERZCHNIA: elipsa, która przy napełnianiu
 // podnosi się od dna (widać wtedy coraz mniej tylnej ścianki), a ponad brzegiem rośnie
@@ -143,13 +260,13 @@ const VFULL = 100, // objętość do równa z brzegiem
 const food = {
     V: 0,
     comp: {}, // objętość każdej karmy (do odsłaniania „spodu” przy jedzeniu)
-    paint: new Map(), // "x,y" → kolor
+    stamps: [], // kawałki na powierzchni (późniejsze na wierzchu)
     near: [], // ostatnio dosypana karma przy kolumnie x
     dent: new Float32Array(BOWL.W), // dołek przy pysku (w wierszach), wygasa
     clear() {
         this.V = 0;
         this.comp = {};
-        this.paint.clear();
+        this.stamps = [];
         this.near = [];
         this.dent.fill(0);
     },
@@ -186,10 +303,10 @@ const food = {
         for (let y = 0; y < BOWL.H; y++) for (let x = 0; x < BOWL.W; x++) if (this.is(x, y)) out.push([x, y]);
         return out;
     },
-    // kolor nowo odsłoniętego piksela: karma ostatnio dosypana w pobliżu, inaczej losowo wg składu
-    colorFor(x) {
-        for (let r = 0; r < 4; r++) for (const xx of [x - r, x + r]) if (this.near[xx]) return foodColor(this.near[xx]);
-        return foodColor(this.pickComp());
+    // karma dla nowo odsłoniętego miejsca: ostatnio dosypana w pobliżu, inaczej losowo wg składu
+    foodFor(x) {
+        for (let r = 0; r < 4; r++) for (const xx of [x - r, x + r]) if (this.near[xx]) return this.near[xx];
+        return this.pickComp();
     },
     pickComp() {
         const tot = Object.values(this.comp).reduce((s, v) => s + v, 0);
@@ -204,10 +321,14 @@ const food = {
         // kawałki rozsypują się po powierzchni: miejsce upadku ± kilka px
         const cxl = Math.max(1, Math.min(BOWL.W - 2, Math.round(x + rnd(-2.5, 2.5) + (BOWL.cx - x) * 0.25)));
         for (let k = -2; k <= 2; k++) this.near[cxl + k] = f;
-        const px = this.pixels().filter(([px2]) => Math.abs(px2 - cxl) <= 3);
-        for (let i = 0; i < 3 && px.length; i++) {
-            const [a, b] = px.splice(Math.floor(Math.random() * px.length), 1)[0];
-            this.paint.set(a + "," + b, foodColor(f));
+        // nowy kawałek ląduje na wierzchu w pobliżu (co 2. jednostka objętości = 1 widoczny kawałek)
+        {
+            const tx = cxl + Math.round(rnd(-1.5, 1.5)),
+                ty = Math.round(Math.min(this.top(tx), BOWL.cy + 1) + rnd(-0.5, 1.2));
+            const st = stamp(f, 0, 0);
+            st.x = tx - Math.floor(stampW(st) / 2);
+            st.y = ty - Math.floor(stampH(st) / 2);
+            this.stamps.push(st);
         }
         return true;
     },
@@ -233,45 +354,41 @@ const food = {
             if (x >= 0 && x < BOWL.W) this.dent[x] = Math.max(this.dent[x], 1.4 * (1 - Math.abs(k) / 4));
         }
         this.near = [];
-        for (const [x, y] of this.pixels()) if (Math.abs(x - mouthX) <= 3 && Math.random() < 0.35) this.paint.set(x + "," + y, foodColor(this.pickComp()));
+        // kawałki przy pysku znikają (zjedzone) — spod spodu wychodzą inne wg składu
+        this.stamps = this.stamps.filter((st) => !(Math.abs(st.x + stampW(st) / 2 - mouthX) <= 3.5 && Math.random() < 0.6));
         return eaten;
     },
     update(dt) {
         for (let x = 0; x < BOWL.W; x++) this.dent[x] = Math.max(0, this.dent[x] - dt * 1.6); // karma się osypuje
     },
     snapshot() {
-        return { V: this.V, comp: { ...this.comp }, paint: new Map(this.paint) };
+        return { V: this.V, comp: { ...this.comp }, stamps: this.stamps.map((s) => ({ ...s })) };
     },
     restore(s) {
         this.clear();
         this.V = s.V;
         this.comp = { ...s.comp };
-        this.paint = new Map(s.paint);
+        this.stamps = s.stamps.map((s2) => ({ ...s2 }));
     },
 };
 function foodColor(f) {
     const sp = SPECK[f];
     return sp && Math.random() < 0.13 ? sp : pick(FOODS[f]);
 }
-// Karma rysowana do canvasu w px miski (kopczyk nad brzegiem z czarnym konturem)
+// Karma rysowana do canvasu w px miski: szpary + kawałki (stemple) przycięte do powierzchni,
+// kopczyk nad brzegiem z czarnym konturem. Odsłonięte miejsca bez kawałka dostają nowy.
 const heapCv = pixCanvas(BOWL.W, BOWL.H);
 function heapRender() {
     const g = heapCv.getContext("2d");
     g.clearRect(0, 0, BOWL.W, BOWL.H);
     const px = food.pixels(),
-        occ = new Set(px.map(([x, y]) => x + "," + y));
-    for (const key of [...food.paint.keys()]) if (!occ.has(key)) food.paint.delete(key); // zjedzone / zakryte
-    for (const [x, y] of px) {
-        const key = x + "," + y;
-        let c = food.paint.get(key);
-        if (!c) food.paint.set(key, (c = food.colorFor(x)));
-        g.fillStyle = c;
-        g.fillRect(x, y, 1, 1);
-    }
+        region = new Set(px.map(([x, y]) => x + "," + y));
+    food.stamps = packStamps(region, food.stamps, (x) => food.foodFor(x));
+    paintStamps(g, region, food.stamps);
     g.fillStyle = "#000";
     for (const [x, y] of px) {
         if (BOWL.inside(x, y)) continue;
-        for (const [x2, y2] of [[x, y - 1], [x - 1, y], [x + 1, y]]) if (!occ.has(x2 + "," + y2) && !BOWL.inside(x2, y2)) g.fillRect(x2, y2, 1, 1);
+        for (const [x2, y2] of [[x, y - 1], [x - 1, y], [x + 1, y]]) if (!region.has(x2 + "," + y2) && !BOWL.inside(x2, y2)) g.fillRect(x2, y2, 1, 1);
     }
 }
 
@@ -301,6 +418,12 @@ const SCOOP = (() => {
     for (let x = 4; x <= 8; x++) slots.push([x, oy - 2]);
     return { cv, W, H, cupX: 6, cupY: oy, slots };
 })();
+
+// kawałki w pełnej miarce: stemple pokrywające kształt kopczyka (SCOOP.slots)
+function scoopStamps(f) {
+    const reg = new Set(SCOOP.slots.map(([x, y]) => x + "," + y));
+    return packStamps(reg, [], () => f);
+}
 
 // ── stan ─────────────────────────────────────────────────────────
 const cv = $("#cv"),
@@ -394,14 +517,15 @@ function selectSack(f) {
     document.querySelectorAll(".sk").forEach((b) => b.classList.toggle("on", b.dataset.f === f));
     sackGeom();
     const r = restPos();
-    sc = { x: r.x, y: r.y, a: r.a, full: false, food: null, cells: [], state: "rest", pop: t };
+    sc = { x: r.x, y: r.y, a: r.a, full: false, food: null, region: [], stamps: [], state: "rest", pop: t };
     hint("Nabierz karmę miarką");
 }
 function fillScoop() {
     sc.full = true;
     sc.food = active;
-    sc.cells = SCOOP.slots.map(() => foodColor(active));
-    for (let i = 0; i < 6; i++) parts.push({ x: sc.x + rnd(-20, 20), y: sc.y - 6, vx: rnd(-90, 90), vy: rnd(-260, -120), c: pick(FOODS[active]), life: 0.5, fly: true });
+    sc.region = SCOOP.slots.slice();
+    sc.stamps = scoopStamps(active);
+    for (let i = 0; i < 4; i++) parts.push({ x: sc.x + rnd(-20, 20), y: sc.y - 6, vx: rnd(-90, 90), vy: rnd(-260, -120), st: stamp(active, 0, 0), life: 0.5, fly: true });
     hint("Przenieś do miski i puść");
 }
 function overBowl(x, y) {
@@ -422,7 +546,7 @@ function reject() {
     hint(order.left[sc.food] === undefined ? "Piesek tego nie zamówił" : "Tej karmy już wystarczy");
     // karma wraca do worka
     sc.full = false;
-    sc.cells = [];
+    sc.region = [];
     scoopBack();
 }
 function startPour() {
@@ -461,17 +585,18 @@ function updateScoop(dt) {
         sc.a = sc.from.a + (sc.to.a - sc.from.a) * u;
         if (t >= sc.pourT) {
             const want = Math.min(perScoop, Math.round((perScoop * (t - sc.pourT)) / S.pourMs));
+            // jeden widoczny kawałek = 2 jednostki objętości (strumień nie jest zbity w kolumnę)
             while (sc.emitted < want) {
                 const p = lipPoint();
-                parts.push({ x: p.x + rnd(-4, 4), y: p.y + rnd(-2, 4), vx: rnd(-35, 35), vy: rnd(0, 60), c: foodColor(sc.food), f: sc.food });
-                sc.emitted++;
+                parts.push({ x: p.x + rnd(-12, 12), y: p.y + rnd(-2, 10), vx: rnd(-110, 110), vy: rnd(-20, 80), st: stamp(sc.food, 0, 0), f: sc.food, amt: Math.min(2, perScoop - sc.emitted) });
+                sc.emitted += 2;
                 // miarka pustoszeje
                 const keep = Math.ceil(SCOOP.slots.length * (1 - sc.emitted / perScoop));
-                sc.cells.length = Math.max(0, keep);
+                sc.region = SCOOP.slots.slice(0, Math.max(0, keep)); // miarka pustoszeje od góry
             }
             if (sc.emitted >= perScoop) {
                 sc.full = false;
-                sc.cells = [];
+                sc.region = [];
                 scoopBack();
                 const done = Object.values(order.left).every((n) => n === 0);
                 if (done) {
@@ -503,7 +628,7 @@ function updateParts(dt) {
             front = BOWL.cy + BOWL.iry * Math.sqrt(Math.max(0, 1 - ((ax - BOWL.cx) / BOWL.irx) ** 2)),
             landY = BOWLPOS.y + Math.min(t0, front) * K_B;
         if (p.y >= landY) {
-            food.add(p.f, ax);
+            food.add(p.f, ax, p.amt || 1);
             p.dead = true;
         }
     }
@@ -597,7 +722,7 @@ function updateEat(dt) {
 }
 function crumbFrom(frame, f) {
     const m = MOUTH[frame] || MOUTH[2];
-    crumbs.push({ x: X0 + m[0] * KE + rnd(-4, 4), y: EG - m[1] * KE, vx: rnd(-40, 90), vy: rnd(-120, -30), c: foodColor(f), rest: false, floor: EG + rnd(2, 18) });
+    crumbs.push({ x: X0 + m[0] * KE + rnd(-4, 4), y: EG - m[1] * KE, vx: rnd(-40, 90), vy: rnd(-120, -30), c: pick(TONES[f]).m, rest: false, floor: EG + rnd(2, 18) });
 }
 // gryz: ubywa karmy (cała powierzchnia obniża się), przy pysku zostaje dołek, czasem okruszek
 function biteOnce() {
@@ -639,20 +764,12 @@ function drawScoop() {
     const ox = -SCOOP.cupX * K_S,
         oy = -SCOOP.cupY * K_S;
     ctx.drawImage(SCOOP.cv, ox, oy, SCOOP.W * K_S, SCOOP.H * K_S);
-    if (sc.cells.length) {
-        sc.cells.forEach((c, i) => {
-            const [x, y] = SCOOP.slots[i];
-            ctx.fillStyle = c;
-            ctx.fillRect(ox + x * K_S, oy + y * K_S, K_S, K_S);
-        });
-        // kontur kopczyka w miarce
+    if (sc.region.length) {
+        const reg = new Set(sc.region.map(([x, y]) => x + "," + y));
+        paintStamps(ctx, reg, sc.stamps, K_S, ox, oy);
+        // kontur kopczyka nad brzegiem miarki
         ctx.fillStyle = "#000";
-        const tops = {};
-        sc.cells.forEach((_, i) => {
-            const [x, y] = SCOOP.slots[i];
-            tops[x] = Math.min(tops[x] ?? 99, y);
-        });
-        for (const x in tops) if (tops[x] < SCOOP.cupY) ctx.fillRect(ox + x * K_S, oy + (tops[x] - 1) * K_S, K_S, K_S);
+        for (const [x, y] of sc.region) if (y < SCOOP.cupY && !reg.has(x + "," + (y - 1))) ctx.fillRect(ox + x * K_S, oy + (y - 1) * K_S, K_S, K_S);
     }
     ctx.restore();
 }
@@ -661,6 +778,30 @@ function drawPart(p, k) {
     ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, k + 2, k + 2);
     ctx.fillStyle = p.c;
     ctx.fillRect(Math.round(p.x), Math.round(p.y), k, k);
+}
+// Piesek w dwóch warstwach (scena jedzenia): GŁOWA (od kolumny HEAD_X[klatka] w prawo) jest
+// nad tylnym brzegiem i wnętrzem miski, ale pod karmą i przednią ścianką; reszta (tułów, łapy)
+// jest za miską. Klatki z podniesioną głową nie mają głowy nad miską — całe są za nią.
+// Granice z mapy pikseli klatek: w 2 szczęka zaczyna się w kolumnie 33 (na lewo dalsza przednia
+// łapa), w 6 w kolumnie 30, w 7 w kolumnie 34 (na lewo łapa).
+const HEAD_X = { 2: 33, 6: 30, 7: 34 };
+function splitDog() {
+    for (let k = 1; k <= 8; k++) {
+        const im = IMG["dog" + k];
+        if (!im) continue;
+        const hx = HEAD_X[k] ?? 999,
+            body = pixCanvas(im.width, im.height),
+            head = pixCanvas(im.width, im.height);
+        body.getContext("2d").drawImage(im, 0, 0, Math.min(hx, im.width), im.height, 0, 0, Math.min(hx, im.width), im.height);
+        if (hx < im.width) head.getContext("2d").drawImage(im, hx, 0, im.width - hx, im.height, hx, 0, im.width - hx, im.height);
+        IMG["dogBody" + k] = body;
+        IMG["dogHead" + k] = head;
+    }
+}
+function drawDogPart(part, frame, x0, ground, k) {
+    const im = IMG["dog" + part + frame];
+    if (!im) return;
+    art(im, x0 - ANCHOR[frame] * k, ground - im.height * k, k);
 }
 function drawDog(frame, x0, ground, k) {
     const im = IMG["dog" + frame];
@@ -723,7 +864,7 @@ function draw() {
             ctx.stroke();
             ctx.setLineDash([]);
         }
-        for (const p of parts) drawPart(p, K_B - 1);
+        for (const p of parts) drawStampFree(ctx, p.st, p.x, p.y, K_B - 3);
     } else if (eat) {
         const by = bowlYEat();
         ctx.fillStyle = "#7a4a2244";
@@ -734,7 +875,8 @@ function draw() {
         ctx.ellipse(eat.bowlX + (BOWL.W * KE) / 2, by + (BOWL.bottom + 1) * KE - 2, (BOWL.W * KE) / 2 - 2, 7, 0, 0, Math.PI * 2);
         ctx.fill();
         for (const p of crumbs) if (p.rest) drawPart(p, KE);
-        drawBowl(eat.bowlX, by, KE, () => drawDog(eat.frame, X0, EG, KE));
+        drawDogPart("Body", eat.frame, X0, EG, KE); // tułów i łapy — za miską
+        drawBowl(eat.bowlX, by, KE, () => drawDogPart("Head", eat.frame, X0, EG, KE)); // głowa nad tyłem miski, pod karmą
         for (const p of crumbs) if (!p.rest) drawPart(p, KE);
     }
 }
@@ -824,6 +966,7 @@ function loop(now) {
     for (let i = 1; i <= 8; i++) names.push(["dog" + i, `img/dog${i}.png`]);
     for (const f of Object.keys(FOODS)) names.push(["sack-" + f + "-open", `img/sack-${f}-open.png`]);
     await Promise.all(names.map(([n, s]) => load(n, s)));
+    splitDog();
     active = "brown";
     sackGeom();
     active = null;
