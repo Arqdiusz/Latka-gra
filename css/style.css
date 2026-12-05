@@ -4516,3 +4516,159 @@ h3,
 #puzzleWinPopup button[hidden] {
     display: none;
 }
+
+/* ── Puzzle ŁATWE: klasyczne kawałki z wypustkami, belka z kompletem, przeciąganie (js/minigame-puzzle-easy.js) ──
+   Plansza to ten sam .puzzleBoard/.puzzleGrid co w przesuwance (w środku blady obrazek z zarysami,
+   a ułożone kawałki leżą na nim w % planszy). Belka u dołu przewija się palcem poziomo;
+   kawałek chwycony „w górę” leci pod palcem w warstwie .pzDrag (nad belką i planszą). */
+.pzEasy {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 118px;
+    bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+}
+.pzEasy[hidden] {
+    display: none;
+}
+.pzGrid {
+    background: #ecdcb8;
+}
+.pzGhost {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    pointer-events: none;
+}
+.pzWhole {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+    pointer-events: none;
+}
+.pzWhole.on {
+    opacity: 1;
+}
+.pzPiece {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.pzPiece.placed {
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+.pzPiece.drag {
+    filter: drop-shadow(0 9px 7px rgba(0, 0, 0, 0.38));
+    transform: scale(1.04);
+}
+.pzPiece.drag.near {
+    filter: drop-shadow(0 0 7px #b8f08a) drop-shadow(0 9px 7px rgba(0, 0, 0, 0.3));
+}
+.pzDrag {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    overflow: visible;
+}
+.pzBelt {
+    flex: none;
+    width: min(100%, 360px);
+    height: 140px;
+    box-sizing: border-box;
+    border-radius: 22px;
+    background: #e8d2a2;
+    border: 4px solid #d1b988;
+    box-shadow: inset 0 4px 10px #0003, 0 4px 0 #c9b88f, 0 8px 14px #0002;
+    overflow-x: auto;
+    overflow-y: hidden;
+    touch-action: none; /* ruchy obsługuje skrypt: w górę = chwyć kawałek, w bok = przewiń belkę */
+    scrollbar-width: none;
+}
+.pzBelt::-webkit-scrollbar {
+    display: none;
+}
+.pzBeltIn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    width: max-content;
+    min-width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+.pzBeltIn.in {
+    animation: pzIn 0.5s ease-out;
+}
+@keyframes pzIn {
+    from { transform: translateX(105%); }
+    to { transform: none; }
+}
+.pzSlot {
+    flex: none;
+    width: 120px;
+    height: 120px;
+    transition: width 0.28s ease-out, margin 0.28s ease-out, opacity 0.2s;
+}
+.pzSlot.gone {
+    width: 0;
+    margin-left: -6px;
+    opacity: 0;
+}
+.pzThumb {
+    display: block;
+    width: 120px;
+    height: 120px;
+    cursor: grab;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+    -webkit-tap-highlight-color: transparent;
+}
+.pzThumb.lifted {
+    opacity: 0.22;
+}
+.puzzleFull.easy .puzzleStage,
+.puzzleMoves[hidden] {
+    display: none;
+}
+.puzzleFull.easy .puzzleTime {
+    flex: 0 1 190px; /* sama pigułka z czasem — węższa niż przy dwóch */
+}
+/* wybór poziomu: cztery kafelki z miniaturą kształtu kawałków */
+.lvPick .puzzlePickGrid.levels .puzzleLevel {
+    padding: 8px 6px 10px;
+    gap: 3px;
+    min-width: 0;
+}
+.puzzleLevel canvas {
+    display: block;
+    width: 74px;
+    height: 74px;
+    margin: 0 auto;
+}
+.puzzleLevel .memoTileNew {
+    min-height: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    .pzBeltIn.in {
+        animation: none;
+    }
+    .pzSlot,
+    .pzWhole {
+        transition: none;
+    }
+}
+

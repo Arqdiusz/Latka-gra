@@ -1,6 +1,13 @@
 "use strict";
 // ═══════════════════════════════════════════════════════════════
-// NAPRAWA NACZYNIA — puzzle przesuwane 3×3: osiem pomieszanych płytek i jedna
+// PUZZLE — DWA WARIANTY (v0.8.263), jeden stan `puzzleGame` ({kind: "slide" | "jig"}):
+//  • ŁATWE ("jig") — klasyczne kawałki z wypustkami 2×2 / 3×3 / 4×4 (4, 9, 16 kawałków), belka z
+//    kompletami, przeciąganie na planszę: cały kod w js/minigame-puzzle-easy.js (pzBegin/pzStop);
+//    tu zostaje wspólna reszta (obrazki, rekordy, karta wygranej, wybór poziomu i obrazka);
+//  • TRUDNE ("slide") — przesuwanka opisana niżej.
+// Naprawa naczynia bierze wariant z PUZZLE_DISH (domyślnie łatwe 3×3).
+// ─────────────────────────────────────────────────────────────────
+// PRZESUWANKA (TRUDNE) — puzzle przesuwane 3×3: osiem pomieszanych płytek i jedna
 // dziurka; dotknięcie płytki obok dziurki przesuwa ją (płytki w jednej linii
 // z dziurką przesuwają się razem — to też jeden ruch). Ułożone płytki dają
 // obrazek naczynia, które piesek stłukł w aporcie (js/minigame-fetch.js).
@@ -11,7 +18,8 @@
 //  • "dish" — naprawa naczynia: dotknięcie skorup (js/game-input.js) albo ukryty
 //    przycisk .dishAccess → dishRepairStart(); po wygranej dishFixed() sprząta skorupy;
 //  • "game" — samodzielna gra „Puzzle” z listy gier (js/games-menu.js → puzzleTryStart()):
-//    tutorial → wybór obrazka (miniatury z rekordami) → plansza → karta wygranej.
+//    tutorial → wybór poziomu (4 / 9 / 16 kawałków albo Przesuwanka) → wybór obrazka (miniatury
+//    z rekordami na tym poziomie) → plansza → karta wygranej.
 // OBRAZKI: lista w data/puzzle.json, pliki w assets/puzzle/ (źródła w source/puzzle/).
 // Nowy obrazek = jedno polecenie: python3 tools/puzzle-dodaj.py plik.png (tnie też arkusze
 // z różowymi liniami) — w kodzie nic się nie zmienia. Obrazek losuje się przy stłuczeniu
@@ -27,7 +35,10 @@ const PUZZLE_FAIL_MS = 5500; // po tylu ms karta sama przechodzi dalej
 
 const PUZZLE_RECORDS = "puzzleRecords",
     PUZZLE_DIR = "assets/puzzle/",
-    PUZZLE_N = 3; // plansza N×N; płytek N*N−1, ostatnie pole to dziurka
+    PUZZLE_N = 3, // przesuwanka (wariant TRUDNY): plansza N×N; płytek N*N−1, ostatnie pole to dziurka
+    // v0.8.263: jaki wariant jest naprawą stłuczonego naczynia — łatwe klasyczne puzzle 3×3 (9 kawałków,
+    // js/minigame-puzzle-easy.js); { kind: "slide", n: 3 } przywraca przesuwankę
+    PUZZLE_DISH = { kind: "jig", n: 3 };
 
 // ── Lista obrazków (data/puzzle.json) ────────────────────────────
 // Wczytuje się od razu przy starcie strony (przed pierwszym rzutem piłką); gdy pliku
@@ -123,9 +134,12 @@ function puzzleShuffled() {
 const puzzleMovesTxt = (n) => n + (n === 1 ? " ruch" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? " ruchy" : " ruchów");
 
 // ── Rekordy ──────────────────────────────────────────────────────
-// Zapis: { [id obrazka]: { bestT, lastT, bestN, lastN } } — najkrótszy czas i najmniej
-// ruchów (oba tryby wejścia zapisują do tego samego). Stary, płaski zapis z v0.8.259–260
-// ({bestT:…}) jest ignorowany.
+// Zapis: { [klucz]: { bestT, lastT, bestN, lastN } } — najkrótszy czas i (przesuwanka) najmniej
+// ruchów (oba tryby wejścia zapisują do tego samego). Klucz: id obrazka dla przesuwanki (TRUDNE,
+// jak dotąd), „id@n” dla łatwych puzzli n×n (w łatwych nie ma ruchów — tylko czas).
+// Stary, płaski zapis z v0.8.259–260 ({bestT:…}) jest ignorowany.
+const puzzleRecKey = (id, kind, n) => (kind === "jig" ? id + "@" + n : id),
+    puzzlePiecesTxt = (n) => n * n + (n === 2 ? " kawałki" : " kawałków");
 function puzzleRecords() {
     try {
         const r = JSON.parse(localStorage.getItem(PUZZLE_RECORDS) || "{}");
@@ -168,39 +182,51 @@ function puzzleSkip() {
     if (waiting) dishResume();
 }
 
-function puzzleBegin(pic, mode = "dish") {
-    const dish = mode === "dish",
+// kind: "slide" = przesuwanka 3×3 z dziurką (TRUDNE), "jig" = klasyczne puzzle z wypustkami n×n (ŁATWE:
+// n = 2, 3, 4 → 4, 9, 16 kawałków; minigame-puzzle-easy.js). Naprawa naczynia bierze PUZZLE_DISH.
+function puzzleBegin(pic, mode = "dish", kind, n) {
+    const dish = mode === "dish";
+    if (!kind) ({ kind, n } = dish ? PUZZLE_DISH : { kind: "slide", n: PUZZLE_N });
+    const jig = kind === "jig",
         waiting = dish && stage === "dish-sad",
         art = puzzleUrl(pic),
-        g = (puzzleGame = { mode, idx: dish ? dishMess.idx : -1, pic, art, waiting, tiles: puzzleShuffled(), els: [], moves: 0, ms: 0, t0: 0, tick: 0, over: false });
+        g = (puzzleGame = { mode, kind, n: jig ? n : PUZZLE_N, idx: dish ? dishMess.idx : -1, pic, art, waiting, tiles: jig ? [] : puzzleShuffled(), els: [], moves: 0, ms: 0, t0: 0, tick: 0, over: false });
     $(".puzzleTitle").textContent = dish ? "Naprawiamy naczynie!" : "Puzzle!";
-    const grid = $(".puzzleGrid"),
-        total = PUZZLE_N * PUZZLE_N;
-    grid.innerHTML = "";
-    grid.style.backgroundImage = "";
-    grid.classList.remove("whole");
-    grid.parentElement.classList.remove("solved");
-    for (let id = 0; id < total; id++) {
-        const b = document.createElement("button"),
-            face = document.createElement("i");
-        b.className = "puzzleTile";
-        b.setAttribute("aria-label", "Płytka " + (id + 1));
-        face.style.backgroundImage = `url(${art})`;
-        face.style.backgroundSize = `${PUZZLE_N * 100}% ${PUZZLE_N * 100}%`;
-        face.style.backgroundPosition = `${((id % PUZZLE_N) * 100) / (PUZZLE_N - 1)}% ${(Math.floor(id / PUZZLE_N) * 100) / (PUZZLE_N - 1)}%`;
-        b.appendChild(face);
-        if (id === total - 1) {
-            // brakujący róg obrazka — pokaże się dopiero po ułożeniu
-            b.classList.add("last");
-            b.disabled = true;
-        } else b.onclick = () => puzzleTap(id);
-        g.els[id] = b;
-        grid.appendChild(b);
+    $(".puzzleFull").classList.toggle("easy", jig);
+    $(".puzzleMoves").hidden = jig; // łatwe: tylko czas, bez liczenia ruchów
+    $(".puzzleStage").hidden = jig;
+    $(".pzEasy").hidden = !jig;
+    if (!jig) {
+        $(".pzDrag").innerHTML = "";
+        const grid = $(".puzzleGrid"),
+            total = PUZZLE_N * PUZZLE_N;
+        grid.innerHTML = "";
+        grid.style.backgroundImage = "";
+        grid.classList.remove("whole");
+        grid.parentElement.classList.remove("solved");
+        for (let id = 0; id < total; id++) {
+            const b = document.createElement("button"),
+                face = document.createElement("i");
+            b.className = "puzzleTile";
+            b.setAttribute("aria-label", "Płytka " + (id + 1));
+            face.style.backgroundImage = `url(${art})`;
+            face.style.backgroundSize = `${PUZZLE_N * 100}% ${PUZZLE_N * 100}%`;
+            face.style.backgroundPosition = `${((id % PUZZLE_N) * 100) / (PUZZLE_N - 1)}% ${(Math.floor(id / PUZZLE_N) * 100) / (PUZZLE_N - 1)}%`;
+            b.appendChild(face);
+            if (id === total - 1) {
+                // brakujący róg obrazka — pokaże się dopiero po ułożeniu
+                b.classList.add("last");
+                b.disabled = true;
+            } else b.onclick = () => puzzleTap(id);
+            g.els[id] = b;
+            grid.appendChild(b);
+        }
+        $(".puzzleRefImg").style.backgroundImage = `url(${art})`;
+        puzzlePlace();
     }
-    $(".puzzleRefImg").style.backgroundImage = `url(${art})`;
-    puzzlePlace();
     puzzleHud();
     $(".puzzleFull").hidden = false;
+    if (jig) pzBegin(g); // po odsłonięciu nakładki — potrzebne rozmiary planszy
     sfx("flip");
     if (!waiting)
         startQueue([
@@ -303,6 +329,7 @@ function puzzleStop() {
     puzzleGame = null;
     clearTimeout(puzzleFailT); // karta „Nie udało się” też znika (bez sprzątania — to robi puzzleFailDone)
     puzzleFailInfo = null;
+    if (typeof pzStop === "function") pzStop(); // łatwe: nasłuchy przeciągania, warstwa kawałków
     for (const sel of [".puzzleFull", "#puzzleWinPopup", "#puzzleFailPopup", ".puzzleLevels", "#puzzlePopup"]) {
         const el = $(sel);
         if (!el.hidden) el.hidden = true;
@@ -366,16 +393,21 @@ $(".puzzleClose").onclick = () => puzzleLeave();
 function puzzleWinShow() {
     const g = puzzleGame;
     if (!g) return;
-    const all = puzzleRecords(),
-        R = (all[g.pic.id] = { ...all[g.pic.id] }),
+    const jig = g.kind === "jig",
+        all = puzzleRecords(),
+        key = puzzleRecKey(g.pic.id, g.kind, g.n),
+        R = (all[key] = { ...all[key] }),
         time = Math.round(g.ms),
         recT = R.bestT !== undefined && time < R.bestT,
-        recN = R.bestN !== undefined && g.moves < R.bestN,
-        prev = R.lastT !== undefined ? "Poprzednio: " + pairsFmt(R.lastT) + " · " + puzzleMovesTxt(R.lastN) : "";
+        recN = !jig && R.bestN !== undefined && g.moves < R.bestN,
+        mv = (n) => (jig ? "" : " · " + puzzleMovesTxt(n)),
+        prev = R.lastT !== undefined ? "Poprzednio: " + pairsFmt(R.lastT) + mv(R.lastN) : "";
     if (R.bestT === undefined || time < R.bestT) R.bestT = time;
-    if (R.bestN === undefined || g.moves < R.bestN) R.bestN = g.moves;
     R.lastT = time;
-    R.lastN = g.moves;
+    if (!jig) {
+        if (R.bestN === undefined || g.moves < R.bestN) R.bestN = g.moves;
+        R.lastN = g.moves;
+    }
     try {
         localStorage.setItem(PUZZLE_RECORDS, JSON.stringify(all));
     } catch (_) {}
@@ -386,8 +418,8 @@ function puzzleWinShow() {
     win.querySelector(".puzzleAgain").hidden = !game; // gra: „Zagraj ponownie” + „Powrót”
     win.querySelector(".puzzleBack").hidden = !game;
     $("#puzzleWinPopup .puzzleWinImg").src = g.art;
-    $("#puzzleWinPopup .puzzleRes").textContent = pairsFmt(time) + " · " + puzzleMovesTxt(g.moves);
-    $("#puzzleWinPopup .puzzleRec").textContent = "Rekord: " + pairsFmt(R.bestT) + " · " + puzzleMovesTxt(R.bestN);
+    $("#puzzleWinPopup .puzzleRes").textContent = pairsFmt(time) + " · " + (jig ? puzzlePiecesTxt(g.n) : puzzleMovesTxt(g.moves));
+    $("#puzzleWinPopup .puzzleRec").textContent = "Rekord: " + pairsFmt(R.bestT) + mv(R.bestN);
     $("#puzzleWinPopup .puzzlePrev").textContent = prev;
     const st = $("#puzzleWinPopup .puzzleSticker");
     st.hidden = !(recT || recN);
@@ -422,8 +454,9 @@ $("#puzzleWinPopup .puzzleWinOk").onclick = () => {
 // Obrazki to cała lista z data/puzzle.json — nowy wpis pojawia się tu sam.
 const PUZZLE_ICON_COLORS = ["#f6a93b", "#7cc16a", "#5aa9e6", "#f08fb0", "#b58be0", "#f2d14b", "#ee7a5a", "#5cc6b8"];
 
-// Miniatura puzzli (kafelek w menu gier i ikona): 3×3, jedna dziurka, dwie płytki zamienione.
-// Z obrazka z listy, a gdy jeszcze się nie wczytał — z kolorowych płytek.
+// Miniatura puzzli (kafelek w menu gier i ikona): 3×3 klasyczne kawałki z wypustkami (v0.8.263;
+// wcześniej przesuwanka), jednego brakuje. Z obrazka z listy, a gdy jeszcze się nie wczytał —
+// z kolorowych kawałków.
 function puzzleMenuIcon(c, s) {
     const pic = puzzlePictures[0],
         im = pic && puzzleImgs[pic.id];
@@ -434,36 +467,37 @@ function puzzleMenuIcon(c, s) {
             },
             () => {}
         );
-    const gap = s * 0.035,
-        cell = (s * 0.9 - gap * 2) / 3,
-        order = [1, 0, 2, 3, 4, 5, 6, -1, 7];
+    const N = 3,
+        k = (s * 0.9) / N,
+        off = (s - N * k) / 2;
     c.save();
     c.shadowColor = "#0003";
     c.shadowBlur = s * 0.04;
     c.shadowOffsetY = s * 0.02;
-    order.forEach((id, pos) => {
-        if (id < 0) return;
-        const x = s * 0.05 + (pos % 3) * (cell + gap),
-            y = s * 0.05 + Math.floor(pos / 3) * (cell + gap);
-        c.save();
-        c.beginPath();
-        c.roundRect(x, y, cell, cell, s * 0.05);
-        c.clip();
-        if (im) {
-            const sw = im.naturalWidth / 3,
-                sh = im.naturalHeight / 3;
-            c.drawImage(im, (id % 3) * sw, Math.floor(id / 3) * sh, sw, sh, x, y, cell, cell);
-        } else {
-            c.fillStyle = PUZZLE_ICON_COLORS[id % PUZZLE_ICON_COLORS.length];
-            c.fillRect(x, y, cell, cell);
+    c.lineJoin = "round";
+    for (let r = 0; r < N; r++)
+        for (let q = 0; q < N; q++) {
+            if (r === N - 1 && q === N - 1) continue; // brakujący kawałek
+            c.save();
+            c.translate(off + q * k, off + r * k);
+            c.scale(k, k);
+            pzPath(c, pzSigns(N, r, q));
+            if (im) {
+                c.save();
+                c.clip();
+                c.drawImage(im, -q, -r, N, N);
+                c.restore();
+            } else {
+                c.fillStyle = PUZZLE_ICON_COLORS[(r * N + q) % PUZZLE_ICON_COLORS.length];
+                c.fill();
+            }
+            c.shadowColor = "transparent";
+            c.strokeStyle = "#fff";
+            c.lineWidth = 0.05;
+            pzPath(c, pzSigns(N, r, q));
+            c.stroke();
+            c.restore();
         }
-        c.restore();
-        c.strokeStyle = "#fff";
-        c.lineWidth = s * 0.025;
-        c.beginPath();
-        c.roundRect(x, y, cell, cell, s * 0.05);
-        c.stroke();
-    });
     c.restore();
 }
 function puzzleIconUrl() {
@@ -498,28 +532,78 @@ function puzzleTryStart() {
 }
 $("#puzzlePopup .moleOk").onclick = () => {
     $("#puzzlePopup").hidden = true;
-    puzzleShowPicker();
+    puzzleShowLevels();
 };
 $("#puzzlePopup .moleCancel").onclick = () => {
     $("#puzzlePopup").hidden = true;
     idle(16);
 };
 
-// Wybór obrazka: miniatury z rekordem (albo „Jeszcze bez wyniku”) i pucharkiem przy ułożonych
-let puzzleLevelsShownAt = 0;
-function puzzleShowPicker() {
+// Poziomy gry z listy: ŁATWE klasyczne puzzle (4, 9, 16 kawałków) i TRUDNE przesuwanka
+const PUZZLE_MODES = [
+    { kind: "jig", n: 2, stars: 1, sub: "Łatwe" },
+    { kind: "jig", n: 3, stars: 2, sub: "Łatwe" },
+    { kind: "jig", n: 4, stars: 3, sub: "Łatwe" },
+    { kind: "slide", n: PUZZLE_N, stars: 4, sub: "Trudne", name: "Przesuwanka" },
+];
+let puzzleMode = PUZZLE_MODES[1],
+    puzzleStep = "levels", // który ekran wyboru jest otwarty: "levels" | "pic"
+    puzzleLevelsShownAt = 0;
+function puzzleOpenPicker(step, title) {
+    puzzleStep = step;
+    $(".puzzleLevels h3").textContent = title;
+    puzzleLevelsShownAt = Date.now();
+    $(".puzzleLevels").hidden = false;
+    $(".puzzlePickGrid").scrollTop = 0;
+    levelPickOpen($(".puzzleLevels"), "puzzle", "puzzle");
+}
+// Krok 1: wybór poziomu — cztery kafelki (miniatura z kształtem kawałków, gwiazdki, nazwa)
+function puzzleShowLevels() {
     const box = $(".puzzlePickGrid"),
         R = puzzleRecords();
     box.innerHTML = "";
+    box.classList.add("levels");
+    for (const m of PUZZLE_MODES) {
+        const done = puzzlePictures.filter((p) => R[puzzleRecKey(p.id, m.kind, m.n)]?.bestT !== undefined).length,
+            b = document.createElement("button"),
+            cv = document.createElement("canvas");
+        cv.width = cv.height = 120;
+        pzLevelIcon(cv, m.kind === "jig" ? m.n : "s");
+        b.className = "memoTile puzzleLevel";
+        b.setAttribute("aria-label", (m.name || puzzlePiecesTxt(m.n)) + ", " + m.sub);
+        b.innerHTML = '<span class="memoStars">' + "★".repeat(m.stars) + "</span>";
+        b.appendChild(cv);
+        b.insertAdjacentHTML(
+            "beforeend",
+            '<span class="memoTileTxt">' + (m.name || puzzlePiecesTxt(m.n)) + "</span>" + '<span class="memoTileStats memoTileNew">' + m.sub + (done ? " · " + done + "/" + puzzlePictures.length : "") + "</span>" +
+                (done && done === puzzlePictures.length ? '<img class="memoTileCup" alt="Ukończony" src="' + icons.cup + '" />' : "")
+        );
+        b.onclick = () => {
+            if (Date.now() - puzzleLevelsShownAt < 700) return; // „przelot” kliknięcia z poprzedniego ekranu
+            puzzleMode = m;
+            puzzleShowPicker();
+        };
+        box.appendChild(b);
+    }
+    puzzleOpenPicker("levels", "Wybierz poziom");
+}
+// Krok 2: wybór obrazka — miniatury z rekordem na wybranym poziomie (albo „Jeszcze bez wyniku”)
+function puzzleShowPicker() {
+    const box = $(".puzzlePickGrid"),
+        R = puzzleRecords(),
+        m = puzzleMode,
+        jig = m.kind === "jig";
+    box.innerHTML = "";
+    box.classList.remove("levels");
     for (const pic of puzzlePictures) {
-        const rec = R[pic.id],
+        const rec = R[puzzleRecKey(pic.id, m.kind, m.n)],
             b = document.createElement("button");
         b.className = "memoTile puzzlePick";
         b.setAttribute("aria-label", "Ułóż obrazek: " + (pic.title || pic.id));
         b.innerHTML =
             '<span class="puzzleThumb"><img alt="" src="' + puzzleUrl(pic) + '">' + (rec?.bestT !== undefined ? '<img class="memoTileCup" alt="Ułożony" src="' + icons.cup + '" />' : "") + "</span>" +
             (rec?.bestT !== undefined
-                ? '<span class="memoTileStats col"><span class="memoTileStat"><i>Rekord</i><b>' + pairsFmt(rec.bestT) + " · " + puzzleMovesTxt(rec.bestN) + "</b></span></span>"
+                ? '<span class="memoTileStats col"><span class="memoTileStat"><i>Rekord</i><b>' + pairsFmt(rec.bestT) + (jig ? "" : " · " + puzzleMovesTxt(rec.bestN)) + "</b></span></span>"
                 : '<span class="memoTileStats memoTileNew">Jeszcze bez wyniku</span>');
         b.onclick = () => {
             if (Date.now() - puzzleLevelsShownAt < 700) return; // „przelot” kliknięcia z poprzedniego ekranu
@@ -527,18 +611,19 @@ function puzzleShowPicker() {
         };
         box.appendChild(b);
     }
-    puzzleLevelsShownAt = Date.now();
-    $(".puzzleLevels").hidden = false;
-    levelPickOpen($(".puzzleLevels"), "puzzle", "puzzle");
+    puzzleOpenPicker("pic", "Wybierz obrazek · " + (m.name || puzzlePiecesTxt(m.n)));
 }
+// „Wróć”: z obrazków do poziomów, z poziomów do pieska
 $(".puzzleLevelsClose").onclick = () => {
+    if (puzzleStep === "pic") return puzzleShowLevels();
     $(".puzzleLevels").hidden = true;
     if (phase === "puzzle-intro") idle(16);
 };
 function puzzlePickStart(pic) {
     $(".puzzleLevels").hidden = true;
+    const m = puzzleMode;
     puzzleLoad(pic).then(
-        () => phase === "puzzle-intro" && puzzleBegin(pic, "game"),
+        () => phase === "puzzle-intro" && puzzleBegin(pic, "game", m.kind, m.n),
         () => phase === "puzzle-intro" && idle(16) // plik się nie wczytał — wracamy do pieska
     );
 }
@@ -555,8 +640,8 @@ function puzzleFinish(rewarded) {
 }
 $("#puzzleWinPopup .puzzleBack").onclick = () => puzzleFinish(true);
 $("#puzzleWinPopup .puzzleAgain").onclick = () => {
-    // „Zagraj ponownie” → wybór obrazka (jednakowo we wszystkich grach z wyborem)
+    // „Zagraj ponownie” → wybór poziomu (jednakowo we wszystkich grach z wyborem)
     puzzleFinish(true);
     puzzleIntroQueue();
-    puzzleShowPicker();
+    puzzleShowLevels();
 };

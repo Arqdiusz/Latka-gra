@@ -19,7 +19,8 @@ const BONE_MOLE = {
     reach: 46, // piesek stoi tak, by kopiec z animacji kopania (≈ +46 px przed nim) wypadł na kopcu kreta
     first: [8000, 25000], // po wejściu do pokoju (wspólnie z kopaniem pieska; v0.8.257; v0.8.256: 15–40 s; wcześniej 30–90 s)
     next: [40000, 65000], // po zakończeniu (v0.8.257; v0.8.256: 70–110 s; wcześniej 2–3 min)
-    cardAfter: 1900, // ile piesek stoi z kostką, zanim pokaże się karta
+    cardAfter: 600, // ile piesek stoi z kostką, zanim pokaże się karta (v0.8.263: 1900 → 600)
+    digCycles: 1, // ile pełnych obrotów animacji kopania przed wyciągnięciem kostki (v0.8.263: 2 → 1)
 };
 let boneMole = null, // { x, room, state: pending|emerging|peek|retreating|mound|dig, t }
     nextBoneMole = 0,
@@ -160,7 +161,7 @@ function boneMoleTap() {
     interrupt();
     startQueue([
         ...(Math.abs(tx - x * W) > 4 ? moveParts(room, tx / W, { label: "bonemole-run" }) : []),
-        dig(0, duration("a03", 0) * 2, {
+        dig(0, duration("a03", 0) * BONE_MOLE.digCycles, {
             onStart: () => {
                 m.state = "dig"; // kopiec przejmuje animacja kopania
                 stage = "bonemole-dig";

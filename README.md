@@ -21,7 +21,7 @@ python3 -m http.server 8793      # w katalogu głównym repozytorium
 | `assets/backgrounds/` | `rooms/` (tła pokoi 768×2136), `games/` (łąka gier), `start-sky/lawn` (ekran startowy) |
 | `assets/fonts/` | Ranchers, Baloo 2, Quicksand (+ licencje OFL) |
 | `data/config.json` | ścieżki grafik, ikony, ramki animacji (`meta`), środki dymków |
-| `data/puzzle.json`, `assets/puzzle/` | lista i pliki obrazków puzzli naprawy naczynia (dodaje `tools/puzzle-dodaj.py`) |
+| `data/puzzle.json`, `assets/puzzle/` | lista i pliki obrazków puzzli — gry „Puzzle” (łatwe 4/9/16 kawałków i trudne przesuwanie) oraz naprawy naczynia (dodaje `tools/puzzle-dodaj.py`) |
 | `data/animations/` | ustawienia animacji z edytora (klatki, presety, `szkielet.json` = punkty łap) |
 | `source/` | **źródłowe PNG** (z tych powstają pliki w `assets/`), pełne czcionki |
 | `tools/` | edytor animacji, `png-to-webp.py`, `puzzle-dodaj.py`, `make-icons.py`, `szkielet.py`, `tlo-gry.py` |
