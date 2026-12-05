@@ -1513,7 +1513,8 @@ body {
 /* Ekran wyboru gier (menu "Gry") */
 .gamesFull,
 .memoLevels,
-.pairsLevels {
+.pairsLevels,
+.puzzleLevels {
     position: absolute;
     inset: 0;
     z-index: 16;
@@ -1527,7 +1528,8 @@ body {
 
 .gamesFull[hidden],
 .memoLevels[hidden],
-.pairsLevels[hidden] {
+.pairsLevels[hidden],
+.puzzleLevels[hidden] {
     display: none;
 }
 
@@ -3172,7 +3174,8 @@ h3,
     padding-top: 66px;
 }
 .memoLevels,
-.pairsLevels {
+.pairsLevels,
+.puzzleLevels {
     padding-top: 80px;
 }
 .gBar .moleTitle strong {
@@ -3458,7 +3461,8 @@ h3,
 
 /* ── Wybór poziomu (Pamięć motylków, Znajdź pary): karta jak okienko kreta ── */
 .memoLevels.lvPick,
-.pairsLevels.lvPick {
+.pairsLevels.lvPick,
+.puzzleLevels.lvPick {
     display: grid;
     place-items: center;
     padding: 20px;
@@ -4244,7 +4248,8 @@ h3,
 
 .gamesFull,
 .memoLevels,
-.pairsLevels {
+.pairsLevels,
+.puzzleLevels {
     top: calc(-1 * var(--bleed, 0px));
     bottom: calc(-1 * var(--bleed, 0px));
     padding-top: calc(14px + var(--bleed, 0px));
@@ -4444,4 +4449,61 @@ h3,
     .puzzleTile.nudge {
         animation: none;
     }
+}
+
+/* ── Gra „Puzzle” z listy gier: wybór obrazka (miniatury 2 w rzędzie) i przyciski karty ── */
+.lvPick .puzzlePickGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    max-height: 412px; /* 2 rzędy; więcej obrazków niż się mieści → przewijanie */
+    overflow-y: auto;
+    padding: 2px 2px 6px;
+    margin: 0 -2px;
+}
+.puzzleLevels .lvDog {
+    width: 92px; /* mniejszy piesek — miniatury potrzebują miejsca */
+    height: 92px;
+    margin-bottom: -2px;
+}
+.lvPick .puzzlePick {
+    min-width: 0;
+    padding: 7px 7px 9px;
+    gap: 5px;
+}
+.puzzleThumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 13px;
+    overflow: hidden;
+    background: #efe2c4;
+}
+.puzzleThumb > img:first-child {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.puzzleThumb .memoTileCup {
+    right: 5px;
+    top: 5px;
+    width: 30px;
+    height: 30px;
+    transform: none;
+    filter: drop-shadow(0 1px 2px #0005);
+}
+.lvPick .puzzlePick .memoTileStat {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+}
+.lvPick .puzzlePick .memoTileNew {
+    min-height: 31px;
+    display: grid;
+    place-items: center;
+}
+#puzzleWinPopup button[hidden] {
+    display: none;
 }

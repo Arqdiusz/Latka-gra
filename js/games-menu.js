@@ -82,6 +82,13 @@ const GAMES_LIST = [
         start: () => pairsTryStart(),
     },
     {
+        id: "puzzle",
+        name: "Puzzle",
+        // 3×3 płytki z obrazka z data/puzzle.json, jedna dziurka (js/minigame-puzzle.js)
+        draw: (c, s) => puzzleMenuIcon(c, s),
+        start: () => puzzleTryStart(),
+    },
+    {
         id: "bones",
         name: "Liczymy kostki",
         // piesek z kostką w pysku (arkusz a03)
@@ -115,15 +122,19 @@ function gamesBuild() {
 }
 
 let gamesShownAt = 0;
-function gamesShow() {
-    gamesShownAt = Date.now();
-    gamesBuild();
+// Rysuje miniatury wszystkich kafelków (też ponownie, gdy obrazek puzzli dopiero się wczytał)
+function gamesDrawAll() {
     $$games(".gamesTile canvas").forEach((cv, i) => {
         const c = cv.getContext("2d");
         c.clearRect(0, 0, 160, 160);
         c.imageSmoothingEnabled = false;
         GAMES_LIST[i].draw(c, 160);
     });
+}
+function gamesShow() {
+    gamesShownAt = Date.now();
+    gamesBuild();
+    gamesDrawAll();
     $(".gamesFull").hidden = false;
     startQueue([
         {

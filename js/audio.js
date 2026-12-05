@@ -222,7 +222,7 @@
         "pointerdown",
         (e) => {
             const b = e.target.closest && e.target.closest("button");
-            if (b && !b.classList.contains("muteBtn") && !b.classList.contains("pairsCard") && !b.classList.contains("loadPlay")) sfx("tap");
+            if (b && !b.classList.contains("muteBtn") && !b.classList.contains("pairsCard") && !b.classList.contains("puzzleTile") && !b.classList.contains("loadPlay")) sfx("tap");
             else if (b && b.classList.contains("loadPlay")) sfx("start");
         },
         true

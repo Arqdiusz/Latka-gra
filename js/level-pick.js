@@ -13,6 +13,7 @@ let lvRaf = 0,
 const LV_DOG = {
     memo: { sheet: "a02", anim: 16, butterfly: true }, // „17. Motyl — obserwowanie na siedząco”
     pairs: { sheet: "a01", anim: 15, butterfly: false }, // „16. Patrzenie w górę / łapa”
+    puzzle: { sheet: "a01", anim: 15, butterfly: false }, // jak w parach — zastanawia się nad obrazkiem
 };
 
 function levelPickOpen(root, iconKey, kind) {
