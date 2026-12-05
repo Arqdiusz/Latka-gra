@@ -22,7 +22,7 @@ const FOODS = {
 };
 const SPECK = { bones: "#8a5a2c", brown: "#3a1d0e", color: null };
 const NAMES = { bones: "Kosteczki", brown: "Chrupki", color: "Kolorowe" };
-const ANCHOR = { 1: 4, 2: 3, 3: 2, 4: 2, 5: 4, 6: 3, 7: 1, 8: 2 }; // lewy brzeg tułowia w klatce (wyrównanie)
+const ANCHOR = { 1: 4, 2: 3, 3: 2, 4: 2, 5: 4, 6: 3, 7: 1, 8: 2, 9: 2 }; // 9 = 4 z lekko otwartym pyskiem // lewy brzeg tułowia w klatce (wyrównanie)
 
 const DEF = { scoops: 3, kinds: 2, frameMs: 280, bites: 16, pourMs: 700 };
 let S = { ...DEF };
@@ -642,6 +642,14 @@ function updateParts(dt) {
         // obok miski / odbite od brzegu / rozsypane przy nabieraniu → zostają na podłodze
         if (p.spill || p.bounced || p.x < o.x - 2 * K_B || p.x > o.x + o.w + 2 * K_B) {
             if (p.floor === undefined) p.floor = GROUND + rnd(-30, 22);
+            if (p.x < 8 || p.x > 368) p.vx = -p.vx * 0.6; // odbija się od brzegu ekranu
+            // za miską albo za workiem byłby niewidoczny — ląduje przed nimi
+            if (!p.fixed && p.y >= p.floor - 2) {
+                const behindBowl = p.x > BOWLPOS.x - K_B && p.x < BOWLPOS.x + BOWL.W * K_B && p.floor < GROUND,
+                    behindSack = active && p.x > SACK.x && p.x < SACK.x + SACK.w && p.floor < GROUND;
+                if (behindBowl || behindSack) p.floor = GROUND + rnd(0, 20);
+                p.fixed = true;
+            }
             if (p.y >= p.floor) {
                 mess.push({ st: p.st, x: p.x, y: p.floor });
                 p.dead = true;
@@ -679,7 +687,7 @@ const KE = 4, // skala sceny jedzenia (art px → px)
     BOWL_REL = 35, // środek miski względem tułowia pieska (art px) — pod pyskiem, przed przednimi łapami
     RIM_UP = 3.5; // brzeg miski tyle wierszy nad linią łap → miska stoi bliżej widza niż łapy (jak w grze)
 // pysk w klatkach (względem tułowia, art px; y od linii łap w górę) — do okruszków
-const MOUTH = { 2: [36, 4], 6: [32, 5], 7: [37, 7], 3: [36, 11], 1: [40, 12] };
+const MOUTH = { 2: [36, 4], 6: [32, 5], 7: [37, 7], 3: [36, 11], 1: [40, 12], 4: [33, 21], 9: [33, 20] };
 const bowlXEat = () => X0 + (BOWL_REL - BOWL.cx) * KE,
     bowlYEat = () => EG - RIM_UP * KE - BOWL.cy * KE;
 function startEat(fromSnap) {
@@ -701,6 +709,7 @@ function startEat(fromSnap) {
         step: 0,
         cycle: 0,
         bite: Math.max(1, food.V / S.bites),
+        foods: Object.keys(food.comp).length ? Object.keys(food.comp) : ["brown"], // co było w misce (okruchy po jedzeniu)
     };
 }
 // pętla jedzenia: głowa w misce (2), gryz z otwartym pyskiem (6), co drugą pętlę unosi łeb (7)
@@ -732,21 +741,25 @@ function updateEat(dt) {
         const seq = eatSeq(e.cycle);
         e.frame = seq[e.step];
         if (e.frame === 6) biteOnce();
-        if (e.frame === 3) for (let i = 0; i < 3; i++) crumbFrom(3, pick(Object.keys(food.comp).length ? Object.keys(food.comp) : ["brown"]));
+        if (e.frame === 3) for (let i = 0; i < 3; i++) crumbFrom(3, pick(Object.keys(food.comp).length ? Object.keys(food.comp) : e.foods));
         e.step++;
         if (e.step >= seq.length) {
             e.step = 0;
             e.cycle++;
         }
         if (food.V <= 0 && e.frame === 6) {
+            // po jedzeniu: podnosi łeb (7), staje wyprostowany i dojada — pysk otwiera się i zamyka (4 ↔ 9),
+            // z pyska wypada jeszcze trochę karmy
             e.phase = "happy";
-            e.seq = [7, 3, 1, 5, 4, 8];
+            e.seq = [7, 4, 9, 4, 9, 4, 9, 4, 9, 4];
             e.step = 0;
         }
     } else if (e.phase === "happy") {
         e.frame = e.seq[e.step++];
-        e.nextAt = t + (e.frame === 8 ? 900 : S.frameMs + 60);
-        if (e.step >= e.seq.length) {
+        const last = e.step >= e.seq.length;
+        e.nextAt = t + (last ? 800 : e.frame === 7 ? 260 : 210);
+        if (e.frame === 9) for (let i = 0, n = Math.random() < 0.5 ? 1 : 2; i < n; i++) crumbFrom(9, pick(e.foods));
+        if (last) {
             e.phase = "end";
             setTimeout(() => ($(".over").hidden = false), 900);
         }
@@ -766,11 +779,20 @@ function biteOnce() {
     }
 }
 function updateCrumbs(dt) {
+    const bx0 = eat ? eat.bowlX - KE : 0,
+        bx1 = eat ? eat.bowlX + (BOWL.W + 1) * KE : 0,
+        foot = bowlYEat() + (BOWL.bottom + 1) * KE;
     for (const p of crumbs) {
         if (p.rest) continue;
         p.vy += 1500 * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
+        if (p.x < 6 || p.x > 372) p.vx = -p.vx; // nie wylatują za ekran
+        // nad miską: okruch nie może wylądować za nią (byłby niewidoczny) — spada przed miskę
+        if (!p.fixed && p.y >= p.floor - 2 && p.x > bx0 && p.x < bx1 && p.floor < foot + 2) {
+            p.floor = foot + rnd(2, 22);
+            p.fixed = true;
+        }
         if (p.y >= p.floor) {
             p.y = p.floor;
             p.rest = true;
@@ -821,6 +843,7 @@ function drawPart(p, k) {
 // jest za miską. Klatki z podniesioną głową nie mają głowy nad miską — całe są za nią.
 // Granice z mapy pikseli klatek: w 2 szczęka zaczyna się w kolumnie 33 (na lewo dalsza przednia
 // łapa), w 6 w kolumnie 30, w 7 w kolumnie 34 (na lewo łapa).
+let LEGMASK = {}; // piksele dorysowanej dalszej przedniej łapy (img/legmask.json)
 const HEAD_X = { 2: 33, 6: 30, 7: 34 };
 // Głowa jeszcze raz dzielona: ŻUCHWA (z językiem) chowa się w karmie, a NOS i GÓRNA SZCZĘKA są
 // rysowane nad karmą — przy pełnej misce widać, że piesek wkłada pysk, a nie znika w misce.
@@ -832,7 +855,9 @@ const JAW = {
     7: (x, y) => y >= 30,
 };
 function splitDog() {
-    for (let k = 1; k <= 8; k++) {
+    const legs = {};
+    for (const [k, list] of Object.entries(LEGMASK)) legs[k] = new Set(list.map(([x, y]) => x + "," + y));
+    for (let k = 1; k <= 9; k++) {
         const im = IMG["dog" + k];
         if (!im) continue;
         const W = im.width,
@@ -848,7 +873,7 @@ function splitDog() {
             for (let x = 0; x < W; x++) {
                 const i = (y * W + x) * 4;
                 if (!d.data[i + 3]) continue;
-                const n = x < hx ? "Body" : JAW[k] && JAW[k](x, y) ? "Jaw" : "Head";
+                const n = x < hx || (legs[k] && legs[k].has(x + "," + y)) ? "Body" : JAW[k] && JAW[k](x, y) ? "Jaw" : "Head"; // dorysowana łapa zawsze za miską
                 for (let c = 0; c < 4; c++) data[n].data[i + c] = d.data[i + c];
             }
         for (const n in parts) {
@@ -1011,7 +1036,10 @@ function loop(now) {
 (async () => {
     layout();
     const names = [];
-    for (let i = 1; i <= 8; i++) names.push(["dog" + i, `img/dog${i}.png`]);
+    for (let i = 1; i <= 9; i++) names.push(["dog" + i, `img/dog${i}.png`]);
+    try {
+        LEGMASK = await (await fetch("img/legmask.json")).json();
+    } catch (_) {}
     for (const f of Object.keys(FOODS)) names.push(["sack-" + f + "-open", `img/sack-${f}-open.png`]);
     await Promise.all(names.map(([n, s]) => load(n, s)));
     splitDog();

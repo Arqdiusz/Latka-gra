@@ -1,0 +1,124 @@
+"""Poprawki klatek pieska do prototypu miski (proto/miska/img):
+- dalsza przednia łapa (ta „w tyle”) była krótsza i wisiała nad ziemią → wydłużona do ziemi z łapką,
+- klatka 9 = klatka 4 (stoi wyprostowany) z lekko otwartym pyskiem — do żucia po jedzeniu.
+Oryginały w img/zrodlo/."""
+import numpy as np
+from PIL import Image
+
+SRC = "proto/miska/img/zrodlo/"  # uruchamiać z katalogu repozytorium
+DST = "proto/miska/img/"
+C = {
+    "#": (0, 0, 0, 255),
+    "b": (0x5A, 0x33, 0x2C, 255),
+    "t": (0xAF, 0x6A, 0x3B, 255),
+    "d": (0x3E, 0x20, 0x21, 255),
+    "r": (0x7C, 0x3D, 0x2E, 255),
+    "p": (0xE2, 0x7C, 0x8C, 255),
+    "m": (0x4A, 0x14, 0x18, 255),  # wnętrze pyska
+}
+
+
+def load(k):
+    return np.array(Image.open(SRC + f"dog{k}.png").convert("RGBA"))
+
+
+def extend(a, x0, x1, paw_top, outline, new_outline, shaft=None):
+    """Łapa: blok łapki (wiersze paw_top..outline, kolumny x0..x1) przesunięty w dół do new_outline,
+    luka wypełniona wierszem trzonu (domyślnie wiersz nad łapką). Rysuje tylko na pustych pikselach."""
+    d = new_outline - outline
+    if d <= 0:
+        return a
+    shaft = paw_top - 1 if shaft is None else shaft
+    H, W = a.shape[:2]
+    # powiększ płótno, jeśli trzeba
+    if new_outline >= H:
+        a = np.concatenate([a, np.zeros((new_outline - H + 1, W, 4), np.uint8)], 0)
+    block = a[paw_top : outline + 1, x0 : x1 + 1].copy()
+    row = a[shaft, x0 : x1 + 1].copy()
+    a[paw_top : outline + 1, x0 : x1 + 1] = 0
+    for r in range(paw_top, paw_top + d):
+        for i in range(x1 - x0 + 1):
+            if row[i, 3] and not a[r, x0 + i, 3]:
+                a[r, x0 + i] = row[i]
+    for rr in range(block.shape[0]):
+        for i in range(block.shape[1]):
+            if block[rr, i, 3] and not a[paw_top + d + rr, x0 + i, 3]:
+                a[paw_top + d + rr, x0 + i] = block[rr, i]
+    return a
+
+
+def patch(a, x0, y0, rows, over=False):
+    for dy, line in enumerate(rows):
+        for dx, ch in enumerate(line):
+            if ch == ".":
+                continue
+            y, x = y0 + dy, x0 + dx
+            if over or not a[y, x, 3] or ch == "#":
+                a[y, x] = C[ch]
+    return a
+
+
+out = {}
+# 1 (37 wierszy): łapka wiersze 32–33, kontur 34 → do 36
+out[1] = extend(load(1), 33, 40, 32, 34, 36, shaft=31)
+# 3: łapka 32, kontur 33 → 36
+out[3] = extend(load(3), 29, 36, 32, 33, 36, shaft=31)
+# 4 (40): łapka 35–36, kontur 37 → 39
+out[4] = extend(load(4), 28, 35, 35, 37, 39, shaft=34)
+# 5 (41): łapka 36–37, kontur 38 → 40
+out[5] = extend(load(5), 32, 40, 36, 38, 40, shaft=35)
+# 8 (41): łapka 36–37, kontur 38 → 40
+out[8] = extend(load(8), 28, 35, 36, 38, 40, shaft=35)
+# 7: łapka 32, kontur 33 → 36 (trzon z wiersza 31: kontur szczęki służy za prawy kontur łapy)
+out[7] = extend(load(7), 28, 33, 32, 33, 36, shaft=31)
+# 2: łapa schowana za głową — wychodzi spod szczęki i stoi na ziemi
+a = load(2)
+a = patch(a, 30, 33, ["#r", "#rr", "#rdr#", "####"])
+out[2] = a
+# 6: łapy nie było (zasłania ją głowa) — krótki odcinek między bliższą łapą a szczęką, do ziemi
+a = load(6)
+a = patch(a, 27, 30, [".rr", ".rrd", "#rrd", "#rrd", "#rdr", "#rdr#", ".####"])
+out[6] = a
+
+# 9: klatka 4 z lekko otwartym pyskiem (żuchwa o 1 wiersz niżej, w szczelinie ciemne wnętrze i język)
+a = out[4].copy()
+jaw = a[19:21, 32:39].copy()
+a[19:21, 32:39] = 0
+for rr in range(2):
+    for i in range(7):
+        if jaw[rr, i, 3]:
+            a[20 + rr, 32 + i] = jaw[rr, i]
+a = patch(a, 32, 19, ["#mmppm#"], over=True)
+out[9] = a
+
+for k, arr in out.items():
+    Image.fromarray(arr, "RGBA").save(DST + f"dog{k}.png")
+
+# podgląd: przed / po
+S = 9
+ks = list(range(1, 10))
+prev = Image.new("RGB", (len(ks) * 48 * S, 2 * 44 * S), (200, 225, 200))
+for i, k in enumerate(ks):
+    for row, src in enumerate([SRC, DST]):
+        p = src + f"dog{k}.png"
+        try:
+            im = Image.open(p)
+        except FileNotFoundError:
+            continue
+        big = im.resize((im.width * S, im.height * S), Image.NEAREST)
+        prev.paste(big, (i * 48 * S, row * 44 * S + (42 - im.height) * S), big)
+prev.save("/tmp/legs-fixed.png")
+print("ok", {k: v.shape[:2] for k, v in out.items()})
+
+# piksele dorysowanej łapy (różnice względem oryginału) — w scenie jedzenia należą do warstwy
+# „tułów i łapy” (za miską), nawet jeśli leżą w kolumnach głowy
+import json
+mask = {}
+for k in (2, 6, 7):
+    src = load(k)
+    o = out[k]
+    h = min(src.shape[0], o.shape[0])
+    diff = np.argwhere((o[:h] != src[:h]).any(2))
+    mask[k] = [[int(x), int(y)] for y, x in diff]
+json.dump(mask, open(DST + "legmask.json", "w"))
+print("legmask", {k: len(v) for k, v in mask.items()})
