@@ -3343,7 +3343,9 @@ h3,
 .plBed {
     position: absolute;
     left: 50%;
-    top: calc(var(--hz) - 148px);
+    /* v0.8.268: posłanie niżej — odległość od dołu ekranu o połowę mniejsza niż wcześniej
+       (było: top hz − 148 px, czyli spód 38 % − 40 px od dołu) */
+    bottom: calc(19% - 20px);
     width: 300px;
     height: 188px;
     margin-left: -150px;

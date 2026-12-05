@@ -27,8 +27,8 @@
     const SPECK = { bones: "#8a5a2c", brown: "#3a1d0e", color: null };
     const NAMES = { bones: "Kosteczki", brown: "Chrupki", color: "Kolorowe" };
     const ANCHOR = { 1: 4, 2: 3, 3: 2, 4: 2, 5: 4, 6: 3, 7: 1, 8: 2, 9: 2 }; // lewy brzeg tułowia w klatce (wyrównanie); 9 = 4 z lekko otwartym pyskiem
-    // ustawienia z prototypu: 3 miarki, do 2 rodzajów karmy, klatka jedzenia 280 ms, 16 gryzów, sypanie 0,7 s
-    const S = { scoops: 3, kinds: 2, frameMs: 280, bites: 16, pourMs: 700 };
+    // 3 miarki, do 2 rodzajów karmy, sypanie 0,7 s; jedzenie skrócone o połowę (v0.8.268): 8 gryzów, klatka 240 ms
+    const S = { scoops: 3, kinds: 2, frameMs: 240, bites: 8, pourMs: 700 };
     const IMG = {};
     function load(name, src) {
         return new Promise((ok) => {
@@ -710,13 +710,13 @@ function updateEat(dt) {
     const e = eat;
     if (!e) return;
     if (e.phase === "slide") {
-        const u = Math.min(1, (t - e.t0) / 900),
+        const u = Math.min(1, (t - e.t0) / 700),
             k = 1 - (1 - u) ** 3;
         e.bowlX = W + 40 + (e.targetX - W - 40) * k;
         if (u >= 1) {
             e.phase = "lick";
             e.frame = 1;
-            e.nextAt = t + 500;
+            e.nextAt = t + 350;
         }
         return;
     }
@@ -743,13 +743,13 @@ function updateEat(dt) {
             // po jedzeniu: podnosi łeb (7), staje wyprostowany i dojada — pysk otwiera się i zamyka (4 ↔ 9),
             // z pyska wypada jeszcze trochę karmy
             e.phase = "happy";
-            e.seq = [7, 4, 9, 4, 9, 4, 9, 4, 9, 4];
+            e.seq = [7, 4, 9, 4, 9, 4];
             e.step = 0;
         }
     } else if (e.phase === "happy") {
         e.frame = e.seq[e.step++];
         const last = e.step >= e.seq.length;
-        e.nextAt = t + (last ? 800 : e.frame === 7 ? 260 : 210);
+        e.nextAt = t + (last ? 500 : e.frame === 7 ? 220 : 200);
         if (e.frame === 9 && (e.opens = (e.opens || 0) + 1) % 2 === 0) crumbFrom(9, pick(e.foods), true); // symbolicznie: co drugie otwarcie 1 okruszek
         if (last) e.phase = "end"; // koniec: segment gry przechodzi do nagrody (serduszko)
     }

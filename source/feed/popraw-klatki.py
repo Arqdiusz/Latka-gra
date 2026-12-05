@@ -110,15 +110,27 @@ for k in (2, 6):
         if tuple(out[k][y, x, :3]) == (255, 255, 255) or out[k][y, x, :3].min() > 200:
             out[k][y, x] = C["#"]
 
-# 9: klatka 4 z lekko otwartym pyskiem (żuchwa o 1 wiersz niżej, w szczelinie ciemne wnętrze i język)
+# 9: klatka 4 z lekko otwartym pyskiem — żuchwa opada jak na zawiasie: przy kąciku pyska (x ≤ 32)
+# zostaje, x 33–34 o 1 px, przód (x 35–38) o 2 px. Linia szyi pod brodą i kącik pyska stoją w miejscu,
+# w szczelinie ciemne wnętrze pyska, z przodu język. (Wcześniej: cała żuchwa równo o 1 px w dół
+# — przesuwała się linia łączenia szczęki z szyją.)
 a = out[4].copy()
-jaw = a[19:21, 32:39].copy()
-a[19:21, 32:39] = 0
-for rr in range(2):
-    for i in range(7):
-        if jaw[rr, i, 3]:
-            a[20 + rr, 32 + i] = jaw[rr, i]
-a = patch(a, 32, 19, ["#mmppm#"], over=True)
+src4 = out[4]
+JAW_ROWS = {31: (18, 18), 32: (19, 19), 33: (18, 20), 34: (18, 20), 35: (19, 20), 36: (19, 20), 37: (19, 20), 38: (19, 19)}
+SHIFT = {31: 0, 32: 0, 33: 1, 34: 1, 35: 2, 36: 2, 37: 2, 38: 2}
+for xx, (y0, y1) in JAW_ROWS.items():
+    s_ = SHIFT[xx]
+    if not s_:
+        continue
+    col = src4[y0 : y1 + 1, xx].copy()
+    for i in range(col.shape[0]):  # żuchwa w dół
+        if col[i, 3]:
+            a[y0 + s_ + i, xx] = col[i]
+    for i in range(s_):  # szczelina: ciemne wnętrze, na dole z przodu język
+        a[y0 + i, xx] = C["p"] if (s_ == 2 and i == 1 and 35 <= xx <= 37) else C["m"]
+# przód otwartego pyska: kontur (górna warga kończy się w kolumnie 40, żuchwa w 38)
+for yy in (19, 20):
+    a[yy, 39] = C["#"]
 out[9] = a
 
 for k, arr in out.items():
