@@ -4876,3 +4876,186 @@ h3,
     box-shadow: 0 2px 4px #0003;
 }
 
+
+/* ═══ Karmienie „Miska pieska” (v0.8.267, js/minigame-feed.js, REGULY §82) ═══
+   Zbliżenie kuchni: ściana i podłoga z tła kuchni (005.webp), na dole półka z workami. */
+.feedFull {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+}
+.feedFull[hidden] {
+    display: none;
+}
+.feedFull::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(-1 * var(--bleed, 0px));
+    bottom: calc(-1 * var(--bleed, 0px));
+    z-index: -1;
+    background: linear-gradient(#fbe7ae 0, #fbe7ae calc(var(--bleed, 0px) + 500px), #e8ab61 calc(var(--bleed, 0px) + 500px));
+}
+.fdWall,
+.fdFloor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background-image: url("../assets/backgrounds/rooms/005.webp");
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+.fdWall {
+    top: 0;
+    height: 504px;
+    background-size: 576px auto;
+    background-position: -96px -12px;
+}
+.fdFloor {
+    top: 500px;
+    bottom: 0;
+    background-size: 576px auto;
+    background-position: -96px -874px;
+    border-top: 4px solid #c7894a;
+}
+.fdCv {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 384px;
+    height: 768px;
+    image-rendering: pixelated;
+}
+.fdBubble {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 80px;
+    background: #fff;
+    border-radius: 24px;
+    padding: 6px 12px 10px;
+    box-sizing: border-box;
+    box-shadow: 0 3px 8px #0003;
+    z-index: 4;
+    text-align: center;
+}
+.fdBubble.shake {
+    animation: fdShake 0.4s;
+}
+.fdBubble.happy {
+    animation: fdHappy 0.45s;
+}
+@keyframes fdShake {
+    20%,
+    60% {
+        transform: translateX(-8px);
+    }
+    40%,
+    80% {
+        transform: translateX(8px);
+    }
+}
+@keyframes fdHappy {
+    40% {
+        transform: scale(1.06);
+    }
+}
+.fdBt {
+    font: 800 15px "Baloo 2", "Quicksand", sans-serif;
+    color: #8a6a44;
+}
+.fdWant {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.fdWant span {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font: 800 24px/1 "Baloo 2", "Quicksand", sans-serif;
+    color: #5a3a1e;
+}
+.fdWant img {
+    width: 54px;
+    image-rendering: pixelated;
+}
+.fdWant span.done img {
+    opacity: 0.45;
+}
+.fdWant span.done::after {
+    content: "✓";
+    position: absolute;
+    left: 12px;
+    top: -6px;
+    color: #2f9a3a;
+    font-size: 34px;
+    text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+.fdHint {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 190px;
+    background: #fffdf3e8;
+    border-radius: 16px;
+    padding: 3px 14px;
+    font: 700 16px "Baloo 2", "Quicksand", sans-serif;
+    color: #6a4a2b;
+    white-space: nowrap;
+    z-index: 4;
+    box-shadow: 0 2px 4px #0002;
+    pointer-events: none;
+}
+.fdHint:empty {
+    display: none;
+}
+.fdShelf {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 12px;
+    height: 138px;
+    border-radius: 22px;
+    background: #e8d2a2;
+    border: 4px solid #d1b988;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding-bottom: 4px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 0 #c9b88f, inset 0 4px 10px #0002;
+    z-index: 4;
+}
+.fdSk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    font: 800 14px "Baloo 2", "Quicksand", sans-serif;
+    color: #6a4a2b;
+    background: none;
+    border: 0;
+    padding: 4px 6px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.fdSk img {
+    width: 92px;
+    image-rendering: pixelated;
+    transition: transform 0.15s;
+}
+.fdSk:active img {
+    transform: scale(0.94);
+}
+.fdSk.on {
+    opacity: 0.3;
+}

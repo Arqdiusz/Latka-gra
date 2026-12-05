@@ -173,6 +173,16 @@
         barkSoft: [140, () => woof(ctx.currentTime, { f0: 860, f1: 560, dur: 0.1, vol: 0.17, form: 1300, q: 1.8 })],
         // kupka / sprzątanie — "szur"
         wipe: [150, () => noise(ctx.currentTime, 0.2, { vol: 0.1, freq: 2500 })],
+        // karmienie (v0.8.267): sypanie karmy z miarki — seria cichych „stuknięć”, i chrupanie przy gryzie
+        pour: [400, () => {
+            const t0 = ctx.currentTime;
+            for (let i = 0; i < 9; i++) noise(t0 + i * 0.06 + Math.random() * 0.02, 0.035, { vol: 0.07, freq: 2200 + Math.random() * 1800 });
+        }],
+        crunch: [150, () => {
+            const t0 = ctx.currentTime;
+            noise(t0, 0.045, { vol: 0.09, freq: 1300 });
+            noise(t0 + 0.07, 0.04, { vol: 0.06, freq: 1700 });
+        }],
     };
 
     window.sfx = (name, arg) => {

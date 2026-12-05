@@ -16,6 +16,7 @@ python3 -m http.server 8793      # w katalogu głównym repozytorium
 | `index.html`, `css/style.css` | strona i style (czcionki osadzone, bez Google Fonts) |
 | `js/` | kod gry: `game-*.js` (rdzeń gry podzielony tematycznie, wczytywany w tej kolejności co w `index.html`), `loader.js` (ekran startowy), `minigame-*.js` (gry), `event-*.js`, `arc-carousel.js` (koło menu), … |
 | `assets/sprites/` | arkusze animacji pieska i zwierząt, piłki, bańki, szmatka, kupka — **WebP** |
+| `assets/sprites/feed/` | karmienie „Miska pieska”: klatki pieska przy misce (dog1–9), worki karmy — **PNG** 1:1 (poprawki łap: `python3 source/feed/popraw-klatki.py`, REGULY §82) |
 | `assets/ui/` | atlas ikon |
 | `assets/icons/`, `manifest.webmanifest` | ikona gry na ekranie głównym telefonu („Jamniczek”) i faviconka |
 | `assets/backgrounds/` | `rooms/` (tła pokoi 768×2136), `games/` (łąka gier), `start-sky/lawn` (ekran startowy) |

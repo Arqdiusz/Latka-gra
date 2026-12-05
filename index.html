@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-        <title>Łatka v0.8.266</title>
+        <title>Łatka v0.8.267</title>
         <!-- Ikona gry na ekranie głównym telefonu (manifest.webmanifest, assets/icons/; tools/make-icons.py) -->
         <link rel="manifest" href="manifest.webmanifest" />
         <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
@@ -17,7 +17,7 @@
         <link rel="preload" href="assets/fonts/Ranchers-Regular.ttf" as="font" type="font/ttf" crossorigin />
         <link rel="preload" href="assets/fonts/Baloo2-VF.woff" as="font" type="font/woff" crossorigin />
         <link rel="preload" href="assets/fonts/Quicksand-VF.woff" as="font" type="font/woff" crossorigin />
-        <link rel="stylesheet" href="css/style.css?v=286" />
+        <link rel="stylesheet" href="css/style.css?v=287" />
     </head>
 
     <body>
@@ -196,6 +196,20 @@
                 <div class="pzPreview" hidden>
                     <img class="pzPreviewImg" alt="Obrazek, który układasz" />
                     <span class="pzPreviewHint">Dotknij, żeby wrócić</span>
+                </div>
+            </div>
+            <!-- Karmienie „Miska pieska” (js/minigame-feed.js): zamówienie, worki, miarka, miska -->
+            <div class="feedFull" hidden>
+                <div class="gBar"><span class="gBarTtl">Miska pieska</span><button class="feedClose" aria-label="Zakończ karmienie">✕</button></div>
+                <div class="fdWall"></div>
+                <div class="fdFloor"></div>
+                <canvas class="fdCv" width="384" height="768"></canvas>
+                <div class="fdBubble"><div class="fdBt">Piesek chce:</div><div class="fdWant"></div></div>
+                <div class="fdHint"></div>
+                <div class="fdShelf">
+                    <button class="fdSk" data-f="bones"><img src="assets/sprites/feed/sack-bones.png" alt="" /><span>Kosteczki</span></button>
+                    <button class="fdSk" data-f="brown"><img src="assets/sprites/feed/sack-brown.png" alt="" /><span>Chrupki</span></button>
+                    <button class="fdSk" data-f="color"><img src="assets/sprites/feed/sack-color.png" alt="" /><span>Kolorowe</span></button>
                 </div>
             </div>
             <div class="pairsLevels lvPick" hidden>
@@ -568,7 +582,7 @@
                 // przy zmianach samego kodu grafiki zostają w pamięci przeglądarki (nie pobierają się od nowa).
                 window.ART_V = 1;
             </script>
-            <script src="js/loader.js?v=286"></script>
+            <script src="js/loader.js?v=287"></script>
             <script>
                 // canvas rysuje tekst dopiero, gdy czcionka jest wczytana — poproś o nią od razu
                 try {
@@ -577,7 +591,7 @@
                     document.fonts.load("40px Ranchers");
                 } catch (_) {}
             </script>
-            <script src="js/audio.js?v=286"></script>
+            <script src="js/audio.js?v=287"></script>
             <div class="parentLock" hidden>
                 <!-- dla dziecka: obrazki, bez czytania — piesek śpi, po więcej czasu idź do rodziców -->
                 <div class="plKid" role="img" aria-label="Piesek śpi">
@@ -633,37 +647,38 @@
             </div>
         </div>
 
-        <script defer src="js/arc-carousel.js?v=286"></script>
-        <script defer src="js/game-state.js?v=286"></script>
-        <script defer src="js/game-needs.js?v=286"></script>
-        <script defer src="js/game-rooms.js?v=286"></script>
-        <script defer src="js/game-engine.js?v=286"></script>
-        <script defer src="js/game-dog.js?v=286"></script>
-        <script defer src="js/game-paws.js?v=286"></script>
-        <script defer src="js/game-input.js?v=286"></script>
-        <script defer src="js/game-autonomy.js?v=286"></script>
-        <script defer src="js/game-wildlife.js?v=286"></script>
-        <script defer src="js/game-bubbles.js?v=286"></script>
-        <script defer src="js/game-draw.js?v=286"></script>
-        <script defer src="js/game-boot.js?v=286"></script>
-        <script defer src="js/game-dev.js?v=286"></script>
-        <script defer src="js/session.js?v=286"></script>
-        <script defer src="js/minigame-fetch.js?v=286"></script>
-        <script defer src="js/minigame-bubbles.js?v=286"></script>
-        <script defer src="js/minigame-mole.js?v=286"></script>
-        <script defer src="js/minigame-hedge.js?v=286"></script>
-        <script defer src="js/minigame-mole2.js?v=286"></script>
-        <script defer src="js/level-pick.js?v=286"></script>
-        <script defer src="js/minigame-memory.js?v=286"></script>
-        <script defer src="js/minigame-pairs.js?v=286"></script>
-        <script defer src="js/minigame-puzzle.js?v=286"></script>
-        <script defer src="js/minigame-puzzle-easy.js?v=286"></script>
-        <script defer src="js/bones-adapt.js?v=286"></script>
-        <script defer src="js/bones-parent.js?v=286"></script>
-        <script defer src="js/minigame-bones.js?v=286"></script>
-        <script defer src="js/event-bone-mole.js?v=286"></script>
-        <script defer src="js/event-bone-dig.js?v=286"></script>
-        <script defer src="js/games-menu.js?v=286"></script>
-        <script defer src="js/popup-guard.js?v=286"></script>
+        <script defer src="js/arc-carousel.js?v=287"></script>
+        <script defer src="js/game-state.js?v=287"></script>
+        <script defer src="js/game-needs.js?v=287"></script>
+        <script defer src="js/game-rooms.js?v=287"></script>
+        <script defer src="js/game-engine.js?v=287"></script>
+        <script defer src="js/game-dog.js?v=287"></script>
+        <script defer src="js/game-paws.js?v=287"></script>
+        <script defer src="js/game-input.js?v=287"></script>
+        <script defer src="js/game-autonomy.js?v=287"></script>
+        <script defer src="js/game-wildlife.js?v=287"></script>
+        <script defer src="js/game-bubbles.js?v=287"></script>
+        <script defer src="js/game-draw.js?v=287"></script>
+        <script defer src="js/game-boot.js?v=287"></script>
+        <script defer src="js/game-dev.js?v=287"></script>
+        <script defer src="js/session.js?v=287"></script>
+        <script defer src="js/minigame-fetch.js?v=287"></script>
+        <script defer src="js/minigame-bubbles.js?v=287"></script>
+        <script defer src="js/minigame-mole.js?v=287"></script>
+        <script defer src="js/minigame-hedge.js?v=287"></script>
+        <script defer src="js/minigame-mole2.js?v=287"></script>
+        <script defer src="js/level-pick.js?v=287"></script>
+        <script defer src="js/minigame-memory.js?v=287"></script>
+        <script defer src="js/minigame-pairs.js?v=287"></script>
+        <script defer src="js/minigame-puzzle.js?v=287"></script>
+        <script defer src="js/minigame-puzzle-easy.js?v=287"></script>
+        <script defer src="js/minigame-feed.js?v=287"></script>
+        <script defer src="js/bones-adapt.js?v=287"></script>
+        <script defer src="js/bones-parent.js?v=287"></script>
+        <script defer src="js/minigame-bones.js?v=287"></script>
+        <script defer src="js/event-bone-mole.js?v=287"></script>
+        <script defer src="js/event-bone-dig.js?v=287"></script>
+        <script defer src="js/games-menu.js?v=287"></script>
+        <script defer src="js/popup-guard.js?v=287"></script>
     </body>
 </html>

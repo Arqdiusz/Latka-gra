@@ -115,6 +115,7 @@ function idle(which = null) {
         $(".pairsFull").hidden = true;
     }
     if (typeof puzzleStop === "function") puzzleStop(); // puzzle: nakładka, wybór obrazka, tutorial, karta (minigame-puzzle.js)
+    if (typeof feedStop === "function") feedStop(); // karmienie: nakładka „Miska pieska” (minigame-feed.js)
     setOffset(0);
     setAnim("a01", which ?? (Math.random() < 0.35 ? 18 : 16));
     idleUntil = clock + Math.max(frames.length * ms, 1800) + Math.random() * 2000;
@@ -193,6 +194,11 @@ function activity(id) {
 
     if (blockRoomActivity(id)) return;
     pending = id;
+    // Karmienie: mini gra „Miska pieska”, potem piesek je z miski (js/minigame-feed.js, REGULY §82)
+    if (id === "food" && typeof feedOpen === "function") {
+        feedOpen();
+        return;
+    }
     if (id === "paws") {
         pending = null;
         pawsStart();

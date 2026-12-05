@@ -61,7 +61,9 @@ function draw(dt) {
     // interaktywnego butterflyEvent() — tło ma dalej żyć w czasie
     // rzeczywistym, zamiast znikać na czas pogoni za innym motylkiem.
     ambientDraw();
-    if (!dogHidden) drawDog(ctx);
+    // przy karmieniu piesek je z miski w warstwach (js/minigame-feed.js) — wtedy zamiast zwykłego pieska
+    if (!(typeof feedSceneDraw === "function" && feedSceneDraw(ctx)) && !dogHidden) drawDog(ctx);
+    if (typeof feedAfterDraw === "function") feedAfterDraw(ctx); // po jedzeniu: miska odjeżdża, okruchy na podłodze
     if (phase === "paws-clean") pawsClothDraw();
     // Kret-zapowiedź PRZED pieskiem (na pierwszym planie) — w
     // przeciwieństwie do motylków-tła, które lecą za nim.
