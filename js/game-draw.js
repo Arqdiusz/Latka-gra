@@ -63,7 +63,7 @@ function draw(dt) {
     ambientDraw();
     // przy karmieniu piesek je z miski w warstwach (js/minigame-feed.js) — wtedy zamiast zwykłego pieska
     if (!(typeof feedSceneDraw === "function" && feedSceneDraw(ctx)) && !dogHidden) drawDog(ctx);
-    if (typeof feedAfterDraw === "function") feedAfterDraw(ctx); // po jedzeniu: miska odjeżdża, okruchy na podłodze
+    if (typeof feedAfterDraw === "function") feedAfterDraw(ctx); // po jedzeniu: serduszka lecą w górę nad głową
     if (phase === "paws-clean") pawsClothDraw();
     // Kret-zapowiedź PRZED pieskiem (na pierwszym planie) — w
     // przeciwieństwie do motylków-tła, które lecą za nim.

@@ -178,6 +178,8 @@
             const t0 = ctx.currentTime;
             for (let i = 0; i < 9; i++) noise(t0 + i * 0.06 + Math.random() * 0.02, 0.035, { vol: 0.07, freq: 2200 + Math.random() * 1800 });
         }],
+        // czary-mary przy misce: szybki, wysoki dzwoneczek w górę
+        magic: [300, () => melody([[N.G5, 0, 0.07], [N.C6, 0.05, 0.08], [1319, 0.1, 0.09], [1568, 0.15, 0.1], [2093, 0.2, 0.2]], { type: "triangle", vol: 0.11 })],
         crunch: [150, () => {
             const t0 = ctx.currentTime;
             noise(t0, 0.045, { vol: 0.09, freq: 1300 });

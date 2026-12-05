@@ -7,10 +7,11 @@
 //    otwarty na podłodze z miarką; miarka do worka = nabiera, nad miskę i puścić = sypie.
 //    Karma w misce: poziom + kawałki (kości / kwadraciki / kuleczki), ostatnia miarka robi
 //    niski kopczyk; trochę karmy rozsypuje się na podłogę. Zła karma → dymek drga.
-//  • Pełna miska → nakładka znika, w kuchni miska wjeżdża pod pysk pieska, piesek je nowymi
-//    klatkami (assets/sprites/feed/dog1–9.png) w warstwach: tułów i łapy → tył miski →
-//    żuchwa → karma → nos i górna szczęka → przód miski; potem stoi i dojada (4↔9) →
-//    nagroda (serduszko, jedzenie 100 %), miska odjeżdża, okruchy zostają na chwilę.
+//  • Pełna miska → nakładka znika, w kuchni czary-mary: błysk gwiazdek i miska pojawia się pod
+//    pyskiem; piesek je nowymi klatkami (assets/sprites/feed/dog1–9.png) w warstwach: tułów
+//    i łapy → tył miski → żuchwa → karma → nos i górna szczęka → przód miski; potem stoi
+//    i dojada (4↔9) → błysk gwiazdek, miska i okruchy znikają → jedzenie 100 % (bez karty)
+//    i kilka serduszek leci w górę nad głową (v0.8.269).
 //  • Skala i podłoga jak zwykłe stanie (a01, klatka 63): 2,65 px arkusza na piksel klatki,
 //    lewy brzeg tułowia i linia łap w tym samym miejscu → bez przeskoku między animacjami.
 //    Piesek przy misce zawsze patrzy w prawo. Brud na sierści i łapkach działa (warstwy
@@ -464,7 +465,6 @@ function scoopStamps(f) {
         mess = [], // karma rozsypana na podłodze (mini gra)
         crumbs = [], // okruchy w kuchni
         eat = null,
-        after = null, // po jedzeniu: miska odjeżdża, okruchy leżą chwilę
         t = 0,
         perScoop = 20,
         snap = null,
@@ -682,6 +682,7 @@ function updateParts(dt) {
 
     // ── jedzenie w kuchni ─────────
 const MOUTH = { 2: [36, 4], 6: [32, 5], 7: [37, 7], 3: [36, 11], 1: [40, 12], 4: [33, 21], 9: [33, 20] };
+const bowlCenter = () => ({ x: eat.bowlX + (BOWL.cx + 0.5) * KE, y: bowlYEat() + BOWL.cy * KE });
 const bowlXEat = () => X0 + (BOWL_REL - BOWL.cx) * KE,
     bowlYEat = () => EG - RIM_UP * KE - BOWL.cy * KE;
 function startEat() {
@@ -690,9 +691,10 @@ function startEat() {
     crumbs = [];
     eat = {
         t0: t,
-        phase: "slide",
-        bowlX: W + 40,
+        phase: "magic", // czary-mary: błysk gwiazdek i miska pojawia się pod pyskiem
+        bowlX: bowlXEat(),
         targetX: bowlXEat(),
+        bowlOn: false,
         frame: 4,
         nextAt: t + 900,
         step: 0,
@@ -709,15 +711,28 @@ function eatSeq(cycle) {
 function updateEat(dt) {
     const e = eat;
     if (!e) return;
-    if (e.phase === "slide") {
-        const u = Math.min(1, (t - e.t0) / 700),
-            k = 1 - (1 - u) ** 3;
-        e.bowlX = W + 40 + (e.targetX - W - 40) * k;
-        if (u >= 1) {
+    if (e.phase === "magic") {
+        if (!e.burst) {
+            e.burst = true;
+            const c = bowlCenter();
+            sparkleBurst(c.x, c.y, SPARKLE_BIG, 0, true);
+            sfx("magic");
+        }
+        if (t - e.t0 > 180) e.bowlOn = true; // miska pojawia się w szczycie błysku
+        if (t - e.t0 > 700) {
             e.phase = "lick";
             e.frame = 1;
             e.nextAt = t + 350;
         }
+        return;
+    }
+    if (e.phase === "vanish") {
+        // błysk: miska i okruchy znikają, potem koniec (needs + serduszka nad głową)
+        if (t - e.vt > 200) {
+            e.bowlOn = false;
+            crumbs = [];
+        }
+        if (t - e.vt > 650) e.phase = "end";
         return;
     }
     if (t < e.nextAt) return;
@@ -751,7 +766,19 @@ function updateEat(dt) {
         const last = e.step >= e.seq.length;
         e.nextAt = t + (last ? 500 : e.frame === 7 ? 220 : 200);
         if (e.frame === 9 && (e.opens = (e.opens || 0) + 1) % 2 === 0) crumbFrom(9, pick(e.foods), true); // symbolicznie: co drugie otwarcie 1 okruszek
-        if (last) e.phase = "end"; // koniec: segment gry przechodzi do nagrody (serduszko)
+        if (last) {
+            // koniec jedzenia: czary-mary — gwiazdki nad miską i okruchami, wszystko znika
+            e.phase = "vanish";
+            e.vt = t;
+            const c = bowlCenter();
+            sparkleBurst(c.x, c.y, SPARKLE_BIG, 0, true);
+            crumbs
+                .filter((p) => p.rest)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 5)
+                .forEach((p, i) => sparkleBurst(p.x + KE / 2, p.y, SPARKLE_PAW, 40 + i * 50));
+            sfx("magic");
+        }
     }
 }
 function crumbFrom(frame, f, small) {
@@ -1100,12 +1127,11 @@ cv.addEventListener("pointercancel", up);
         if (scene === "fill" || scene === "done") fdClose();
     };
     function eatBegin() {
-        pending = "food"; // nagroda po jedzeniu (rewardParts → ACTION_EFFECTS.food)
+        pending = "food";
         phase = "activity";
         stage = "feed-eat";
         left = false; // przy misce zawsze w prawo
         locks();
-        after = null;
         startQueue([
             {
                 sheet: "a01",
@@ -1116,16 +1142,24 @@ cv.addEventListener("pointercancel", up);
                     t = clock;
                     startEat();
                 },
-                // koniec jedzenia → nagroda (serduszko + jedzenie 100 %, rewardParts)
+                // koniec jedzenia (po zniknięciu miski) → jedzenie 100 % bez karty z serduszkiem,
+                // za to kilka serduszek leci w górę nad głową pieska (feedAfterDraw)
                 update: () => {
                     if (eat && eat.phase === "end" && segment) segment.time = Math.max(1, clock - segment.started);
                 },
                 onEnd: () => {
-                    after = { bowlX: eat ? eat.bowlX : W + 40, t0: clock, crumbs };
+                    if (ACTION_EFFECTS.food) {
+                        changeNeeds(ACTION_EFFECTS.food);
+                        save();
+                    }
                     eat = null;
+                    heartsUp();
+                    // same serduszka — bez dymku z myślą/życzeniem przez kilka sekund
+                    bubble = null;
+                    nextBubble = Math.max(nextBubble, clock + 4000);
+                    if (typeof nextWishBubble !== "undefined") nextWishBubble = Math.max(nextWishBubble, clock + 6000);
                 },
             },
-            ...rewardParts(),
         ]);
     }
 
@@ -1144,33 +1178,60 @@ cv.addEventListener("pointercancel", up);
             foot = by + (BOWL.bottom + 1) * KE;
         for (const p of crumbs) if (p.rest && p.y < foot - KE) drawStampFree(G, p.st, p.x, p.y, KE, eat.bowlX, by);
         eatLayer("Body", eat.frame); // tułów i łapy — za miską
-        drawBowl(
-            eat.bowlX,
-            by,
-            KE,
-            () => eatLayer("Jaw", eat.frame), // żuchwa — pod karmą
-            () => eatLayer("Head", eat.frame) // nos i górna szczęka — nad karmą
-        );
+        if (eat.bowlOn)
+            drawBowl(
+                eat.bowlX,
+                by,
+                KE,
+                () => eatLayer("Jaw", eat.frame), // żuchwa — pod karmą
+                () => eatLayer("Head", eat.frame) // nos i górna szczęka — nad karmą
+            );
+        else {
+            eatLayer("Jaw", eat.frame);
+            eatLayer("Head", eat.frame);
+        }
         for (const p of crumbs) if (p.rest && p.y >= foot - KE) drawStampFree(G, p.st, p.x, p.y, KE, eat.bowlX, by);
         for (const p of crumbs) if (!p.rest) drawStampFree(G, p.st, p.x, p.y, KE, eat.bowlX, by);
         G = fx;
         return true;
     };
-    // po jedzeniu: pusta miska odjeżdża w prawo, okruchy leżą jeszcze ok. 15 s (tylko w kuchni)
+    // po jedzeniu: serduszka lecą w górę nad głową (bez dymku), każde trochę inne — wielkość,
+    // przezroczystość, start, kołysanie; ok. 2,5 s, tylko w kuchni
+    let hearts = [];
+    function heartsUp() {
+        const h = headPosition(),
+            n = 6;
+        hearts = [];
+        for (let i = 0; i < n; i++)
+            hearts.push({
+                x: h.x + rnd(-26, 26),
+                y: h.y - 14 + rnd(-6, 6),
+                t0: clock + i * 140 + rnd(0, 80),
+                life: rnd(1500, 2100),
+                rise: rnd(80, 130),
+                sz: rnd(20, 32),
+                a: rnd(0.4, 1),
+                sway: rnd(4, 10),
+                ph: rnd(0, 6.28),
+            });
+    }
     window.feedAfterDraw = function (c) {
-        if (!after) return;
-        if (room !== "kitchen" || clock - after.t0 > 15000) {
-            after = null;
-            return;
+        if (!hearts.length) return;
+        if (room !== "kitchen") return void (hearts = []);
+        const ic = cells.ui && UI && UI.map && cells.ui[UI.map.heart - 1];
+        if (!ic) return void (hearts = []);
+        hearts = hearts.filter((p) => clock < p.t0 + p.life);
+        c.save();
+        c.imageSmoothingEnabled = false;
+        for (const p of hearts) {
+            const u = (clock - p.t0) / p.life;
+            if (u < 0) continue;
+            const fade = u < 0.15 ? u / 0.15 : u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1,
+                z = p.sz * (0.8 + 0.2 * Math.min(1, u * 4));
+            c.globalAlpha = Math.max(0, p.a * fade);
+            c.drawImage(ic, Math.round(p.x + Math.sin(p.ph + u * 6) * p.sway - z / 2), Math.round(p.y - p.rise * u - z / 2), z, z);
         }
-        G = c;
-        eatGeom();
-        const by = bowlYEat(),
-            u = Math.min(1, Math.max(0, (clock - after.t0 - 1200) / 900)),
-            bx = after.bowlX + (W + 40 - after.bowlX) * u * u;
-        for (const p of after.crumbs) if (p.rest) drawStampFree(G, p.st, p.x, p.y, KE, after.bowlX, by);
-        if (u < 1) drawBowl(bx, by, KE);
-        G = fx;
+        c.restore();
     };
 
     // ── grafiki ──────────────────────────────────────────────────
