@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-        <title>Łatka v0.8.265</title>
+        <title>Łatka v0.8.266</title>
         <!-- Ikona gry na ekranie głównym telefonu (manifest.webmanifest, assets/icons/; tools/make-icons.py) -->
         <link rel="manifest" href="manifest.webmanifest" />
         <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
@@ -17,7 +17,7 @@
         <link rel="preload" href="assets/fonts/Ranchers-Regular.ttf" as="font" type="font/ttf" crossorigin />
         <link rel="preload" href="assets/fonts/Baloo2-VF.woff" as="font" type="font/woff" crossorigin />
         <link rel="preload" href="assets/fonts/Quicksand-VF.woff" as="font" type="font/woff" crossorigin />
-        <link rel="stylesheet" href="css/style.css?v=285" />
+        <link rel="stylesheet" href="css/style.css?v=286" />
     </head>
 
     <body>
@@ -114,8 +114,7 @@
                     <h2>Dla rodzica</h2>
                     <form class="bpGate">
                         <p class="bpQ"></p>
-                        <input class="bpInput" inputmode="numeric" autocomplete="off" aria-label="Wynik działania" />
-                        <button type="submit" class="bpBtn btnGreen">Pokaż postępy</button>
+                        <input class="bpInput" inputmode="none" readonly autocomplete="off" aria-label="Wynik działania" />
                         <button type="button" class="bpBtn btnRed bpClose">Zamknij</button>
                     </form>
                     <div class="bpStats" hidden>
@@ -569,7 +568,7 @@
                 // przy zmianach samego kodu grafiki zostają w pamięci przeglądarki (nie pobierają się od nowa).
                 window.ART_V = 1;
             </script>
-            <script src="js/loader.js?v=285"></script>
+            <script src="js/loader.js?v=286"></script>
             <script>
                 // canvas rysuje tekst dopiero, gdy czcionka jest wczytana — poproś o nią od razu
                 try {
@@ -578,19 +577,22 @@
                     document.fonts.load("40px Ranchers");
                 } catch (_) {}
             </script>
-            <script src="js/audio.js?v=285"></script>
+            <script src="js/audio.js?v=286"></script>
             <div class="parentLock" hidden>
                 <!-- dla dziecka: obrazki, bez czytania — piesek śpi, po więcej czasu idź do rodziców -->
-                <div class="plKid">
-                    <div class="plThought"><img class="plThoughtBg" alt="" /><img class="plSleep" alt="Piesek śpi" /></div>
-                    <canvas class="plDog" width="240" height="150" aria-hidden="true"></canvas>
-                    <div class="plPath">
-                        <div class="plClock"><img class="plClockImg" alt="Więcej czasu" /><img class="plPlus" alt="" /></div>
-                        <span class="plArrow" aria-hidden="true">↓</span>
-                        <img class="plParents" alt="Zawołaj rodziców" />
+                <div class="plKid" role="img" aria-label="Piesek śpi">
+                    <i class="plStar" style="left:14%;top:9%"></i><i class="plStar s2" style="left:34%;top:19%"></i><i class="plStar" style="left:56%;top:7%"></i><i class="plStar s3" style="left:80%;top:30%"></i><i class="plStar s2" style="left:9%;top:34%"></i><i class="plStar s3" style="left:46%;top:36%"></i>
+                    <svg class="plMoon" viewBox="0 0 13 13" aria-hidden="true"><path d="M5 0h4v1H5zM3 1h8v1H3zM2 2h4v1H2zM1 3h4v1H1zM1 4h3v1H1zM0 5h4v3H0zM1 8h3v1H1zM1 9h4v1H1zM2 10h4v1H2zM3 11h8v1H3zM5 12h4v1H5z" /></svg>
+                    <div class="plFloor"><i></i><i></i><i></i></div>
+                    <div class="plBed">
+                        <canvas class="plDog" width="240" height="150" aria-hidden="true"></canvas>
+                        <span class="plShadow"></span>
+                        <svg class="plZ z1" viewBox="0 0 5 5" aria-hidden="true"><path d="M0 0h5v1H0zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM0 4h5v1H0z" /></svg><svg class="plZ z2" viewBox="0 0 5 5" aria-hidden="true"><path d="M0 0h5v1H0zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM0 4h5v1H0z" /></svg><svg class="plZ z3" viewBox="0 0 5 5" aria-hidden="true"><path d="M0 0h5v1H0zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM0 4h5v1H0z" /></svg>
                     </div>
                 </div>
-                <button class="plLockBtn" type="button" aria-label="Dla rodzica"><img alt="" /></button>
+                <button class="plLockBtn" type="button" aria-label="Dla rodzica">
+                    <svg class="plHg" viewBox="0 0 12 16" aria-hidden="true"><path class="hgF" d="M0 0h12v1H0zM0 15h12v1H0z" /><path class="hgG" d="M1 1h10v1H1zM2 2h8v1H2zM3 3h6v1H3zM4 4h4v1H4zM5 5h2v1H5zM5 6h2v1H5zM5 8h2v1H5zM4 9h4v1H4zM3 10h6v1H3zM2 11h8v1H2zM1 12h10v1H1zM1 13h10v1H1zM1 14h10v1H1z" /><path class="hgS" d="M2 2h8v1H2zM3 3h6v1H3zM4 4h4v1H4zM5 5h2v1H5zM5 7h1v2H5zM4 9h4v1H4zM3 10h6v1H3zM3 11h2v1H3zM7 11h2v1H7zM2 12h8v1H2zM2 13h8v1H2zM2 14h8v1H2z" /></svg>
+                </button>
                 <!-- dla rodzica: schowane pod kłódką -->
                 <div class="plParent" hidden>
                     <form class="plForm" autocomplete="off">
@@ -598,8 +600,7 @@
                         <p class="plInfo">Minęło 15 minut zabawy. Żeby odblokować grę, wpisz wynik:</p>
                         <div class="plRow">
                             <label class="plQ" for="plInput">7 × 8 =</label>
-                            <input id="plInput" class="plInput" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-label="Wynik" />
-                            <button class="plOk" type="submit">Odblokuj</button>
+                            <input id="plInput" class="plInput" inputmode="none" readonly maxlength="3" aria-label="Wynik" />
                         </div>
                         <button class="plBack" type="button">Zamknij</button>
                     </form>
@@ -632,37 +633,37 @@
             </div>
         </div>
 
-        <script defer src="js/arc-carousel.js?v=285"></script>
-        <script defer src="js/game-state.js?v=285"></script>
-        <script defer src="js/game-needs.js?v=285"></script>
-        <script defer src="js/game-rooms.js?v=285"></script>
-        <script defer src="js/game-engine.js?v=285"></script>
-        <script defer src="js/game-dog.js?v=285"></script>
-        <script defer src="js/game-paws.js?v=285"></script>
-        <script defer src="js/game-input.js?v=285"></script>
-        <script defer src="js/game-autonomy.js?v=285"></script>
-        <script defer src="js/game-wildlife.js?v=285"></script>
-        <script defer src="js/game-bubbles.js?v=285"></script>
-        <script defer src="js/game-draw.js?v=285"></script>
-        <script defer src="js/game-boot.js?v=285"></script>
-        <script defer src="js/game-dev.js?v=285"></script>
-        <script defer src="js/session.js?v=285"></script>
-        <script defer src="js/minigame-fetch.js?v=285"></script>
-        <script defer src="js/minigame-bubbles.js?v=285"></script>
-        <script defer src="js/minigame-mole.js?v=285"></script>
-        <script defer src="js/minigame-hedge.js?v=285"></script>
-        <script defer src="js/minigame-mole2.js?v=285"></script>
-        <script defer src="js/level-pick.js?v=285"></script>
-        <script defer src="js/minigame-memory.js?v=285"></script>
-        <script defer src="js/minigame-pairs.js?v=285"></script>
-        <script defer src="js/minigame-puzzle.js?v=285"></script>
-        <script defer src="js/minigame-puzzle-easy.js?v=285"></script>
-        <script defer src="js/bones-adapt.js?v=285"></script>
-        <script defer src="js/bones-parent.js?v=285"></script>
-        <script defer src="js/minigame-bones.js?v=285"></script>
-        <script defer src="js/event-bone-mole.js?v=285"></script>
-        <script defer src="js/event-bone-dig.js?v=285"></script>
-        <script defer src="js/games-menu.js?v=285"></script>
-        <script defer src="js/popup-guard.js?v=285"></script>
+        <script defer src="js/arc-carousel.js?v=286"></script>
+        <script defer src="js/game-state.js?v=286"></script>
+        <script defer src="js/game-needs.js?v=286"></script>
+        <script defer src="js/game-rooms.js?v=286"></script>
+        <script defer src="js/game-engine.js?v=286"></script>
+        <script defer src="js/game-dog.js?v=286"></script>
+        <script defer src="js/game-paws.js?v=286"></script>
+        <script defer src="js/game-input.js?v=286"></script>
+        <script defer src="js/game-autonomy.js?v=286"></script>
+        <script defer src="js/game-wildlife.js?v=286"></script>
+        <script defer src="js/game-bubbles.js?v=286"></script>
+        <script defer src="js/game-draw.js?v=286"></script>
+        <script defer src="js/game-boot.js?v=286"></script>
+        <script defer src="js/game-dev.js?v=286"></script>
+        <script defer src="js/session.js?v=286"></script>
+        <script defer src="js/minigame-fetch.js?v=286"></script>
+        <script defer src="js/minigame-bubbles.js?v=286"></script>
+        <script defer src="js/minigame-mole.js?v=286"></script>
+        <script defer src="js/minigame-hedge.js?v=286"></script>
+        <script defer src="js/minigame-mole2.js?v=286"></script>
+        <script defer src="js/level-pick.js?v=286"></script>
+        <script defer src="js/minigame-memory.js?v=286"></script>
+        <script defer src="js/minigame-pairs.js?v=286"></script>
+        <script defer src="js/minigame-puzzle.js?v=286"></script>
+        <script defer src="js/minigame-puzzle-easy.js?v=286"></script>
+        <script defer src="js/bones-adapt.js?v=286"></script>
+        <script defer src="js/bones-parent.js?v=286"></script>
+        <script defer src="js/minigame-bones.js?v=286"></script>
+        <script defer src="js/event-bone-mole.js?v=286"></script>
+        <script defer src="js/event-bone-dig.js?v=286"></script>
+        <script defer src="js/games-menu.js?v=286"></script>
+        <script defer src="js/popup-guard.js?v=286"></script>
     </body>
 </html>

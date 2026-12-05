@@ -66,13 +66,6 @@ function sessionShowLock() {
     lockNewQuestion();
     $(".plInput").value = "";
     $(".plParent").hidden = true;
-    // ikony z arkusza ikon (dymek, sen, zegar, plus, rodzice, kłódka)
-    $(".plThoughtBg").src = icons.thought;
-    $(".plSleep").src = icons.sleep;
-    $(".plClockImg").src = icons.clock;
-    $(".plPlus").src = icons.plus;
-    $(".plParents").src = icons.parents;
-    $(".plLockBtn img").src = icons.lock;
     el.hidden = false;
     // śpiący piesek na ekranie blokady (a02 „07. Sen w legowisku”), stopami w jednym miejscu
     const cv = $(".plDog"),
@@ -91,6 +84,41 @@ function sessionShowLock() {
     };
     draw();
     lockDogT = setInterval(draw, 900);
+}
+
+// Klawiatura numeryczna dla rodzica (jak w „Liczymy kostki”, te same klawisze `.bonesKey`) zamiast
+// systemowej klawiatury, która zmieniała układ gry. Pole wyniku jest tylko do odczytu; „OK” wysyła
+// formularz. Działa też z fizyczną klawiaturą (cyfry, Backspace, Enter). Budowana przy otwarciu.
+function parentPadAttach(form, input) {
+    input.readOnly = true;
+    input.setAttribute("inputmode", "none");
+    if (!form.querySelector(".ppKeys")) {
+        const keys = document.createElement("div");
+        keys.className = "bonesKeys ppKeys";
+        for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"]) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "bonesKey" + (k === "OK" ? " ok" : k === "⌫" ? " del" : "");
+            b.textContent = k;
+            b.setAttribute("aria-label", k === "⌫" ? "Usuń" : k === "OK" ? "Zatwierdź" : k);
+            b.onclick = () => parentPadPress(form, input, k);
+            keys.appendChild(b);
+        }
+        (input.closest(".plRow") || input).after(keys);
+        document.addEventListener("keydown", (e) => {
+            if (!form.offsetParent || e.ctrlKey || e.metaKey || e.altKey) return;
+            const k = e.key === "Backspace" ? "⌫" : e.key === "Enter" ? "OK" : /^\d$/.test(e.key) ? e.key : "";
+            if (k) {
+                e.preventDefault();
+                parentPadPress(form, input, k);
+            }
+        });
+    }
+}
+function parentPadPress(form, input, k) {
+    if (k === "⌫") input.value = input.value.slice(0, -1);
+    else if (k === "OK") form.requestSubmit();
+    else if (input.value.length < 3) input.value += k;
 }
 
 function lockNewQuestion() {
@@ -118,7 +146,7 @@ $(".plLockBtn").onclick = () => {
     lockNewQuestion();
     $(".plInput").value = "";
     $(".plParent").hidden = false;
-    $(".plInput").focus();
+    parentPadAttach($(".plForm"), $(".plInput")); // bez systemowej klawiatury
 };
 $(".plBack").onclick = () => ($(".plParent").hidden = true);
 

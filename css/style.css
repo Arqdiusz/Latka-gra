@@ -3267,111 +3267,163 @@ h3,
 
 
 /* ═══ Blokada rodzica: po 15 minutach „Piesek śpi” (js/session.js) ═══
-   Dla dziecka same obrazki: śpiący piesek z dymkiem (sen), pod nim zegar
-   z plusem → strzałka → rodzice. Mnożenie dla rodzica pod kłódką w rogu. */
+   Minimalistyczna księżycowa noc (v0.8.266): niebo z księżycem i gwiazdami, podłoga z linią
+   horyzontu, śpiący piesek w legowisku z animowanymi „Zzz”. Klepsydra w rogu = wejście dla
+   rodzica (mnożenie w oknie `.plParent`). */
 .parentLock {
     position: absolute;
     inset: 0;
     z-index: 60;
-    background: linear-gradient(180deg, #2d3557, #1c2240);
-    display: grid;
-    place-items: center;
+    background: linear-gradient(180deg, #1b2a5a 0%, #2c3b78 62%);
+    overflow: hidden;
 }
 .parentLock[hidden] {
     display: none;
 }
 .plKid {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-}
-.plThought {
-    position: relative;
-    width: 96px;
-    margin-left: 150px;
-    margin-bottom: -14px;
-}
-.plThoughtBg {
-    width: 100%;
-    display: block;
-    image-rendering: pixelated;
-}
-.plSleep {
     position: absolute;
-    left: 22%;
-    top: 14%;
-    width: 54%;
-    image-rendering: pixelated;
+    inset: 0;
+    --hz: 62%; /* linia horyzontu (od góry) */
+    z-index: 0; /* własny kontekst, żeby legowisko (z-index 1) nie zakryło okna rodzica */
+}
+.plMoon {
+    position: absolute;
+    right: 15%;
+    top: 11%;
+    width: 92px;
+    fill: #f6dc8a;
+    shape-rendering: crispEdges;
+    filter: drop-shadow(0 0 22px #f6dc8a55);
+}
+.plStar {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: #fff;
+    opacity: 0.8;
+    animation: plTwinkle 3.2s ease-in-out infinite;
+}
+.plStar.s2 {
+    width: 4px;
+    height: 4px;
+    animation-delay: -1.1s;
+}
+.plStar.s3 {
+    width: 3px;
+    height: 3px;
+    animation-delay: -2.1s;
+}
+@keyframes plTwinkle {
+    50% {
+        opacity: 0.2;
+    }
+}
+/* podłoga: pas pod horyzontem z jasną linią i trzema liniami desek (coraz gęstszy odstęp ku dołowi) */
+.plFloor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--hz);
+    bottom: 0;
+    background: linear-gradient(180deg, #232c63, #1a2150);
+    border-top: 3px solid #4a5aa6;
+    box-shadow: 0 -10px 24px #4a5aa622;
+}
+.plFloor i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #ffffff0f;
+}
+.plFloor i:nth-child(1) { top: 12%; }
+.plFloor i:nth-child(2) { top: 32%; }
+.plFloor i:nth-child(3) { top: 62%; }
+/* legowisko: stopami (spód legowiska) na podłodze, ok. 30 px pod horyzontem */
+.plBed {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--hz) - 148px);
+    width: 300px;
+    height: 188px;
+    margin-left: -150px;
+    z-index: 1;
 }
 .plDog {
-    display: block;
-    width: 220px;
-    height: 138px;
-    image-rendering: pixelated;
-}
-.plPath {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    margin-top: 14px;
-    padding: 16px 30px 18px;
-    border-radius: 24px;
-    background: #ffffff14;
-}
-.plClock {
-    position: relative;
-    width: 64px;
-}
-.plClockImg {
-    width: 100%;
-    display: block;
-    image-rendering: pixelated;
-}
-.plPlus {
     position: absolute;
-    right: -14px;
-    top: -14px;
-    width: 36px;
+    inset: 0;
+    width: 300px;
+    height: 188px;
     image-rendering: pixelated;
 }
-.plArrow {
-    font-size: 34px;
-    line-height: 1;
-    font-weight: 700;
-    color: #ffe9a8;
+.plShadow {
+    position: absolute;
+    left: 36px;
+    right: 36px;
+    bottom: -4px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0a0f2a77;
+    filter: blur(5px);
+    z-index: -1;
 }
-.plParents {
-    width: 118px;
-    image-rendering: pixelated;
-    animation: plPulse 1.6s ease-in-out infinite;
+/* animowane Zzz: unoszą się nad głową psa jedno po drugim i zanikają */
+.plZ {
+    position: absolute;
+    left: 196px;
+    top: -16px;
+    fill: #fff6d6;
+    shape-rendering: crispEdges;
+    opacity: 0;
+    filter: drop-shadow(0 0 7px #fff6d655);
+    animation: plZzz 3.6s ease-in infinite;
 }
-@keyframes plPulse {
-    50% {
-        transform: scale(1.07);
-        filter: drop-shadow(0 0 12px #ffe9a8);
-    }
+.plZ.z1 { width: 16px; animation-delay: 0s; }
+.plZ.z2 { width: 24px; animation-delay: 1.2s; }
+.plZ.z3 { width: 34px; animation-delay: 2.4s; }
+@keyframes plZzz {
+    0% { opacity: 0; transform: translate(0, 8px) scale(0.8); }
+    18% { opacity: 1; }
+    70% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(36px, -84px) scale(1.15); }
 }
 .plLockBtn {
     position: absolute;
-    right: 14px;
-    bottom: 14px;
-    width: 44px;
-    height: 44px;
-    border-radius: 13px;
-    border: 1px solid #ffffff33;
+    right: 18px;
+    bottom: 22px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 0;
     background: #ffffff1f;
     display: grid;
     place-items: center;
     cursor: pointer;
     padding: 0;
 }
-.plLockBtn img {
-    width: 26px;
-    image-rendering: pixelated;
+.plHg {
+    width: 24px;
+    height: 32px;
+    shape-rendering: crispEdges;
+}
+.plHg .hgF { fill: #e0a35a; }
+.plHg .hgG { fill: #ffffff48; }
+.plHg .hgS { fill: #f6d27a; }
+@media (prefers-reduced-motion: reduce) {
+    .plStar,
+    .plZ {
+        animation: none;
+    }
+    .plZ.z1,
+    .plZ.z2,
+    .plZ.z3 {
+        opacity: 0.9;
+    }
+    .plZ.z2 { transform: translate(14px, -26px); }
+    .plZ.z3 { transform: translate(30px, -56px); }
 }
 .plParent {
+    z-index: 2;
     position: absolute;
     inset: 0;
     display: grid;
@@ -3439,6 +3491,16 @@ h3,
     background: #3d8fd6;
     color: white;
     cursor: pointer;
+}
+.ppKeys {
+    margin-top: 12px;
+}
+.ppKeys .bonesKey {
+    height: 44px;
+}
+.plInput,
+.bpInput {
+    caret-color: transparent;
 }
 .plBack {
     margin-top: 12px;

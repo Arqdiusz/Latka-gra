@@ -20,7 +20,7 @@ function bpOpen() {
     $(".bpGate").hidden = false;
     $(".bpStats").hidden = true;
     el.hidden = false;
-    $(".bpInput").focus();
+    parentPadAttach($(".bpGate"), $(".bpInput")); // klawiatura numeryczna z gry, bez systemowej
 }
 function bpClose() {
     $(".bonesParent").hidden = true;
