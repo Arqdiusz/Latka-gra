@@ -47,6 +47,15 @@ def extend(a, x0, x1, paw_top, outline, new_outline, shaft=None):
     return a
 
 
+def toes(a, x0, x1, row):
+    """Palce: co drugi kolorowy piksel w wierszu nad konturem łapy ciemniejszy (jak na dalszej przedniej łapie)."""
+    xs = [x for x in range(x0, x1 + 1) if a[row, x, 3] and tuple(a[row, x, :3]) != (0, 0, 0)]
+    for i, x in enumerate(xs[1:-1]):
+        if i % 2 == 0:
+            a[row, x] = C["d"]
+    return a
+
+
 def patch(a, x0, y0, rows, over=False):
     for dy, line in enumerate(rows):
         for dx, ch in enumerate(line):
@@ -79,6 +88,27 @@ out[2] = a
 a = load(6)
 a = patch(a, 27, 30, [".rr", ".rrd", "#rrd", "#rrd", "#rdr", "#rdr#", ".####"])
 out[6] = a
+
+# DALSZA TYLNA ŁAPA (też krótsza, wisiała 2 px nad ziemią) → do linii bliższej tylnej łapy, z palcami
+HIND = {  # klatka: (x0, x1, łapka od, kontur, nowy kontur, trzon)
+    1: (13, 20, 31, 32, 34, 30),
+    2: (12, 19, 30, 31, 33, 29),
+    3: (11, 17, 30, 31, 33, 29),
+    4: (11, 17, 33, 34, 36, 32),
+    5: (14, 20, 35, 36, 38, 34),
+    6: (13, 19, 30, 31, 33, 29),
+    7: (10, 16, 30, 31, 33, 29),
+    8: (11, 17, 34, 35, 37, 33),
+}
+for k, (x0, x1, pt, ol, no, sh) in HIND.items():
+    out[k] = extend(out[k] if k in out else load(k), x0, x1, pt, ol, no, shaft=sh)
+    out[k] = toes(out[k], x0, x1, no - 1)
+
+# białe piksele-śmieci na dalszej tylnej łapie (klatki 2 i 6) → kontur
+for k in (2, 6):
+    for x, y in ((17, 27), (18, 28)):
+        if tuple(out[k][y, x, :3]) == (255, 255, 255) or out[k][y, x, :3].min() > 200:
+            out[k][y, x] = C["#"]
 
 # 9: klatka 4 z lekko otwartym pyskiem (żuchwa o 1 wiersz niżej, w szczelinie ciemne wnętrze i język)
 a = out[4].copy()

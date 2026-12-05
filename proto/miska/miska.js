@@ -553,7 +553,8 @@ function fillScoop() {
     sc.food = active;
     sc.region = SCOOP.slots.slice();
     sc.stamps = scoopStamps(active);
-    for (let i = 0; i < 5; i++) parts.push({ x: sc.x + rnd(-20, 20), y: sc.y - 6, vx: rnd(-120, 120), vy: rnd(-280, -120), st: crumbStamp(active), spill: true, floor: GROUND + rnd(-30, 22) });
+    sc.drip = 3; // tyle kawałków zsypie się z miarki, gdy wyjdzie z worka (widać, że lecą z łyżki)
+    sc.dripAt = 0;
     hint("Przenieś do miski i puść");
 }
 function overBowl(x, y) {
@@ -668,7 +669,7 @@ function updateParts(dt) {
             if (Math.random() < (edge ? 0.35 : 0.12) + (food.frac() > 1.1 ? 0.12 : 0)) {
                 // …a okruch odbija się od kopczyka / brzegu i wypada na podłogę
                 const side = Math.sign(p.x - (o.x + o.w / 2) || 1);
-                parts.push({ x: p.x, y: p.y - K_B, vx: side * rnd(90, 200), vy: -rnd(220, 380), st: crumbStamp(p.f), bounced: true, floor: GROUND + rnd(-30, 22) });
+                parts.push({ x: p.x, y: p.y - K_B, vx: side * rnd(90, 200), vy: -rnd(220, 380), st: crumbStamp(p.f), bounced: true, top: true, floor: GROUND + rnd(-30, 22) });
             }
         }
     }
@@ -758,16 +759,17 @@ function updateEat(dt) {
         e.frame = e.seq[e.step++];
         const last = e.step >= e.seq.length;
         e.nextAt = t + (last ? 800 : e.frame === 7 ? 260 : 210);
-        if (e.frame === 9) for (let i = 0, n = Math.random() < 0.5 ? 1 : 2; i < n; i++) crumbFrom(9, pick(e.foods));
+        if (e.frame === 9 && (e.opens = (e.opens || 0) + 1) % 2 === 0) crumbFrom(9, pick(e.foods), true); // symbolicznie: co drugie otwarcie 1 okruszek
         if (last) {
             e.phase = "end";
             setTimeout(() => ($(".over").hidden = false), 900);
         }
     }
 }
-function crumbFrom(frame, f) {
-    const m = MOUTH[frame] || MOUTH[2];
-    crumbs.push({ x: X0 + m[0] * KE + rnd(-6, 6), y: EG - m[1] * KE, vx: rnd(-170, 230), vy: rnd(-260, -60), st: crumbStamp(f), rest: false, floor: EG + rnd(-14, 30) });
+function crumbFrom(frame, f, small) {
+    const m = MOUTH[frame] || MOUTH[2],
+        st = small ? { f, x: 0, y: 0, sh: [[0, 0, "m"]], t: pick(TONES[f]) } : crumbStamp(f);
+    crumbs.push({ x: X0 + m[0] * KE + rnd(-6, 6), y: EG - m[1] * KE, vx: small ? rnd(-30, 50) : rnd(-170, 230), vy: small ? rnd(-40, 0) : rnd(-260, -60), st, rest: false, floor: EG + rnd(-14, 30) });
 }
 // gryz: ubywa karmy (cała powierzchnia obniża się), przy pysku zostaje dołek, czasem okruszek
 function biteOnce() {
@@ -902,7 +904,7 @@ function draw() {
         for (const m of mess) if (m.y < bowlFoot - K_B) drawStampFree(ctx, m.st, m.x, m.y, K_B, BOWLPOS.x, BOWLPOS.y);
         // spadające kawałki rysowane przed przednią ścianką: wpadając do miski chowają się za nią
         drawBowl(BOWLPOS.x, BOWLPOS.y, K_B, null, () => {
-            for (const p of parts) drawStampFree(ctx, p.st, p.x, p.y, K_B, BOWLPOS.x, BOWLPOS.y);
+            for (const p of parts) if (!p.top) drawStampFree(ctx, p.st, p.x, p.y, K_B, BOWLPOS.x, BOWLPOS.y);
         });
         for (const m of mess) if (m.y >= bowlFoot - K_B) drawStampFree(ctx, m.st, m.x, m.y, K_B, BOWLPOS.x, BOWLPOS.y);
         if (active) {
@@ -927,6 +929,8 @@ function draw() {
             ctx.arc(sc.x + 10, sc.y + 4, r, 0, Math.PI * 2);
             ctx.stroke();
         }
+        // okruchy zsypujące się z miarki i odbite od miski — na wierzchu (widać, skąd lecą)
+        for (const p of parts) if (p.top) drawStampFree(ctx, p.st, p.x, p.y, K_B, BOWLPOS.x, BOWLPOS.y);
         if (drag && sc.full && overBowl(sc.x, sc.y)) {
             const o = opening();
             ctx.strokeStyle = "rgba(255,255,255,.8)";
@@ -976,6 +980,14 @@ cv.addEventListener("pointermove", (e) => {
     sc.a += (0 - sc.a) * 0.3;
     const m = mouthRect();
     if (!sc.full && sc.x > m.x && sc.x < m.x + m.w && sc.y > m.y && sc.y < m.y + m.h) fillScoop();
+    // pełna miarka tuż po wyjęciu z worka gubi kilka kawałków — spadają z jej brzegu na podłogę
+    const inMouth = sc.x > m.x && sc.x < m.x + m.w && sc.y > m.y && sc.y < m.y + m.h;
+    if (sc.full && sc.drip > 0 && !inMouth && t - sc.dripAt > 140) {
+        sc.drip--;
+        sc.dripAt = t;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        parts.push({ x: sc.x + side * rnd(14, 30), y: sc.y - K_S, vx: side * rnd(10, 50), vy: rnd(-40, 20), st: crumbStamp(sc.food), spill: true, top: true, floor: GROUND + rnd(-30, 22) });
+    }
 });
 const up = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
