@@ -1,15 +1,17 @@
 "use strict";
 // ═══════════════════════════════════════════════════════════════
-// PUZZLE ŁATWE (v0.8.263, zmiany v0.8.264) — klasyczne układanki z wypustkami: 4 (2×2), 9 (3×3) albo 16 (4×4)
-// kawałków. Plansza jest PUSTA — ani obrazka, ani zarysu kawałków (v0.8.264), więc miejsce trzeba
-// znaleźć samemu; wzór pokazuje przycisk „Podgląd” z lupką nad planszą. Na belce u dołu leży jeden KOMPLET kawałków — LOSOWY MIX
-// z całego obrazka, nie rząd (v0.8.264); dziecko łapie kawałek palcem, przeciąga go na planszę
-// i puszcza. Trafiony kawałek wskakuje na miejsce, chybiony wraca na belkę (bez kary — liczy się
-// tylko czas). Gdy komplet jest ułożony, na belkę „wjeżdża” następny.
+// PUZZLE ŁATWE (v0.8.263, zmiany v0.8.264–265) — klasyczne układanki z wypustkami: 4 (2×2), 9 (3×3) albo 16 (4×4)
+// kawałków. Plansza to RÓWNA SIATKA N×N prostych linii (v0.8.265) — bez obrazka i bez kształtów
+// kawałków, więc miejsce trzeba rozpoznać samemu; wzór pokazuje przycisk „Podgląd” z lupką nad planszą.
+// Wszystkie nieułożone kawałki są w PULI w losowej kolejności (miks z całego obrazka). Na belce
+// u dołu (szuflada, bez przewijania) leży RĘKA: do 3 kawałków (przy 4 kawałkach 2). Dziecko łapie
+// kawałek palcem i przeciąga na planszę; trafiony wskakuje na miejsce, chybiony wraca na belkę (bez
+// kary — liczy się tylko czas). Gdy belka się opróżni, po chwili wjeżdżają następne z puli. Belka
+// „Dobierz kawałki” pod szufladą: wolne miejsca dostają nowe kawałki z puli, a pełna belka dostaje
+// nową rękę (stare wracają do puli).
 // Wczytywany PO minigame-puzzle.js, który woła pzBegin()/pzStop() z puzzleBegin()/puzzleStop();
 // ten sam stan (`puzzleGame`, kind "jig"), ten sam zegar, karta wygranej i rekordy.
-// Układ ruchów na belce: pionowo w górę = chwyta kawałek, poziomo = przewija belkę (gdy się nie
-// mieści); gdy belka się nie przewija (np. 4 kawałki), kawałek można chwycić w dowolną stronę.
+// Ruchy na belce: pociągnięcie kawałka w dowolną stronę o ≥ 10 px chwyta go (belka się nie przewija).
 // Kształt kawałków (pzSigns/pzEdge): wypustki i wcięcia na przemian jak na wzorze od autora gry.
 // ═══════════════════════════════════════════════════════════════
 
@@ -91,6 +93,27 @@ function pzClone(src) {
     cv.getContext("2d").drawImage(src, 0, 0);
     return cv;
 }
+// Plansza: równa siatka N×N prostych linii (bez obrazka i bez kształtów kawałków) — tyle pól,
+// ile kawałków; zewnętrzną krawędź robi ramka planszy.
+function pzDrawLines(cv, N, px) {
+    const g = cv.getContext("2d");
+    cv.width = cv.height = px;
+    g.strokeStyle = "rgba(110,75,35,0.5)";
+    g.lineWidth = Math.max(3, px * 0.008);
+    g.lineCap = "round";
+    g.beginPath();
+    for (let i = 1; i < N; i++) {
+        const t = (px * i) / N;
+        g.moveTo(t, 0);
+        g.lineTo(t, px);
+        g.moveTo(0, t);
+        g.lineTo(px, t);
+    }
+    g.stroke();
+}
+// Ile kawałków mieści belka (bez przewijania): 3, a przy 4 kawałkach 2
+const pzHand = (N) => (N === 2 ? 2 : 3);
+
 // Skala układu gry (#game ma transform: scale): piksele ekranu na piksele układu
 const pzK = () => {
     const o = $(".puzzleFull");
@@ -121,47 +144,89 @@ function pzBegin(g) {
     $(".pzPreviewImg").src = g.art;
     $(".pzPreview").hidden = true;
     grid.querySelectorAll(".pzPiece").forEach((e) => e.remove());
+    pzDrawLines($(".pzLines"), N, Math.round(gw * 2));
     $(".pzBeltIn").innerHTML = "";
     $(".pzDrag").innerHTML = "";
+    // rozmiar kafelków na belce: H kawałków mieści się bez przewijania (belka ma stałą szerokość)
+    const H = pzHand(N),
+        bw = $(".pzBelt").clientWidth || 280,
+        slot = Math.max(54, Math.min(120, Math.floor((bw - 12 - 4 * (H - 1)) / H)));
+    $(".pzEasy").style.setProperty("--pzs", slot + "px");
+    $(".pzEasy").style.setProperty("--pzt", Math.min(120, slot + 30) + "px");
     g.cv = [];
     for (let id = 0; id < N * N; id++) g.cv[id] = pzMakePiece(img, N, Math.floor(id / N), id % N, cellPx);
-    g.order = pzShuffle(Array.from({ length: N * N }, (_, i) => i)); // komplety = kolejne N z losowej kolejności (miks z całego obrazka)
+    // pula = wszystkie nieułożone kawałki, które nie leżą na belce (losowa kolejność = miks z całego obrazka)
+    g.pile = pzShuffle(Array.from({ length: N * N }, (_, i) => i));
+    g.hand = [];
     g.placed = 0;
     g.left = 0;
-    g.setIdx = 0;
     g.drag = null;
     g.press = null;
-    pzLoadSet(g);
+    pzSetBelt(g, g.pile.splice(0, H), true);
 }
-// Belka: kawałki bieżącego kompletu (N losowych z całego obrazka); nowy komplet „wjeżdża” z prawej
-function pzLoadSet(g) {
-    const N = g.n,
-        ids = g.order.slice(g.setIdx * N, g.setIdx * N + N),
-        inner = $(".pzBeltIn");
+function pzMakeSlot(g, id) {
+    const slot = document.createElement("div"),
+        th = pzClone(g.cv[id]);
+    slot.className = "pzSlot";
+    th.className = "pzThumb";
+    th.dataset.id = id;
+    slot.appendChild(th);
+    return slot;
+}
+// Belka: ręka = kawałki leżące na belce (do 3); nowa ręka „wjeżdża” z prawej
+function pzSetBelt(g, ids, slide) {
+    const inner = $(".pzBeltIn");
     inner.innerHTML = "";
-    for (const id of ids) {
-        const slot = document.createElement("div"),
-            th = pzClone(g.cv[id]);
-        slot.className = "pzSlot";
-        th.className = "pzThumb";
-        th.dataset.id = id;
-        slot.appendChild(th);
-        inner.appendChild(slot);
-    }
+    for (const id of ids) inner.appendChild(pzMakeSlot(g, id));
+    g.hand = ids.slice();
     g.left = ids.length;
-    $(".pzBelt").scrollLeft = 0;
-    inner.classList.remove("in");
-    void inner.offsetWidth;
-    inner.classList.add("in");
+    if (slide) {
+        inner.classList.remove("in");
+        void inner.offsetWidth;
+        inner.classList.add("in");
+    }
+    pzDealUi(g);
 }
+// Przycisk „Dobierz”: aktywny, gdy w puli są jeszcze kawałki; świeci się, gdy na belce są wolne miejsca
+function pzDealUi(g) {
+    const b = $(".pzDeal");
+    b.disabled = !!g.over || !g.pile.length;
+    b.classList.toggle("ready", !b.disabled && g.hand.length < pzHand(g.n));
+}
+// „Dobierz”: wolne miejsca na belce dostają nowe losowe kawałki z puli; gdy belka jest pełna,
+// dostaje całkiem nową rękę (stare kawałki wracają do puli, więc jeszcze się pojawią).
+function pzDealTap() {
+    const g = puzzleGame;
+    if (!g || g.kind !== "jig" || g.over || g.drag || g.press || !$(".pzPreview").hidden || !g.pile.length) return;
+    const H = pzHand(g.n);
+    if (g.hand.length < H) {
+        const add = g.pile.splice(0, H - g.hand.length);
+        for (const id of add) {
+            const slot = pzMakeSlot(g, id);
+            slot.classList.add("pop");
+            $(".pzBeltIn").appendChild(slot);
+        }
+        g.hand.push(...add);
+        g.left = g.hand.length;
+    } else {
+        const old = pzShuffle(g.hand.slice()),
+            ids = g.pile.splice(0, H);
+        while (ids.length < H) ids.push(old.shift());
+        g.pile.push(...old);
+        pzSetBelt(g, ids, true);
+    }
+    sfx("flip");
+    pzDealUi(g);
+}
+$(".pzDeal").onclick = pzDealTap;
 
 // ── Chwytanie i przeciąganie ─────────────────────────────────────
 function pzBeltDown(e) {
     const g = puzzleGame;
     if (!g || g.kind !== "jig" || g.over || g.drag || g.press || !$(".pzPreview").hidden) return;
-    const th = e.target.closest?.(".pzThumb"),
-        belt = $(".pzBelt");
-    g.press = { id: th ? +th.dataset.id : -1, th, x0: e.clientX, y0: e.clientY, sl0: belt.scrollLeft, mode: "", pid: e.pointerId };
+    const slot = e.target.closest?.(".pzSlot"),
+        th = slot && !slot.classList.contains("gone") ? slot.querySelector(".pzThumb") : null;
+    g.press = { id: th ? +th.dataset.id : -1, th, x0: e.clientX, y0: e.clientY, mode: "", pid: e.pointerId };
     window.addEventListener("pointermove", pzMove);
     window.addEventListener("pointerup", pzUp);
     window.addEventListener("pointercancel", pzUp);
@@ -171,18 +236,11 @@ function pzMove(e) {
         p = g?.press;
     if (!p || e.pointerId !== p.pid) return;
     if (g.drag) return pzDragMove(g, e);
-    const k = pzK(),
-        dx = e.clientX - p.x0,
-        dy = e.clientY - p.y0,
-        belt = $(".pzBelt"),
-        scrolls = belt.scrollWidth > belt.clientWidth + 2;
-    if (!p.mode) {
-        if (p.id >= 0 && ((-dy > 10 * k && -dy > Math.abs(dx) * 0.7) || (!scrolls && Math.hypot(dx, dy) > 10 * k))) {
-            p.mode = "drag";
-            pzDragStart(g, e);
-        } else if (Math.abs(dx) > 8 * k && scrolls) p.mode = "scroll";
+    // belka się nie przewija: kawałek można chwycić i pociągnąć w dowolną stronę
+    if (!p.mode && p.id >= 0 && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 10 * pzK()) {
+        p.mode = "drag";
+        pzDragStart(g, e);
     }
-    if (p.mode === "scroll") belt.scrollLeft = p.sl0 - dx / k;
 }
 function pzUp(e) {
     const g = puzzleGame,
@@ -254,7 +312,8 @@ function pzDrop(g, cancelled) {
         d.el.style.top = (gr.top - o.top) / k + (r + 0.5) * cell - box / 2 + "px";
         sfx("good");
         g.placed++;
-        g.left--;
+        g.hand = g.hand.filter((x) => x !== d.id);
+        g.left = g.hand.length;
         const slot = d.th.parentElement;
         slot.classList.add("gone");
         setTimeout(() => slot.remove(), 320);
@@ -270,12 +329,13 @@ function pzDrop(g, cancelled) {
             $(".pzGrid").appendChild(el);
         }, 130);
         if (g.placed === N * N) return pzFinish(g);
+        pzDealUi(g);
         if (g.left === 0) {
+            // pusta belka: po chwili wjeżdżają następne kawałki (chyba że gracz już sam je dobrał)
             sfx("pair");
             setTimeout(() => {
-                if (puzzleGame !== g || g.over) return;
-                g.setIdx++;
-                pzLoadSet(g);
+                if (puzzleGame !== g || g.over || g.hand.length) return;
+                pzSetBelt(g, g.pile.splice(0, pzHand(g.n)), true);
             }, 650);
         }
     } else {
@@ -294,6 +354,7 @@ function pzDrop(g, cancelled) {
 }
 function pzFinish(g) {
     g.over = true;
+    pzDealUi(g);
     g.ms = performance.now() - g.t0;
     clearInterval(g.tick);
     puzzleHud();
@@ -335,17 +396,7 @@ $(".pzPreview").onclick = () => {
     sfx("flip");
 };
 $(".pzBelt").addEventListener("pointerdown", pzBeltDown);
-$(".pzBelt").addEventListener(
-    "wheel",
-    (e) => {
-        const b = $(".pzBelt");
-        if (b.scrollWidth > b.clientWidth + 2) {
-            b.scrollLeft += e.deltaX || e.deltaY;
-            e.preventDefault();
-        }
-    },
-    { passive: false }
-);
+$(".pzBelt").addEventListener("dragstart", (e) => e.preventDefault());
 
 // ── Ikony poziomów (wybór poziomu) ───────────────────────────────
 // Mała plansza N×N z kolorowymi kawałkami o tych samych kształtach (n = "s" → przesuwanka 3×3)

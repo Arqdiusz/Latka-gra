@@ -4536,6 +4536,11 @@ h3,
 .pzEasy[hidden] {
     display: none;
 }
+.pzEasy {
+    -webkit-user-select: none;
+    user-select: none; /* przytrzymanie/ciągnięcie kawałka nie zaznacza tekstu (to przerywało przeciąganie: pointercancel) */
+    -webkit-touch-callout: none;
+}
 .pzGrid {
     background: #ecdcb8;
 }
@@ -4575,32 +4580,33 @@ h3,
     pointer-events: none;
     overflow: visible;
 }
+.pzTray {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: min(100%, 360px);
+}
 .pzBelt {
     flex: none;
-    width: min(100%, 360px);
     height: 140px;
     box-sizing: border-box;
     border-radius: 22px;
     background: #e8d2a2;
     border: 4px solid #d1b988;
     box-shadow: inset 0 4px 10px #0003, 0 4px 0 #c9b88f, 0 8px 14px #0002;
-    overflow-x: auto;
-    overflow-y: hidden;
-    touch-action: none; /* ruchy obsługuje skrypt: w górę = chwyć kawałek, w bok = przewiń belkę */
-    scrollbar-width: none;
-}
-.pzBelt::-webkit-scrollbar {
-    display: none;
+    overflow: hidden;
+    touch-action: none; /* ruchy obsługuje skrypt: pociągnięcie kawałka = chwyć go */
 }
 .pzBeltIn {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     height: 100%;
-    width: max-content;
-    min-width: 100%;
-    padding: 0 10px;
+    width: 100%;
+    padding: 0 6px;
     box-sizing: border-box;
 }
 .pzBeltIn.in {
@@ -4610,24 +4616,91 @@ h3,
     from { transform: translateX(105%); }
     to { transform: none; }
 }
+@keyframes pzPop {
+    from { transform: scale(0.4); opacity: 0; }
+    70% { transform: scale(1.1); opacity: 1; }
+    to { transform: none; opacity: 1; }
+}
 .pzSlot {
     flex: none;
-    width: 120px;
-    height: 120px;
+    position: relative;
+    width: var(--pzs, 92px);
+    height: var(--pzt, 104px);
     transition: width 0.28s ease-out, margin 0.28s ease-out, opacity 0.2s;
+}
+.pzSlot.pop {
+    animation: pzPop 0.32s ease-out;
 }
 .pzSlot.gone {
     width: 0;
-    margin-left: -6px;
+    margin-left: -4px;
     opacity: 0;
 }
 .pzThumb {
+    position: absolute;
+    left: 50%;
+    top: 50%;
     display: block;
-    width: 120px;
-    height: 120px;
-    cursor: grab;
+    width: var(--pzt, 104px);
+    height: var(--pzt, 104px);
+    transform: translate(-50%, -50%);
+    pointer-events: none; /* chwyta slot (ten sam kształt, bez przezroczystych marginesów nachodzących na sąsiadów) */
     filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
     -webkit-tap-highlight-color: transparent;
+}
+.pzSlot {
+    cursor: grab;
+}
+/* „Dobierz”: belka pod szufladą z kawałkami — losuje nowe kawałki z puli */
+.pzDeal {
+    flex: none;
+    height: 54px;
+    margin: 0;
+    padding: 0 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 27px;
+    border: 4px solid #fff;
+    background: linear-gradient(#ffc04f, #f29a22);
+    box-shadow: 0 4px 0 #b9730f, 0 8px 14px #0002;
+    color: #fff;
+    font: 800 19px/1 "Baloo 2", "Quicksand", sans-serif;
+    text-shadow: 0 1px 2px #0005;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.pzMix {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    filter: drop-shadow(0 1px 2px #0004);
+}
+.pzDeal:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #b9730f, 0 4px 8px #0002;
+}
+.pzDeal:disabled {
+    filter: grayscale(0.85);
+    opacity: 0.5;
+    cursor: default;
+}
+.pzDeal.ready {
+    animation: pzReady 1.3s ease-in-out infinite;
+}
+@keyframes pzReady {
+    50% { transform: scale(1.07); }
+}
+.pzLines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    pointer-events: none;
 }
 .pzThumb.lifted {
     opacity: 0.22;
@@ -4655,7 +4728,9 @@ h3,
     min-height: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-    .pzBeltIn.in {
+    .pzBeltIn.in,
+    .pzSlot.pop,
+    .pzDeal.ready {
         animation: none;
     }
     .pzSlot,
