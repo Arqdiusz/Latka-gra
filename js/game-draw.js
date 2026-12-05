@@ -155,7 +155,7 @@ function loopFrame(t) {
         }
         if (bubbleGame) bubbleGameUpdate(dt);
         if (moleGame) moleGameUpdate(dt);
-        if (fetchGame || !$(".fetchEnd").hidden) updateFetchUi();
+        if (fetchGame || !$(".fetchBar").hidden) updateFetchUi();
         if (hedgeGame) hedgeGameUpdate(dt);
         if (mole2Game) mole2GameUpdate(dt);
         if (memoGame) memoGameUpdate();

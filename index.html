@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-        <title>Łatka v0.8.261</title>
+        <title>Łatka v0.8.262</title>
         <!-- Ikona gry na ekranie głównym telefonu (manifest.webmanifest, assets/icons/; tools/make-icons.py) -->
         <link rel="manifest" href="manifest.webmanifest" />
         <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
@@ -17,12 +17,13 @@
         <link rel="preload" href="assets/fonts/Ranchers-Regular.ttf" as="font" type="font/ttf" crossorigin />
         <link rel="preload" href="assets/fonts/Baloo2-VF.woff" as="font" type="font/woff" crossorigin />
         <link rel="preload" href="assets/fonts/Quicksand-VF.woff" as="font" type="font/woff" crossorigin />
-        <link rel="stylesheet" href="css/style.css?v=281" />
+        <link rel="stylesheet" href="css/style.css?v=282" />
     </head>
 
     <body>
         <main id="game" aria-label="Łatka — gra">
             <div class="world" aria-hidden="true"><div class="roomTrack"></div></div>
+            <div class="gBar fetchBar" hidden><span class="fetchTitle gBarTtl">Aport!</span><button class="fetchEnd" hidden aria-label="Zakończ zabawę z piłką">✕</button></div>
             <header class="status" aria-label="Potrzeby i samopoczucie"></header>
             <section class="scene" aria-label="Pomieszczenie">
                 <div class="sceneZoom">
@@ -33,9 +34,6 @@
                 <div class="pawsBadge" hidden aria-label="Postęp czyszczenia łapek"><img alt="" /><div class="bar"><i></i></div></div>
                 <div class="throwsBadge" hidden aria-hidden="true"><img alt="" /><img alt="" /><img alt="" /></div>
                 <div class="fetchControls">
-                    <button class="fetchEnd" hidden aria-label="Zakończ zabawę z piłką">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" /></svg>
-                    </button>
                     <button class="pawsEnd" hidden aria-label="Zakończ czyszczenie łapek">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" /></svg>
                     </button>
@@ -399,6 +397,19 @@
                     <button class="moleWinOk puzzleBack btnRed" hidden>Powrót</button>
                 </div>
             </div>
+            <div class="moleWinPopup" id="puzzleFailPopup" hidden>
+                <div class="moleWinCard">
+                    <div class="moleWinTrophyWrap memoLoseWrap">
+                        <canvas class="memoLosePic puzzleFailPic" width="200" height="200"></canvas>
+                        <div class="moleWinCheck memoLoseX" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" /></svg>
+                        </div>
+                    </div>
+                    <h2 class="memoLoseTtl">Ups! Nie udało się</h2>
+                    <p>Nic nie szkodzi — posprzątamy skorupy.</p>
+                    <button class="winAgain puzzleFailOk btnGreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /></svg>Dalej</button>
+                </div>
+            </div>
             <div class="molePopup" id="memoPopup" hidden>
                 <div class="moleCard">
                     <img class="moleIntroIcon" alt="" />
@@ -540,7 +551,7 @@
                 // przy zmianach samego kodu grafiki zostają w pamięci przeglądarki (nie pobierają się od nowa).
                 window.ART_V = 1;
             </script>
-            <script src="js/loader.js?v=281"></script>
+            <script src="js/loader.js?v=282"></script>
             <script>
                 // canvas rysuje tekst dopiero, gdy czcionka jest wczytana — poproś o nią od razu
                 try {
@@ -549,7 +560,7 @@
                     document.fonts.load("40px Ranchers");
                 } catch (_) {}
             </script>
-            <script src="js/audio.js?v=281"></script>
+            <script src="js/audio.js?v=282"></script>
             <div class="parentLock" hidden>
                 <!-- dla dziecka: obrazki, bez czytania — piesek śpi, po więcej czasu idź do rodziców -->
                 <div class="plKid">
@@ -603,36 +614,36 @@
             </div>
         </div>
 
-        <script defer src="js/arc-carousel.js?v=281"></script>
-        <script defer src="js/game-state.js?v=281"></script>
-        <script defer src="js/game-needs.js?v=281"></script>
-        <script defer src="js/game-rooms.js?v=281"></script>
-        <script defer src="js/game-engine.js?v=281"></script>
-        <script defer src="js/game-dog.js?v=281"></script>
-        <script defer src="js/game-paws.js?v=281"></script>
-        <script defer src="js/game-input.js?v=281"></script>
-        <script defer src="js/game-autonomy.js?v=281"></script>
-        <script defer src="js/game-wildlife.js?v=281"></script>
-        <script defer src="js/game-bubbles.js?v=281"></script>
-        <script defer src="js/game-draw.js?v=281"></script>
-        <script defer src="js/game-boot.js?v=281"></script>
-        <script defer src="js/game-dev.js?v=281"></script>
-        <script defer src="js/session.js?v=281"></script>
-        <script defer src="js/minigame-fetch.js?v=281"></script>
-        <script defer src="js/minigame-bubbles.js?v=281"></script>
-        <script defer src="js/minigame-mole.js?v=281"></script>
-        <script defer src="js/minigame-hedge.js?v=281"></script>
-        <script defer src="js/minigame-mole2.js?v=281"></script>
-        <script defer src="js/level-pick.js?v=281"></script>
-        <script defer src="js/minigame-memory.js?v=281"></script>
-        <script defer src="js/minigame-pairs.js?v=281"></script>
-        <script defer src="js/minigame-puzzle.js?v=281"></script>
-        <script defer src="js/bones-adapt.js?v=281"></script>
-        <script defer src="js/bones-parent.js?v=281"></script>
-        <script defer src="js/minigame-bones.js?v=281"></script>
-        <script defer src="js/event-bone-mole.js?v=281"></script>
-        <script defer src="js/event-bone-dig.js?v=281"></script>
-        <script defer src="js/games-menu.js?v=281"></script>
-        <script defer src="js/popup-guard.js?v=281"></script>
+        <script defer src="js/arc-carousel.js?v=282"></script>
+        <script defer src="js/game-state.js?v=282"></script>
+        <script defer src="js/game-needs.js?v=282"></script>
+        <script defer src="js/game-rooms.js?v=282"></script>
+        <script defer src="js/game-engine.js?v=282"></script>
+        <script defer src="js/game-dog.js?v=282"></script>
+        <script defer src="js/game-paws.js?v=282"></script>
+        <script defer src="js/game-input.js?v=282"></script>
+        <script defer src="js/game-autonomy.js?v=282"></script>
+        <script defer src="js/game-wildlife.js?v=282"></script>
+        <script defer src="js/game-bubbles.js?v=282"></script>
+        <script defer src="js/game-draw.js?v=282"></script>
+        <script defer src="js/game-boot.js?v=282"></script>
+        <script defer src="js/game-dev.js?v=282"></script>
+        <script defer src="js/session.js?v=282"></script>
+        <script defer src="js/minigame-fetch.js?v=282"></script>
+        <script defer src="js/minigame-bubbles.js?v=282"></script>
+        <script defer src="js/minigame-mole.js?v=282"></script>
+        <script defer src="js/minigame-hedge.js?v=282"></script>
+        <script defer src="js/minigame-mole2.js?v=282"></script>
+        <script defer src="js/level-pick.js?v=282"></script>
+        <script defer src="js/minigame-memory.js?v=282"></script>
+        <script defer src="js/minigame-pairs.js?v=282"></script>
+        <script defer src="js/minigame-puzzle.js?v=282"></script>
+        <script defer src="js/bones-adapt.js?v=282"></script>
+        <script defer src="js/bones-parent.js?v=282"></script>
+        <script defer src="js/minigame-bones.js?v=282"></script>
+        <script defer src="js/event-bone-mole.js?v=282"></script>
+        <script defer src="js/event-bone-dig.js?v=282"></script>
+        <script defer src="js/games-menu.js?v=282"></script>
+        <script defer src="js/popup-guard.js?v=282"></script>
     </body>
 </html>

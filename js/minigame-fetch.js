@@ -10,15 +10,19 @@
 // tylko podczas aportu, bez tekstu (dzieci 3+ jeszcze nie czytają).
 function updateFetchUi() {
     const badge = $(".throwsBadge"),
+        bar = $(".fetchBar"),
         endBtn = $(".fetchEnd"),
         restartBtn = $(".fetchRestart");
-    if (!badge || !endBtn || !restartBtn) return;
+    if (!badge || !bar || !endBtn || !restartBtn) return;
     const active = !!fetchGame,
         ready = active && phase === "ball-ready",
         outOfThrows = active && fetchGame.throws >= BALL_THROWS;
     badge.hidden = !active;
+    // v0.8.262: belka „Aport!” jak w innych grach (tytuł + czerwony ✕ po prawej).
+    // Schowana na czas puzzli naczynia — te mają własną belkę (z-index nad sceną).
+    bar.hidden = !active || !!puzzleGame;
     // X widoczny PRZEZ CAŁĄ zabawę (także gdy piłka leci i piesek biegnie),
-    // żeby dało się ją przerwać w dowolnym momencie.
+    // żeby dało się ją przerwać w dowolnym momencie (poza krótkim wstępem).
     endBtn.hidden = !active || phase === "ball-intro";
     restartBtn.hidden = !ready || !outOfThrows;
     if (!active) return;

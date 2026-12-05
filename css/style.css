@@ -347,10 +347,12 @@ body {
     height: 22px;
 }
 
-/* Przyciski sterujące aportem: czerwony X (koniec) + zielony reset.
+/* Przyciski sterujące aportem: zielony reset (+ czerwony X czyszczenia łapek).
    v0.8.259: kolumna w lewym górnym rogu, na wysokości licznika piłek — na dole (środek koła menu,
    które od v0.8.239 sięga wysoko) czerwony X chował się pod kołem. Przy czyszczeniu łapek
-   (pasek postępu na całą szerokość) kolumna siada pod paskiem. */
+   (pasek postępu na całą szerokość) kolumna siada pod paskiem.
+   v0.8.262: ✕ aportu przeniesiony do belki „Aport!” (.fetchBar, wspólny wygląd .gBar jak
+   w innych grach), więc w kolumnie zostaje tylko reset. */
 .fetchControls {
     position: absolute;
     left: 14px;
@@ -364,7 +366,6 @@ body {
     top: 92px;
 }
 
-.fetchEnd,
 .pawsEnd,
 .fetchRestart {
     position: relative;
@@ -379,7 +380,6 @@ body {
     overflow: hidden;
 }
 
-.fetchEnd,
 .pawsEnd {
     background: #d9534f;
 }
@@ -396,7 +396,6 @@ body {
     background: conic-gradient(#0000006b calc(var(--pct, 0) * 1%), transparent 0);
 }
 
-.fetchEnd svg,
 .pawsEnd svg,
 .fetchRestart svg {
     position: relative;
@@ -4265,6 +4264,15 @@ h3,
 .bonesMath {
     box-shadow: 0 var(--bleed, 0px) 0 0 #f6ecd6;
 }
+
+/* Belka „Aport!” (v0.8.262) — jak w innych grach, ale leży na głównej scenie:
+   na czas zabawy zasłania rząd kółek potrzeb (chowamy je, żeby nie wyglądały zza belki). */
+.gBar[hidden] {
+    display: none;
+}
+.fetchBar:not([hidden]) ~ .status {
+    visibility: hidden;
+}
 .bonesPadCard {
     box-shadow: 0 var(--bleed, 0px) 0 0 #fff8ea;
 }
@@ -4278,7 +4286,8 @@ h3,
 .memoLoseX {
     background: #e0524a;
 }
-#memoLosePopup .memoLoseTtl {
+#memoLosePopup .memoLoseTtl,
+#puzzleFailPopup .memoLoseTtl {
     color: #d0453c;
     font-size: 30px;
     white-space: nowrap;

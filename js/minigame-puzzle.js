@@ -20,7 +20,10 @@
 // Wczytywany PO minigame-pairs.js (korzysta z pairsFmt()).
 // ═══════════════════════════════════════════════════════════════
 
-let puzzleGame = null;
+let puzzleGame = null,
+    puzzleFailT = 0, // licznik karty „Nie udało się” (ucieczka z naprawy naczynia)
+    puzzleFailInfo = null; // { waiting, idx } — dopóki karta jest na ekranie
+const PUZZLE_FAIL_MS = 5500; // po tylu ms karta sama przechodzi dalej
 
 const PUZZLE_RECORDS = "puzzleRecords",
     PUZZLE_DIR = "assets/puzzle/",
@@ -298,7 +301,9 @@ function puzzleTap(id) {
 function puzzleStop() {
     if (puzzleGame) clearInterval(puzzleGame.tick);
     puzzleGame = null;
-    for (const sel of [".puzzleFull", "#puzzleWinPopup", ".puzzleLevels", "#puzzlePopup"]) {
+    clearTimeout(puzzleFailT); // karta „Nie udało się” też znika (bez sprzątania — to robi puzzleFailDone)
+    puzzleFailInfo = null;
+    for (const sel of [".puzzleFull", "#puzzleWinPopup", "#puzzleFailPopup", ".puzzleLevels", "#puzzlePopup"]) {
         const el = $(sel);
         if (!el.hidden) el.hidden = true;
     }
@@ -312,15 +317,49 @@ function puzzleGrace() {
     nextHedgehogSpawn = Math.max(nextHedgehogSpawn, grace);
 }
 
-// ✕ / koniec czasu: naczynie zostaje rozbite. Smutny piesek dalej czeka.
+// ✕ / koniec czasu (v0.8.262): w naprawie naczynia pokazuje się karta „Nie udało się”, a po niej
+// (przycisk „Dalej” albo samo po kilku sekundach) skorupy same się sprzątają — bez nagrody — i piesek
+// wraca do zabawy z piłką (dishResume) albo do swoich spraw. W samodzielnej grze ✕ po prostu wychodzi.
 function puzzleLeave() {
     const g = puzzleGame;
-    if (!g) return;
+    if (!g || g.over) return; // ułożone — za chwilę karta wygranej
+    const waiting = g.waiting && stage === "dish-sad",
+        idx = g.idx;
     puzzleStop();
-    if (g.waiting && stage === "dish-sad") return;
+    if (g.mode !== "dish" || !dishMess) {
+        if (waiting) return;
+        puzzleGrace();
+        idle(16);
+        return;
+    }
+    puzzleFailShow({ waiting, idx });
+}
+function puzzleFailShow(info) {
+    puzzleFailInfo = info;
+    // rozbite naczynie na karcie: ta sama klatka skorup, co leży na podłodze
+    const c = $("#puzzleFailPopup .puzzleFailPic").getContext("2d");
+    c.clearRect(0, 0, 200, 200);
+    c.imageSmoothingEnabled = false;
+    if (images.dish) c.drawImage(images.dish, info.idx * 40, 0, 40, 40, 0, -30, 200, 200); // widoczne skorupy są nisko w kadrze — podciągnięte do środka
+    sfx("lose");
+    $("#puzzleFailPopup").hidden = false;
+    clearTimeout(puzzleFailT);
+    puzzleFailT = setTimeout(puzzleFailDone, PUZZLE_FAIL_MS);
+}
+function puzzleFailDone() {
+    clearTimeout(puzzleFailT);
+    const info = puzzleFailInfo,
+        pop = $("#puzzleFailPopup");
+    puzzleFailInfo = null;
+    if (!info || pop.hidden) return;
+    pop.hidden = true;
+    const resume = info.waiting && stage === "dish-sad" && !!dishChase && !!fetchGame;
+    dishCleared(); // skorupy znikają same (iskierki), potrzeby bez zmian
+    if (resume) return dishResume();
     puzzleGrace();
     idle(16);
 }
+$("#puzzleFailPopup .puzzleFailOk").onclick = () => puzzleFailDone();
 $(".puzzleClose").onclick = () => puzzleLeave();
 
 // ── Karta końcowa ────────────────────────────────────────────────

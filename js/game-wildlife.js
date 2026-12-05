@@ -475,6 +475,17 @@ function dishFixed(waiting) {
     changeNeeds(ACTION_EFFECTS.dishFix);
     save();
 }
+// v0.8.262: dziecko zrezygnowało z puzzli („Nie udało się”) — skorupy sprząta się samo: iskierki
+// i koniec, bez serduszka i bez zmiany potrzeb (nagroda tylko za naprawę).
+function dishCleared() {
+    if (!dishMess) return;
+    const dr = dishRect();
+    sparkleBurst(dr.x + dr.w / 2, dr.y + dr.h / 2);
+    dishMess = null;
+    updateMoleDirtAccess();
+    sfx("good");
+    save();
+}
 $(".dishAccess").onclick = () => dishRepairStart();
 function dishDraw() {
     const im = images.dish;
@@ -483,6 +494,25 @@ function dishDraw() {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(im, dishMess.idx * 40, 0, 40, 40, r.x, r.y, r.w, r.h);
     ctx.imageSmoothingEnabled = true;
+    // v0.8.262: pulsujący okrąg na skorupach — „dotknij mnie” (puzzle naprawy). Ten sam rytm
+    // i styl co ramka wokół piłki do rzutu; środek na widocznych skorupach (sprite ma
+    // przezroczyste pole u góry), promień nieco większy od nich.
+    const pulse = 0.5 + 0.5 * Math.sin(clock / 220), // 0..1
+        cx = r.x + r.w / 2,
+        cy = r.y + r.h * 0.65,
+        rad = r.w * 0.44 + 4 + pulse * 8;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(80,45,20,${0.18 + pulse * 0.17})`; // ciemny obrys — okrąg widać też na jasnej podłodze
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(255,255,255,${0.55 + pulse * 0.45})`;
+    ctx.lineWidth = 3.5;
+    ctx.shadowColor = "rgba(255,255,255,0.8)";
+    ctx.shadowBlur = 8;
+    ctx.stroke();
+    ctx.restore();
 }
 
 function moleDirtDraw() {
