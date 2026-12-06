@@ -294,24 +294,18 @@
         drops = drops.filter((d) => !d.dead);
         ripples = ripples.filter((r) => t - r.t0 < 600);
         puddle = puddle.filter((p) => t - p.t0 < 9000);
-        for (const p of stars) {
-            p.vy += 300 * dt;
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-        }
-        stars = stars.filter((p) => t - p.t0 < 700);
+        stars = stars.filter((p) => t - p.t0 < 650);
     }
     function comboUp(lv) {
         combo = lv;
         comboAt = t;
         sfx("good");
         hint(COMBO_TXT[lv]);
-        const cy = BAR.y + BAR.h / 2;
-        for (let i = 0; i < 8 + lv * 3; i++) {
-            const a = rnd(0, Math.PI * 2),
-                v = rnd(60, 170);
-            stars.push({ x: dropX, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, t0: t, s: Math.random() < 0.4 ? 2 : 1 });
-        }
+        // gwiazdki równo dookoła kropelki (każda w swoją stronę, nie nakładają się), co druga mniejsza
+        const n = 5 + lv,
+            a0 = rnd(0, Math.PI * 2);
+        stars = [];
+        for (let i = 0; i < n; i++) stars.push({ a: a0 + (i / n) * Math.PI * 2, r: i % 2 ? 46 : 60, t0: t + i * 25, big: i % 2 === 0 });
     }
 
     function rr(X, Y, W2, H2, R2) {
@@ -419,6 +413,19 @@
         const ox = Math.round(dropX - (m[0].length * k) / 2),
             oy = Math.round(cy - (m.length * k) / 2 + bob);
         m.forEach((row, yy) => [...row].forEach((ch, xx) => ch !== "." && ((wx.fillStyle = col[ch]), wx.fillRect(ox + xx * k, oy + yy * k, k, k))));
+        // gwiazdki przy wejściu na wyższy poziom: rozlatują się równo od kropelki, mrugają i gasną
+        for (const p of stars) {
+            const u = (t - p.t0) / 650;
+            if (u < 0) continue;
+            const e = 1 - (1 - u) * (1 - u),
+                rr2 = 22 + (p.r - 22) * e, // startują już poza kropelką
+                px = Math.round(dropX + Math.cos(p.a) * rr2),
+                py = Math.round(cy + Math.sin(p.a) * rr2 * 0.7),
+                k2 = (p.big ? 3 : 2) * (u < 0.25 ? 0.6 + u * 1.6 : 1);
+            wx.globalAlpha = u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1;
+            drawSpark(px, py, Math.max(1, Math.round(k2)));
+            wx.globalAlpha = 1;
+        }
         // znaczek przyspieszenia przy kropelce (miga, gdy pole na chwilę zgubione)
         if (combo > 0 && !(miss > 0 && Math.floor(t / 120) % 2)) {
             const pop = Math.max(0, 1 - (t - comboAt) / 250),
@@ -438,16 +445,18 @@
             wx.textBaseline = "middle";
             wx.fillText(txt, bx + bw / 2, by + 12);
         }
-        // gwiazdki przy wejściu na wyższy poziom
-        for (const p of stars) {
-            const u = (t - p.t0) / 700,
-                q2 = 3 * p.s;
-            wx.globalAlpha = 1 - u;
-            wx.fillStyle = "#ffe066";
-            wx.fillRect(Math.round(p.x - q2 / 2), Math.round(p.y - q2 * 1.5), q2, q2 * 3);
-            wx.fillRect(Math.round(p.x - q2 * 1.5), Math.round(p.y - q2 / 2), q2 * 3, q2);
-            wx.globalAlpha = 1;
-        }
+    }
+    // pikselowa gwiazdka (4 ramiona, jasny środek) — piksel k
+    const SPARK = ["...y...", "...y...", "..yyy..", "yyywyyy", "..yyy..", "...y...", "...y..."];
+    function drawSpark(cx, cy, k) {
+        const o = (SPARK.length * k) / 2;
+        SPARK.forEach((row, yy) =>
+            [...row].forEach((ch, xx) => {
+                if (ch === ".") return;
+                wx.fillStyle = ch === "w" ? "#ffffff" : "#ffd23f";
+                wx.fillRect(Math.round(cx - o + xx * k), Math.round(cy - o + yy * k), k, k);
+            })
+        );
     }
     function drawSlider() {
         const ty = TRACK;
@@ -620,7 +629,7 @@
     // wersja „game”: dawne klatki picia z arkusza a01 (5–6 siedząc, 11–12 stojąc, 58 krople), z których
     // usunięto wrysowaną miskę (assets/sprites/drink/, source/drink/oczysc-klatki.py) — w to samo miejsce
     // rysujemy TĘ SAMĄ niebieską miskę co w mini grze (BOWL, tylko mniejszą) z wodą, która ubywa przy chłeptaniu
-    const OLD = { cx: 99.5, bottom: 108, rim: 85, tongue: [97, 85], mouth: [96, 60] }; // piksele komórki 128 px
+    const OLD = { cx: 99.5, bottom: 107.5, rim: 85, tongue: [97, 85], mouth: [96, 60], open: [99, 62] }; // piksele komórki 128 px
     const ART = 2.65, // piksel rysunku pieska = 2,65 px arkusza
         BK = 1.95; // piksel miski = 1,95 px arkusza — miska zajmuje miejsce dawnej (ok. 45 × 27 px komórki)
     function a01Point(px, py) {
@@ -660,11 +669,13 @@
                 if (f === 6) {
                     sfx("lap");
                     gd.laps++;
-                    gd.level = Math.max(0.25, 1 - gd.laps * 0.12);
+                    gd.level = Math.max(0.8, 1 - gd.laps * 0.035); // ubywa po trochu — lustro wody zostaje pod języczkiem
                     gd.ripples.push({ ax: BOWL.cx + (OLD.tongue[0] - OLD.cx) / BK, t0: clock });
                     gDrop(OLD.tongue, Math.random() < 0.5 ? 2 : 4, true);
                 }
                 if (f === 12) gDrop(OLD.mouth, 2, false);
+                // otwiera pyszczek (65) — kropelki lecą z pyska na boki
+                if (f === 65) gDrop(OLD.open, Math.random() < 0.5 ? 3 : 4, true);
             }
             lastF = f;
         };
@@ -682,7 +693,9 @@
             },
             { sheet: "a01", frames: [5], tempo: 500, time: 500, onStart: () => gd && (gd.bowlOn = true) },
             { sheet: "a01", frames: [5, 6], tempo: 240, time: 240 * 12, update: onFrame },
-            { sheet: "a01", frames: [11, 12], tempo: 260, time: 260 * 4, update: onFrame },
+            { sheet: "a01", frames: [11, 12, 11], tempo: 260, time: 260 * 3, update: onFrame },
+            // podniesiony łeb: otwiera i zamyka pyszczek (65 ↔ 63), z pyska lecą kropelki
+            { sheet: "a01", frames: [65, 63, 65, 63], tempo: 240, time: 240 * 4, update: onFrame },
             {
                 sheet: "a01",
                 frames: [12],
