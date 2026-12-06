@@ -37,8 +37,7 @@
         for (const [x, y] of ring) g.fillRect(x, y, 1, 1);
     }
 
-    // ── niebieska miska z kropelką (ten sam kształt co miska na karmę); mała wersja (BOWL_S) do dawnej
-    // animacji picia — w miejscu miski wrysowanej w klatki a01, w tej samej wielkości piksela co piesek
+    // ── niebieska miska z kropelką (ten sam kształt co miska na karmę) — ta sama w mini grze i przy piciu
     function makeBowl(o) {
         const { W, H, cx, cy, rx, ry, irx, iry, body, drop, depth, taper = 0.1 } = o;
         const full = pixCanvas(W, H),
@@ -93,10 +92,6 @@
     const BOWL = makeBowl({
             W: 23, H: 21, cx: 11, cy: 8.5, rx: 9.6, ry: 3.2, irx: 7.8, iry: 2.2, body: 6.2, depth: 3.4,
             drop: { dy: 2.6, px: [[0, 0], [-1, 1], [0, 1], [1, 1], [-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2], [-1, 3], [0, 3], [1, 3]], hi: [-1, 2] },
-        }),
-        BOWL_S = makeBowl({
-            W: 19, H: 14, cx: 9, cy: 4.6, rx: 7.9, ry: 2.9, irx: 6.2, iry: 1.9, body: 5.0, depth: 2.6, taper: -0.32,
-            drop: { dy: 1.7, px: [[0, 0], [-1, 1], [0, 1], [1, 1], [-1, 2], [0, 2], [1, 2]], hi: [-1, 1] },
         });
 
     // woda w misce: lustro (elipsa) podnosi się od przedniego brzegu do pełnej elipsy
@@ -179,7 +174,17 @@
         drops = [],
         puddle = [],
         ripples = [],
-        mk = null;
+        mk = null,
+        // nagroda za równe prowadzenie: im dłużej kropelka w polu, tym szybciej się nalewa (×1,5 → ×2 → ×2,5);
+        // krótkie zgubienie pola (do COMBO.grace s) nie kasuje przyspieszenia
+        streak = 0,
+        miss = 0,
+        combo = 0,
+        comboAt = 0,
+        stars = [];
+    const COMBO = { step: 1.4, max: 3, add: 0.5, grace: 0.6 },
+        COMBO_TXT = ["", "Super! Szybciej ×1,5", "Ekstra! ×2", "Mistrz! ×2,5"],
+        HINT = "Przesuwaj rączkę — kropelka w ciemne pole";
 
     function wtLayout() {
         const r = root.getBoundingClientRect(),
@@ -250,11 +255,21 @@
             updateZone(dt);
             dropX += (dropTo - dropX) * Math.min(1, dt * 22);
             hit = Math.abs(dropX - mk.x) <= ZONE;
+            if (hit) {
+                streak += dt;
+                miss = 0;
+            } else if ((miss += dt) > COMBO.grace) streak = 0;
+            const lv = Math.min(COMBO.max, Math.floor(streak / COMBO.step));
+            if (lv > combo) comboUp(lv);
+            else if (lv < combo) {
+                combo = lv;
+                hint(HINT);
+            }
         } else hit = false;
         tilt += ((hit ? 1 : 0) - tilt) * Math.min(1, dt * (hit ? 6 : 4));
         const pour = pourAmt();
         if (pour > 0 && scene === "fill") {
-            fill = Math.min(1, fill + (pour / FILL_S) * dt);
+            fill = Math.min(1, fill + (pour / FILL_S) * (1 + combo * COMBO.add) * dt);
             carafe = Math.max(0.15, 1 - fill * 0.85);
             sfx("water");
             const sp = spoutWorld();
@@ -279,6 +294,24 @@
         drops = drops.filter((d) => !d.dead);
         ripples = ripples.filter((r) => t - r.t0 < 600);
         puddle = puddle.filter((p) => t - p.t0 < 9000);
+        for (const p of stars) {
+            p.vy += 300 * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+        }
+        stars = stars.filter((p) => t - p.t0 < 700);
+    }
+    function comboUp(lv) {
+        combo = lv;
+        comboAt = t;
+        sfx("good");
+        hint(COMBO_TXT[lv]);
+        const cy = BAR.y + BAR.h / 2;
+        for (let i = 0; i < 8 + lv * 3; i++) {
+            const a = rnd(0, Math.PI * 2),
+                v = rnd(60, 170);
+            stars.push({ x: dropX, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, t0: t, s: Math.random() < 0.4 ? 2 : 1 });
+        }
     }
 
     function rr(X, Y, W2, H2, R2) {
@@ -333,7 +366,7 @@
         if (pour <= 0.02 || scene !== "fill") return;
         const sp = spoutWorld(),
             y1 = waterTopY(sp.x),
-            w = Math.max(K_B * 0.5, K_B * 1.2 * pour);
+            w = Math.max(K_B * 0.5, K_B * 1.2 * pour * (1 + combo * 0.25)); // przy przyspieszeniu grubszy strumień
         for (let y = sp.y; y < y1; y += K_B / 2) {
             wx.fillStyle = Math.sin(y / 5 - t / 50) > 0.6 ? "#d9f1ff" : "#7cc4f5";
             wx.fillRect(Math.round(sp.x - w / 2 + Math.sin(y / 9 + t / 70) * 2), Math.round(y), Math.round(w), K_B / 2);
@@ -386,6 +419,35 @@
         const ox = Math.round(dropX - (m[0].length * k) / 2),
             oy = Math.round(cy - (m.length * k) / 2 + bob);
         m.forEach((row, yy) => [...row].forEach((ch, xx) => ch !== "." && ((wx.fillStyle = col[ch]), wx.fillRect(ox + xx * k, oy + yy * k, k, k))));
+        // znaczek przyspieszenia przy kropelce (miga, gdy pole na chwilę zgubione)
+        if (combo > 0 && !(miss > 0 && Math.floor(t / 120) % 2)) {
+            const pop = Math.max(0, 1 - (t - comboAt) / 250),
+                txt = ["", "×1,5", "×2", "×2,5"][combo],
+                bw = 46 + pop * 8,
+                bx = Math.max(BAR.x + 4, Math.min(BAR.x + BAR.w - bw - 4, dropX + 18)),
+                by = y - 8 - pop * 3;
+            rr(bx, by, bw, 22, 11);
+            wx.fillStyle = "#ffcf3f";
+            wx.fill();
+            wx.lineWidth = 3;
+            wx.strokeStyle = "#c9861a";
+            wx.stroke();
+            wx.fillStyle = "#6a3d0a";
+            wx.font = '800 15px "Baloo 2", sans-serif';
+            wx.textAlign = "center";
+            wx.textBaseline = "middle";
+            wx.fillText(txt, bx + bw / 2, by + 12);
+        }
+        // gwiazdki przy wejściu na wyższy poziom
+        for (const p of stars) {
+            const u = (t - p.t0) / 700,
+                q2 = 3 * p.s;
+            wx.globalAlpha = 1 - u;
+            wx.fillStyle = "#ffe066";
+            wx.fillRect(Math.round(p.x - q2 / 2), Math.round(p.y - q2 * 1.5), q2, q2 * 3);
+            wx.fillRect(Math.round(p.x - q2 * 1.5), Math.round(p.y - q2 / 2), q2 * 3, q2);
+            wx.globalAlpha = 1;
+        }
     }
     function drawSlider() {
         const ty = TRACK;
@@ -472,7 +534,9 @@
         puddle = [];
         ripples = [];
         newZone();
-        hint("Przesuwaj rączkę — kropelka w ciemne pole");
+        streak = miss = combo = 0;
+        stars = [];
+        hint(HINT);
         cancelAnimationFrame(raf);
         wtLoop.last = 0;
         raf = requestAnimationFrame(wtLoop);
@@ -555,17 +619,18 @@
 
     // wersja „game”: dawne klatki picia z arkusza a01 (5–6 siedząc, 11–12 stojąc, 58 krople), z których
     // usunięto wrysowaną miskę (assets/sprites/drink/, source/drink/oczysc-klatki.py) — w to samo miejsce
-    // rysujemy małą niebieską miskę z mini gry (BOWL_S) z wodą, która ubywa przy chłeptaniu
-    const OLD = { cx: 99.5, bottom: 111, rim: 84, tongue: [97, 85], mouth: [96, 60] }; // piksele komórki 128 px
-    const ART = 2.65; // piksel rysunku pieska = 2,65 px arkusza
+    // rysujemy TĘ SAMĄ niebieską miskę co w mini grze (BOWL, tylko mniejszą) z wodą, która ubywa przy chłeptaniu
+    const OLD = { cx: 99.5, bottom: 108, rim: 85, tongue: [97, 85], mouth: [96, 60] }; // piksele komórki 128 px
+    const ART = 2.65, // piksel rysunku pieska = 2,65 px arkusza
+        BK = 1.95; // piksel miski = 1,95 px arkusza — miska zajmuje miejsce dawnej (ok. 45 × 27 px komórki)
     function a01Point(px, py) {
         const g = geometry();
         return { x: x * W + (left ? -1 : 1) * ((px - g.w / 2) * g.s + g.o.x * BASE), y: GROUND + jumpY + (py - g.g) * g.s + g.o.y * BASE, k: ART * g.s };
     }
     function smallBowl() {
         const p = a01Point(OLD.cx, OLD.bottom),
-            k = p.k;
-        return { x: Math.round(p.x - (BOWL_S.cx + 0.5) * k), y: Math.round(p.y - (BOWL_S.bottom + 1) * k), k, w: BOWL_S.W * k, h: BOWL_S.H * k };
+            k = (p.k / ART) * BK;
+        return { x: Math.round(p.x - (BOWL.cx + 0.5) * k), y: Math.round(p.y - (BOWL.bottom + 1) * k), k, w: BOWL.W * k, h: BOWL.H * k };
     }
     function gDrop(cellPt, n, spread) {
         const p = a01Point(cellPt[0], cellPt[1]);
@@ -596,7 +661,7 @@
                     sfx("lap");
                     gd.laps++;
                     gd.level = Math.max(0.25, 1 - gd.laps * 0.12);
-                    gd.ripples.push({ ax: BOWL_S.cx + (OLD.tongue[0] - OLD.cx) / ART, t0: clock });
+                    gd.ripples.push({ ax: BOWL.cx + (OLD.tongue[0] - OLD.cx) / BK, t0: clock });
                     gDrop(OLD.tongue, Math.random() < 0.5 ? 2 : 4, true);
                 }
                 if (f === 12) gDrop(OLD.mouth, 2, false);
@@ -640,8 +705,8 @@
             d.vy += 1500 * dt;
             d.x += d.vx * dt;
             d.y += d.vy * dt;
-            const inBowl = b && d.x > b.x + b.k && d.x < b.x + b.w - b.k && d.y < b.y + (BOWL_S.cy + 1.5) * b.k;
-            if (d.vy > 0 && inBowl && d.y > b.y + BOWL_S.cy * b.k) d.dead = true;
+            const inBowl = b && d.x > b.x + b.k && d.x < b.x + b.w - b.k && d.y < b.y + (BOWL.cy + 1.5) * b.k;
+            if (d.vy > 0 && inBowl && d.y > b.y + BOWL.cy * b.k) d.dead = true;
             else if (d.y >= d.floor) {
                 d.dead = true;
                 if (gd.bowlOn && gd.puddle.length < 8) gd.puddle.push({ x: d.x, y: d.floor });
@@ -660,8 +725,8 @@
             const im = (cv2) => c.drawImage(cv2, b.x, b.y, b.w, b.h);
             c.save();
             c.imageSmoothingEnabled = false;
-            im(BOWL_S.back);
-            im(waterRender(gd.level, gd.ripples.map((r) => ({ ax: r.ax, u: (clock - r.t0) / 600 })), clock, BOWL_S));
+            im(BOWL.back);
+            im(waterRender(gd.level, gd.ripples.map((r) => ({ ax: r.ax, u: (clock - r.t0) / 600 })), clock, BOWL));
             c.restore();
             // to, co w dawnej klatce było nad wrysowaną miską (pyszczek, języczek), jest przed tylnym brzegiem
             const rim = a01Point(0, OLD.rim).y;
@@ -673,7 +738,7 @@
             c.restore();
             c.save();
             c.imageSmoothingEnabled = false;
-            im(BOWL_S.front);
+            im(BOWL.front);
             c.restore();
         }
         c.fillStyle = "#9fd6ff";
@@ -906,11 +971,11 @@
         get scene() { return scene; },
         get dr() { return dr; },
         get gd() { return gd; },
-        BOWL_S,
         get mk() { return mk; },
         get fill() { return fill; },
         get dropX() { return dropX; },
         get tilt() { return tilt; },
+        get combo() { return combo; },
         BAR,
         TRACK,
     };
