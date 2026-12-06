@@ -311,7 +311,7 @@ async function boot() {
             },
             true
         );
-    menu = new ArcCarousel(root, {
+    menu = new StripCarousel(root, {
         items: items.map((i) => ({
             ...i,
             svg: '<img alt="" src="' + icons[i.icon] + '">',

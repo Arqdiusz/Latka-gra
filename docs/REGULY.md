@@ -751,3 +751,10 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - Sterowanie: przesunięcie palcem (z rozpędem), stuknięcie bocznej ikony przesuwa ją na środek, stuknięcie środkowej uruchamia czynność (w prototypie napis).
 - Warianty (przełącznik A–D u góry, też `#A`…`#D` w adresie): **A** szkło, jedna linia; **B** środek wyżej, nad paskiem, z białą obwódką; **C** kafelki z kremową ramką; **D** stałe kremowe okienko pośrodku, ikony przez nie przepływają.
 - Gra bez zmian — wdrożenie po wyborze wariantu.
+
+## §95 Nowe menu aktywności na dole: prosty pasek, wariant D (v0.8.276)
+- **Koło menu zastąpione prostym paskiem** (wybrany wariant D z `proto/menu`, §94): szklany pasek 148 px na samym dole ekranu (pod układem 768 także na wysokich telefonach — `bottom: -bleed`), od krawędzi do krawędzi, tło `rgba(255,255,255,.32)` z białą krawędzią u góry.
+- **5 widocznych ikon** w pętli bez końca (dalsze wjeżdżają zza krawędzi). Średnice 100 / 70 / 58 px, środki 0 / ±96 / ±162 px od środka ekranu, 74 px nad dolną krawędzią. **Wszystkie ikony mają kremową ramkę** (`#fff8ea`, 4 px, obwódka `#d9c9a8`). Na środku stałe **kremowe okienko** (124 px), przez które przesuwają się ikony i rosną, gdy do niego wjeżdżają.
+- Sterowanie: przesunięcie palcem (z rozpędem, do 2–3 pozycji), stuknięcie bocznej → jedzie na środek, stuknięcie środkowej → czynność. Klawiatura: strzałki, Home/End.
+- Kod: `js/strip-carousel.js` (`StripCarousel`, to samo API co dawne `ArcCarousel`: `select`, `drag`, `measure`, `render`, zdarzenia `arc:change`/`arc:activate`). Dawne `js/arc-carousel.js` → `archive/js/`. Z `.dock` usunięte koło, strzałki i zębatka (`--wheel`). Blokada `.locked .menu` bez zmian.
+- Testy: zrzuty na 390×844, 390×700, 360×640, 768×1024; przesunięcie, stuknięcie boczne, stuknięcie środkowej (piesek idzie do łazienki); brak błędów JS.
