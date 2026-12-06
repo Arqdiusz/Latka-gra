@@ -12,8 +12,8 @@
   - Rysowanie: `game-draw.js`, piesek: `game-dog.js`.
 - `js/minigame-*.js`: mini gry (osobne IIFE). `minigame-feed.js`: karmienie, `minigame-water.js`: picie.
 - `assets/`: grafiki (WebP, a PNG 1:1 w `sprites/feed`, `sprites/drink`). `source/`: źródła PNG i skrypty poprawek klatek. `data/`: konfiguracja i animacje.
-- `proto/`: prototypy mechanik (`miska`, `woda`), zmiany w nich nie podbijają wersji. `archive/`: stare pliki.
-- `docs/REGULY.md`: zasady i **dziennik zmian** (sekcje §N, ostatnia §93). `docs/AUDYT.md`: audyt.
+- `proto/`: prototypy mechanik (`miska`, `woda`, `menu`), zmiany w nich nie podbijają wersji. `archive/`: stare pliki.
+- `docs/REGULY.md`: zasady i **dziennik zmian** (sekcje §N, ostatnia §94). `docs/AUDYT.md`: audyt.
 
 ## Zasady
 - **Przepływ pracy:**
@@ -37,12 +37,14 @@
 - Karmienie: mini gra z miarką i workami, potem jedzenie w warstwach z czarami-marami.
 - Picie: mini gra z karafką. Kropelka na górnej belce goni ciemne pole, na dole suwak, za równe prowadzenie przyspieszenie ×1,5–×2,5. Potem dawna animacja picia a01 z podmienioną miską.
 - Nagroda po czynnościach: 2–4 serduszka i buźki nad głową, bez karty.
+- Menu aktywności w grze nadal kołowe (`js/arc-carousel.js`). Prototypy prostego paska z 5 ikonami w pętli: `proto/menu` (warianty A–D, §94).
 
 **Znane błędy i uwagi:**
 - `test-regress` czasem raz nie przechodzi przy ✕ w puzzlach (losowo, po powtórce działa).
 - Testy Playwright leżą poza repo, w `/home/claude/work` czatu, więc w nowym czacie trzeba je napisać od nowa.
 
 ## Do zrobienia
+- **Menu na dole:** autor wybiera wariant z `proto/menu` (A–D), potem wdrożyć w grze zamiast `ArcCarousel` (zachować `arc:change`/`arc:activate`, `menu.drag`, `menu.select`, blokadę `.locked`; usunąć koło, strzałki i zębatkę z `.dock`).
 - Zapytać, czy usunąć wersję picia „z klatek jedzenia” (przełącznik DEV „Picie: …”, `localStorage.latkaDrink`).
 - Zapytać, czy picie ma napełniać wodę do 100% jak karmienie (teraz +35).
 - Kiedyś przenieść `proto/miska` i `proto/woda` do `archive/`.

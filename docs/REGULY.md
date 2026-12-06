@@ -745,3 +745,9 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 
 ## §93 Porządki: usunięta martwa karta nagrody (v0.8.275)
 - Od §89 karta „piesek + serduszko” (`.popup` z canvasem i `.reward`) nie była już nigdy pokazywana. Usunięte: znaczniki w `index.html`, `rewardCtx` (`game-state.js`), rysowanie pieska na karcie (`game-draw.js`), chowanie karty w `DEV.at` (`game-boot.js`) i style `.popup`, `.card`, `.reward` (`style.css`). Działanie gry bez zmian (testy regresji, karmienie, picie).
+
+## §94 Prototypy nowego menu aktywności na dole (proto/menu, bez zmiany wersji)
+- Zamiast kolistego menu: **prosty pasek od krawędzi do krawędzi**, szklane tło jak reszta (`rgba(255,255,255,.32)`, biała krawędź), **5 widocznych ikon**, środkowa większa = wybrana, pozostałe w **pętli bez końca** (wjeżdżają zza krawędzi).
+- Sterowanie: przesunięcie palcem (z rozpędem), stuknięcie bocznej ikony przesuwa ją na środek, stuknięcie środkowej uruchamia czynność (w prototypie napis).
+- Warianty (przełącznik A–D u góry, też `#A`…`#D` w adresie): **A** szkło, jedna linia; **B** środek wyżej, nad paskiem, z białą obwódką; **C** kafelki z kremową ramką; **D** stałe kremowe okienko pośrodku, ikony przez nie przepływają.
+- Gra bez zmian — wdrożenie po wyborze wariantu.
