@@ -116,6 +116,7 @@ function idle(which = null) {
     }
     if (typeof puzzleStop === "function") puzzleStop(); // puzzle: nakładka, wybór obrazka, tutorial, karta (minigame-puzzle.js)
     if (typeof feedStop === "function") feedStop(); // karmienie: nakładka „Miska pieska” (minigame-feed.js)
+    if (typeof waterStop === "function") waterStop(); // picie: nakładka „Woda dla pieska” (minigame-water.js)
     setOffset(0);
     setAnim("a01", which ?? (Math.random() < 0.35 ? 18 : 16));
     idleUntil = clock + Math.max(frames.length * ms, 1800) + Math.random() * 2000;
@@ -197,6 +198,11 @@ function activity(id) {
     // Karmienie: mini gra „Miska pieska”, potem piesek je z miski (js/minigame-feed.js, REGULY §82)
     if (id === "food" && typeof feedOpen === "function") {
         feedOpen();
+        return;
+    }
+    // Picie: mini gra „Woda dla pieska” (karafka, suwak), potem piesek pije z miski (js/minigame-water.js, REGULY §88)
+    if (id === "water" && typeof waterOpen === "function") {
+        waterOpen();
         return;
     }
     if (id === "paws") {

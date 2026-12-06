@@ -180,6 +180,13 @@
         }],
         // czary-mary przy misce: szybki, wysoki dzwoneczek w górę
         magic: [300, () => melody([[N.G5, 0, 0.07], [N.C6, 0.05, 0.08], [1319, 0.1, 0.09], [1568, 0.15, 0.1], [2093, 0.2, 0.2]], { type: "triangle", vol: 0.11 })],
+        // picie (v0.8.270): woda leje się z karafki (cichy szum co chwilę) i chłeptanie („plum”)
+        water: [260, () => noise(ctx.currentTime, 0.26, { vol: 0.045, freq: 1500 + Math.random() * 500 })],
+        lap: [120, () => {
+            const t0 = ctx.currentTime;
+            tone(t0, 950, 0.07, { type: "sine", vol: 0.1, slideTo: 480 });
+            noise(t0 + 0.01, 0.03, { vol: 0.04, freq: 3000 });
+        }],
         crunch: [150, () => {
             const t0 = ctx.currentTime;
             noise(t0, 0.045, { vol: 0.09, freq: 1300 });

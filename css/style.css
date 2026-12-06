@@ -4881,7 +4881,8 @@ h3,
 
 /* ═══ Karmienie „Miska pieska” (v0.8.267, js/minigame-feed.js, REGULY §82) ═══
    Zbliżenie kuchni: ściana i podłoga z tła kuchni (005.webp), na dole półka z workami. */
-.feedFull {
+.feedFull,
+.waterFull {
     position: absolute;
     inset: 0;
     z-index: 15;
@@ -4891,10 +4892,12 @@ h3,
     -webkit-touch-callout: none;
     touch-action: none;
 }
-.feedFull[hidden] {
+.feedFull[hidden],
+.waterFull[hidden] {
     display: none;
 }
-.feedFull::before {
+.feedFull::before,
+.waterFull::before {
     content: "";
     position: absolute;
     left: 0;
@@ -4926,7 +4929,8 @@ h3,
     background-position: -96px -874px;
     border-top: 4px solid #c7894a;
 }
-.fdCv {
+.fdCv,
+.wtCv {
     position: absolute;
     left: 0;
     top: 0;
@@ -5060,4 +5064,11 @@ h3,
 }
 .fdSk.on {
     opacity: 0.3;
+}
+
+/* ═══ Picie „Woda dla pieska” (v0.8.270, js/minigame-water.js, REGULY §88) ═══
+   Nakładka jak przy karmieniu (.feedFull): ściana i podłoga kuchni; belka z wodą u góry (rysowana na canvasie),
+   podpowiedź pod nią, suwak z rączką na dole. */
+.wtHint {
+    top: 146px;
 }

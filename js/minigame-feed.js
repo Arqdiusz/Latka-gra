@@ -1195,26 +1195,28 @@ cv.addEventListener("pointercancel", up);
         G = fx;
         return true;
     };
-    // po jedzeniu: serduszka lecą w górę nad głową (bez dymku), każde trochę inne — wielkość,
-    // przezroczystość, start, kołysanie; ok. 2,5 s, tylko w kuchni
+    // po jedzeniu i piciu: 2–4 serduszka lecą w górę nad głową (bez dymku) — jedno duże, reszta
+    // mniejsze, różna przezroczystość, start i kołysanie; ok. 2 s, tylko w kuchni
     let hearts = [];
     function heartsUp() {
         const h = headPosition(),
-            n = 6;
+            n = 2 + Math.floor(Math.random() * 3),
+            sizes = [rnd(34, 42), rnd(18, 24), rnd(24, 30), rnd(16, 22)].slice(0, n).sort(() => Math.random() - 0.5);
         hearts = [];
         for (let i = 0; i < n; i++)
             hearts.push({
-                x: h.x + rnd(-26, 26),
+                x: h.x + rnd(-24, 24),
                 y: h.y - 14 + rnd(-6, 6),
-                t0: clock + i * 140 + rnd(0, 80),
+                t0: clock + i * 180 + rnd(0, 80),
                 life: rnd(1500, 2100),
                 rise: rnd(80, 130),
-                sz: rnd(20, 32),
-                a: rnd(0.4, 1),
+                sz: sizes[i],
+                a: rnd(0.55, 1),
                 sway: rnd(4, 10),
                 ph: rnd(0, 6.28),
             });
     }
+    window.heartsUp = heartsUp;
     window.feedAfterDraw = function (c) {
         if (!hearts.length) return;
         if (room !== "kitchen") return void (hearts = []);
@@ -1266,6 +1268,21 @@ cv.addEventListener("pointercancel", up);
         fdClose();
         if (!food.V) for (const f of ["brown", "bones", "color"]) for (let i = 0; i < VMAX / 3; i++) food.add(f, BOWL.cx + rnd(-4, 4));
         eatBegin();
+    };
+    // dla picia (js/minigame-water.js): ten sam piesek w warstwach i ta sama geometria co przy jedzeniu
+    window.feedDog = {
+        geom() {
+            eatGeom();
+            return { KE, X0, EG, BOWL_REL, RIM_UP, ANCHOR, MOUTH, cx: BOWL.cx, cy: BOWL.cy, bottom: BOWL.bottom };
+        },
+        layer(c, part, f) {
+            const g0 = G;
+            G = c;
+            eatGeom();
+            eatLayer(part, f);
+            G = g0;
+        },
+        img: (f) => IMG["dog" + f],
     };
     window.__feed = { eatNow, get scene() { return scene; }, get ord() { return ord; }, get sc() { return sc; }, get eat() { return eat; }, food, BOWL, mouthRect, opening };
 })();
