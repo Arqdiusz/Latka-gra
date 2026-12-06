@@ -580,29 +580,37 @@
         ];
     }
 
-    // wersja „feed”: piesek z klatek jedzenia, niebieska miska z wodą, języczek chłepcze
-    // języczek do klatki 6 (otwarty pysk w misce) — wysunięty w dół, rysowany NAD wodą
+    // wersja „feed”: piesek z klatek jedzenia, niebieska miska z wodą; głowa w misce stoi w miejscu
+    // (klatka 2), a tylko języczek wysuwa się spod pyszczka i chowa — rysowany NAD wodą
     let TONGUE = null;
+    const TG = [
+        [38, 32, "P"], [39, 32, "P"],
+        [37, 33, "P"], [38, 33, "D"], [39, 33, "P"],
+        [37, 34, "P"], [38, 34, "D"], [39, 34, "P"],
+        [38, 35, "P"], [39, 35, "P"],
+    ];
     function tongue() {
         if (TONGUE) return TONGUE;
-        const im = feedDog.img(6);
+        const im = feedDog.img(2);
         if (!im) return null;
-        const c = pixCanvas(im.width, im.height),
+        const c = pixCanvas(im.width, im.height + 3),
             g = c.getContext("2d"),
-            P = "#e98a9b",
-            D = "#c25c72";
-        const px = [
-            [34, 31, P], [34, 32, P], [35, 32, P],
-            [34, 33, P], [35, 33, D], [36, 33, P],
-            [34, 34, P], [35, 34, D], [36, 34, P],
-            [35, 35, P],
-        ];
-        for (const [x, y, col] of px) {
-            g.fillStyle = col;
+            col = { P: "#ef8fa0", D: "#c8607a" },
+            on = new Set(TG.map(([x, y]) => x + "," + y));
+        for (const [x, y, k] of TG) {
+            g.fillStyle = col[k];
             g.fillRect(x, y, 1, 1);
         }
+        // kontur po bokach i od dołu (górą języczek wychodzi spod pyszczka)
         g.fillStyle = "#000";
-        for (const [x, y] of [[33, 33], [33, 34], [37, 33], [37, 34], [34, 35], [36, 35], [35, 36]]) g.fillRect(x, y, 1, 1);
+        for (const [x, y] of TG)
+            for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1]]) {
+                const k = x + dx + "," + (y + dy);
+                if (!on.has(k) && y + dy >= 33) {
+                    on.add(k);
+                    g.fillRect(x + dx, y + dy, 1, 1);
+                }
+            }
         return (TONGUE = c);
     }
     const LAPS = 8;
@@ -614,14 +622,22 @@
     }
     function startDrink() {
         t = clock;
-        dr = { t0: t, phase: "magic", frame: 4, nextAt: t + 700, step: 0, laps: 0, bowlOn: false, level: 1, drops: [], puddle: [], ripples: [] };
+        dr = { t0: t, phase: "magic", frame: 4, nextAt: t + 700, step: 0, laps: 0, tongue: false, bowlOn: false, level: 1, drops: [], puddle: [], ripples: [] };
     }
     function bowlMid(g) {
         return { x: g.bx + (BOWL.cx + 0.5) * g.KE, y: g.by + BOWL.cy * g.KE };
     }
     function mouthDrop(g, frame, small) {
         const m = g.MOUTH[frame] || g.MOUTH[2];
-        dr.drops.push({ x: g.X0 + m[0] * g.KE + rnd(-4, 4), y: g.EG - m[1] * g.KE, vx: small ? rnd(-20, 40) : rnd(-150, 200), vy: small ? rnd(-30, 10) : rnd(-240, -80), floor: g.EG + (rnd(-10, 30) * g.KE) / 4 });
+        dr.drops.push({ x: g.X0 + m[0] * g.KE + rnd(-4, 4), y: g.EG - m[1] * g.KE, vx: small ? rnd(-25, 45) : rnd(-150, 200), vy: small ? rnd(-40, 0) : rnd(-240, -80), floor: g.EG + (rnd(-10, 30) * g.KE) / 4 });
+    }
+    // chlapnięcie przy chłeptaniu: kropelki spod języczka w lewo i w prawo
+    function splash(g) {
+        const sx = g.X0 + (38.5 - g.ANCHOR[2]) * g.KE,
+            sy = g.EG - 4 * g.KE;
+        for (const side of [-1, 1])
+            for (let i = 0, n = Math.random() < 0.5 ? 1 : 2; i < n; i++)
+                dr.drops.push({ x: sx + side * rnd(2, 8), y: sy, vx: side * rnd(90, 230), vy: -rnd(140, 280), floor: g.EG + (rnd(-6, 30) * g.KE) / 4 });
     }
     function updateDrink(dt, g) {
         const e = dr;
@@ -664,28 +680,28 @@
         }
         if (e.phase === "end" || t < e.nextAt) return;
         if (e.phase === "lap") {
-            // chłeptanie: głowa w misce (2) ↔ pysk otwarty z języczkiem (6)
-            e.frame = e.step % 2 ? 6 : 2;
-            e.nextAt = t + 230;
-            if (e.frame === 6) {
+            // chłeptanie: głowa w misce stoi (klatka 2), języczek wysuwa się i chowa
+            e.frame = 2;
+            e.tongue = !e.tongue;
+            e.nextAt = t + (e.tongue ? 210 : 190);
+            if (e.tongue) {
                 e.laps++;
                 e.level = Math.max(0.2, 1 - (e.laps / LAPS) * 0.8);
-                e.ripples.push({ ax: 35 - g.ANCHOR[6] - (g.BOWL_REL - BOWL.cx), t0: t }); // kolumna miski pod języczkiem
+                e.ripples.push({ ax: 38.5 - g.ANCHOR[2] - (g.BOWL_REL - BOWL.cx), t0: t }); // kolumna miski pod języczkiem
                 sfx("lap");
-                if (Math.random() < 0.6) mouthDrop(g, 6); // chlap — kropelka obok miski
-            }
-            e.step++;
-            if (e.laps >= LAPS && e.frame === 6) {
+                splash(g);
+            } else if (e.laps >= LAPS) {
                 e.phase = "happy";
-                e.seq = [7, 4, 9, 4, 9, 4];
+                e.seq = [7, 4, 4, 4, 4];
                 e.step = 0;
             }
         } else if (e.phase === "happy") {
             // podnosi łeb, stoi i oblizuje się — z pyska kapie jeszcze kropelka
             e.frame = e.seq[e.step++];
             const last = e.step >= e.seq.length;
-            e.nextAt = t + (last ? 500 : 220);
-            if (e.frame === 9 || e.frame === 7) mouthDrop(g, e.frame, true);
+            e.nextAt = t + (last ? 450 : e.frame === 7 ? 220 : 280);
+            // po piciu z pyszczka spada jeszcze kilka kropelek
+            if (e.step <= 4) for (let i = 0, n = e.frame === 7 ? 2 : 1; i < n; i++) mouthDrop(g, e.frame, true);
             if (last) {
                 e.phase = "vanish";
                 e.vt = t;
@@ -717,8 +733,8 @@
             im(BOWL.back);
             feedDog.layer(c, "Jaw", f);
             im(waterRender(dr.level, rip, t));
-            if (f === 6 && tongue()) c.drawImage(TONGUE, Math.round(g.X0 - g.ANCHOR[6] * K), Math.round(g.EG - TONGUE.height * K), TONGUE.width * K, TONGUE.height * K);
             feedDog.layer(c, "Head", f);
+            if (f === 2 && dr.tongue && tongue()) c.drawImage(TONGUE, Math.round(g.X0 - g.ANCHOR[2] * K), Math.round(g.EG - (TONGUE.height - 3) * K), TONGUE.width * K, TONGUE.height * K);
             im(BOWL.front);
         } else {
             feedDog.layer(c, "Jaw", f);

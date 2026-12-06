@@ -154,22 +154,30 @@ function blockRoomActivity(id) {
     return true;
 }
 
+// Nagroda po czynności: zamiast dawnej karty (piesek + serduszko) piesek stoi, a nad głową lecą
+// w górę 2–4 serduszka / uśmiechnięte buźki — jak po jedzeniu i piciu (heartsUp, minigame-feed.js, REGULY §89).
 function rewardParts() {
     const id = pending;
+    let up = false;
     return [
         {
             sheet: "a01",
             anim: 16,
-            time: 1000,
+            time: 1800,
             onStart: () => {
                 if (ACTION_EFFECTS[id]) {
                     changeNeeds(ACTION_EFFECTS[id]);
                     save();
                 }
-                $(".popup").hidden = false;
-                $(".reward").src = icons.heart;
+                bubble = null;
+                nextBubble = Math.max(nextBubble, clock + 4000);
             },
-            onEnd: () => ($(".popup").hidden = true),
+            // serduszka z pierwszej klatki stania (wtedy głowa jest już na swoim miejscu)
+            update: () => {
+                if (up) return;
+                up = true;
+                if (typeof heartsUp === "function") heartsUp();
+            },
         },
     ];
 }

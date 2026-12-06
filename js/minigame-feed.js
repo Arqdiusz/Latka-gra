@@ -1195,23 +1195,50 @@ cv.addEventListener("pointercancel", up);
         G = fx;
         return true;
     };
-    // po jedzeniu i piciu: 2–4 serduszka lecą w górę nad głową (bez dymku) — jedno duże, reszta
-    // mniejsze, różna przezroczystość, start i kołysanie; ok. 2 s, tylko w kuchni
-    let hearts = [];
+    // nagroda (po jedzeniu, piciu i zamiast dawnej karty z serduszkiem w rewardParts): 2–4 ikonki
+    // lecą w górę nad głową, bez dymku — na zmianę serduszko i uśmiechnięta buźka; jedna duża,
+    // reszta mniejsze, różna przezroczystość, start i kołysanie; ok. 2 s, w tym pokoju, w którym padły
+    let hearts = [],
+        heartsRoom = null;
+    // uśmiechnięta buźka (16×16 px, w stylu ikon gry — w arkuszu ikon jej nie ma)
+    const SMILE = (() => {
+        const c = pixCanvas(16, 16),
+            g = c.getContext("2d");
+        for (let y = 0; y < 16; y++)
+            for (let x = 0; x < 16; x++) {
+                const d = Math.hypot(x - 7.5, y - 7.5);
+                if (d > 7.6) continue;
+                let col = d > 6.6 ? "#000" : "#ffd23f";
+                if (col !== "#000" && x + y > 19 && d > 4.2) col = "#f0a91e"; // cień w prawo w dół
+                if (col !== "#000" && x + y < 10 && d > 4) col = "#fff1a0"; // odblask w lewo w górę
+                g.fillStyle = col;
+                g.fillRect(x, y, 1, 1);
+            }
+        g.fillStyle = "#000";
+        for (const [x, y] of [[5, 5], [5, 6], [5, 7], [10, 5], [10, 6], [10, 7], [4, 9], [5, 10], [6, 11], [7, 11], [8, 11], [9, 11], [10, 10], [11, 9]]) g.fillRect(x, y, 1, 1);
+        g.fillStyle = "#ff8f8f";
+        for (const [x, y] of [[3, 9], [12, 9]]) g.fillRect(x, y, 1, 1);
+        g.fillStyle = "#fff";
+        for (const [x, y] of [[5, 5], [10, 5]]) g.fillRect(x, y, 1, 1);
+        return c;
+    })();
     function heartsUp() {
         const h = headPosition(),
             n = 2 + Math.floor(Math.random() * 3),
-            sizes = [rnd(34, 42), rnd(18, 24), rnd(24, 30), rnd(16, 22)].slice(0, n).sort(() => Math.random() - 0.5);
+            sizes = [rnd(50, 60), rnd(32, 40), rnd(38, 46), rnd(30, 36)].slice(0, n).sort(() => Math.random() - 0.5),
+            first = Math.random() < 0.5 ? 0 : 1; // na zmianę: serduszko, buźka, serduszko…
         hearts = [];
+        heartsRoom = room;
         for (let i = 0; i < n; i++)
             hearts.push({
-                x: h.x + rnd(-24, 24),
-                y: h.y - 14 + rnd(-6, 6),
-                t0: clock + i * 180 + rnd(0, 80),
-                life: rnd(1500, 2100),
-                rise: rnd(80, 130),
+                smile: (i + first) % 2 === 1,
+                x: h.x + rnd(-30, 30),
+                y: h.y - 18 + rnd(-6, 6),
+                t0: clock + i * 200 + rnd(0, 80),
+                life: rnd(1600, 2200),
+                rise: rnd(90, 140),
                 sz: sizes[i],
-                a: rnd(0.55, 1),
+                a: rnd(0.6, 1),
                 sway: rnd(4, 10),
                 ph: rnd(0, 6.28),
             });
@@ -1219,7 +1246,7 @@ cv.addEventListener("pointercancel", up);
     window.heartsUp = heartsUp;
     window.feedAfterDraw = function (c) {
         if (!hearts.length) return;
-        if (room !== "kitchen") return void (hearts = []);
+        if (room !== heartsRoom) return void (hearts = []);
         const ic = cells.ui && UI && UI.map && cells.ui[UI.map.heart - 1];
         if (!ic) return void (hearts = []);
         hearts = hearts.filter((p) => clock < p.t0 + p.life);
@@ -1231,7 +1258,7 @@ cv.addEventListener("pointercancel", up);
             const fade = u < 0.15 ? u / 0.15 : u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1,
                 z = p.sz * (0.8 + 0.2 * Math.min(1, u * 4));
             c.globalAlpha = Math.max(0, p.a * fade);
-            c.drawImage(ic, Math.round(p.x + Math.sin(p.ph + u * 6) * p.sway - z / 2), Math.round(p.y - p.rise * u - z / 2), z, z);
+            c.drawImage(p.smile ? SMILE : ic, Math.round(p.x + Math.sin(p.ph + u * 6) * p.sway - z / 2), Math.round(p.y - p.rise * u - z / 2), z, z);
         }
         c.restore();
     };
