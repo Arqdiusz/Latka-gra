@@ -37,17 +37,10 @@
         for (const [x, y] of ring) g.fillRect(x, y, 1, 1);
     }
 
-    // ── niebieska miska z kropelką (ten sam kształt co miska na karmę) ──
-    const BOWL = (() => {
-        const W = 23,
-            H = 21,
-            cx = 11,
-            cy = 8.5,
-            rx = 9.6,
-            ry = 3.2,
-            irx = 7.8,
-            iry = 2.2,
-            body = 6.2;
+    // ── niebieska miska z kropelką (ten sam kształt co miska na karmę); mała wersja (BOWL_S) do dawnej
+    // animacji picia — w miejscu miski wrysowanej w klatki a01, w tej samej wielkości piksela co piesek
+    function makeBowl(o) {
+        const { W, H, cx, cy, rx, ry, irx, iry, body, drop, depth, taper = 0.1 } = o;
         const full = pixCanvas(W, H),
             g = full.getContext("2d");
         const inside = (x, y) => ((x - cx) / irx) ** 2 + ((y - cy) / iry) ** 2 <= 1;
@@ -55,7 +48,7 @@
             for (let x = 0; x < W; x++) {
                 const dx = x - cx,
                     yb = y - cy,
-                    hw = rx + Math.max(0, yb) * 0.1,
+                    hw = rx + Math.max(0, yb) * taper,
                     inRim = (dx / rx) ** 2 + (yb / ry) ** 2 <= 1,
                     inBody = yb >= 0 && yb <= body && Math.abs(dx) <= hw - (yb > body - 0.8 ? 0.6 : 0),
                     inBot = (dx / (hw - 0.5)) ** 2 + ((y - (cy + body - 0.6)) / 1.4) ** 2 <= 1;
@@ -71,11 +64,11 @@
                 g.fillRect(x, y, 1, 1);
             }
         const px = Math.round(cx),
-            py = Math.floor(cy + 2.6);
+            py = Math.floor(cy + drop.dy);
         g.fillStyle = "#d6efff";
-        for (const [ox, oy] of [[0, 0], [-1, 1], [0, 1], [1, 1], [-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2], [-1, 3], [0, 3], [1, 3]]) g.fillRect(px + ox, py + oy, 1, 1);
+        for (const [ox, oy] of drop.px) g.fillRect(px + ox, py + oy, 1, 1);
         g.fillStyle = "#ffffff";
-        g.fillRect(px - 1, py + 2, 1, 1);
+        g.fillRect(px + drop.hi[0], py + drop.hi[1], 1, 1);
         addOutline(full);
         // warstwy: tył (z wnętrzem) i przód (ścianka) — między nimi woda i pyszczek
         const split = Math.ceil(cy),
@@ -95,39 +88,45 @@
             }
         back.getContext("2d").putImageData(bd, 0, 0);
         front.getContext("2d").putImageData(fd, 0, 0);
-        return { W, H, cx, cy, irx, iry, back, front, bottom, inside };
-    })();
+        return { W, H, cx, cy, irx, iry, back, front, bottom, inside, depth, waterCv: pixCanvas(W, H) };
+    }
+    const BOWL = makeBowl({
+            W: 23, H: 21, cx: 11, cy: 8.5, rx: 9.6, ry: 3.2, irx: 7.8, iry: 2.2, body: 6.2, depth: 3.4,
+            drop: { dy: 2.6, px: [[0, 0], [-1, 1], [0, 1], [1, 1], [-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2], [-1, 3], [0, 3], [1, 3]], hi: [-1, 2] },
+        }),
+        BOWL_S = makeBowl({
+            W: 19, H: 14, cx: 9, cy: 4.6, rx: 7.9, ry: 2.9, irx: 6.2, iry: 1.9, body: 5.0, depth: 2.6, taper: -0.32,
+            drop: { dy: 1.7, px: [[0, 0], [-1, 1], [0, 1], [1, 1], [-1, 2], [0, 2], [1, 2]], hi: [-1, 1] },
+        });
 
     // woda w misce: lustro (elipsa) podnosi się od przedniego brzegu do pełnej elipsy
-    const DEPTH = 3.4;
-    function waterTopRow(x, lvl) {
+    function waterTopRow(x, lvl, B = BOWL) {
         const f = Math.min(0.97, lvl),
-            dx = x - BOWL.cx;
+            dx = x - B.cx;
         if (f <= 0.01) return Infinity;
         const rs = 1 - 0.2 * (1 - f),
-            a = BOWL.irx * rs;
+            a = B.irx * rs;
         if (Math.abs(dx) > a) return Infinity;
-        return BOWL.cy + DEPTH * (1 - f) - BOWL.iry * rs * Math.sqrt(1 - (dx / a) ** 2);
+        return B.cy + B.depth * (1 - f) - B.iry * rs * Math.sqrt(1 - (dx / a) ** 2);
     }
-    const waterCv = pixCanvas(BOWL.W, BOWL.H);
     // rip: [{ax (kolumna miski), u (0..1)}]
-    function waterRender(lvl, rip, now) {
-        const g = waterCv.getContext("2d");
-        g.clearRect(0, 0, BOWL.W, BOWL.H);
-        for (let y = 0; y < BOWL.H; y++)
-            for (let x = 0; x < BOWL.W; x++) {
-                if (!BOWL.inside(x, y)) continue;
-                const top = waterTopRow(x, lvl);
+    function waterRender(lvl, rip, now, B = BOWL) {
+        const g = B.waterCv.getContext("2d");
+        g.clearRect(0, 0, B.W, B.H);
+        for (let y = 0; y < B.H; y++)
+            for (let x = 0; x < B.W; x++) {
+                if (!B.inside(x, y)) continue;
+                const top = waterTopRow(x, lvl, B);
                 if (y + 0.5 < top) continue;
                 let c = "#68b6ef";
                 if (y < top + 1) c = "#3f8bd0";
-                else if (y > BOWL.cy + 1.2) c = "#86c9f6";
+                else if (y > B.cy + 1.2) c = "#86c9f6";
                 if (Math.sin(x * 1.7 + y * 2.3 + now / 260) + Math.sin(x * 0.9 - now / 410) > 1.8) c = "#d8f0ff";
                 for (const r of rip) if (Math.abs(Math.hypot(x - r.ax, (y - (top + 1)) * 2.2) - r.u * 6) < 0.6) c = "#d4efff";
                 g.fillStyle = c;
                 g.fillRect(x, y, 1, 1);
             }
-        return waterCv;
+        return B.waterCv;
     }
 
     // ── karafka (szklana, brzuchata, dzióbek w prawo) ──
@@ -510,20 +509,23 @@
     };
 
     // ── picie w kuchni ────────────────────────────────────────────
+    // domyślnie „game”: dawna animacja picia (a01) z miską z mini gry; „feed” — piesek z klatek jedzenia
     const variant = () => {
         try {
-            return localStorage.getItem("latkaDrink") === "game" ? "game" : "feed";
+            return localStorage.getItem("latkaDrink") === "feed" ? "feed" : "game";
         } catch (_) {
-            return "feed";
+            return "game";
         }
     };
-    let dr = null;
+    let dr = null,
+        gd = null; // stan picia w wersji „game”
     function drinkEnd() {
         if (ACTION_EFFECTS.water) {
             changeNeeds(ACTION_EFFECTS.water);
             save();
         }
         dr = null;
+        gd = null;
         if (typeof heartsUp === "function") heartsUp();
         bubble = null;
         nextBubble = Math.max(nextBubble, clock + 4000);
@@ -551,47 +553,180 @@
         ]);
     }
 
-    // wersja „game”: dawne klatki picia z arkusza a01 (miska wrysowana w klatki)
-    // środek miski w klatkach 5/6/11/12: piksel (100, 100) komórki 128 px
+    // wersja „game”: dawne klatki picia z arkusza a01 (5–6 siedząc, 11–12 stojąc, 58 krople), z których
+    // usunięto wrysowaną miskę (assets/sprites/drink/, source/drink/oczysc-klatki.py) — w to samo miejsce
+    // rysujemy małą niebieską miskę z mini gry (BOWL_S) z wodą, która ubywa przy chłeptaniu
+    const OLD = { cx: 99.5, bottom: 111, rim: 84, tongue: [97, 85], mouth: [96, 60] }; // piksele komórki 128 px
+    const ART = 2.65; // piksel rysunku pieska = 2,65 px arkusza
     function a01Point(px, py) {
         const g = geometry();
-        return { x: x * W + (left ? -1 : 1) * ((px - g.w / 2) * g.s + g.o.x * BASE), y: GROUND + (py - g.g) * g.s + g.o.y * BASE };
+        return { x: x * W + (left ? -1 : 1) * ((px - g.w / 2) * g.s + g.o.x * BASE), y: GROUND + jumpY + (py - g.g) * g.s + g.o.y * BASE, k: ART * g.s };
+    }
+    function smallBowl() {
+        const p = a01Point(OLD.cx, OLD.bottom),
+            k = p.k;
+        return { x: Math.round(p.x - (BOWL_S.cx + 0.5) * k), y: Math.round(p.y - (BOWL_S.bottom + 1) * k), k, w: BOWL_S.W * k, h: BOWL_S.H * k };
+    }
+    function gDrop(cellPt, n, spread) {
+        const p = a01Point(cellPt[0], cellPt[1]);
+        for (let i = 0; i < n; i++) {
+            const side = spread ? (i % 2 ? 1 : -1) : 0;
+            gd.drops.push({
+                x: p.x + rnd(-3, 3),
+                y: p.y,
+                vx: spread ? side * rnd(80, 200) : rnd(-20, 30),
+                vy: spread ? -rnd(130, 250) : rnd(-30, 10),
+                floor: GROUND + rnd(-2, 14),
+            });
+        }
     }
     function gameFramesQueue() {
         const burst = () => {
-            const c = a01Point(100, 100);
-            sparkleBurst(c.x, c.y, SPARKLE_BIG, 0, true);
+            const b = smallBowl();
+            sparkleBurst(b.x + b.w / 2, b.y + b.h * 0.45, SPARKLE_BIG, 0, true);
             sfx("magic");
         };
         let lastF = 0;
-        const lapSound = () => {
+        // przy każdym chłepnięciu (klatka 6, języczek w wodzie): plum, zmarszczka, woda ubywa,
+        // kropelki pryskają w lewo i w prawo; stojąc (12) z pyszczka kapią kropelki
+        const onFrame = () => {
             const f = currentFrame();
-            if ((f === 6 || f === 12) && lastF !== f) sfx("lap");
+            if (f !== lastF && gd) {
+                if (f === 6) {
+                    sfx("lap");
+                    gd.laps++;
+                    gd.level = Math.max(0.25, 1 - gd.laps * 0.12);
+                    gd.ripples.push({ ax: BOWL_S.cx + (OLD.tongue[0] - OLD.cx) / ART, t0: clock });
+                    gDrop(OLD.tongue, Math.random() < 0.5 ? 2 : 4, true);
+                }
+                if (f === 12) gDrop(OLD.mouth, 2, false);
+            }
             lastF = f;
         };
         return [
-            { sheet: "a01", frames: [63], tempo: 200, time: 200, facing: false, onStart: burst }, // błysk — miska pojawia się w szczycie
-            { sheet: "a01", frames: [5], tempo: 500, time: 500 },
-            { sheet: "a01", frames: [5, 6], tempo: 240, time: 240 * 12, update: lapSound },
-            { sheet: "a01", frames: [11, 12], tempo: 260, time: 260 * 4, update: lapSound },
-            { sheet: "a01", frames: [12], tempo: 200, time: 200, onStart: burst }, // błysk — miska znika
-            { sheet: "a01", frames: [58], tempo: 700, time: 700 },
+            {
+                sheet: "a01",
+                frames: [63],
+                tempo: 200,
+                time: 200,
+                facing: false,
+                onStart: () => {
+                    gd = { bowlOn: false, level: 1, laps: 0, drops: [], puddle: [], ripples: [] };
+                    burst(); // błysk — miska pojawia się w szczycie
+                },
+            },
+            { sheet: "a01", frames: [5], tempo: 500, time: 500, onStart: () => gd && (gd.bowlOn = true) },
+            { sheet: "a01", frames: [5, 6], tempo: 240, time: 240 * 12, update: onFrame },
+            { sheet: "a01", frames: [11, 12], tempo: 260, time: 260 * 4, update: onFrame },
+            {
+                sheet: "a01",
+                frames: [12],
+                tempo: 200,
+                time: 200,
+                onStart: () => {
+                    burst(); // błysk — miska i kałużki znikają
+                    if (gd) gd.puddle.slice(0, 5).forEach((p, i) => sparkleBurst(p.x, p.y, SPARKLE_PAW, 40 + i * 50));
+                },
+            },
+            { sheet: "a01", frames: [58], tempo: 700, time: 700, onStart: () => gd && ((gd.bowlOn = false), (gd.puddle = [])) },
             { sheet: "a01", frames: [63], tempo: 300, time: 300, onEnd: drinkEnd },
         ];
     }
+    function gameSceneDraw(c) {
+        const dt = Math.min(0.06, (clock - (gameSceneDraw.last || clock)) / 1000);
+        gameSceneDraw.last = clock;
+        const b = gd.bowlOn ? smallBowl() : null;
+        for (const d of gd.drops) {
+            d.vy += 1500 * dt;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            const inBowl = b && d.x > b.x + b.k && d.x < b.x + b.w - b.k && d.y < b.y + (BOWL_S.cy + 1.5) * b.k;
+            if (d.vy > 0 && inBowl && d.y > b.y + BOWL_S.cy * b.k) d.dead = true;
+            else if (d.y >= d.floor) {
+                d.dead = true;
+                if (gd.bowlOn && gd.puddle.length < 8) gd.puddle.push({ x: d.x, y: d.floor });
+            }
+        }
+        gd.drops = gd.drops.filter((d) => !d.dead);
+        gd.ripples = gd.ripples.filter((r) => clock - r.t0 < 600);
+        c.save();
+        c.imageSmoothingEnabled = false;
+        const K = ART * geometry().s;
+        c.fillStyle = "#7cc0f0";
+        for (const p of gd.puddle) c.fillRect(Math.round(p.x), Math.round(p.y), Math.round(K), Math.round(K / 2));
+        c.restore();
+        if (!dogHidden) drawDog(c);
+        if (b) {
+            const im = (cv2) => c.drawImage(cv2, b.x, b.y, b.w, b.h);
+            c.save();
+            c.imageSmoothingEnabled = false;
+            im(BOWL_S.back);
+            im(waterRender(gd.level, gd.ripples.map((r) => ({ ax: r.ax, u: (clock - r.t0) / 600 })), clock, BOWL_S));
+            c.restore();
+            // to, co w dawnej klatce było nad wrysowaną miską (pyszczek, języczek), jest przed tylnym brzegiem
+            const rim = a01Point(0, OLD.rim).y;
+            c.save();
+            c.beginPath();
+            c.rect(b.x - 8, rim - 300, b.w + 16, 300);
+            c.clip();
+            if (!dogHidden) drawDog(c);
+            c.restore();
+            c.save();
+            c.imageSmoothingEnabled = false;
+            im(BOWL_S.front);
+            c.restore();
+        }
+        c.fillStyle = "#9fd6ff";
+        for (const d of gd.drops) c.fillRect(Math.round(d.x), Math.round(d.y), Math.round(K), Math.round(K));
+        return true;
+    }
+    // klatki 5, 6, 11, 12 bez wrysowanej miski podmieniamy w arkuszu a01 zaraz po wczytaniu gry
+    {
+        const ims = {};
+        Promise.all(
+            [5, 6, 11, 12].map(
+                (f) =>
+                    new Promise((ok) => {
+                        const im = new Image();
+                        im.onload = () => ok((ims[f] = im));
+                        im.onerror = () => ok();
+                        im.src = "assets/sprites/drink/a01-" + f + ".png";
+                    })
+            )
+        ).then(() => {
+            const wait = setInterval(() => {
+                if (typeof cells === "undefined" || !loaded || !cells.a01 || !cells.a01[11]) return;
+                clearInterval(wait);
+                for (const f of [5, 6, 11, 12]) {
+                    const cell = cells.a01[f - 1],
+                        im = ims[f];
+                    if (!cell || !im) continue;
+                    const g = cell.getContext("2d");
+                    g.clearRect(0, 0, cell.width, cell.height);
+                    g.imageSmoothingEnabled = false;
+                    g.drawImage(im, 0, 0, cell.width, cell.height);
+                    delete furPixCache["a01" + f];
+                    for (const key of Object.keys(furOverCache)) if (key.startsWith("a01" + f + "_")) delete furOverCache[key];
+                }
+            }, 200);
+        });
+    }
 
-    // wersja „feed”: piesek z klatek jedzenia, niebieska miska z wodą; głowa w misce stoi w miejscu
-    // (klatka 2), a tylko języczek wysuwa się spod pyszczka i chowa — rysowany NAD wodą
+    // wersja „feed”: piesek z klatek jedzenia, niebieska miska z wodą. Jak w dawnej animacji picia:
+    // łeb pochylony NAD miską (klatka 7 — nos i pyszczek nad brzegiem, nie w wodzie), a spod brody
+    // wysuwa się i chowa języczek, który sięga wody (dolna część chowa się za przednią ścianką)
     let TONGUE = null;
-    const TG = [
-        [38, 32, "P"], [39, 32, "P"],
-        [37, 33, "P"], [38, 33, "D"], [39, 33, "P"],
-        [37, 34, "P"], [38, 34, "D"], [39, 34, "P"],
-        [38, 35, "P"], [39, 35, "P"],
-    ];
+    const TF = 7, // klatka picia
+        TG = [
+            [35, 31, "P"], [36, 31, "P"],
+            [35, 32, "P"], [36, 32, "D"], [37, 32, "P"],
+            [35, 33, "P"], [36, 33, "D"], [37, 33, "P"],
+            [36, 34, "P"], [37, 34, "P"],
+        ],
+        TIP = [36.5, 33]; // koniuszek języczka (piksel klatki 7)
     function tongue() {
         if (TONGUE) return TONGUE;
-        const im = feedDog.img(2);
+        const im = feedDog.img(TF);
         if (!im) return null;
         const c = pixCanvas(im.width, im.height + 3),
             g = c.getContext("2d"),
@@ -606,7 +741,7 @@
         for (const [x, y] of TG)
             for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1]]) {
                 const k = x + dx + "," + (y + dy);
-                if (!on.has(k) && y + dy >= 33) {
+                if (!on.has(k) && y + dy >= 32) {
                     on.add(k);
                     g.fillRect(x + dx, y + dy, 1, 1);
                 }
@@ -633,8 +768,8 @@
     }
     // chlapnięcie przy chłeptaniu: kropelki spod języczka w lewo i w prawo
     function splash(g) {
-        const sx = g.X0 + (38.5 - g.ANCHOR[2]) * g.KE,
-            sy = g.EG - 4 * g.KE;
+        const sx = g.X0 + (TIP[0] - g.ANCHOR[TF]) * g.KE,
+            sy = g.EG - (feedDog.img(TF).height - TIP[1]) * g.KE;
         for (const side of [-1, 1])
             for (let i = 0, n = Math.random() < 0.5 ? 1 : 2; i < n; i++)
                 dr.drops.push({ x: sx + side * rnd(2, 8), y: sy, vx: side * rnd(90, 230), vy: -rnd(140, 280), floor: g.EG + (rnd(-6, 30) * g.KE) / 4 });
@@ -680,19 +815,19 @@
         }
         if (e.phase === "end" || t < e.nextAt) return;
         if (e.phase === "lap") {
-            // chłeptanie: głowa w misce stoi (klatka 2), języczek wysuwa się i chowa
-            e.frame = 2;
+            // chłeptanie: łeb pochylony nad miską stoi (klatka 7), języczek wysuwa się i chowa
+            e.frame = TF;
             e.tongue = !e.tongue;
             e.nextAt = t + (e.tongue ? 210 : 190);
             if (e.tongue) {
                 e.laps++;
                 e.level = Math.max(0.2, 1 - (e.laps / LAPS) * 0.8);
-                e.ripples.push({ ax: 38.5 - g.ANCHOR[2] - (g.BOWL_REL - BOWL.cx), t0: t }); // kolumna miski pod języczkiem
+                e.ripples.push({ ax: TIP[0] - g.ANCHOR[TF] - (g.BOWL_REL - BOWL.cx), t0: t }); // kolumna miski pod języczkiem
                 sfx("lap");
                 splash(g);
             } else if (e.laps >= LAPS) {
                 e.phase = "happy";
-                e.seq = [7, 4, 4, 4, 4];
+                e.seq = [4, 4, 4, 4];
                 e.step = 0;
             }
         } else if (e.phase === "happy") {
@@ -701,7 +836,7 @@
             const last = e.step >= e.seq.length;
             e.nextAt = t + (last ? 450 : e.frame === 7 ? 220 : 280);
             // po piciu z pyszczka spada jeszcze kilka kropelek
-            if (e.step <= 4) for (let i = 0, n = e.frame === 7 ? 2 : 1; i < n; i++) mouthDrop(g, e.frame, true);
+            if (e.step <= 4) for (let i = 0, n = e.step === 1 ? 2 : 1; i < n; i++) mouthDrop(g, e.frame, true);
             if (last) {
                 e.phase = "vanish";
                 e.vt = t;
@@ -714,6 +849,7 @@
     }
     // rysowanie w scenie gry zamiast zwykłego pieska (true = narysowano)
     window.waterSceneDraw = function (c) {
+        if (gd && stage === "water-drink") return gameSceneDraw(c);
         if (!dr || stage !== "water-drink") return false;
         const dt = Math.min(0.06, (clock - (waterSceneDraw.last || clock)) / 1000);
         waterSceneDraw.last = clock;
@@ -731,10 +867,11 @@
             const im = (cv2) => c.drawImage(cv2, Math.round(g.bx), Math.round(g.by), BOWL.W * K, BOWL.H * K),
                 rip = dr.ripples.map((r) => ({ ax: r.ax, u: (t - r.t0) / 600 }));
             im(BOWL.back);
-            feedDog.layer(c, "Jaw", f);
             im(waterRender(dr.level, rip, t));
+            // cały łeb nad wodą i tylnym brzegiem — piesek nie wkłada nosa do miski
+            feedDog.layer(c, "Jaw", f);
             feedDog.layer(c, "Head", f);
-            if (f === 2 && dr.tongue && tongue()) c.drawImage(TONGUE, Math.round(g.X0 - g.ANCHOR[2] * K), Math.round(g.EG - (TONGUE.height - 3) * K), TONGUE.width * K, TONGUE.height * K);
+            if (f === TF && dr.tongue && tongue()) c.drawImage(TONGUE, Math.round(g.X0 - g.ANCHOR[TF] * K), Math.round(g.EG - (TONGUE.height - 3) * K), TONGUE.width * K, TONGUE.height * K);
             im(BOWL.front);
         } else {
             feedDog.layer(c, "Jaw", f);
@@ -748,7 +885,7 @@
 
     // DEV: przełącznik wersji picia
     const devBtn = $(".devDrink");
-    const devLabel = () => devBtn && (devBtn.textContent = variant() === "game" ? "Picie: klatki z gry" : "Picie: klatki z jedzenia");
+    const devLabel = () => devBtn && (devBtn.textContent = variant() === "game" ? "Picie: dawne klatki" : "Picie: klatki z jedzenia");
     if (devBtn) {
         devLabel();
         devBtn.onclick = () => {
@@ -768,6 +905,8 @@
         variant,
         get scene() { return scene; },
         get dr() { return dr; },
+        get gd() { return gd; },
+        BOWL_S,
         get mk() { return mk; },
         get fill() { return fill; },
         get dropX() { return dropX; },
