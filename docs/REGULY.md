@@ -691,3 +691,13 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - **Koniec:** „Brawo! Miska pełna” + karta z czasem i % czasu na znaczniku, „Jeszcze raz”.
 - **Do wyboru (⚙, zapamiętywane):** tempo znacznika Spokojny (70–150 px/s, zwrot 0,35/s, przystanek 25 %) / Średni (110–240, 0,75/s, 15 %) / Szalony (170–380, 1,4/s, 8 %); margines Szeroki 48 / Średni 34 / Wąski 24 px (półszerokość, przy belce 356 px); znacznik Kropla / Łapka / Gwiazdka; czas lania do pełna 7 / 10 / 14 s.
 - **Testy** (Playwright, poza repo, `test-woda.js`): palec daleko od znacznika przez 2 s → miska 0 %; palec goniący znacznik → pełna miska po ok. 10,4 s (ustawienie 10 s), znacznik obiega prawie całą belkę (92–331 z 42–342); zrzuty wariantów; brak błędów JS. Testowy hak `window.__woda`.
+
+## §86 Prototyp picia: niebieska miska, kropelka sterowana rączką, ciemne pole (`proto/woda/`)
+- **Miska niebieska** z białą kropelką z przodu (wnętrze granatowe, brzeg jasnoniebieski, ścianka w trzech odcieniach niebieskiego).
+- **Odwrócona mechanika** (palec nie zasłania belki): po belce ucieka **ciemniejsze pole** (przerywany brzeg; zielone, gdy trafione), a **kropelka na belce należy do gracza** i jedzie za rączką na dole. Kropelka w polu → karafka leje. Zgubione pole → karafka wraca, bez kary. Na starcie pole stoi przy brzegu belki, z dala od kropelki (środek).
+- **Trzy propozycje sterowania (⚙ „Sterowanie”):**
+  - **A · Suwak** — osobny tor pod belką z drewnianą rączką (strzałka w górę do kropelki); palec na dole, kropelka dokładnie nad rączką (1:1).
+  - **B · Wagonik** — rączka wisi na trzonku pod kropelką (kropelka i rączka to jedna rzecz), bez osobnego toru; 1:1.
+  - **C · Przeciąganie** — pole „◀ przesuwaj palcem ▶”: palec w dowolnym miejscu pola, kropelka przesuwa się o tyle, o ile palec (×1,4), można podnieść palec i dotknąć znowu.
+- Pozostałe ustawienia: tempo pola Spokojny / Średni / Szalony (jak §85), ciemne pole Szerokie 104 / Średnie 76 / Wąskie 56 px, lanie do pełna 7 / 10 / 14 s. Ustawienia zapamiętywane pod nowym kluczem (`wodaProto2`), domyślnie A · Suwak.
+- **Testy** (`test-woda.js`, każdy układ): kropelka trzymana z dala od pola 2 s → 0 %; kropelka prowadzona za polem → pełna miska po ok. 10,5 s; brak błędów JS.

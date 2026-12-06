@@ -48,19 +48,22 @@ const BOWL = (() => {
                 inBot = (dx / (hw - 0.5)) ** 2 + ((y - (cy + body - 0.6)) / 1.4) ** 2 <= 1;
             if (!(inRim || inBody || inBot)) continue;
             let c;
-            if (inside(x, y)) c = y < cy - 0.5 ? "#4d1715" : "#6e2320";
-            else if (inRim && y <= cy + 0.8) c = y < cy - 1 ? "#f9b0a4" : "#f2877a";
+            if (inside(x, y)) c = y < cy - 0.5 ? "#16324d" : "#1f4467";
+            else if (inRim && y <= cy + 0.8) c = y < cy - 1 ? "#c4e6ff" : "#8cc8f4";
             else {
-                c = yb >= body - 1.2 ? "#a7332d" : yb >= body - 2.2 ? "#c23d35" : "#d8473d";
-                if (dx >= -8.6 && dx <= -7.5 && yb >= 1.5 && yb <= body - 2) c = "#f39a8f";
+                c = yb >= body - 1.2 ? "#25599a" : yb >= body - 2.2 ? "#2f6fb8" : "#3b84d0";
+                if (dx >= -8.6 && dx <= -7.5 && yb >= 1.5 && yb <= body - 2) c = "#9fd0f8";
             }
             g.fillStyle = c;
             g.fillRect(x, y, 1, 1);
         }
-    g.fillStyle = "#f6c0b8";
+    // kropelka na przodzie miski
     const px = Math.round(cx),
         py = Math.floor(cy + 2.6);
-    for (const [ox, oy] of [[-1, 0], [1, 0], [0, 1], [-1, 2], [0, 2], [1, 2]]) g.fillRect(px + ox, py + oy, 1, 1);
+    g.fillStyle = "#d6efff";
+    for (const [ox, oy] of [[0, 0], [-1, 1], [0, 1], [1, 1], [-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2], [-1, 3], [0, 3], [1, 3]]) g.fillRect(px + ox, py + oy, 1, 1);
+    g.fillStyle = "#ffffff";
+    g.fillRect(px - 1, py + 2, 1, 1);
     addOutline(full);
     // warstwy: przód (ścianka i dolna część brzegu, bez wnętrza) rysowany NAD karmą i pyskiem
     const split = Math.ceil(cy),
@@ -101,17 +104,17 @@ const PRESETS = {
         mid: { name: "Średni", v: [110, 240], turn: 0.75, pause: 0.15 },
         wild: { name: "Szalony", v: [170, 380], turn: 1.4, pause: 0.08 },
     },
-    tol: { wide: { name: "Szeroki", px: 48 }, mid: { name: "Średni", px: 34 }, narrow: { name: "Wąski", px: 24 } },
-    marker: { drop: "Kropla", paw: "Łapka", star: "Gwiazdka" },
+    zone: { wide: { name: "Szerokie", px: 52 }, mid: { name: "Średnie", px: 38 }, narrow: { name: "Wąskie", px: 28 } },
+    layout: { A: "A · Suwak", B: "B · Wagonik", C: "C · Przeciąganie" },
     fill: { 7: "7 s", 10: "10 s", 14: "14 s" },
 };
-let S = { speed: "mid", tol: "mid", marker: "drop", fill: "10" };
+let S = { layout: "A", speed: "mid", zone: "mid", fill: "10" };
 try {
-    Object.assign(S, JSON.parse(localStorage.getItem("wodaProto") || "{}"));
+    Object.assign(S, JSON.parse(localStorage.getItem("wodaProto2") || "{}"));
 } catch (_) {}
 const saveS = () => {
     try {
-        localStorage.setItem("wodaProto", JSON.stringify(S));
+        localStorage.setItem("wodaProto2", JSON.stringify(S));
     } catch (_) {}
 };
 
@@ -149,13 +152,22 @@ let q = 1;
 const K_B = 8,
     K_C = 7,
     FG = 600, // podłoga
-    BAR = { x: 14, y: 640, w: 356, h: 74 };
+    BAR = { x: 14, y: 616, w: 356, h: 48 };
+// układy sterowania: gdzie belka, gdzie rączka
+const LAYOUTS = {
+    A: { bar: 612, h: 46, track: 690 }, // osobny suwak pod belką
+    B: { bar: 612, h: 50, grip: 690 }, // rączka zwisa z kropelki (wagonik na szynie)
+    C: { bar: 616, h: 54, pad: 694 }, // przeciąganie palcem w dowolnym miejscu pola
+};
+const L_ = () => LAYOUTS[S.layout] || LAYOUTS.A;
 const BOWLPOS = { x: 384 - 14 - BOWL.W * K_B, y: FG - (BOWL.bottom + 1) * K_B };
 let t = 0,
     fill = 0, // 0..1 miska
     carafe = 1, // woda w karafce 1..0.15
     tilt = 0, // 0..1 przechyłu karafki
-    fingerX = null,
+    fingerX = null, // palec (do rysowania w układzie C)
+    dropX = 192, // kropelka gracza na belce
+    dropTo = 192,
     hit = false,
     onTarget = 0,
     played = 0,
@@ -175,11 +187,11 @@ function layout() {
 addEventListener("resize", layout);
 
 // ── znacznik: „szaleje” po całej belce ─────────────────────────────
-const MR = 22; // promień znacznika
+const zoneHalf = () => PRESETS.zone[S.zone].px;
 function newMarker() {
-    const L = BAR.x + MR + 6,
-        R = BAR.x + BAR.w - MR - 6;
-    mk = { x: (L + R) / 2, v: 0, target: rnd(L, R), speed: 150, pauseTo: 0, L, R };
+    const L = BAR.x + zoneHalf() + 4,
+        R = BAR.x + BAR.w - zoneHalf() - 4;
+    mk = { x: Math.random() < 0.5 ? L + 20 : R - 20, v: 0, target: rnd(L, R), speed: 150, pauseTo: 0, L, R };
     retarget(true);
 }
 function retarget(first) {
@@ -212,7 +224,9 @@ function update(dt) {
     if (!done) {
         updateMarker(dt);
         played += dt;
-        hit = fingerX !== null && Math.abs(fingerX - mk.x) <= PRESETS.tol[S.tol].px;
+        // kropelka idzie za rączką (lekko wygładzone, żeby nie skakała)
+        dropX += (dropTo - dropX) * Math.min(1, dt * 22);
+        hit = Math.abs(dropX - mk.x) <= zoneHalf();
         if (hit) onTarget += dt;
     } else hit = false;
     // karafka: przechyla się, gdy trafiasz; prostuje, gdy nie
@@ -251,7 +265,7 @@ function finish() {
     done = true;
     fingerX = null;
     setTimeout(() => {
-        $(".cardTxt").innerHTML = `Na znaczniku: <b>${Math.round((onTarget / Math.max(0.1, played)) * 100)}%</b> czasu · czas: <b>${played.toFixed(1)} s</b><br><small>${PRESETS.speed[S.speed].name} · margines ${PRESETS.tol[S.tol].name.toLowerCase()} · ${S.fill} s lania</small>`;
+        $(".cardTxt").innerHTML = `Kropelka w polu: <b>${Math.round((onTarget / Math.max(0.1, played)) * 100)}%</b> czasu · czas: <b>${played.toFixed(1)} s</b><br><small>${PRESETS.layout[S.layout]} · ${PRESETS.speed[S.speed].name.toLowerCase()} · pole ${PRESETS.zone[S.zone].name.toLowerCase()} · ${S.fill} s lania</small>`;
         $(".over").hidden = false;
     }, 700);
     $(".hint").textContent = "Brawo! Miska pełna";
@@ -261,6 +275,11 @@ function restart() {
     carafe = 1;
     tilt = 0;
     fingerX = null;
+    pid = null;
+    dropX = dropTo = 192;
+    const L = L_();
+    BAR.y = L.bar;
+    BAR.h = L.h;
     onTarget = 0;
     played = 0;
     done = false;
@@ -269,7 +288,7 @@ function restart() {
     ripples = [];
     newMarker();
     $(".over").hidden = true;
-    $(".hint").textContent = "Trzymaj palec na znaczniku";
+    $(".hint").textContent = S.layout === "C" ? "Przesuwaj palcem — kropelka w ciemne pole" : "Przesuwaj rączkę — kropelka w ciemne pole";
 }
 
 // ── geometria karafki: w spoczynku stoi na podłodze obok miski; przy laniu unosi się
@@ -335,7 +354,7 @@ function waterRender() {
             else if (y > BOWL.cy + 1.2) c = "#86c9f6"; // przód jaśniej
             // migotanie powierzchni
             const sh = Math.sin(x * 1.7 + y * 2.3 + t / 260) + Math.sin(x * 0.9 - t / 410);
-            if (sh > 1.55) c = "#e3f5ff";
+            if (sh > 1.8) c = "#d8f0ff";
             // zmarszczki od strumienia
             for (const r of rip) {
                 const d = Math.hypot((x - r.ax) / 1, (y - (top + 1)) * 2.2);
@@ -405,98 +424,155 @@ function drawStream() {
         ctx.fillRect(Math.round(sp.x - w / 2 + wob), Math.round(y), Math.round(w), K_B / 2);
     }
 }
+function rr(X, Y, W, H, R) {
+    ctx.beginPath();
+    ctx.roundRect(X, Y, W, H, R);
+}
 function drawBar() {
     const { x, y, w, h } = BAR,
-        r = h / 2;
-    const rr = (X, Y, W, H, R) => {
-        ctx.beginPath();
-        ctx.roundRect(X, Y, W, H, R);
-    };
+        r = h / 2,
+        Ly = L_();
+    // rączka pod belką (rysowana najpierw, żeby trzonek wagonika chował się pod belką)
+    if (S.layout === "A") drawSlider(Ly.track);
+    if (S.layout === "B") drawWagon(y + h, Ly.grip);
+    if (S.layout === "C") drawPad(Ly.pad);
     // tor
     rr(x, y, w, h, r);
-    ctx.fillStyle = "#e8d2a2";
+    ctx.fillStyle = "#ead7ad";
     ctx.fill();
     ctx.lineWidth = 4;
-    ctx.strokeStyle = "#d1b988";
+    ctx.strokeStyle = "#c9ad78";
     ctx.stroke();
-    // postęp napełnienia: woda w belce od lewej (z falką na brzegu)
+    ctx.save();
+    rr(x + 4, y + 4, w - 8, h - 8, r - 4);
+    ctx.clip();
+    // postęp napełnienia: woda w belce od lewej (z falką na czole)
     if (fill > 0) {
-        ctx.save();
-        rr(x + 4, y + 4, w - 8, h - 8, r - 4);
-        ctx.clip();
         const fw = (w - 8) * fill;
-        ctx.fillStyle = "#7cc4f5";
+        ctx.fillStyle = "#86c9f6";
         ctx.fillRect(x + 4, y + 4, fw, h - 8);
-        ctx.fillStyle = "#a8dbfb";
-        ctx.fillRect(x + 4, y + 4, fw, 10);
-        // falka na czole wody
+        ctx.fillStyle = "#b4e0fc";
+        ctx.fillRect(x + 4, y + 4, fw, 8);
         ctx.fillStyle = "#5aaae6";
-        for (let yy = y + 4; yy < y + h - 4; yy += 6) {
-            const wob = Math.sin(yy / 7 + t / 120) * 3;
-            ctx.fillRect(x + 4 + fw - 4 + wob, yy, 4, 6);
-        }
-        ctx.restore();
+        for (let yy = y + 4; yy < y + h - 4; yy += 6) ctx.fillRect(x + fw + Math.sin(yy / 7 + t / 120) * 3, yy, 4, 6);
     }
-    // margines trafienia wokół znacznika
-    const tol = PRESETS.tol[S.tol].px;
-    ctx.fillStyle = hit ? "rgba(76,175,80,0.32)" : "rgba(255,255,255,0.45)";
-    rr(mk.x - tol, y + 8, tol * 2, h - 16, 14);
+    // ciemniejsze pole, które „ucieka” — w nim kropelka nalewa wodę
+    const zh = zoneHalf();
+    rr(mk.x - zh, y + 4, zh * 2, h - 8, 10);
+    ctx.fillStyle = hit ? "rgba(40,120,40,0.30)" : "rgba(70,45,15,0.24)";
     ctx.fill();
-    // palec
-    if (fingerX !== null) {
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = hit ? "#3aa83a" : "#d9534f";
-        ctx.beginPath();
-        ctx.arc(fingerX, y + h / 2, 26, 0, Math.PI * 2);
-        ctx.stroke();
-    }
-    drawMarker(mk.x, y + h / 2);
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = hit ? "rgba(46,140,46,0.9)" : "rgba(90,60,25,0.45)";
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+    drawDrop(dropX, y + h / 2);
 }
-function drawMarker(cx, cy) {
-    const k = 4; // piksel znacznika
-    const shapes = {
-        drop: [".....#.....", "....#b#....", "...#bbb#...", "..#bbbbb#..", ".#bwbbbbb#.", ".#bwbbbbb#.", ".#bbbbbbb#.", "..#bbbbb#..", "...#####..."],
-        paw: ["..##...##..", ".#pp#.#pp#.", ".#pp#.#pp#.", "..##.#.##..", "...#ppp#...", "..#ppppp#..", "..#ppppp#..", "...#####..."],
-        star: [".....#.....", "....#y#....", "....#y#....", "####yyy####", "#yyyyyyyyy#", ".##yyyyy##.", "..#yy#yy#..", ".#y#...#y#.", ".#.......#."],
-    };
-    const col = { "#": "#2a3a4a", b: "#4fa6ea", w: "#dff3ff", p: "#c0703a", y: "#ffd23f" },
-        m = shapes[S.marker] || shapes.drop,
+function drawDrop(cx, cy) {
+    const k = 4,
+        m = [".....#.....", "....#b#....", "...#bbb#...", "..#bbbbb#..", ".#bwbbbbb#.", ".#bwbbbbb#.", ".#bbbbbbb#.", "..#bbbbb#..", "...#####..."],
+        col = { "#": "#1f3a5a", b: "#4fa6ea", w: "#e6f6ff" },
         bob = hit ? Math.sin(t / 90) * 2 : 0;
-    const ox = Math.round(cx - (m[0].length * k) / 2),
-        oy = Math.round(cy - (m.length * k) / 2 + bob);
-    // poświata, gdy trafiasz
     if (hit) {
-        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.fillStyle = "rgba(255,255,255,0.6)";
         ctx.beginPath();
-        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
         ctx.fill();
     }
-    m.forEach((row, yy) =>
-        [...row].forEach((ch, xx) => {
-            if (ch === ".") return;
-            ctx.fillStyle = col[ch];
-            ctx.fillRect(ox + xx * k, oy + yy * k, k, k);
-        })
-    );
+    const ox = Math.round(cx - (m[0].length * k) / 2),
+        oy = Math.round(cy - (m.length * k) / 2 + bob);
+    m.forEach((row, yy) => [...row].forEach((ch, xx) => ch !== "." && ((ctx.fillStyle = col[ch]), ctx.fillRect(ox + xx * k, oy + yy * k, k, k))));
+}
+// rączka: drewniany uchwyt z karbami
+function grip(cx, top, w, h, arrow) {
+    rr(cx - w / 2, top + 4, w, h, 14);
+    ctx.fillStyle = "rgba(60,35,10,0.25)";
+    ctx.fill(); // cień
+    rr(cx - w / 2, top, w, h, 14);
+    ctx.fillStyle = pid !== null ? "#ffe3a8" : "#fff4dc";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#a8783c";
+    ctx.stroke();
+    ctx.fillStyle = "#c69a5c";
+    for (const dx of [-12, 0, 12]) ctx.fillRect(cx + dx - 2, top + h / 2 - 12, 4, 24);
+    if (arrow) {
+        ctx.fillStyle = "#a8783c";
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, top + 1);
+        ctx.lineTo(cx + 10, top + 1);
+        ctx.lineTo(cx, top - 11);
+        ctx.fill();
+    }
+}
+function drawSlider(ty) {
+    // A: osobny tor suwaka pod belką, rączka 1:1 pod kropelką
+    rr(BAR.x + 16, ty + 22, BAR.w - 32, 14, 7);
+    ctx.fillStyle = "#b8925a";
+    ctx.fill();
+    ctx.fillStyle = "#8d6a38";
+    ctx.fillRect(BAR.x + 24, ty + 27, BAR.w - 48, 4);
+    grip(dropX, ty, 64, 58, true);
+}
+function drawWagon(y0, gy) {
+    // B: kropelka jedzie po szynie, a rączka wisi pod nią na trzonku
+    ctx.fillStyle = "#a8783c";
+    ctx.fillRect(dropX - 4, y0 - 6, 8, gy - y0 + 10);
+    ctx.fillStyle = "#c69a5c";
+    ctx.fillRect(dropX - 2, y0 - 6, 3, gy - y0 + 10);
+    grip(dropX, gy, 70, 56, false);
+}
+function drawPad(py) {
+    // C: pole do przeciągania — palec może być gdziekolwiek, kropelka rusza się o tyle, o ile palec
+    rr(BAR.x, py, BAR.w, 62, 20);
+    ctx.fillStyle = pid !== null ? "rgba(255,244,220,0.85)" : "rgba(255,244,220,0.6)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = "#c9ad78";
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#a8783c";
+    ctx.font = '800 16px "Baloo 2", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("◀   przesuwaj palcem   ▶", 192, py + 31);
+    if (fingerX !== null) {
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(168,120,60,0.8)";
+        ctx.beginPath();
+        ctx.arc(fingerX, py + 31, 22, 0, Math.PI * 2);
+        ctx.stroke();
+    }
 }
 
-// ── wejście: palec na belce (dolna część ekranu), liczy się tylko poziom ──
+// ── wejście ──
+// A, B: rączka 1:1 (kropelka dokładnie nad palcem, a palec jest niżej — belka zawsze widoczna);
+// C: ruch względny — palec w dowolnym miejscu pola, kropelka przesuwa się o tyle, o ile palec (×1,4).
 function pt(e) {
     const r = app.getBoundingClientRect();
     return { x: ((e.clientX - r.left) * 384) / r.width, y: ((e.clientY - r.top) * 768) / r.height };
 }
-let pid = null;
+const clampX = (x) => Math.max(BAR.x + 12, Math.min(BAR.x + BAR.w - 12, x));
+let pid = null,
+    lastX = 0;
 cv.addEventListener("pointerdown", (e) => {
     if (done) return;
     const p = pt(e);
-    if (p.y < BAR.y - 90) return; // dotyk w okolicy belki (z zapasem)
+    if (p.y < BAR.y - 40) return; // tylko dół ekranu
     pid = e.pointerId;
     cv.setPointerCapture(pid);
-    fingerX = Math.max(BAR.x, Math.min(BAR.x + BAR.w, p.x));
+    lastX = p.x;
+    fingerX = p.x;
+    if (S.layout !== "C") dropTo = clampX(p.x);
 });
 cv.addEventListener("pointermove", (e) => {
     if (e.pointerId !== pid || done) return;
-    fingerX = Math.max(BAR.x, Math.min(BAR.x + BAR.w, pt(e).x));
+    const p = pt(e);
+    if (S.layout === "C") dropTo = clampX(dropTo + (p.x - lastX) * 1.4);
+    else dropTo = clampX(p.x);
+    lastX = fingerX = p.x;
 });
 const upH = (e) => {
     if (e.pointerId !== pid) return;
@@ -511,9 +587,9 @@ function buildDev() {
     const box = $(".devRows");
     box.innerHTML = "";
     const rows = [
-        ["speed", "Znacznik szaleje", Object.fromEntries(Object.entries(PRESETS.speed).map(([k, v]) => [k, v.name]))],
-        ["tol", "Margines błędu", Object.fromEntries(Object.entries(PRESETS.tol).map(([k, v]) => [k, v.name]))],
-        ["marker", "Znacznik", PRESETS.marker],
+        ["layout", "Sterowanie", PRESETS.layout],
+        ["speed", "Pole ucieka", Object.fromEntries(Object.entries(PRESETS.speed).map(([k, v]) => [k, v.name]))],
+        ["zone", "Ciemne pole", Object.fromEntries(Object.entries(PRESETS.zone).map(([k, v]) => [k, v.name]))],
         ["fill", "Lanie do pełna", PRESETS.fill],
     ];
     for (const [key, label, opts] of rows) {
@@ -559,4 +635,4 @@ function loop(now) {
 layout();
 restart();
 requestAnimationFrame(loop);
-window.__woda = { get mk() { return mk; }, get fill() { return fill; }, get tilt() { return tilt; }, get done() { return done; }, get hit() { return hit; }, BAR, S, restart };
+window.__woda = { get mk() { return mk; }, get fill() { return fill; }, get tilt() { return tilt; }, get done() { return done; }, get hit() { return hit; }, get dropX() { return dropX; }, get pid() { return pid; }, BAR, LAYOUTS, S, restart };
