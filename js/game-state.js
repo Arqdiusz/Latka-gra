@@ -104,7 +104,6 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
     reduced = matchMedia("(prefers-reduced-motion:reduce)").matches,
     canvas = $("#sceneCanvas"),
     ctx = canvas.getContext("2d"),
-    rewardCtx = $(".card canvas").getContext("2d"),
     bubbleWinCtx = $(".bubbleWinDog").getContext("2d"),
     bubbleCanvas = $(".bubbleCanvas"),
     bctx = bubbleCanvas.getContext("2d");

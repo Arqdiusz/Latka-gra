@@ -465,7 +465,6 @@ window.gameTest = {
         queue = [];
         segment = null;
         butterfly = null;
-        $(".popup").hidden = true;
         sleeping = false;
         x = pos;
         phase = "idle";

@@ -116,10 +116,6 @@ function draw(dt) {
         drawDog(bubbleWinCtx, 130, 196, left, 0.85);
         twinkleDraw(bubbleWinCtx, 130, 196 - 48 * 0.85, 92 * 0.85, 62 * 0.85, bodyTwinkleT, 0.9);
     }
-    if (!$(".popup").hidden) {
-        rewardCtx.clearRect(0, 0, 300, 300);
-        drawDog(rewardCtx, 150, 255, left, 0.72);
-    }
     const c = x * W;
     $(".arrow.prev").classList.toggle("near", c - 102 < 66);
     $(".arrow.next").classList.toggle("near", c + 102 > W - 66);

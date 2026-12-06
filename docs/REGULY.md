@@ -742,3 +742,6 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - **Picie z lustra wody, nie z dna:** woda w misce ubywa tylko trochę (do 80 %, było do 25 %), więc lustro wody zostaje pod języczkiem; miska tak, że koniuszek języczka dotyka wody przy tylnym brzegu (spód miski w wierszu 107,5 komórki).
 - **Po piciu pyszczek:** stojąc piesek oblizuje się (`11-12-11`), potem **otwiera i zamyka pyszczek** (`65-63-65-63`, 240 ms) — przy każdym otwarciu z pyska lecą na boki 3–4 kropelki; dalej jak dotąd (błysk, miska znika, `58`, stanie).
 - Testy: `test-water.js`, `test-combo.js`, `test-drink3.js` (zrzuty: języczek przy lustrze wody, otwarty pyszczek z kropelkami), regresja; brak błędów JS.
+
+## §93 Porządki: usunięta martwa karta nagrody (v0.8.275)
+- Od §89 karta „piesek + serduszko” (`.popup` z canvasem i `.reward`) nie była już nigdy pokazywana. Usunięte: znaczniki w `index.html`, `rewardCtx` (`game-state.js`), rysowanie pieska na karcie (`game-draw.js`), chowanie karty w `DEV.at` (`game-boot.js`) i style `.popup`, `.card`, `.reward` (`style.css`). Działanie gry bez zmian (testy regresji, karmienie, picie).

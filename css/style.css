@@ -1057,43 +1057,6 @@ body {
     pointer-events: none;
 }
 
-.popup {
-    position: absolute;
-    inset: 0;
-    background: #3b2e3c38;
-    z-index: 20;
-    display: grid;
-    place-items: center;
-}
-
-.popup[hidden] {
-    display: none;
-}
-
-.card {
-    width: 250px;
-    background: #fff8ea;
-    border: 5px solid white;
-    border-radius: 30px;
-    box-shadow: 0 6px #0002;
-    text-align: center;
-    overflow: hidden;
-}
-
-.card canvas {
-    width: 100%;
-    display: block;
-    image-rendering: pixelated;
-}
-
-.reward {
-    display: block;
-    width: 55px;
-    height: 55px;
-    margin: 0 auto 12px;
-    image-rendering: pixelated;
-}
-
 .ballOk {
     border: none;
     border-radius: 14px;
@@ -4258,7 +4221,6 @@ h3,
    2) ekrany gier z łąką / wodą: warstwa ::before z tłem sięga w pasy, układ gry bez zmian
       (wysoka łąka assets/backgrounds/games/meadow-games-tall = 001-gry + 150 px nieba nad i 150 px trawy pod);
    3) listy (Gry, poziomy): pudełko w pasy + tyle samo paddingu. */
-.popup,
 .molePopup,
 .ldWarn,
 .bonesMenu,
