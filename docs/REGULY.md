@@ -758,3 +758,9 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - Sterowanie: przesunięcie palcem (z rozpędem, do 2–3 pozycji), stuknięcie bocznej → jedzie na środek, stuknięcie środkowej → czynność. Klawiatura: strzałki, Home/End.
 - Kod: `js/strip-carousel.js` (`StripCarousel`, to samo API co dawne `ArcCarousel`: `select`, `drag`, `measure`, `render`, zdarzenia `arc:change`/`arc:activate`). Dawne `js/arc-carousel.js` → `archive/js/`. Z `.dock` usunięte koło, strzałki i zębatka (`--wheel`). Blokada `.locked .menu` bez zmian.
 - Testy: zrzuty na 390×844, 390×700, 360×640, 768×1024; przesunięcie, stuknięcie boczne, stuknięcie środkowej (piesek idzie do łazienki); brak błędów JS.
+
+## §96 Menu na dole wyżej o 36 px, ikony na środku paska (v0.8.277)
+- Szklany pasek ma teraz **184 px** (148 + `--menu-lift: 36px` w `.dock`), nadal od dolnej krawędzi ekranu.
+- Ikony i kremowe okienko są **wyśrodkowane w pionie** w pasku (środek 92 px nad dołem ekranu, było 74 px).
+- Wysokość zmienia się jedną liczbą `--menu-lift` w `css/style.css` (`.dock`); `StripCarousel.measure()` liczy środek z wysokości `.menu`.
+- Podgląd wysokości +24 / +48 / +72 px oglądany przed wyborem. Testy: 390×844, 390×700, 360×640, 768×1024, przesunięcie i stuknięcia; brak błędów JS.
