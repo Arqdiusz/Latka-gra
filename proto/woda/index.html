@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="pl">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+        <title>Woda dla pieska — prototyp</title>
+        <style>
+            @font-face {
+                font-family: "Baloo 2";
+                src: url("../../assets/fonts/Baloo2-VF.woff") format("woff");
+                font-weight: 400 800;
+            }
+            html,
+            body {
+                margin: 0;
+                height: 100%;
+                background: #2b2a26;
+                overflow: hidden;
+                touch-action: none;
+                -webkit-user-select: none;
+                user-select: none;
+                -webkit-touch-callout: none;
+                font-family: "Baloo 2", sans-serif;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            #app {
+                position: fixed;
+                left: 50%;
+                top: 50%;
+                width: 384px;
+                height: 768px;
+                transform-origin: 50% 50%;
+                overflow: hidden;
+                background: #f3e4bf;
+            }
+            .wall,
+            .floor,
+            .kitchen {
+                position: absolute;
+                left: 0;
+                right: 0;
+                background-image: url("../../assets/backgrounds/rooms/005.webp");
+                background-repeat: no-repeat;
+                image-rendering: pixelated;
+            }
+            .wall {
+                top: 0;
+                height: 504px;
+                background-size: 576px auto;
+                background-position: -96px -12px;
+            }
+            .floor {
+                top: 500px;
+                bottom: 0;
+                background-size: 576px auto;
+                background-position: -96px -874px;
+                border-top: 4px solid #c7894a;
+            }
+            .kitchen {
+                top: 0;
+                bottom: 0;
+                background-size: 384px auto;
+                background-position: 0 -116px;
+            }
+            canvas#cv {
+                position: absolute;
+                inset: 0;
+                width: 384px;
+                height: 768px;
+                image-rendering: pixelated;
+            }
+            .bar {
+                position: absolute;
+                left: 0;
+                right: 0;
+                top: 0;
+                height: 64px;
+                background: #fff7e6;
+                border-bottom: 4px solid #e6d3a8;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 14px 0 18px;
+                box-sizing: border-box;
+                z-index: 5;
+            }
+            .bar b {
+                font: 800 25px "Baloo 2", sans-serif;
+                color: #5a3a1e;
+            }
+            .bar small {
+                font: 700 12px "Baloo 2", sans-serif;
+                color: #a08a6a;
+                margin-left: 8px;
+            }
+            .barBtns {
+                display: flex;
+                gap: 8px;
+            }
+            .rb {
+                width: 42px;
+                height: 42px;
+                border-radius: 50%;
+                border: 3px solid #b8322c;
+                background: #d94a43;
+                color: #fff;
+                font: 900 20px sans-serif;
+                display: grid;
+                place-items: center;
+                padding: 0;
+                cursor: pointer;
+            }
+            .rb.gear {
+                background: #fff;
+                border-color: #d9c9a8;
+                color: #8a6a44;
+                font-size: 20px;
+            }
+            /* zamówienie pieska: sam dymek na całą szerokość (bez pieska) */
+            .bubble {
+                position: absolute;
+                left: 12px;
+                right: 12px;
+                top: 80px;
+                background: #fff;
+                border-radius: 24px;
+                padding: 6px 12px 10px;
+                box-sizing: border-box;
+                box-shadow: 0 3px 8px #0003;
+                z-index: 4;
+                text-align: center;
+            }
+            .bubble.shake {
+                animation: shake 0.4s;
+            }
+            .bubble.happy {
+                animation: happy 0.45s;
+            }
+            @keyframes shake {
+                20%,
+                60% {
+                    transform: translateX(-8px);
+                }
+                40%,
+                80% {
+                    transform: translateX(8px);
+                }
+            }
+            @keyframes happy {
+                40% {
+                    transform: scale(1.06);
+                }
+            }
+            .bt {
+                font: 800 15px "Baloo 2", sans-serif;
+                color: #8a6a44;
+            }
+            .want {
+                display: flex;
+                gap: 22px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .want span {
+                position: relative;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                font: 800 24px/1 "Baloo 2", sans-serif;
+                color: #5a3a1e;
+            }
+            .want img {
+                width: 54px;
+                image-rendering: pixelated;
+            }
+            .want span.done img {
+                opacity: 0.45;
+            }
+            .want span.done::after {
+                content: "✓";
+                position: absolute;
+                left: 12px;
+                top: -6px;
+                color: #2f9a3a;
+                font-size: 34px;
+                text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+            }
+            .hint {
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                top: 190px;
+                background: #fffdf3e8;
+                border-radius: 16px;
+                padding: 3px 14px;
+                font: 700 16px "Baloo 2", sans-serif;
+                color: #6a4a2b;
+                white-space: nowrap;
+                z-index: 4;
+                box-shadow: 0 2px 4px #0002;
+            }
+            .hint:empty {
+                display: none;
+            }
+            .shelf {
+                position: absolute;
+                left: 10px;
+                right: 10px;
+                bottom: 12px;
+                height: 138px;
+                border-radius: 22px;
+                background: #e8d2a2;
+                border: 4px solid #d1b988;
+                display: flex;
+                justify-content: space-around;
+                align-items: flex-end;
+                padding-bottom: 4px;
+                box-sizing: border-box;
+                box-shadow: 0 4px 0 #c9b88f, inset 0 4px 10px #0002;
+                z-index: 4;
+            }
+            .sk {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 1px;
+                font: 800 14px "Baloo 2", sans-serif;
+                color: #6a4a2b;
+                background: none;
+                border: 0;
+                padding: 4px 6px;
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .sk img {
+                width: 92px;
+                image-rendering: pixelated;
+                transition: transform 0.15s;
+            }
+            .sk:active img {
+                transform: scale(0.94);
+            }
+            .sk.on {
+                opacity: 0.3;
+            }
+            .over {
+                position: absolute;
+                inset: 0;
+                z-index: 6;
+                display: grid;
+                place-items: center;
+                background: #0005;
+            }
+            .over[hidden] {
+                display: none;
+            }
+            .card {
+                width: 300px;
+                background: #fff8ea;
+                border: 5px solid #fff;
+                border-radius: 26px;
+                padding: 16px;
+                text-align: center;
+                box-shadow: 0 12px 30px #0006;
+                color: #4a3626;
+            }
+            .card h2 {
+                margin: 0 0 6px;
+                font: 800 30px "Baloo 2", sans-serif;
+                color: #3a8a2a;
+            }
+            .btn {
+                display: block;
+                width: 100%;
+                margin-top: 10px;
+                min-height: 50px;
+                border: 0;
+                border-radius: 16px;
+                background: #4caf50;
+                box-shadow: 0 4px 0 #2f8a3a;
+                color: #fff;
+                font: 800 19px "Baloo 2", sans-serif;
+                cursor: pointer;
+            }
+            .btn.b2 {
+                background: #3d8fd6;
+                box-shadow: 0 4px 0 #2a6aa8;
+            }
+            .btn.b3 {
+                background: #e0913f;
+                box-shadow: 0 4px 0 #b56a25;
+            }
+            .dev {
+                position: absolute;
+                left: 12px;
+                right: 12px;
+                top: 72px;
+                z-index: 7;
+                background: #fffef8f2;
+                border-radius: 18px;
+                padding: 10px 12px;
+                box-shadow: 0 6px 20px #0005;
+                font: 600 14px "Baloo 2", sans-serif;
+                color: #4a3626;
+            }
+            .dev[hidden] {
+                display: none;
+            }
+            .dev h3 {
+                margin: 0 0 4px;
+                font-size: 16px;
+            }
+            .dev label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin: 2px 0;
+            }
+            .dev label span {
+                flex: 0 0 150px;
+            }
+            .dev input[type="range"] {
+                flex: 1;
+            }
+            .dev output {
+                flex: 0 0 40px;
+                text-align: right;
+            }
+            .dev .row {
+                display: flex;
+                gap: 6px;
+                flex-wrap: wrap;
+                margin-top: 6px;
+            }
+            .dev .row button {
+                flex: 1 1 45%;
+                min-height: 36px;
+                border-radius: 10px;
+                border: 2px solid #d9c9a8;
+                background: #fff;
+                font: 700 13px "Baloo 2", sans-serif;
+                color: #5a3a1e;
+            }
+                    .dev .opt {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin: 6px 0;
+                flex-wrap: wrap;
+            }
+            .dev .opt span {
+                flex: 0 0 100%;
+                font-weight: 800;
+            }
+            .dev .opt button {
+                flex: 1 1 28%;
+                min-height: 38px;
+                border-radius: 12px;
+                border: 2px solid #d9c9a8;
+                background: #fff;
+                font: 700 14px "Baloo 2", sans-serif;
+                color: #5a3a1e;
+            }
+            .dev .opt button.on {
+                background: #4caf50;
+                border-color: #2f8a3a;
+                color: #fff;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="app">
+            <div class="wall"></div>
+            <div class="floor"></div>
+            <canvas id="cv" width="384" height="768"></canvas>
+            <div class="bar">
+                <div><b>Woda dla pieska</b><small>prototyp</small></div>
+                <div class="barBtns"><button class="rb gear" aria-label="Ustawienia">⚙</button><button class="rb restart" aria-label="Od nowa">↻</button></div>
+            </div>
+            <div class="hint" style="top: 84px"></div>
+            <div class="over" hidden>
+                <div class="card">
+                    <h2>Miska pełna!</h2>
+                    <p class="cardTxt"></p>
+                    <button class="btn again">Jeszcze raz</button>
+                </div>
+            </div>
+            <div class="dev" hidden>
+                <h3>Do wyboru</h3>
+                <div class="devRows"></div>
+                <div class="row"><button class="devClose">Gotowe — zagraj</button></div>
+            </div>
+        </div>
+        <script src="woda.js"></script>
+    </body>
+</html>
