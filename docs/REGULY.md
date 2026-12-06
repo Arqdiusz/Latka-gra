@@ -701,3 +701,8 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
   - **C · Przeciąganie** — pole „◀ przesuwaj palcem ▶”: palec w dowolnym miejscu pola, kropelka przesuwa się o tyle, o ile palec (×1,4), można podnieść palec i dotknąć znowu.
 - Pozostałe ustawienia: tempo pola Spokojny / Średni / Szalony (jak §85), ciemne pole Szerokie 104 / Średnie 76 / Wąskie 56 px, lanie do pełna 7 / 10 / 14 s. Ustawienia zapamiętywane pod nowym kluczem (`wodaProto2`), domyślnie A · Suwak.
 - **Testy** (`test-woda.js`, każdy układ): kropelka trzymana z dala od pola 2 s → 0 %; kropelka prowadzona za polem → pełna miska po ok. 10,5 s; brak błędów JS.
+
+## §87 Prototyp picia: wybrany suwak A, belka u góry ekranu (`proto/woda/`)
+- Zostaje tylko sterowanie **A · Suwak** (układy B · Wagonik i C · Przeciąganie usunięte z kodu, opis w §86).
+- **Belka z wodą, kropelką i uciekającym ciemnym polem jest u góry ekranu** (pod paskiem tytułu, y 76–130), podpowiedź pod nią; **suwak z rączką zostaje na dole** (tor y 690). Rączka 1:1: kropelka na górnej belce jest zawsze dokładnie nad palcem. Dotyk działa tylko w dolnej części ekranu (okolice suwaka), więc palec nigdy nie zasłania belki ani miski.
+- Test `test-woda.js`: z dala od pola 2 s → 0 %; prowadzenie za polem → pełna miska po ok. 10,5 s; brak błędów JS.

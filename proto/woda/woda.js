@@ -105,10 +105,9 @@ const PRESETS = {
         wild: { name: "Szalony", v: [170, 380], turn: 1.4, pause: 0.08 },
     },
     zone: { wide: { name: "Szerokie", px: 52 }, mid: { name: "Średnie", px: 38 }, narrow: { name: "Wąskie", px: 28 } },
-    layout: { A: "A · Suwak", B: "B · Wagonik", C: "C · Przeciąganie" },
     fill: { 7: "7 s", 10: "10 s", 14: "14 s" },
 };
-let S = { layout: "A", speed: "mid", zone: "mid", fill: "10" };
+let S = { speed: "mid", zone: "mid", fill: "10" };
 try {
     Object.assign(S, JSON.parse(localStorage.getItem("wodaProto2") || "{}"));
 } catch (_) {}
@@ -152,20 +151,14 @@ let q = 1;
 const K_B = 8,
     K_C = 7,
     FG = 600, // podłoga
-    BAR = { x: 14, y: 616, w: 356, h: 48 };
-// układy sterowania: gdzie belka, gdzie rączka
-const LAYOUTS = {
-    A: { bar: 612, h: 46, track: 690 }, // osobny suwak pod belką
-    B: { bar: 612, h: 50, grip: 690 }, // rączka zwisa z kropelki (wagonik na szynie)
-    C: { bar: 616, h: 54, pad: 694 }, // przeciąganie palcem w dowolnym miejscu pola
-};
-const L_ = () => LAYOUTS[S.layout] || LAYOUTS.A;
+    BAR = { x: 14, y: 76, w: 356, h: 54 }, // belka z wodą i kropelką — u góry ekranu (łatwo patrzeć)
+    TRACK = 690; // suwak z rączką — na dole (palec nie zasłania belki)
 const BOWLPOS = { x: 384 - 14 - BOWL.W * K_B, y: FG - (BOWL.bottom + 1) * K_B };
 let t = 0,
     fill = 0, // 0..1 miska
     carafe = 1, // woda w karafce 1..0.15
     tilt = 0, // 0..1 przechyłu karafki
-    fingerX = null, // palec (do rysowania w układzie C)
+    fingerX = null, // palec na suwaku
     dropX = 192, // kropelka gracza na belce
     dropTo = 192,
     hit = false,
@@ -265,7 +258,7 @@ function finish() {
     done = true;
     fingerX = null;
     setTimeout(() => {
-        $(".cardTxt").innerHTML = `Kropelka w polu: <b>${Math.round((onTarget / Math.max(0.1, played)) * 100)}%</b> czasu · czas: <b>${played.toFixed(1)} s</b><br><small>${PRESETS.layout[S.layout]} · ${PRESETS.speed[S.speed].name.toLowerCase()} · pole ${PRESETS.zone[S.zone].name.toLowerCase()} · ${S.fill} s lania</small>`;
+        $(".cardTxt").innerHTML = `Kropelka w polu: <b>${Math.round((onTarget / Math.max(0.1, played)) * 100)}%</b> czasu · czas: <b>${played.toFixed(1)} s</b><br><small>${PRESETS.speed[S.speed].name.toLowerCase()} · pole ${PRESETS.zone[S.zone].name.toLowerCase()} · ${S.fill} s lania</small>`;
         $(".over").hidden = false;
     }, 700);
     $(".hint").textContent = "Brawo! Miska pełna";
@@ -277,9 +270,6 @@ function restart() {
     fingerX = null;
     pid = null;
     dropX = dropTo = 192;
-    const L = L_();
-    BAR.y = L.bar;
-    BAR.h = L.h;
     onTarget = 0;
     played = 0;
     done = false;
@@ -288,7 +278,7 @@ function restart() {
     ripples = [];
     newMarker();
     $(".over").hidden = true;
-    $(".hint").textContent = S.layout === "C" ? "Przesuwaj palcem — kropelka w ciemne pole" : "Przesuwaj rączkę — kropelka w ciemne pole";
+    $(".hint").textContent = "Przesuwaj rączkę — kropelka w ciemne pole";
 }
 
 // ── geometria karafki: w spoczynku stoi na podłodze obok miski; przy laniu unosi się
@@ -430,12 +420,8 @@ function rr(X, Y, W, H, R) {
 }
 function drawBar() {
     const { x, y, w, h } = BAR,
-        r = h / 2,
-        Ly = L_();
-    // rączka pod belką (rysowana najpierw, żeby trzonek wagonika chował się pod belką)
-    if (S.layout === "A") drawSlider(Ly.track);
-    if (S.layout === "B") drawWagon(y + h, Ly.grip);
-    if (S.layout === "C") drawPad(Ly.pad);
+        r = h / 2;
+    drawSlider(TRACK);
     // tor
     rr(x, y, w, h, r);
     ctx.fillStyle = "#ead7ad";
@@ -484,7 +470,7 @@ function drawDrop(cx, cy) {
         oy = Math.round(cy - (m.length * k) / 2 + bob);
     m.forEach((row, yy) => [...row].forEach((ch, xx) => ch !== "." && ((ctx.fillStyle = col[ch]), ctx.fillRect(ox + xx * k, oy + yy * k, k, k))));
 }
-// rączka: drewniany uchwyt z karbami
+// rączka suwaka: drewniany uchwyt z karbami
 function grip(cx, top, w, h, arrow) {
     rr(cx - w / 2, top + 4, w, h, 14);
     ctx.fillStyle = "rgba(60,35,10,0.25)";
@@ -507,7 +493,7 @@ function grip(cx, top, w, h, arrow) {
     }
 }
 function drawSlider(ty) {
-    // A: osobny tor suwaka pod belką, rączka 1:1 pod kropelką
+    // tor suwaka na dole, rączka 1:1 pod kropelką z belki u góry
     rr(BAR.x + 16, ty + 22, BAR.w - 32, 14, 7);
     ctx.fillStyle = "#b8925a";
     ctx.fill();
@@ -515,64 +501,28 @@ function drawSlider(ty) {
     ctx.fillRect(BAR.x + 24, ty + 27, BAR.w - 48, 4);
     grip(dropX, ty, 64, 58, true);
 }
-function drawWagon(y0, gy) {
-    // B: kropelka jedzie po szynie, a rączka wisi pod nią na trzonku
-    ctx.fillStyle = "#a8783c";
-    ctx.fillRect(dropX - 4, y0 - 6, 8, gy - y0 + 10);
-    ctx.fillStyle = "#c69a5c";
-    ctx.fillRect(dropX - 2, y0 - 6, 3, gy - y0 + 10);
-    grip(dropX, gy, 70, 56, false);
-}
-function drawPad(py) {
-    // C: pole do przeciągania — palec może być gdziekolwiek, kropelka rusza się o tyle, o ile palec
-    rr(BAR.x, py, BAR.w, 62, 20);
-    ctx.fillStyle = pid !== null ? "rgba(255,244,220,0.85)" : "rgba(255,244,220,0.6)";
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 6]);
-    ctx.strokeStyle = "#c9ad78";
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#a8783c";
-    ctx.font = '800 16px "Baloo 2", sans-serif';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("◀   przesuwaj palcem   ▶", 192, py + 31);
-    if (fingerX !== null) {
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = "rgba(168,120,60,0.8)";
-        ctx.beginPath();
-        ctx.arc(fingerX, py + 31, 22, 0, Math.PI * 2);
-        ctx.stroke();
-    }
-}
-
 // ── wejście ──
-// A, B: rączka 1:1 (kropelka dokładnie nad palcem, a palec jest niżej — belka zawsze widoczna);
-// C: ruch względny — palec w dowolnym miejscu pola, kropelka przesuwa się o tyle, o ile palec (×1,4).
+// suwak: rączka 1:1 — kropelka na belce u góry jest dokładnie nad palcem; dotyk w dolnej części ekranu
 function pt(e) {
     const r = app.getBoundingClientRect();
     return { x: ((e.clientX - r.left) * 384) / r.width, y: ((e.clientY - r.top) * 768) / r.height };
 }
 const clampX = (x) => Math.max(BAR.x + 12, Math.min(BAR.x + BAR.w - 12, x));
-let pid = null,
-    lastX = 0;
+let pid = null;
 cv.addEventListener("pointerdown", (e) => {
     if (done) return;
     const p = pt(e);
-    if (p.y < BAR.y - 40) return; // tylko dół ekranu
+    if (p.y < TRACK - 110) return; // tylko dół ekranu (okolice suwaka)
     pid = e.pointerId;
     cv.setPointerCapture(pid);
-    lastX = p.x;
     fingerX = p.x;
-    if (S.layout !== "C") dropTo = clampX(p.x);
+    dropTo = clampX(p.x);
 });
 cv.addEventListener("pointermove", (e) => {
     if (e.pointerId !== pid || done) return;
     const p = pt(e);
-    if (S.layout === "C") dropTo = clampX(dropTo + (p.x - lastX) * 1.4);
-    else dropTo = clampX(p.x);
-    lastX = fingerX = p.x;
+    dropTo = clampX(p.x);
+    fingerX = p.x;
 });
 const upH = (e) => {
     if (e.pointerId !== pid) return;
@@ -587,7 +537,6 @@ function buildDev() {
     const box = $(".devRows");
     box.innerHTML = "";
     const rows = [
-        ["layout", "Sterowanie", PRESETS.layout],
         ["speed", "Pole ucieka", Object.fromEntries(Object.entries(PRESETS.speed).map(([k, v]) => [k, v.name]))],
         ["zone", "Ciemne pole", Object.fromEntries(Object.entries(PRESETS.zone).map(([k, v]) => [k, v.name]))],
         ["fill", "Lanie do pełna", PRESETS.fill],
@@ -635,4 +584,4 @@ function loop(now) {
 layout();
 restart();
 requestAnimationFrame(loop);
-window.__woda = { get mk() { return mk; }, get fill() { return fill; }, get tilt() { return tilt; }, get done() { return done; }, get hit() { return hit; }, get dropX() { return dropX; }, get pid() { return pid; }, BAR, LAYOUTS, S, restart };
+window.__woda = { get mk() { return mk; }, get fill() { return fill; }, get tilt() { return tilt; }, get done() { return done; }, get hit() { return hit; }, get dropX() { return dropX; }, get pid() { return pid; }, BAR, TRACK, S, restart };
