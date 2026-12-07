@@ -103,7 +103,7 @@
             this.width = Math.max(1, this.root.clientWidth);
             this.height = Math.max(100, this.root.clientHeight);
             this.spacing = XS[1]; // tyle przesuwa palec na jedną pozycję
-            // ikony wyśrodkowane w pionie w szklanym pasku (CSS: 148 px + --menu-lift); v0.8.279: powrót z 126 px
+            // ikony wyśrodkowane w pionie w szklanym pasie (CSS: --menu-band, uniesiony o --menu-gap)
             this.cy = this.height / 2;
             const f = this.frame.style;
             f.width = f.height = FRAME + "px";

@@ -775,3 +775,8 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - Podniesienie ikon do 126 px nad dół (§97) wyglądało źle — **ikony znów wyśrodkowane w pionie** w pasku (92 px nad dołem ekranu, jak w §96). Stała `ICON_Y` usunięta.
 - **Zostają** z §97: cienkie kremowe ramki (2 px + obwódka 1 px), okienko 112 px, które nie dotyka sąsiednich ikon.
 - Komunikat przeglądarki o wyjściu z pełnego ekranu może chwilę zasłaniać dół ikon — świadomie zaakceptowane.
+
+## §99 Menu na dole uniesione: szklany pas nad dołem ekranu (v0.8.280)
+- Według zrzutu autora (pomarańczowe linie): **szklany pas 128 px, uniesiony 46 px nad dolną krawędź ekranu** (`--menu-gap: 46px`, `--menu-band: 128px` w `.dock`). Pas ma białą krawędź u góry i u dołu, od krawędzi do krawędzi; pod nim widać podłogę pokoju (miejsce na komunikat przeglądarki o pełnym ekranie).
+- Ikony i kremowe okienko wyśrodkowane w pasie (środek 110 px nad dołem ekranu). Ramki i okienko jak w §97–98. `--menu-lift` usunięte.
+- Testy: 390×844, 390×700, 360×640, 768×1024, zrzut z dorobionym komunikatem pełnego ekranu, przesunięcie i stuknięcia; brak błędów JS.

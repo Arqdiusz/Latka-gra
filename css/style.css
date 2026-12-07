@@ -958,10 +958,14 @@ body {
    także pas --bleed na wysokich telefonach), od krawędzi do krawędzi. 5 widocznych ikon w kremowych
    ramkach, na środku kremowe okienko, przez które przesuwają się ikony (js/strip-carousel.js). */
 .dock {
-    --menu-lift: 36px; /* v0.8.277: pasek wyższy o 36 px; ikony na środku jego wysokości */
+    /* v0.8.280 (§99): pasek uniesiony nad dół ekranu jak na zrzucie autora — szklany pas 128 px,
+       46 px nad dolną krawędzią (pod spodem miejsce na komunikat przeglądarki o pełnym ekranie);
+       ikony na środku pasa (110 px nad dołem). */
+    --menu-gap: 46px;
+    --menu-band: 128px;
     touch-action: none;
     bottom: calc(-1 * var(--bleed, 0px));
-    height: calc(148px + var(--menu-lift, 0px));
+    height: calc(var(--menu-gap) + var(--menu-band));
 }
 
 .dock::before {
@@ -969,11 +973,13 @@ body {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
-    height: calc(148px + var(--menu-lift, 0px));
+    bottom: var(--menu-gap);
+    height: var(--menu-band);
+    box-sizing: border-box;
     background: rgba(255, 255, 255, 0.32);
     border-top: 2px solid rgba(255, 255, 255, 0.75);
-    box-shadow: 0 -2px 14px rgba(60, 40, 30, 0.14);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 0 14px rgba(60, 40, 30, 0.14);
     pointer-events: none;
 }
 
@@ -981,8 +987,8 @@ body {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
-    height: calc(148px + var(--menu-lift, 0px));
+    bottom: var(--menu-gap);
+    height: var(--menu-band);
     overflow: visible;
     z-index: 2;
     touch-action: none;
