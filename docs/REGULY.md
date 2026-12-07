@@ -770,3 +770,8 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - **Kremowe ramki o połowę cieńsze:** ikony `border 2px #fff8ea` + obwódka `1px #d9c9a8` (było 4 + 2), okienko `2px` + `1,5px` (było 4 + 3).
 - **Okienko mniejsze:** 112 px z ramką (było 124 + ramka), `box-sizing: border-box`; między okienkiem a sąsiednimi ikonami jest ok. 4 px odstępu.
 - Testy: zrzut z dorobionym komunikatem jak u autora (ikony nad nim), 390×844, 390×700, 360×640, 768×1024, przesunięcie i stuknięcia; brak błędów JS.
+
+## §98 Menu na dole: ikony z powrotem na środku paska (v0.8.279)
+- Podniesienie ikon do 126 px nad dół (§97) wyglądało źle — **ikony znów wyśrodkowane w pionie** w pasku (92 px nad dołem ekranu, jak w §96). Stała `ICON_Y` usunięta.
+- **Zostają** z §97: cienkie kremowe ramki (2 px + obwódka 1 px), okienko 112 px, które nie dotyka sąsiednich ikon.
+- Komunikat przeglądarki o wyjściu z pełnego ekranu może chwilę zasłaniać dół ikon — świadomie zaakceptowane.

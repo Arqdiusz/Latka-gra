@@ -958,7 +958,7 @@ body {
    także pas --bleed na wysokich telefonach), od krawędzi do krawędzi. 5 widocznych ikon w kremowych
    ramkach, na środku kremowe okienko, przez które przesuwają się ikony (js/strip-carousel.js). */
 .dock {
-    --menu-lift: 36px; /* v0.8.277: pasek wyższy o 36 px; ikony 126 px nad dołem ekranu (ICON_Y w js/strip-carousel.js) */
+    --menu-lift: 36px; /* v0.8.277: pasek wyższy o 36 px; ikony na środku jego wysokości */
     touch-action: none;
     bottom: calc(-1 * var(--bleed, 0px));
     height: calc(148px + var(--menu-lift, 0px));
