@@ -14,7 +14,8 @@
     const XS = [0, 96, 162, 222],
         SIZES = [100, 70, 58, 50],
         FADE = [1, 1, 0.9, 0],
-        FRAME = 124; // średnica kremowego okienka
+        FRAME = 112, // średnica kremowego okienka z ramką (v0.8.278: nie dotyka sąsiednich ikon)
+        ICON_Y = 126; // środek ikon nad dolną krawędzią ekranu (v0.8.278: wyżej, nad komunikatem przeglądarki o pełnym ekranie)
     const at = (arr, d) => {
         const n = arr.length - 1;
         if (d >= n) return arr[n];
@@ -103,8 +104,8 @@
             this.width = Math.max(1, this.root.clientWidth);
             this.height = Math.max(100, this.root.clientHeight);
             this.spacing = XS[1]; // tyle przesuwa palec na jedną pozycję
-            // ikony wyśrodkowane w pionie w szklanym pasku (wysokość paska: CSS, 148 px + --menu-lift)
-            this.cy = this.height / 2;
+            // pasek (CSS: 148 px + --menu-lift) stoi na dole ekranu, ikony wyżej niż środek paska
+            this.cy = this.height - ICON_Y;
             const f = this.frame.style;
             f.width = f.height = FRAME + "px";
             f.left = this.width / 2 + "px";

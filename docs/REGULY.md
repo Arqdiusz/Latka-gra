@@ -764,3 +764,9 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - Ikony i kremowe okienko są **wyśrodkowane w pionie** w pasku (środek 92 px nad dołem ekranu, było 74 px).
 - Wysokość zmienia się jedną liczbą `--menu-lift` w `css/style.css` (`.dock`); `StripCarousel.measure()` liczy środek z wysokości `.menu`.
 - Podgląd wysokości +24 / +48 / +72 px oglądany przed wyborem. Testy: 390×844, 390×700, 360×640, 768×1024, przesunięcie i stuknięcia; brak błędów JS.
+
+## §97 Menu na dole: ikony wyżej, cieńsze ramki, okienko nie dotyka sąsiadów (v0.8.278)
+- **Ikony wyżej:** środek ikon 126 px nad dołem ekranu (było 92, środek paska), stała `ICON_Y` w `js/strip-carousel.js`. Powód: komunikat przeglądarki o wyjściu z pełnego ekranu (Android, ok. 70 px od dołu) zasłaniał ikony. Pasek bez zmian (184 px, `--menu-lift: 36px`).
+- **Kremowe ramki o połowę cieńsze:** ikony `border 2px #fff8ea` + obwódka `1px #d9c9a8` (było 4 + 2), okienko `2px` + `1,5px` (było 4 + 3).
+- **Okienko mniejsze:** 112 px z ramką (było 124 + ramka), `box-sizing: border-box`; między okienkiem a sąsiednimi ikonami jest ok. 4 px odstępu.
+- Testy: zrzut z dorobionym komunikatem jak u autora (ikony nad nim), 390×844, 390×700, 360×640, 768×1024, przesunięcie i stuknięcia; brak błędów JS.

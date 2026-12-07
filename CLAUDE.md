@@ -13,7 +13,7 @@
 - `js/minigame-*.js`: mini gry (osobne IIFE). `minigame-feed.js`: karmienie, `minigame-water.js`: picie.
 - `assets/`: grafiki (WebP, a PNG 1:1 w `sprites/feed`, `sprites/drink`). `source/`: źródła PNG i skrypty poprawek klatek. `data/`: konfiguracja i animacje.
 - `proto/`: prototypy mechanik (`miska`, `woda`, `menu`), zmiany w nich nie podbijają wersji. `archive/`: stare pliki.
-- `docs/REGULY.md`: zasady i **dziennik zmian** (sekcje §N, ostatnia §96). `docs/AUDYT.md`: audyt.
+- `docs/REGULY.md`: zasady i **dziennik zmian** (sekcje §N, ostatnia §97). `docs/AUDYT.md`: audyt.
 
 ## Zasady
 - **Przepływ pracy:**
@@ -31,20 +31,20 @@
 - Zostaw panel DEV (5 stuknięć w serduszko przy pasku).
 - Dla dziecka: bez kar, ✕ wychodzi bez skutków, za dobrą grę jest nagroda.
 
-## Status (v0.8.277)
+## Status (v0.8.278)
 **Działa:**
 - Potrzeby, pokoje, autonomia, mini gry (krety, jeżyk, pamięć, pary, puzzle, kostki, bańki, aport, łapki), blokada rodzica.
 - Karmienie: mini gra z miarką i workami, potem jedzenie w warstwach z czarami-marami.
 - Picie: mini gra z karafką. Kropelka na górnej belce goni ciemne pole, na dole suwak, za równe prowadzenie przyspieszenie ×1,5–×2,5. Potem dawna animacja picia a01 z podmienioną miską.
 - Nagroda po czynnościach: 2–4 serduszka i buźki nad głową, bez karty.
-- Menu aktywności na dole: prosty szklany pasek, 5 ikon w pętli w kremowych ramkach, kremowe okienko pośrodku; pasek 184 px (`--menu-lift: 36px`), ikony wyśrodkowane w pionie (`js/strip-carousel.js`, §95–96; prototypy w `proto/menu`). Dawne koło w `archive/js/arc-carousel.js`.
+- Menu aktywności na dole: prosty szklany pasek, 5 ikon w pętli w kremowych ramkach, kremowe okienko pośrodku; pasek 184 px (`--menu-lift: 36px`), ikony 126 px nad dołem ekranu (`ICON_Y`, nad komunikatem przeglądarki o pełnym ekranie), cienkie ramki 2 px, okienko 112 px nie dotyka sąsiadów (`js/strip-carousel.js`, §95–97; prototypy w `proto/menu`). Dawne koło w `archive/js/arc-carousel.js`.
 
 **Znane błędy i uwagi:**
 - `test-regress` czasem raz nie przechodzi przy ✕ w puzzlach (losowo, po powtórce działa).
 - Testy Playwright leżą poza repo, w `/home/claude/work` czatu, więc w nowym czacie trzeba je napisać od nowa.
 
 ## Do zrobienia
-- Menu na dole: poczekać na uwagi autora po testach na telefonie (wielkości ikon). Wysokość: `--menu-lift` w `.dock`.
+- Menu na dole: poczekać na uwagi autora po testach na telefonie (wielkości ikon). Wysokość paska: `--menu-lift` w `.dock`, wysokość ikon: `ICON_Y`.
 - Zapytać, czy usunąć wersję picia „z klatek jedzenia” (przełącznik DEV „Picie: …”, `localStorage.latkaDrink`).
 - Zapytać, czy picie ma napełniać wodę do 100% jak karmienie (teraz +35).
 - Kiedyś przenieść `proto/miska` i `proto/woda` do `archive/`.
