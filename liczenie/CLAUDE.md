@@ -22,7 +22,7 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 1. Zmiana i test (Playwright, `python3 -m http.server 8793` w katalogu repo, adres `/liczenie/`).
 2. Podbij wersję w `<title>` i `?v=` w `liczenie/index.html`.
 3. Zaktualizuj „Status” i „Do zrobienia” w tym pliku.
-4. Commit i push na gałąź `ccr-a613e612-91k7bh`. Do `main` (publikacja) tylko na prośbę autora.
+4. Commit i push na gałąź `ccr-a613e612-91k7bh`, a potem od razu na `main` (autor testuje pod https://arqdiusz.github.io/Latka-gra/liczenie/). Sprawdź, czy publikacja się udała.
 5. Krótka odpowiedź ze zrzutami.
 
 ## Status (v1.8)
@@ -40,6 +40,20 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Grafiki, czcionka i ikona są jeszcze brane z `../assets/`.
 
 ## Do zrobienia
+### Zadanie: ekran startowy, gwiazdki, koniec rundy
+Polecenie jest precyzyjne — rób od razu, bez makiet. Zmieniaj tylko `liczenie/`.
+
+1. **Działanie na ekranie startowym** ma się co chwilę zmieniać: różne dodawania i odejmowania, a „?” w różnych miejscach (np. `3 + ? = 7`, `? − 2 = 4`, `5 + 1 = ?`).
+2. **Nauka `3 + ? = 7`:** dziecko wpisuje liczbę pod „?” (to istniejące „czego brakuje”). Odblokuj je dużo wcześniej: po 5 rozwiązanych zadaniach, potem co najmniej jedno takie w rundzie. „?” raz przy pierwszej, raz przy drugiej liczbie; także w odejmowaniu (`8 − ? = 5`). Tryb „Tylko +” / „Tylko −” u rodzica zostaje bez zmian.
+3. **Trzy rodzaje gwiazdek:** niebieska (najsłabsza) → złota → różowa. 5 niebieskich = 1 złota, 10 złotych = 1 różowa, zamiana sama z animacją. Za zadanie (pierwsza pasująca reguła):
+   - z pomocą gry: 1 niebieska,
+   - łatwe (do 5 albo ±1): 2 niebieskie,
+   - zwykłe do 10: 1 złota,
+   - trudne (np. `9 − 6`, `3 + ? = 7`, z pamięci, powyżej 10): 2 złote.
+   Gwiazdek nigdy nie zabieramy. Dotychczasowy pasek złotych i różowe przenieś do nowego zapisu.
+4. **Licznik na ekranie startowym:** bez belki i półki. Tylko ikona każdej gwiazdki i liczba. Niebieskie i złote liczą się do następnej zamiany i zerują się po niej (pokaż np. `3/5`, `7/10`); różowe pokazują wszystkie zdobyte.
+5. **Ekran końca rundy:** podsumowanie, ile gwiazdek każdego koloru zdobyto w tej rundzie, i jeden duży przycisk „Dalej” (zaczyna następną rundę). Na tym ekranie bez przycisku domu. W grze przycisk domu zostaje. `wl-win` wysyłaj jak dotąd.
+
 - Poczekać na uwagi autora o ramce (wielkość marginesów, wybór tła; domyślne tło to kolor świata).
 - Poczekać na uwagi autora po testach z córką: tempo awansu do etapu z chmurką, czas „Popatrz i zapamiętaj” (3 s), wygląd paska gwiazdek i różowej gwiazdy, czy wrócić do pucharów (np. za różowe gwiazdy).
 - Kopiowanie plików z `../assets/` do `liczenie/assets/` — tylko propozycja, czeka na decyzję autora.
