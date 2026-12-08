@@ -40,6 +40,7 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Grafiki, czcionka i ikona są jeszcze brane z `../assets/`.
 
 ## Do zrobienia
+- **Poprawka (pilne): dziecko zawsze wpisuje wszystkie liczby.** W dodawaniu i odejmowaniu gra nigdy sama nie uzupełnia pól `a` i `b` — na każdym etapie wpisuje się kolejno `a`, `b`, `c`. Usuń etap „tylko wynik”; zostają 3 etapy zasłaniania: (1) wszystko widać, (2) chmurka nad jedną grupą, (3) „Popatrz i zapamiętaj”, potem chmurka nad wszystkim. Chmurka pojawia się dopiero po wpisaniu `a` i `b`, przed wynikiem. Zapisane etapy przelicz tak, żeby nikt nie stracił postępu. Reguła gwiazdek za „etap 4” dotyczy teraz etapu 3. „Czego brakuje” zostaje bez zmian (tam dwie liczby są podane celowo).
 - Poczekać na uwagi autora o ramce (wielkość marginesów, wybór tła; domyślne tło to kolor świata).
 - Poczekać na uwagi autora po testach z córką: tempo awansu etapów, czas „Popatrz i zapamiętaj” (3 s), wygląd paska gwiazdek i różowej gwiazdy, czy wrócić do pucharów (np. za różowe gwiazdy).
 - Kopiowanie plików z `../assets/` do `liczenie/assets/` — tylko propozycja, czeka na decyzję autora.
