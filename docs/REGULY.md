@@ -813,3 +813,10 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - **Koniec rundy:** ekran z pucharem dopiero, gdy lektor skończy działanie i pochwałę (`sayDone()`, najdłużej 8 s); „Brawo! Wszystko policzone!” nie przerywa poprzedniej wypowiedzi.
 - Ramka w Łatce: `liczenie/?embed=1&v=5`. Osobny link zaktualizowany.
 - Testy: zapis wypowiedzi z udawanym lektorem (2 s na wypowiedź) — liczby słownie, zaklęcia, działanie przed pytaniem i po wyniku, puchar po zakończeniu mowy; brak błędów JS.
+
+## §105 Wesołe liczenie v1.5: lektor odporny na wady przeglądarek (v0.8.285)
+- Po v1.4 lektor przestał czytać u autora. Strona wysyłała polecenia poprawnie; prawdopodobna przyczyna to kolejka mowy przeglądarki (v1.4 zaczęła dokładać wypowiedzi bez `cancel()` — w Chrome na Androidzie kolejka potrafi się zaciąć i lektor milknie na stałe) oraz znane wady: `speak()` tuż po `cancel()` bywa gubione, mowa bywa wstrzymana (np. po pełnym ekranie).
+- **Własna kolejka** (`speakNow`, `say`, `sq`): przeglądarka dostaje zawsze tylko jedną wypowiedź; następna startuje po `onend`/`onerror`, a gdy przeglądarka nie zgłosi końca — po czasie zapasowym (1,5 s + 90 ms na znak) z `cancel()`. Przerwanie: `cancel()` i nowa wypowiedź po 80 ms; gdy nic nie mówi, zdanie startuje od razu (iPhone wymaga pierwszego zdania w dotyku). Przed `speak()` zawsze `resume()`. `sayDone()` patrzy na własną kolejkę.
+- **Panel rodzica → „▶ Test głosu”:** czyta „Jeden, dwa, trzy. Czary-mary! Liczymy razem.” i pokazuje liczbę głosów (polskich), wybrany głos, czy czytanie jest włączone oraz wynik: „czyta ✓ / przeczytane ✓ / błąd: … ✗ / brak odpowiedzi lektora ✗”.
+- Ramka w Łatce: `liczenie/?embed=1&v=6`. Osobny link zaktualizowany.
+- Testy: udawany lektor ze zdarzeniami (cała runda, kolejność wypowiedzi), „zacięty” lektor bez `onend` (gra nie milknie na stałe), Test głosu; brak błędów JS.

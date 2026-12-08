@@ -115,24 +115,93 @@
     // czasem „jedna”, „raz”, „pierwszy” albo cyframi po angielsku)
     const NUM_PL = ["zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "dziesięć", "jedenaście", "dwanaście", "trzynaście", "czternaście", "piętnaście", "szesnaście", "siedemnaście", "osiemnaście", "dziewiętnaście", "dwadzieścia"];
     const spoken = (text) => String(text).replace(/\d+/g, (n) => NUM_PL[+n] || n);
-    // czeka, aż lektor skończy mówić (najdłużej maxMs)
-    async function sayDone(maxMs = 7000) {
-        if (!cfg.voice || !window.speechSynthesis) return;
-        const t0 = Date.now();
-        await wait(250);
-        while ((speechSynthesis.speaking || speechSynthesis.pending) && Date.now() - t0 < maxMs) await wait(150);
+    // Własna kolejka lektora: przeglądarka dostaje zawsze tylko JEDNĄ wypowiedź naraz.
+    // (Kolejka Chrome na Androidzie potrafi się zaciąć i lektor milknie na dobre;
+    // speak() tuż po cancel() bywa gubione; po pełnym ekranie mowa bywa wstrzymana.)
+    const SS = () => window.speechSynthesis;
+    let sq = [], // teksty czekające w kolejce
+        curU = null, // wypowiedź, którą teraz czyta przeglądarka
+        curT = 0, // zabezpieczenie, gdyby przeglądarka nie zgłosiła końca
+        cutWait = false, // krótka przerwa po cancel()
+        gen = 0;
+    const VS = { start: 0, err: "", ok: 0 }; // do „Testu głosu” u rodzica
+    function speakNow(text, onEv) {
+        const ss = SS(),
+            my = ++gen,
+            u = new SpeechSynthesisUtterance(text);
+        u.lang = "pl-PL";
+        if (plVoice) u.voice = plVoice;
+        u.rate = 0.92;
+        u.pitch = 1.15;
+        curU = u;
+        const next = () => {
+            if (my !== gen || curU !== u) return;
+            curU = null;
+            clearTimeout(curT);
+            if (sq.length) speakNow(sq.shift());
+        };
+        u.onstart = () => {
+            VS.ok++;
+            onEv && onEv("start");
+        };
+        u.onend = () => {
+            onEv && onEv("end");
+            next();
+        };
+        u.onerror = (e) => {
+            VS.err = e.error || "?";
+            onEv && onEv("error", e.error);
+            next();
+        };
+        clearTimeout(curT);
+        curT = setTimeout(() => {
+            if (curU !== u) return;
+            try {
+                ss.cancel();
+            } catch (e) {}
+            next();
+        }, 1500 + text.length * 90);
+        try {
+            if (ss.paused) ss.resume();
+            ss.speak(u);
+            ss.resume();
+        } catch (e) {
+            next();
+        }
     }
     function say(text, cut = true) {
-        if (!cfg.voice || !window.speechSynthesis) return;
+        if (!cfg.voice || !SS()) return;
+        text = spoken(text);
+        if (!cut) {
+            if (curU || cutWait) sq.push(text);
+            else speakNow(text);
+            return;
+        }
+        sq = [];
+        const busy = curU || cutWait || SS().speaking || SS().pending;
+        if (!busy) return speakNow(text); // od razu (iPhone: pierwsze zdanie musi paść w dotyku)
+        // przerwij i zacznij po chwili — speak() tuż po cancel() Chrome potrafi zgubić
+        gen++;
+        curU = null;
+        clearTimeout(curT);
         try {
-            if (cut) speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(spoken(text));
-            u.lang = "pl-PL";
-            if (plVoice) u.voice = plVoice;
-            u.rate = 0.92;
-            u.pitch = 1.15;
-            speechSynthesis.speak(u);
+            SS().cancel();
         } catch (e) {}
+        sq = [text];
+        if (!cutWait) {
+            cutWait = true;
+            setTimeout(() => {
+                cutWait = false;
+                if (!curU && sq.length) speakNow(sq.shift());
+            }, 80);
+        }
+    }
+    // czeka, aż lektor skończy mówić (najdłużej maxMs)
+    async function sayDone(maxMs = 7000) {
+        if (!cfg.voice || !SS()) return;
+        const t0 = Date.now();
+        await wait(250);
+        while ((curU || cutWait || sq.length) && Date.now() - t0 < maxMs) await wait(150);
     }
 
     // ── Zapis: ustawienia rodzica, poziomy, statystyki ──────────────
@@ -1202,6 +1271,7 @@
             seg("Gra dobiera do", "r20", [[false, "10"], [true, "20"]]) +
             seg("Zadań w rundzie", "tasks", [[3, "3"], [5, "5"], [8, "8"], [10, "10"]]) +
             seg("Czytanie na głos", "voice", [[true, "Tak"], [false, "Nie"]], window.speechSynthesis ? (plVoice ? "Głos: " + plVoice.name : "Brak polskiego głosu w tym urządzeniu — może czytać obcym akcentem.") : "To urządzenie nie umie czytać na głos.") +
+            '<button type="button" class="pTest">▶ Test głosu</button><p class="pNote pVT"></p>' +
             seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
             seg("Pełny ekran po „Gramy”", "full", [[true, "Tak"], [false, "Nie"]], "Na iPhonie przeglądarki nie pozwalają stronom na pełny ekran — tam warto dodać grę do ekranu początkowego.") +
             '<div class="pSec">Postępy</div>' + rows +
@@ -1225,6 +1295,31 @@
                     })
             )
         );
+        // Test głosu: czyta zdanie i pokazuje, co odpowiedziało urządzenie
+        $(".pTest").onclick = () => {
+            const out = $(".pVT"),
+                ss = SS(),
+                vs = ss ? ss.getVoices() : [],
+                pl = vs.filter((v) => /^pl/i.test(v.lang)).length;
+            if (!ss) return (out.textContent = "Ta przeglądarka nie ma lektora.");
+            voices();
+            const info = "Głosów: " + vs.length + " (polskich: " + pl + ")" + (plVoice ? ", wybrany: " + plVoice.name : "") + (cfg.voice ? "" : " · Czytanie na głos jest wyłączone!");
+            out.textContent = info + " · czytam…";
+            sq = [];
+            gen++;
+            curU = null;
+            try {
+                ss.cancel();
+            } catch (e) {}
+            let started = false;
+            speakNow("Jeden, dwa, trzy. Czary-mary! Liczymy razem.", (ev, err) => {
+                if (ev === "start") started = true;
+                out.textContent = info + (ev === "start" ? " · czyta ✓" : ev === "end" ? (started ? " · przeczytane ✓" : " · koniec bez czytania ✗") : " · błąd: " + err + " ✗");
+            });
+            setTimeout(() => {
+                if (!started && out.textContent.endsWith("czytam…")) out.textContent = info + " · brak odpowiedzi lektora ✗ (sprawdź głośność i silnik mowy w ustawieniach telefonu)";
+            }, 4000);
+        };
         const rb = $(".pReset");
         rb.classList.toggle("armed", resetArmed);
         rb.onclick = () => {

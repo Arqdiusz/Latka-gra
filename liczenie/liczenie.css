@@ -883,3 +883,12 @@ body.w-laka { background: #a6e3ff; }
     font-size: 26px;
     font-weight: 800;
 }
+.pTest {
+    margin: 6px 0 0;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 2px solid #2f8a3a;
+    background: #e2f8dc;
+    font-weight: 800;
+    color: #2f6a32;
+}
