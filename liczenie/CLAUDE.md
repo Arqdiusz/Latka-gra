@@ -34,8 +34,35 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Lektor: liczby 0–20 zawsze słownie (`NUM_PL`, `spoken()` w `say()`); zaklęcia przy znikaniu (`MAGIC`); przed wynikiem czyta działanie (`hintSpeech()`), po wyniku całe działanie; puchar po zakończeniu mowy (`sayDone()`). Własna kolejka mowy (`speakNow`, jedna wypowiedź naraz, czas zapasowy, `resume()`), bo kolejka Chrome potrafi się zaciąć; „▶ Test głosu” w panelu rodzica.
 - Grafiki, czcionka i ikona są jeszcze brane z `../assets/`.
 
-## Do zrobienia
-- Skopiować używane pliki z `../assets/` do `liczenie/assets/` (propozycja, do potwierdzenia z autorem).
+## Do zrobienia — zasłanianie i gwiazdki
+**Zmieniaj tylko pliki w `liczenie/`.** Nie ruszaj gry z pieskiem: żadnych zmian w `js/`, `css/`, głównym `index.html`, głównym `CLAUDE.md` ani `docs/REGULY.md`, bez podbijania wersji Łatki. Kafelek w Łatce ładuje tę samą grę, więc zachowaj komunikaty `wl-close` i `wl-win` (po rundzie) bez zmian.
+
+### 1. Stopniowe zasłanianie (dla działań do 10)
+Etapy, osobno dla każdego działania:
+1. Wszystko widać, dziecko wpisuje 3 liczby.
+2. Wszystko widać, wpisuje tylko wynik.
+3. Jedna grupa pod chmurką, drugą widać; wpisuje wynik. W odejmowaniu chmurka zakrywa te, które zostały, a to, co zniknęło, widać.
+4. Po paru sekundach chowa się wszystko; wpisuje wynik.
+
+Awans po 3 dobrych z rzędu, cofnięcie po 2 słabszych z ostatnich 3. Zasłanianie nie czeka na najwyższy zakres liczb. „Czego brakuje” zostaje z jedną niewiadomą w prezencie.
+
+### 2. Gwiazdki za zadanie (pierwsza pasująca reguła)
+- Gra liczyła razem z dzieckiem albo podpowiedziała cyfrę: ⭐
+- Liczby do 5 albo ±1 (np. 2+2, 7+1): ⭐
+- Trudne (odejmowanie z 6–10 co najmniej 4, np. 9−6; „czego brakuje” do 10; działanie z etapu 4; zakres powyżej 10): ⭐⭐⭐
+- Pozostałe do 10 (np. 4+3, 8−2): ⭐⭐
+
+Gwiazdek nigdy nie zabieramy.
+
+### 3. Różowa gwiazda
+- Pasek z 10 miejscami; małe gwiazdki wlatują do niego po zadaniu.
+- 10 gwiazdek = duża różowa gwiazda; nadwyżka przechodzi na następny pasek. Postęp paska zostaje między rundami.
+- Różowe gwiazdy zbierają się na ekranie startowym.
+- Puchary na później: na razie nie pokazuj ich ani nie przyznawaj, zapisanych nie kasuj.
+- Zapis w `localStorage["wesole-liczenie-v1"]` bez kasowania dotychczasowych postępów. Reset u rodzica zeruje też gwiazdki.
+
+### Poza tym zadaniem
+- Kopiowanie plików z `../assets/` do `liczenie/assets/` — tylko propozycja, czeka na decyzję autora.
 
 ## Na później — hasło „CZAS NA MALUCHY”
 **Nie koduj niczego z tej sekcji, dopóki autor nie napisze: „CZAS NA MALUCHY”.** Po haśle:
