@@ -254,17 +254,18 @@
         GOOD_MS = 25000,
         // jedna drabinka zakresów dla wszystkich działań
         LV = [
-            { min: 2, max: 4, t: "do 4" },
-            { min: 2, max: 6, t: "do 6" },
-            { min: 4, max: 8, t: "od 4 do 8" },
-            { min: 6, max: 10, t: "do 10" },
-            { min: 7, max: 10, t: "od 7 do 10" },
-            { min: 10, max: 15, t: "do 15" },
-            { min: 10, max: 20, t: "do 20" },
-            { min: 12, max: 20, hide: 1, t: "do 20, w głowie" },
+            { min: 2, max: 4, t: "do 4", ex: "2 + 1" },
+            { min: 2, max: 6, t: "do 6", ex: "4 + 2" },
+            { min: 4, max: 8, t: "od 4 do 8", ex: "5 + 3" },
+            { min: 6, max: 10, t: "do 10", ex: "6 + 4" },
+            { min: 7, max: 10, t: "od 7 do 10", ex: "8 + 2" },
+            { min: 10, max: 15, t: "do 15", ex: "9 + 5" },
+            { min: 10, max: 20, t: "do 20", ex: "12 + 7" },
+            { min: 12, max: 20, hide: 1, t: "do 20, w głowie", ex: "14 + 5" },
         ],
         NAMES = { add: "Dodawanie", sub: "Odejmowanie", miss: "Czego brakuje" };
-    const CFG0 = { ops: "auto", level: "auto", r20: false, tasks: 5, voice: true, sound: true, full: true, frame: "swiat" };
+    // start: poziom startowy (indeks LV), hold: trzymaj ten poziom
+    const CFG0 = { ops: "auto", start: 0, hold: false, r20: false, tasks: 5, voice: true, sound: true, full: true, frame: "swiat" };
     const fresh = () => ({
         v: 1,
         cfg: { ...CFG0 },
@@ -293,6 +294,15 @@
         if (s && s.v === 1) {
             const f = fresh();
             D = Object.assign(f, s, { cfg: { ...CFG0, ...(s.cfg || {}) } });
+            // v1.11: dawny „Poziom” (Gra dobiera / stały) → poziom startowy + „Trzymaj ten poziom”
+            if ("level" in D.cfg) {
+                if (D.cfg.level !== "auto") {
+                    D.cfg.start = Math.min(+D.cfg.level || 0, 7);
+                    D.cfg.hold = true;
+                }
+                delete D.cfg.level;
+            }
+            if (D.cfg.ops === "all") D.cfg.ops = "both";
             for (const k of ["add", "sub", "miss"]) D[k] = { ...fresh()[k], ...(s[k] || {}) };
             // v1.6–1.7 miały 4 etapy: dawny 4 → nowy 2, dawne 1–3 → nowy 1
             if (s.stv !== 2) {
@@ -313,18 +323,25 @@
     const today = () => new Date().toISOString().slice(0, 10);
 
     // ── Dobór zadań ─────────────────────────────────────────────────
-    const autoMax = () => (cfg.r20 ? LV.length - 1 : 4);
+    const autoMax = () => Math.max(cfg.r20 ? LV.length - 1 : 4, cfg.start || 0);
+    // poziom startowy: wszystkie działania zaczynają od niego (od razu i po resecie)
+    function applyStart() {
+        for (const k of ["add", "sub", "miss"]) {
+            D[k].lvl = Math.min(cfg.start || 0, LV.length - 1);
+            D[k].hist = [];
+        }
+    }
     function cap(sk) {
         if (cfg.ops !== "auto" || sk === "add") return autoMax();
         if (D.add.lvl >= autoMax()) return autoMax();
         return Math.max(0, D.add.lvl - 1);
     }
     function unlockNews() {
-        if (cfg.ops !== "auto") return null;
-        if (!D.sub.on && D.add.lvl >= 2) D.sub.on = true;
+        if (cfg.ops !== "auto" && cfg.ops !== "both") return null;
+        if (cfg.ops === "auto" && !D.sub.on && D.add.lvl >= 2) D.sub.on = true;
         // „czego brakuje” (3 + ? = 7) wcześnie: po 5 rozwiązanych zadaniach
         if (!D.miss.on && D.tasks >= 5) D.miss.on = true;
-        if (D.sub.on && !D.seen.sub) return "sub";
+        if (cfg.ops === "auto" && D.sub.on && !D.seen.sub) return "sub";
         if (D.miss.on && !D.seen.miss) return "miss";
         return null;
     }
@@ -332,14 +349,14 @@
         switch (cfg.ops) {
             case "add": return ["add"];
             case "sub": return ["sub"];
-            case "both": return ["add", "sub"];
-            case "all": return ["add", "sub", "miss"];
+            case "both": return D.miss.on ? ["add", "sub", "miss"] : ["add", "sub"];
             default: return ["add", "sub", "miss"].filter((k) => D[k].on);
         }
     }
+    // bez powtórek w rundzie: losuje, aż trafi działanie spoza „avoid” (gdy zakres za mały — trudno)
     function makeNums(op, def, avoid) {
         let A, B;
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 60; i++) {
             if (op === "+") {
                 const s = rnd(def.min, def.max);
                 A = rnd(1, s - 1);
@@ -348,7 +365,7 @@
                 A = rnd(def.min, def.max);
                 B = rnd(1, A - 1);
             }
-            if (op + A + "," + B !== avoid) break;
+            if (!avoid.has((op === "+" ? "+" : "−") + A + "," + B)) break;
         }
         return { A, B };
     }
@@ -356,18 +373,23 @@
         const news = unlockNews(),
             sks = skills(),
             w = { add: 1, sub: 0.5 + 0.12 * D.sub.lvl, miss: 0.3 + 0.1 * D.miss.lvl };
-        if (cfg.ops !== "auto") w.sub = w.miss = 1;
+        if (cfg.ops !== "auto") {
+            w.sub = 1;
+            w.miss = 0.4;
+        }
         let r = Math.random() * sks.reduce((s, k) => s + w[k], 0),
             sk = sks[0];
         for (const k of sks) if ((r -= w[k]) <= 0) { sk = k; break; }
         // co najmniej jedno „czego brakuje” w rundzie (ostatnie zadanie, jeśli wcześniej nie było)
         if (sks.includes("miss") && G && !G.hadMiss && index === G.total - 1) sk = "miss";
         if (index === 0 && news) sk = news;
-        const fixed = cfg.level !== "auto";
-        let lvl = fixed ? Math.min(+cfg.level, LV.length - 1) : Math.min(D[sk].lvl, autoMax()),
+        const fixed = !!cfg.hold,
+            used = G && G.used ? G.used : new Set();
+        let lvl = fixed ? Math.min(cfg.start || 0, LV.length - 1) : Math.min(D[sk].lvl, autoMax()),
             challenge = false,
             review = null;
-        const keys = Object.keys(D.err).filter((k) => D.err[k] > 0 && (sk === "add" ? k[0] === "+" : sk === "sub" ? k[0] === "−" : true));
+        // powtórki pomyłek: tylko z poprzednich rund i nie to, co już było w tej
+        const keys = Object.keys(D.err).filter((k) => D.err[k] > 0 && !used.has(k) && (sk === "add" ? k[0] === "+" : sk === "sub" ? k[0] === "−" : true));
         if (!fixed && keys.length && index > 0 && Math.random() < 0.25) review = pick(keys);
         else if (!fixed && index > 0 && lvl < autoMax() && lvl <= cap(sk) && Math.random() < 0.2) {
             lvl++;
@@ -383,8 +405,10 @@
             op = m[1] === "+" ? "+" : "-";
             A = +m[2];
             B = +m[3];
-        } else ({ A, B } = makeNums(op, def, D.last));
-        D.last = op + A + "," + B;
+        } else ({ A, B } = makeNums(op, def, new Set([...used, D.last])));
+        const key = (op === "+" ? "+" : "−") + A + "," + B;
+        D.last = key;
+        used.add(key);
         // etap zasłaniania: tylko działania do 10 (nie „czego brakuje”)
         const top = op === "+" ? A + B : A,
             stage = sk !== "miss" && top <= 10 ? D[sk].st || 0 : -1;
@@ -394,8 +418,8 @@
             stage,
             miss: sk === "miss",
             unk: sk === "miss" ? (Math.random() < 0.5 ? "a" : "b") : "c",
-            news: index === 0 && news ? news : sk === "miss" && !D.seen.miss && cfg.ops === "auto" ? "miss" : null,
-            key: (op === "+" ? "+" : "−") + A + "," + B,
+            news: index === 0 && news ? news : sk === "miss" && !D.seen.miss && (cfg.ops === "auto" || cfg.ops === "both") ? "miss" : null,
+            key,
         };
     }
     function record(t, mistakes, ms) {
@@ -408,7 +432,7 @@
         if (!mistakes) s.ok++;
         if (mistakes) D.err[t.key] = Math.min(4, (D.err[t.key] || 0) + 1);
         else if (D.err[t.key] && --D.err[t.key] <= 0) delete D.err[t.key];
-        if (cfg.level === "auto" && !(t.challenge && !good)) {
+        if (!cfg.hold && !(t.challenge && !good)) {
             s.hist.push(good ? 1 : 0);
             if (s.hist.length > 6) s.hist.shift();
             const l4 = s.hist.slice(-4),
@@ -605,7 +629,7 @@
     function startRound() {
         D.tot.start++;
         store();
-        G = { i: 0, total: cfg.tasks, got: [], worlds: [], cnt: { b: 0, g: 0, p: 0 }, hadMiss: false };
+        G = { i: 0, total: cfg.tasks, got: [], worlds: [], cnt: { b: 0, g: 0, p: 0 }, hadMiss: false, used: new Set() };
         $(".start").hidden = true;
         $(".win").hidden = true;
         $(".play").hidden = false;
@@ -761,9 +785,7 @@
         const [ta, tb] = G.world.items();
         G.t = t;
         if (t.miss) G.hadMiss = true;
-        const on = $(".opName");
-        on.textContent = t.miss ? "Czego brakuje?" : t.op === "+" ? "Dodawanie" : "Odejmowanie";
-        on.className = "opName " + (t.miss ? "miss" : t.op === "+" ? "add" : "sub");
+        drawOpName(t);
         G.things = { A: ta, B: t.op === "-" ? ta : tb };
         G.mist = 0; // pomyłki w całym zadaniu
         G.step = -1;
@@ -790,6 +812,19 @@
             G.t0 = performance.now();
             goStep(0);
         }, t.miss ? 700 : 600 + Math.max(t.A, t.B) * 70);
+    }
+
+    // ── Nagłówek: co jest w rundzie, bieżące działanie wyróżnione, „?” przy „czego brakuje” ──
+    function drawOpName(t) {
+        const sks = skills(),
+            hasAdd = sks.includes("add") || (sks.includes("miss") && !sks.includes("sub")),
+            hasSub = sks.includes("sub"),
+            cur = t.op === "+" ? "add" : "sub",
+            q = t.miss ? '<i class="qb" aria-label="czego brakuje">?</i>' : "",
+            part = (k, txt) => '<span class="op ' + k + (k === cur ? " on" : "") + '">' + txt + (k === cur ? q : "") + "</span>";
+        const el = $(".opName");
+        el.classList.toggle("mix", hasAdd && hasSub);
+        el.innerHTML = hasAdd && hasSub ? part("add", "Dodawanie") + '<span class="and">i</span>' + part("sub", "odejmowanie") : part(cur, cur === "add" ? "Dodawanie" : "Odejmowanie");
     }
 
     // ── Działanie na dole ───────────────────────────────────────────
@@ -1575,7 +1610,7 @@
         );
     }
     function renderParent() {
-        const lvOpts = [["auto", "Gra dobiera"]].concat(LV.map((l, i) => [i, i + 1 + ": " + l.t]));
+        const lvOpts = LV.map((l, i) => [i, i + 1 + ". " + l.ex + " <small>(" + l.t + ")</small>"]);
         const week = [];
         for (let d = 6; d >= 0; d--) {
             const k = new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
@@ -1601,9 +1636,12 @@
             .join(", ");
         $(".pBody").innerHTML =
             '<div class="pTtl">Ustawienia</div>' +
-            seg("Działania", "ops", [["auto", "Gra dobiera"], ["add", "Tylko +"], ["sub", "Tylko −"], ["both", "+ i −"], ["all", "+, − i ?"]], "„Gra dobiera”: zaczyna od dodawania, odejmowanie i „czego brakuje” odblokowują się same.") +
-            seg("Poziom", "level", lvOpts, "Poziom to zakres liczb. Zasłanianie (do 10) gra dobiera sama, osobno dla + i −: 1 — wszystko widać, 2 — po wpisaniu dwóch liczb chmurka zasłania owoce przed wynikiem. Dziecko zawsze wpisuje wszystkie liczby. „W głowie” (do 20): chmurka zasłania owoce.") +
-            seg("Gra dobiera do", "r20", [[false, "10"], [true, "20"]]) +
+            '<div class="pSec">Trudność</div>' +
+            seg("Działania w rundzie", "ops", [["add", "Tylko +"], ["sub", "Tylko −"], ["both", "+ i −"], ["auto", "Gra dobiera"]], "„Gra dobiera”: zaczyna od dodawania, odejmowanie odblokowuje się samo. Zadania z „?” (czego brakuje) dochodzą po 5 zadaniach przy „+ i −” i „Gra dobiera”.") +
+            seg("Poziom startowy", "start", lvOpts, "Gra zaczyna od tego poziomu i dalej sama dobiera trudność w górę i w dół. Zmiana działa od razu (i po resecie).") +
+            seg("Trzymaj ten poziom", "hold", [[true, "Tak"], [false, "Nie"]], "„Tak”: zawsze poziom startowy, bez zmian trudności.") +
+            seg("Gra dobiera do", "r20", [[false, "10"], [true, "20"]], "Zasłanianie (do 10) gra dobiera sama, osobno dla + i −: 1 — wszystko widać, 2 — po wpisaniu dwóch liczb chmurka zasłania owoce przed wynikiem. „W głowie” (do 20): chmurka zasłania owoce.") +
+            '<div class="pSec">Ustawienia</div>' +
             seg("Zadań w rundzie", "tasks", [[3, "3"], [5, "5"], [8, "8"], [10, "10"]]) +
             seg("Czytanie na głos", "voice", [[true, "Tak"], [false, "Nie"]], window.speechSynthesis ? (plVoice ? "Głos: " + plVoice.name : "Brak polskiego głosu w tym urządzeniu — może czytać obcym akcentem.") : "To urządzenie nie umie czytać na głos.") +
             '<button type="button" class="pTest">▶ Test głosu</button><p class="pNote pVT"></p>' +
@@ -1623,7 +1661,7 @@
                         const key = sg.dataset.key,
                             v = b.dataset.v;
                         cfg[key] = v === "true" ? true : v === "false" ? false : /^\d+$/.test(v) ? +v : v;
-                        if (key === "level" && v !== "auto") cfg.level = String(v);
+                        if (key === "start") applyStart();
                         store();
                         renderParent();
                         if (key === "sound" && cfg.sound) sfx.good();
@@ -1670,6 +1708,7 @@
             D = fresh();
             D.cfg = keep;
             D.cups = cups; // puchary na później — nie kasujemy
+            applyStart();
             store();
             location.reload();
         };
@@ -1736,5 +1775,5 @@
     applyFrame();
     fit();
     // do testów
-    window.WL = { get G() { return G; }, get D() { return D; }, cfg, pickTask, LV, startRound, goHome, starsFor, VIS };
+    window.WL = { get G() { return G; }, get D() { return D; }, cfg, pickTask, LV, startRound, goHome, starsFor, VIS, begin: (t) => beginTask(t) };
 })();
