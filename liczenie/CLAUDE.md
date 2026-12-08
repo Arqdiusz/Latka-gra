@@ -41,6 +41,16 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Grafiki, czcionka i ikona są jeszcze brane z `../assets/`.
 
 ## Do zrobienia
+### Zadanie: duży, stały licznik gwiazdek w grze
+Polecenie jest precyzyjne — rób od razu, bez makiet. Zmieniaj tylko `liczenie/`.
+
+1. **Usuń z góry belki** z 10 złotymi i 5 niebieskimi miejscami — są nieczytelne. W nagłówku zostaje dom i kropki rundy.
+2. **Licznik jak na ekranie startowym, tylko większy:** ikona każdej gwiazdki i liczba (niebieskie `3/5`, złote `7/10`, różowe wszystkie). Stoi **stale na środku, między poleceniem a tacami** — duży, ładny, dobrze widoczny. Nie może zasłaniać poleceń, tac ani klawiatury, także na niskich ekranach.
+3. **Animacja po każdym działaniu:** zdobyte gwiazdki pojawiają się duże, po kolei, i lecą na swoje miejsce w liczniku; licznik podskakuje i liczba rośnie dopiero, gdy gwiazdka doleci. Ma być ładnie (błysk, dźwięk), ale krótko — ok. 2 s.
+4. **Zamiana** (5 niebieskich → złota, 10 złotych → różowa) widoczna w tym samym miejscu: gwiazdka zamienia się i przelatuje do wyższej.
+
+Nagroda za różowe gwiazdy — do ustalenia później, nic nie dodawaj.
+
 - Poczekać na uwagi autora o ramce (wielkość marginesów, wybór tła; domyślne tło to kolor świata).
 - Poczekać na uwagi autora po testach z córką: tempo awansu do etapu z chmurką, czas „Popatrz i zapamiętaj” (3 s), wygląd pasków gwiazdek (złoty i niebieski) i ekranu końca rundy, czy wrócić do pucharów (np. za różowe gwiazdy).
 - Kopiowanie plików z `../assets/` do `liczenie/assets/` — tylko propozycja, czeka na decyzję autora.
