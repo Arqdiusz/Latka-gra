@@ -797,3 +797,6 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - Tryb osadzony w `liczenie.js` (`EMBED`): na ekranie startowym czerwony **✕** w prawym górnym rogu → `postMessage("wl-close")` → `wlClose()` → `idle(16)`. Po zdobyciu pucharu `postMessage("wl-win")` → nagroda jak w Liczymy kostki (`ACTION_EFFECTS.bones`, zapis). Postępy liczenia nadal we własnym `localStorage["wesole-liczenie-v1"]` (wspólne dla wejścia z Łatki i z osobnego adresu na tym samym urządzeniu).
 - Osobny link (artefakt claude.ai, kopia paczki z `liczenie/` i grafikami) działa jak dotąd, bez ✕.
 - Testy: menu Gry → kafelek → nakładka, runda 3 zadań, puchar (zabawa pieska 75 → 95), Koniec → ✕ → nakładka i ramka znikają, piesek znów w `idle`; ekrany 390×844 i 360×640; brak błędów JS.
+
+## §102 Wesołe liczenie v1.2 w Łatce (v0.8.282)
+- Ramka gry otwiera `liczenie/?embed=1&v=3` (nowa wersja gry: lektor czyta samotną „1” zawsze jako „jeden”, zamiast „jedna”, „raz” albo „pierwszy”; 10, 11, 21 bez zmian). Poza adresem ramki kod Łatki bez zmian.

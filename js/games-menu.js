@@ -129,7 +129,7 @@ function wlTryStart() {
     if (sadBlocks("games")) return sadRefuse(); // smutny piesek nie chce się bawić
     if (!gameEntryOk()) return;
     const box = $(".wlFull");
-    box.innerHTML = '<iframe src="liczenie/?embed=1&v=2" title="Wesołe liczenie"></iframe>';
+    box.innerHTML = '<iframe src="liczenie/?embed=1&v=3" title="Wesołe liczenie"></iframe>';
     box.hidden = false;
     startQueue([
         {

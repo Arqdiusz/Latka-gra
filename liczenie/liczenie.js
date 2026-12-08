@@ -115,7 +115,8 @@
         if (!cfg.voice || !window.speechSynthesis) return;
         try {
             if (cut) speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
+            // samotna „1” zawsze jako „jeden” (syntezatory czytają ją czasem „jedna”, „raz” albo „pierwszy”)
+            const u = new SpeechSynthesisUtterance(String(text).replace(/(^|[^\d,.])1(?!\d)(?![,.]\d)/g, "$1jeden"));
             u.lang = "pl-PL";
             if (plVoice) u.voice = plVoice;
             u.rate = 0.92;
