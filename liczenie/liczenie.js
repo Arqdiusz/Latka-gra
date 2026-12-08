@@ -230,7 +230,7 @@
             { min: 12, max: 20, hide: 1, t: "do 20, w głowie" },
         ],
         NAMES = { add: "Dodawanie", sub: "Odejmowanie", miss: "Czego brakuje" };
-    const CFG0 = { ops: "auto", level: "auto", r20: false, tasks: 5, voice: true, sound: true, full: true };
+    const CFG0 = { ops: "auto", level: "auto", r20: false, tasks: 5, voice: true, sound: true, full: true, frame: "swiat" };
     const fresh = () => ({
         v: 1,
         cfg: { ...CFG0 },
@@ -399,15 +399,52 @@
     // ── Skalowanie ekranu ───────────────────────────────────────────
     const app = $("#app");
     let SC = 1;
+    // Gra w ramce: u góry kamera i pasek stanu, na dole pasek gestów, z boku gest „wstecz”.
+    // Margines = większy z: wcięcia systemu (env safe-area) i stałego odsetka ekranu.
+    // ?safe=GÓRA,DÓŁ udaje wcięcie (do testów).
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+    document.body.appendChild(probe);
+    const fakeSafe = (location.search.match(/[?&]safe=(\d+),(\d+)/) || []).slice(1).map(Number);
+    function insets() {
+        const c = getComputedStyle(probe),
+            v = (k) => parseFloat(c[k]) || 0;
+        return { t: fakeSafe[0] || v("paddingTop"), b: fakeSafe[1] || v("paddingBottom"), s: Math.max(v("paddingLeft"), v("paddingRight")) };
+    }
     function fit() {
         const W = innerWidth,
-            H = innerHeight;
-        SC = Math.min(W / 384, H / 640);
-        app.style.height = H / SC + "px";
+            H = innerHeight,
+            ins = insets(),
+            mt = Math.max(ins.t, Math.round(H * 0.07)),
+            mb = Math.max(ins.b, Math.round(H * 0.05)),
+            ms = Math.max(ins.s, Math.round(W * 0.03)),
+            aw = W - 2 * ms,
+            ah = H - mt - mb;
+        SC = Math.min(aw / 384, ah / 640);
+        app.style.top = mt + "px";
+        app.style.height = ah / SC + "px";
         app.style.transform = "translateX(-50%) scale(" + SC + ")";
         if (G && G.t && !$(".play").hidden) layout(false);
     }
     addEventListener("resize", fit);
+    addEventListener("orientationchange", () => setTimeout(fit, 300));
+    document.addEventListener("fullscreenchange", () => setTimeout(fit, 100));
+    // tło wokół ramki: kolor świata / jak system / czarne / białe (?ramka=… zapamiętuje wybór)
+    const FRAMES = { swiat: "Kolor świata", system: "Jak w telefonie", czarne: "Czarne", biale: "Białe" };
+    {
+        const q = (location.search.match(/[?&]ramka=(\w+)/) || [])[1];
+        if (q && FRAMES[q] && cfg.frame !== q) {
+            cfg.frame = q;
+            store();
+        }
+    }
+    function applyFrame() {
+        const f = FRAMES[cfg.frame] ? cfg.frame : "swiat";
+        document.documentElement.className = "f-" + f;
+        // pasek stanu telefonu w kolorze tła
+        const m = document.querySelector('meta[name="theme-color"]');
+        if (m) setTimeout(() => (m.content = getComputedStyle(document.body).backgroundColor), 650);
+    }
 
     // ── Efekty: konfetti, gwiazdki, naklejki ────────────────────────
     const fx = $(".fx"),
@@ -663,6 +700,7 @@
     function beginTask(t) {
         G.world = nextWorld();
         document.body.className = "w-" + G.world.id;
+        applyFrame();
         const [ta, tb] = G.world.items();
         G.t = t;
         G.things = { A: ta, B: t.op === "-" ? ta : tb };
@@ -1337,6 +1375,7 @@
         $(".news").hidden = true;
         $(".start").hidden = false;
         document.body.className = "w-sad";
+        applyFrame();
         drawShelf();
     }
     // różowe gwiazdy na ekranie startowym + postęp paska
@@ -1496,6 +1535,7 @@
             seg("Czytanie na głos", "voice", [[true, "Tak"], [false, "Nie"]], window.speechSynthesis ? (plVoice ? "Głos: " + plVoice.name : "Brak polskiego głosu w tym urządzeniu — może czytać obcym akcentem.") : "To urządzenie nie umie czytać na głos.") +
             '<button type="button" class="pTest">▶ Test głosu</button><p class="pNote pVT"></p>' +
             seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
+            seg("Tło wokół gry", "frame", Object.entries(FRAMES), "Pas na górze i na dole zostawia miejsce na kamerę i gesty telefonu.") +
             seg("Pełny ekran po „Gramy”", "full", [[true, "Tak"], [false, "Nie"]], "Na iPhonie przeglądarki nie pozwalają stronom na pełny ekran — tam warto dodać grę do ekranu początkowego.") +
             '<div class="pSec">Postępy</div>' + rows +
             '<div class="pSec">Do powtórki</div><p class="pNote" style="font-size:15px">' + (mist || "brak — nic nie wymaga powtórki") + "</p>" +
@@ -1514,6 +1554,7 @@
                         store();
                         renderParent();
                         if (key === "sound" && cfg.sound) sfx.good();
+                        if (key === "frame") applyFrame();
                         if (key === "voice" && cfg.voice) say("Cześć! Liczymy razem.");
                     })
             )
@@ -1617,6 +1658,7 @@
         };
     }
     startScreen();
+    applyFrame();
     fit();
     // do testów
     window.WL = { get G() { return G; }, get D() { return D; }, cfg, pickTask, LV, startRound, goHome, starsFor, VIS };

@@ -54,12 +54,24 @@ button {
     flex: none;
 }
 
-/* ── tła światów (body = pasy na szerokich ekranach) ───────────────── */
-body.w-sad { background: #9fdcff; }
-body.w-cuk { background: #ffc7dd; }
-body.w-lody { background: #bff0dc; }
-body.w-piknik { background: #ffe58a; }
-body.w-laka { background: #a6e3ff; }
+/* ── ramka: gra w zaokrąglonym okienku, wokół tło (miejsce na kamerę i gesty) ── */
+#app { border-radius: 26px; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 8px 24px rgba(0, 0, 0, 0.18); }
+/* tło wokół: kolor świata (domyślnie), trochę ciemniejszy od sceny, żeby ramkę było widać */
+body.w-sad { background: #5fb4e6; }
+body.w-cuk { background: #f29bbd; }
+body.w-lody { background: #8fd8bb; }
+body.w-piknik { background: #f0c64e; }
+body.w-laka { background: #6cbfe2; }
+html.f-czarne body { background: #000; }
+html.f-biale body { background: #fff; }
+html.f-czarne #app { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12); }
+html.f-biale #app { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.12); }
+html.f-system body { background: #fff; }
+html.f-system #app { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.12); }
+@media (prefers-color-scheme: dark) {
+    html.f-system body { background: #000; }
+    html.f-system #app { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12); }
+}
 
 /* ── START ─────────────────────────────────────────────────────────── */
 .start {
