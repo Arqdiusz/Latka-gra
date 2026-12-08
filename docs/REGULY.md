@@ -800,3 +800,8 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 
 ## §102 Wesołe liczenie v1.2 w Łatce (v0.8.282)
 - Ramka gry otwiera `liczenie/?embed=1&v=3` (nowa wersja gry: lektor czyta samotną „1” zawsze jako „jeden”, zamiast „jedna”, „raz” albo „pierwszy”; 10, 11, 21 bez zmian). Poza adresem ramki kod Łatki bez zmian.
+
+## §103 Pełny ekran przy Wesołym liczeniu (v0.8.283; Wesołe liczenie v1.3)
+- **Łatka:** stuknięcie kafelka „Wesołe liczenie” włącza pełny ekran (`requestFullscreen` / `webkitRequestFullscreen` w `wlTryStart`, prosto z dotyku; odmowa po cichu). Wyjście z gry nie wyłącza pełnego ekranu (jak przycisk ⛶). Ramka: `liczenie/?embed=1&v=4`.
+- **Osobna gra:** `goFull()` przy „Gramy” i „Jeszcze raz” (przeglądarki pozwalają tylko po dotknięciu, nie przy otwarciu strony), z próbą blokady pionu. W ramce Łatki nic nie robi. Panel rodzica: „Pełny ekran po »Gramy«: Tak/Nie” (`cfg.full`, domyślnie Tak). iPhone (Safari) nie daje stronom pełnego ekranu — tam pomaga „Dodaj do ekranu początkowego”.
+- Testy: osobno po „Gramy” `fullscreenElement` jest ustawiony, przy `full: false` nie; w Łatce po kafelku pełny ekran i nakładka; brak błędów JS.

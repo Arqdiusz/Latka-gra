@@ -140,7 +140,7 @@
             { min: 12, max: 20, hide: 1, t: "do 20, w głowie" },
         ],
         NAMES = { add: "Dodawanie", sub: "Odejmowanie", miss: "Czego brakuje" };
-    const CFG0 = { ops: "auto", level: "auto", r20: false, tasks: 5, voice: true, sound: true };
+    const CFG0 = { ops: "auto", level: "auto", r20: false, tasks: 5, voice: true, sound: true, full: true };
     const fresh = () => ({
         v: 1,
         cfg: { ...CFG0 },
@@ -1009,6 +1009,7 @@
         G.t = null;
     }
     $(".againBtn").onclick = () => {
+        goFull();
         sfx.key();
         startRound();
     };
@@ -1164,6 +1165,7 @@
             seg("Zadań w rundzie", "tasks", [[3, "3"], [5, "5"], [8, "8"], [10, "10"]]) +
             seg("Czytanie na głos", "voice", [[true, "Tak"], [false, "Nie"]], window.speechSynthesis ? (plVoice ? "Głos: " + plVoice.name : "Brak polskiego głosu w tym urządzeniu — może czytać obcym akcentem.") : "To urządzenie nie umie czytać na głos.") +
             seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
+            seg("Pełny ekran po „Gramy”", "full", [[true, "Tak"], [false, "Nie"]], "Na iPhonie przeglądarki nie pozwalają stronom na pełny ekran — tam warto dodać grę do ekranu początkowego.") +
             '<div class="pSec">Postępy</div>' + rows +
             '<div class="pSec">Do powtórki</div><p class="pNote" style="font-size:15px">' + (mist || "brak — nic nie wymaga powtórki") + "</p>" +
             '<div class="pSec">Ostatnie 7 dni (zadania)</div><p class="pNote" style="font-size:15px">' + week.join(" · ") + "</p>" +
@@ -1225,7 +1227,21 @@
             s.animate(path, { duration: 5000 + i * 450, iterations: Infinity, easing: "ease-in-out" });
         });
     }
+    // Pełny ekran: przeglądarka pozwala tylko po dotknięciu, więc przy „Gramy” i „Jeszcze raz”.
+    // W Łatce (ramka) pełny ekran włącza sama Łatka przy stuknięciu kafelka.
+    function goFull() {
+        if (!cfg.full || EMBED) return;
+        const d = document,
+            el = d.documentElement;
+        if (d.fullscreenElement || d.webkitFullscreenElement) return;
+        try {
+            const p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null;
+            if (p && p.then)
+                p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("portrait").catch(() => {})).catch(() => {});
+        } catch (e) {}
+    }
     $(".playBtn").onclick = () => {
+        goFull();
         sfx.good();
         // pierwsze stuknięcie odblokowuje dźwięk i mowę w przeglądarce
         say("Liczymy!");

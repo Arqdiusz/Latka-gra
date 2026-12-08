@@ -128,8 +128,17 @@ const GAMES_LIST = [
 function wlTryStart() {
     if (sadBlocks("games")) return sadRefuse(); // smutny piesek nie chce się bawić
     if (!gameEntryOk()) return;
+    // gra liczenia startuje w pełnym ekranie (wywołanie prosto ze stuknięcia kafelka)
+    const d = document,
+        el = d.documentElement;
+    if (!(d.fullscreenElement || d.webkitFullscreenElement)) {
+        try {
+            const p = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null;
+            if (p && p.catch) p.catch(() => {});
+        } catch (e) {}
+    }
     const box = $(".wlFull");
-    box.innerHTML = '<iframe src="liczenie/?embed=1&v=3" title="Wesołe liczenie"></iframe>';
+    box.innerHTML = '<iframe src="liczenie/?embed=1&v=4" title="Wesołe liczenie"></iframe>';
     box.hidden = false;
     startQueue([
         {
