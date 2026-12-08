@@ -1,0 +1,1236 @@
+"use strict";
+// ═══════════════════════════════════════════════════════════════
+// WESOŁE LICZENIE — osobna gra: dodawanie, odejmowanie, „czego brakuje”.
+// • Zadania dobiera gra (jak „Liczymy kostki” w Łatce): każda umiejętność ma
+//   własny poziom, rośnie po 4 dobrych z rzędu, spada po 2 złych w ostatnich 3,
+//   ~20% wyzwań o stopień wyżej, ~25% powtórek pomyłek. Odejmowanie i „czego
+//   brakuje” odblokowują się same (okienko „Nowość”).
+// • Uczymy się razem: stuknięcie owocka liczy go na głos; po 2 pomyłkach gra
+//   liczy razem z dzieckiem, po 3 podpowiada cyfrę. Bez kar.
+// • Każde zadanie w innym świecie (sad, cukiernia, lodziarnia, piknik, łąka
+//   z motylkami), za dobry wynik naklejka na pasku i konfetti, po rundzie puchar.
+// • Rodzic (kłódka na ekranie startowym → mnożenie): działania, poziom,
+//   zakres do 20, długość rundy, głos, dźwięki, postępy, reset.
+// ═══════════════════════════════════════════════════════════════
+(() => {
+    const $ = (s, r = document) => r.querySelector(s),
+        $$ = (s, r = document) => [...r.querySelectorAll(s)],
+        rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
+        pick = (a) => a[Math.floor(Math.random() * a.length)],
+        wait = (ms) => new Promise((r) => setTimeout(r, ms)),
+        shuffle = (a) => {
+            a = a.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        };
+
+    // ── Grafiki ────────────────────────────────────────────────────
+    const SHEETS = {
+        icons: { url: "../assets/ui/latka-ikony.webp", cols: 6, rows: 6 },
+        food: { url: "../assets/sprites/hedgehog-game.webp", cols: 4, rows: 2 },
+        bf: { url: "../assets/sprites/motyle-new.webp", cols: 3, rows: 5 },
+    };
+    const ICON = { star: 12, cup: 11, lock: 16, sound: 32, mute: 33, home: 36, heart: 25, butterfly: 8 };
+    // kafelek arkusza jako element; idx liczony od 0
+    function spr(sheet, idx, size, el) {
+        const S = SHEETS[sheet];
+        el = el || document.createElement("i");
+        el.classList.add("spr");
+        el.style.width = el.style.height = size + "px";
+        el.style.backgroundImage = "url(" + S.url + ")";
+        el.style.backgroundSize = size * S.cols + "px " + size * S.rows + "px";
+        el.style.backgroundPosition = -(idx % S.cols) * size + "px " + -Math.floor(idx / S.cols) * size + "px";
+        el.style.setProperty("--s", size + "px");
+        return el;
+    }
+    const icon = (name, size, el) => spr("icons", ICON[name] - 1, size, el);
+    // motylek: kolor = wiersz, klatki w kolumnach (trzepot w CSS)
+    const FOOD = { lollipop: 0, icecream: 1, cake: 2, candy: 3, watermelon: 4, apple: 5, pear: 6, grapes: 7 };
+    function thing(t, size) {
+        return t.bf !== undefined ? spr("bf", t.bf * 3, size) : spr("food", FOOD[t.f], size);
+    }
+
+    // ── Światy (każde zadanie w innym) ──────────────────────────────
+    const WORLDS = [
+        { id: "sad", items: () => [{ f: "apple" }, { f: "pear" }] },
+        { id: "cuk", items: () => [{ f: "lollipop" }, { f: "candy" }] },
+        { id: "lody", items: () => [{ f: "icecream" }, { f: "cake" }] },
+        { id: "piknik", items: () => [{ f: "watermelon" }, { f: "grapes" }] },
+        {
+            id: "laka",
+            items: () => {
+                const [a, b] = shuffle([0, 1, 2, 3, 4]);
+                return [{ bf: a }, { bf: b }];
+            },
+        },
+    ];
+
+    // ── Dźwięki (syntezator, bez plików) ────────────────────────────
+    let AC = null;
+    function tone(freq, dur, type = "sine", vol = 0.14, delay = 0, slide = 0) {
+        if (!cfg.sound) return;
+        try {
+            AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+            if (AC.state === "suspended") AC.resume();
+            const t = AC.currentTime + delay,
+                o = AC.createOscillator(),
+                g = AC.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(freq, t);
+            if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g).connect(AC.destination);
+            o.start(t);
+            o.stop(t + dur + 0.05);
+        } catch (e) {}
+    }
+    const sfx = {
+        key: () => tone(660, 0.07, "triangle", 0.08),
+        tick: (n) => tone(392 * Math.pow(2, Math.min(n, 20) / 12), 0.16, "triangle", 0.13),
+        good: () => [523, 659, 784].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.08)),
+        miss: () => tone(300, 0.28, "sine", 0.1, 0, 0.7),
+        poof: () => tone(900, 0.22, "sine", 0.08, 0, 0.4),
+        fly: () => tone(500, 0.35, "triangle", 0.07, 0, 2),
+        magic: () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.12, "sine", 0.06, i * 0.05)),
+        win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? 0.5 : 0.16, "triangle", 0.13, i * 0.11)),
+    };
+
+    // ── Głos (synteza mowy, po polsku) ──────────────────────────────
+    let plVoice = null;
+    function voices() {
+        const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+        plVoice = vs.find((v) => /^pl/i.test(v.lang) && /female|zosia|ewa|paulina|google/i.test(v.name)) || vs.find((v) => /^pl/i.test(v.lang)) || null;
+    }
+    if (window.speechSynthesis) {
+        voices();
+        speechSynthesis.onvoiceschanged = voices;
+    }
+    function say(text, cut = true) {
+        if (!cfg.voice || !window.speechSynthesis) return;
+        try {
+            if (cut) speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "pl-PL";
+            if (plVoice) u.voice = plVoice;
+            u.rate = 0.92;
+            u.pitch = 1.15;
+            speechSynthesis.speak(u);
+        } catch (e) {}
+    }
+
+    // ── Zapis: ustawienia rodzica, poziomy, statystyki ──────────────
+    const KEY = "wesole-liczenie-v1",
+        GOOD_MS = 25000,
+        // jedna drabinka zakresów dla wszystkich działań
+        LV = [
+            { min: 2, max: 4, t: "do 4" },
+            { min: 2, max: 6, t: "do 6" },
+            { min: 4, max: 8, t: "od 4 do 8" },
+            { min: 6, max: 10, t: "do 10" },
+            { min: 6, max: 10, hide: 1, t: "do 10, w głowie" },
+            { min: 10, max: 15, t: "do 15" },
+            { min: 10, max: 20, t: "do 20" },
+            { min: 12, max: 20, hide: 1, t: "do 20, w głowie" },
+        ],
+        NAMES = { add: "Dodawanie", sub: "Odejmowanie", miss: "Czego brakuje" };
+    const CFG0 = { ops: "auto", level: "auto", r20: false, tasks: 5, voice: true, sound: true };
+    const fresh = () => ({
+        v: 1,
+        cfg: { ...CFG0 },
+        add: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: true },
+        sub: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: false },
+        miss: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: false },
+        seen: { sub: false, miss: false },
+        err: {},
+        tasks: 0,
+        rounds: 0,
+        cups: 0,
+        tot: { start: 0, finish: 0, home: 0 },
+        days: {},
+        last: null,
+    });
+    let D = fresh();
+    try {
+        const s = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (s && s.v === 1) D = Object.assign(fresh(), s, { cfg: { ...CFG0, ...(s.cfg || {}) } });
+    } catch (e) {}
+    const cfg = D.cfg;
+    function store() {
+        try {
+            localStorage.setItem(KEY, JSON.stringify(D));
+        } catch (e) {}
+    }
+    const today = () => new Date().toISOString().slice(0, 10);
+
+    // ── Dobór zadań ─────────────────────────────────────────────────
+    const autoMax = () => (cfg.r20 ? LV.length - 1 : 4);
+    function cap(sk) {
+        if (cfg.ops !== "auto" || sk === "add") return autoMax();
+        if (D.add.lvl >= autoMax()) return autoMax();
+        return Math.max(0, D.add.lvl - 1);
+    }
+    function unlockNews() {
+        if (cfg.ops !== "auto") return null;
+        if (!D.sub.on && D.add.lvl >= 2) D.sub.on = true;
+        if (!D.miss.on && D.add.lvl >= 3 && D.sub.lvl >= 1) D.miss.on = true;
+        if (D.sub.on && !D.seen.sub) return "sub";
+        if (D.miss.on && !D.seen.miss) return "miss";
+        return null;
+    }
+    function skills() {
+        switch (cfg.ops) {
+            case "add": return ["add"];
+            case "sub": return ["sub"];
+            case "both": return ["add", "sub"];
+            case "all": return ["add", "sub", "miss"];
+            default: return ["add", "sub", "miss"].filter((k) => D[k].on);
+        }
+    }
+    function makeNums(op, def, avoid) {
+        let A, B;
+        for (let i = 0; i < 12; i++) {
+            if (op === "+") {
+                const s = rnd(def.min, def.max);
+                A = rnd(1, s - 1);
+                B = s - A;
+            } else {
+                A = rnd(def.min, def.max);
+                B = rnd(1, A - 1);
+            }
+            if (op + A + "," + B !== avoid) break;
+        }
+        return { A, B };
+    }
+    function pickTask(index) {
+        const news = unlockNews(),
+            sks = skills(),
+            w = { add: 1, sub: 0.5 + 0.12 * D.sub.lvl, miss: 0.3 + 0.1 * D.miss.lvl };
+        if (cfg.ops !== "auto") w.sub = w.miss = 1;
+        let r = Math.random() * sks.reduce((s, k) => s + w[k], 0),
+            sk = sks[0];
+        for (const k of sks) if ((r -= w[k]) <= 0) { sk = k; break; }
+        if (index === 0 && news) sk = news;
+        const fixed = cfg.level !== "auto";
+        let lvl = fixed ? Math.min(+cfg.level, LV.length - 1) : Math.min(D[sk].lvl, autoMax()),
+            challenge = false,
+            review = null;
+        const keys = Object.keys(D.err).filter((k) => D.err[k] > 0 && (sk === "add" ? k[0] === "+" : sk === "sub" ? k[0] === "−" : true));
+        if (!fixed && keys.length && index > 0 && Math.random() < 0.25) review = pick(keys);
+        else if (!fixed && index > 0 && lvl < autoMax() && lvl <= cap(sk) && Math.random() < 0.2) {
+            lvl++;
+            challenge = true;
+        }
+        const def = LV[lvl];
+        let op = sk === "add" ? "+" : sk === "sub" ? "-" : Math.random() < 0.5 ? "+" : "-",
+            A, B;
+        if (review) {
+            const m = review.match(/^(.)(\d+),(\d+)$/);
+            op = m[1] === "+" ? "+" : "-";
+            A = +m[2];
+            B = +m[3];
+        } else ({ A, B } = makeNums(op, def, D.last));
+        D.last = op + A + "," + B;
+        return {
+            skill: sk, op, A, B, C: op === "+" ? A + B : A - B, lvl, challenge, review: !!review,
+            hide: !!def.hide && sk !== "miss",
+            miss: sk === "miss",
+            unk: sk === "miss" ? (Math.random() < 0.5 ? "a" : "b") : "c",
+            news: index === 0 && news ? news : null,
+            key: (op === "+" ? "+" : "−") + A + "," + B,
+        };
+    }
+    function record(t, mistakes, ms) {
+        const s = D[t.skill],
+            good = mistakes <= 1 && ms <= GOOD_MS;
+        D.tasks++;
+        D.days[today()] = (D.days[today()] || 0) + 1;
+        s.n++;
+        s.ms += Math.min(ms, 60000);
+        if (!mistakes) s.ok++;
+        if (mistakes) D.err[t.key] = Math.min(4, (D.err[t.key] || 0) + 1);
+        else if (D.err[t.key] && --D.err[t.key] <= 0) delete D.err[t.key];
+        if (cfg.level === "auto" && !(t.challenge && !good)) {
+            s.hist.push(good ? 1 : 0);
+            if (s.hist.length > 6) s.hist.shift();
+            const l4 = s.hist.slice(-4),
+                l3 = s.hist.slice(-3);
+            if (l4.length === 4 && l4.every((x) => x) && s.lvl < cap(t.skill)) {
+                s.lvl++;
+                s.hist = [];
+            } else if (l3.length === 3 && l3.filter((x) => !x).length >= 2 && s.lvl > 0) {
+                s.lvl--;
+                s.hist = [];
+            }
+        }
+        store();
+    }
+
+    // ── Skalowanie ekranu ───────────────────────────────────────────
+    const app = $("#app");
+    let SC = 1;
+    function fit() {
+        const W = innerWidth,
+            H = innerHeight;
+        SC = Math.min(W / 384, H / 640);
+        app.style.height = H / SC + "px";
+        app.style.transform = "translateX(-50%) scale(" + SC + ")";
+        if (G && G.t && !$(".play").hidden) layout(false);
+    }
+    addEventListener("resize", fit);
+
+    // ── Efekty: konfetti, gwiazdki, naklejki ────────────────────────
+    const fx = $(".fx"),
+        COLORS = ["#ff5d8f", "#ffd23f", "#4caf50", "#2f8fe0", "#ff8a3d", "#8a5bd8", "#3fd0c9"];
+    function center(el) {
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    // gwiazdki równo dookoła (4 ramiona, biały środek)
+    function stars(x, y, n = 8, dist = 70) {
+        for (let i = 0; i < n; i++) {
+            const s = document.createElement("i"),
+                a = (i / n) * Math.PI * 2 + Math.random() * 0.2,
+                d = dist * SC * (i % 2 ? 0.75 : 1),
+                k = (i % 2 ? 0.7 : 1) * SC;
+            s.className = "star4";
+            s.style.left = x - 11 + "px";
+            s.style.top = y - 11 + "px";
+            fx.appendChild(s);
+            s.animate(
+                [
+                    { transform: `translate(${Math.cos(a) * 14 * SC}px,${Math.sin(a) * 14 * SC}px) scale(${k * 0.4})`, opacity: 1 },
+                    { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(${k}) rotate(90deg)`, opacity: 1, offset: 0.7 },
+                    { transform: `translate(${Math.cos(a) * d * 1.1}px,${Math.sin(a) * d * 1.1}px) scale(0)`, opacity: 0 },
+                ],
+                { duration: 750, easing: "ease-out" }
+            ).onfinish = () => s.remove();
+        }
+    }
+    function confetti(x, y, n = 36, power = 1) {
+        for (let i = 0; i < n; i++) {
+            const c = document.createElement("i"),
+                a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2,
+                v = (180 + Math.random() * 260) * SC * power;
+            c.className = "conf";
+            c.style.background = pick(COLORS);
+            c.style.left = x + "px";
+            c.style.top = y + "px";
+            c.style.width = 8 * SC + "px";
+            c.style.height = 12 * SC + "px";
+            fx.appendChild(c);
+            const dx = Math.cos(a) * v,
+                dy = Math.sin(a) * v;
+            c.animate(
+                [
+                    { transform: "translate(0,0) rotate(0)", opacity: 1 },
+                    { transform: `translate(${dx}px,${dy}px) rotate(${rnd(180, 540)}deg)`, opacity: 1, offset: 0.45 },
+                    { transform: `translate(${dx * 1.3}px,${dy + 420 * SC}px) rotate(${rnd(540, 900)}deg)`, opacity: 0 },
+                ],
+                { duration: 1500 + Math.random() * 700, easing: "cubic-bezier(.2,.7,.4,1)" }
+            ).onfinish = () => c.remove();
+        }
+    }
+    function flyTo(srcEl, dstEl, makeEl, done) {
+        const a = center(srcEl),
+            b = center(dstEl),
+            el = makeEl();
+        el.style.left = a.x - 24 + "px";
+        el.style.top = a.y - 24 + "px";
+        el.style.transform = "scale(" + SC + ")";
+        fx.appendChild(el);
+        el.animate(
+            [
+                { transform: `translate(0,0) scale(${SC * 1.4})` },
+                { transform: `translate(${(b.x - a.x) * 0.4}px,${(b.y - a.y) * 0.4 - 80 * SC}px) scale(${SC * 1.8})`, offset: 0.4 },
+                { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(${SC * 0.7})` },
+            ],
+            { duration: 850, easing: "ease-in-out" }
+        ).onfinish = () => {
+            el.remove();
+            done && done();
+        };
+    }
+
+    // ── Klawiatura (dziecko: 2 rzędy po 6) ──────────────────────────
+    function buildPad(box, keys, onKey) {
+        box.innerHTML = "";
+        for (const k of keys) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "key" + (k === "OK" ? " ok" : k === "⌫" ? " del" : "");
+            b.textContent = k;
+            b.dataset.k = k;
+            b.setAttribute("aria-label", k === "⌫" ? "Usuń" : k === "OK" ? "Sprawdź" : k);
+            b.onclick = () => onKey(k);
+            box.appendChild(b);
+        }
+    }
+    buildPad($(".pad"), ["1", "2", "3", "4", "5", "⌫", "6", "7", "8", "9", "0", "OK"], press);
+    addEventListener("keydown", (e) => {
+        const k = e.key === "Backspace" ? "⌫" : e.key === "Enter" ? "OK" : /^\d$/.test(e.key) ? e.key : "";
+        if (!k) return;
+        if (!$(".parent").hidden && !$(".pGate").hidden) return pPress(k);
+        if (!$(".play").hidden && !$(".pad").hidden && $(".news").hidden) {
+            const b = $(".pad .key[data-k='" + k + "']");
+            if (b) {
+                b.classList.add("press");
+                setTimeout(() => b.classList.remove("press"), 120);
+            }
+            press(k);
+        } else if (k === "OK" && !$(".nextBtn").hidden) $(".nextBtn").click();
+    });
+
+    // ── Stan gry ────────────────────────────────────────────────────
+    // G: runda; G.t: zadanie; G.steps: kolejne pola do wpisania
+    let G = null;
+    const signTxt = (op) => (op === "+" ? "+" : "−");
+
+    function startRound() {
+        D.tot.start++;
+        store();
+        G = { i: 0, total: cfg.tasks, got: [], worlds: [] };
+        $(".start").hidden = true;
+        $(".win").hidden = true;
+        $(".play").hidden = false;
+        drawProg();
+        nextTask();
+    }
+    function nextWorld() {
+        if (!G.worlds.length) {
+            let order = shuffle(WORLDS);
+            if (G.world && order[0].id === G.world.id) order.push(order.shift());
+            G.worlds = order;
+        }
+        return G.worlds.shift();
+    }
+    function drawProg() {
+        const p = $(".prog");
+        p.classList.toggle("many", G.total > 6);
+        p.innerHTML = "";
+        for (let i = 0; i < G.total; i++) {
+            const s = document.createElement("div");
+            s.className = "slot" + (G.got[i] ? " on" : "");
+            if (G.got[i]) s.appendChild(thing(G.got[i], G.total > 6 ? 24 : 30));
+            p.appendChild(s);
+        }
+    }
+    function nextTask() {
+        const t = pickTask(G.i);
+        if (t.news) showNews(t.news, () => G && beginTask(t));
+        else beginTask(t);
+    }
+
+    function beginTask(t) {
+        G.world = nextWorld();
+        document.body.className = "w-" + G.world.id;
+        const [ta, tb] = G.world.items();
+        G.t = t;
+        G.things = { A: ta, B: t.op === "-" ? ta : tb };
+        G.mist = 0; // pomyłki w całym zadaniu
+        G.step = -1;
+        G.busy = true;
+        G.buf = "";
+        G.t0 = 0;
+        G.covered = false;
+        G.flown = false;
+        G.revealed = false;
+        // pola do wpisania po kolei
+        G.steps = t.miss ? [t.unk] : ["a", "b", "c"];
+        $(".nextBtn").hidden = true;
+        $(".pad").hidden = false;
+        $(".pad").classList.add("idle");
+        buildEq();
+        buildScene(true);
+        hint(t.miss ? "Czego brakuje?" : "Patrz!", false);
+        setTimeout(() => {
+            if (!G || G.t !== t) return;
+            G.busy = false;
+            G.t0 = performance.now();
+            goStep(0);
+        }, t.miss ? 700 : 600 + Math.max(t.A, t.B) * 70);
+    }
+
+    // ── Działanie na dole ───────────────────────────────────────────
+    function buildEq() {
+        const t = G.t,
+            eq = $(".eq"),
+            v = { a: t.A, b: t.B, c: t.C };
+        eq.innerHTML = "";
+        const slot = (k) => {
+            const s = document.createElement("div");
+            s.className = "sl";
+            s.dataset.k = k;
+            const shown = t.miss ? k !== t.unk : false;
+            s.textContent = shown ? v[k] : "?";
+            if (!shown) s.classList.add("todo");
+            s.onclick = () => {
+                // stuknięcie pola, które jest teraz do wpisania — powtórz polecenie
+                if (G && G.steps[G.step] === k) speakHint();
+            };
+            return s;
+        };
+        const sg = (txt, cls) => {
+            const s = document.createElement("span");
+            s.className = "sg " + (cls || "");
+            s.textContent = txt;
+            return s;
+        };
+        eq.append(slot("a"), sg(signTxt(t.op), t.op === "+" ? "add" : "sub"), slot("b"), sg("="), slot("c"));
+    }
+    const slotEl = (k) => $(".eq .sl[data-k='" + k + "']");
+
+    // ── Scena: tace z owocami / motylkami ───────────────────────────
+    // L: { mode: 'two'|'one', trays: [{key, x,y,w,h}] }
+    function trayRects(W, H, two) {
+        const t = G.t;
+        if (!two) {
+            // przy małej liczbie przedmiotów taca nie musi zajmować całej wysokości
+            const h = Math.min(H - 12, t.A <= 6 ? 250 : 400);
+            return [{ x: 12, y: (H - h) / 2, w: W - 24, h }];
+        }
+        const side = Math.max(t.A, t.B) <= 6;
+        if (side) {
+            const w = (W - 24 - 40) / 2,
+                h = Math.min(H - 20, w * 1.35);
+            return [
+                { x: 12, y: (H - h) / 2, w, h },
+                { x: 12 + w + 40, y: (H - h) / 2, w, h },
+            ];
+        }
+        const h = (H - 12 - 34) / 2;
+        return [
+            { x: 12, y: 6, w: W - 24, h },
+            { x: 12, y: 6 + h + 34, w: W - 24, h },
+        ];
+    }
+    // siatka przedmiotów w tacy: największy rozmiar, przy >5 wolimy rzędy po 5
+    function grid(n, w, h) {
+        let best = null;
+        for (let cols = 1; cols <= Math.min(n, 10); cols++) {
+            const rows = Math.ceil(n / cols),
+                s = Math.min((w - 16) / cols, (h - 16) / rows),
+                score = s - (n > 5 && cols % 5 ? 8 : 0) - (rows > cols + 1 ? 4 : 0);
+            if (!best || score > best.score) best = { cols, rows, s, score };
+        }
+        const size = Math.floor(Math.min(best.s * 0.9, 84)),
+            pos = [];
+        const gw = best.cols * best.s,
+            gh = best.rows * best.s;
+        for (let i = 0; i < n; i++) {
+            const c = i % best.cols,
+                r = Math.floor(i / best.cols),
+                inRow = Math.min(best.cols, n - r * best.cols),
+                off = ((best.cols - inRow) * best.s) / 2;
+            pos.push({ x: (w - gw) / 2 + off + c * best.s + (best.s - size) / 2, y: (h - gh) / 2 + r * best.s + (best.s - size) / 2 });
+        }
+        return { size, pos };
+    }
+    // two = dwie tace (dodawanie), jedna taca (odejmowanie)
+    function buildScene(animate) {
+        const t = G.t,
+            box = $(".sceneIn");
+        box.innerHTML = "";
+        G.items = { A: [], B: [] };
+        G.trays = {};
+        const W = box.clientWidth,
+            H = box.clientHeight,
+            two = t.op === "+",
+            rects = trayRects(W, H, two);
+        const mk = (key, r) => {
+            const tr = document.createElement("div");
+            tr.className = "tray";
+            Object.assign(tr.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+            tr.onclick = (e) => tapItem(e);
+            box.appendChild(tr);
+            G.trays[key] = tr;
+            return tr;
+        };
+        if (two) {
+            const [ra, rb] = rects;
+            fillTray(mk("A", ra), "A", t.A, ra, animate, 0);
+            fillTray(mk("B", rb), "B", t.B, rb, animate, t.A);
+            const sg = document.createElement("div");
+            sg.className = "opSign";
+            sg.textContent = "+";
+            const side = ra.y === rb.y;
+            sg.style.left = (side ? (ra.x + ra.w + rb.x) / 2 : W / 2) + "px";
+            sg.style.top = (side ? ra.y + ra.h / 2 : (ra.y + ra.h + rb.y) / 2) + "px";
+            box.appendChild(sg);
+        } else {
+            const r = rects[0],
+                tr = mk("A", r);
+            G.trays.B = tr;
+            fillTray(tr, "A", t.A, r, animate, 0);
+            // A przedmiotów; B ostatnich „ucieknie” (staną się duszkami)
+            G.items.B = G.items.A.slice(t.A - t.B);
+        }
+        // czego brakuje: niewiadoma schowana w prezencie
+        if (t.miss) {
+            if (t.op === "+") cover(t.unk === "a" ? "A" : "B");
+            else if (t.unk === "a") cover("A");
+        }
+        if (G.covered) addCloud(false);
+    }
+    function fillTray(tr, key, n, r, animate, delayIdx) {
+        const { size, pos } = grid(n, r.w, r.h),
+            th = G.things[key];
+        for (let i = 0; i < n; i++) {
+            const it = document.createElement("div");
+            it.className = "it" + (th.bf !== undefined ? " bf" : "") + (animate ? " drop" : "");
+            Object.assign(it.style, { left: pos[i].x + "px", top: pos[i].y + "px", width: size + "px", height: size + "px" });
+            it.style.setProperty("--dd", ((delayIdx + i) * 0.07).toFixed(2) + "s");
+            const s = thing(th, size);
+            s.style.setProperty("--d", (-Math.random() * 2.4).toFixed(2) + "s");
+            s.style.setProperty("--r", rnd(-8, 8) + "deg");
+            it.appendChild(s);
+            it.onclick = (e) => {
+                e.stopPropagation();
+                tapItem(e, it);
+            };
+            tr.appendChild(it);
+            G.items[key].push(it);
+        }
+        if (animate && n) setTimeout(() => G && sfx.poof(), delayIdx * 70);
+    }
+    // prezent zasłania tacę (czego brakuje)
+    function cover(key) {
+        const tr = G.trays[key];
+        tr.querySelectorAll(".it").forEach((i) => (i.style.visibility = "hidden"));
+        const g = document.createElement("div"),
+            s = Math.min(tr.clientWidth, tr.clientHeight) * 0.62;
+        g.className = "gift";
+        Object.assign(g.style, { width: s + "px", height: s + "px", left: (tr.clientWidth - s) / 2 + "px", top: (tr.clientHeight - s) / 2 + "px" });
+        g.innerHTML = "<b>?</b>";
+        tr.appendChild(g);
+        tr.dataset.gift = 1;
+    }
+    function uncover() {
+        $$(".gift").forEach((g) => {
+            const tr = g.parentNode;
+            g.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.4) rotate(20deg)", opacity: 0 }], { duration: 400 }).onfinish = () => g.remove();
+            stars(center(g).x, center(g).y, 8, 80);
+            tr.querySelectorAll(".it").forEach((i) => (i.style.visibility = ""));
+            delete tr.dataset.gift;
+        });
+        sfx.magic();
+    }
+    function addCloud(anim) {
+        const c = document.createElement("div");
+        c.className = "cloud";
+        if (!anim) c.style.animation = "none";
+        c.innerHTML = "<b>?</b>";
+        $(".sceneIn").appendChild(c);
+    }
+    function removeCloud() {
+        const c = $(".cloud");
+        if (!c) return;
+        c.classList.add("out");
+        setTimeout(() => c.remove(), 700);
+        G.covered = false;
+    }
+    // przy zmianie rozmiaru okna: przebuduj (bez animacji) i odtwórz stan
+    function layout() {
+        const t = G.t,
+            nums = countState();
+        buildScene(false);
+        if (G.flown) G.items.B.forEach((i) => i.classList.add("ghost"));
+        if (G.revealed) $$(".gift").forEach((g) => g.remove()), $$(".it").forEach((i) => (i.style.visibility = ""));
+        markActive();
+        restoreCount(nums);
+        void t;
+    }
+
+    // ── Kroki zadania ───────────────────────────────────────────────
+    // jakie przedmioty liczymy przy danym polu
+    function groupFor(k) {
+        const t = G.t,
+            all = [...new Set([...G.items.A, ...G.items.B])];
+        if (t.op === "+") return k === "a" ? G.items.A : k === "b" ? G.items.B : all;
+        if (k === "a") return G.items.A;
+        if (k === "b") return G.items.B;
+        return G.items.A.filter((i) => !G.items.B.includes(i));
+    }
+    function trayFor(k) {
+        const t = G.t;
+        if (t.op === "+") return k === "a" ? [G.trays.A] : k === "b" ? [G.trays.B] : [G.trays.A, G.trays.B];
+        return [G.trays.A];
+    }
+    function markActive() {
+        $$(".tray").forEach((tr) => tr.classList.remove("active"));
+        $$(".eq .sl").forEach((s) => s.classList.remove("active"));
+        const k = G.steps[G.step];
+        if (!k) return;
+        slotEl(k).classList.add("active");
+        if (!G.covered && !$(".gift")) trayFor(k).forEach((tr) => tr.classList.add("active"));
+    }
+    function hintText() {
+        const t = G.t,
+            k = G.steps[G.step],
+            bf = G.things.A.bf !== undefined;
+        if (t.miss) return "Czego brakuje? Pomyśl!";
+        if (G.covered) return "Schowały się! Policz w głowie.";
+        if (t.op === "+") return k === "a" ? (G.trays.A.offsetTop === G.trays.B.offsetTop ? "Ile jest po lewej?" : "Ile jest na górze?") : k === "b" ? (G.trays.A.offsetTop === G.trays.B.offsetTop ? "Ile jest po prawej?" : "Ile jest na dole?") : "Ile jest razem?";
+        return k === "a" ? "Ile jest wszystkich?" : k === "b" ? (bf ? "Ile odleciało?" : "Ile zniknęło?") : "Ile zostało?";
+    }
+    function hint(txt, speak = true) {
+        const h = $(".hintTxt");
+        h.textContent = txt;
+        h.classList.remove("flash");
+        void h.offsetWidth;
+        h.classList.add("flash");
+        if (speak) say(txt);
+    }
+    function speakHint() {
+        if (!G || !G.t) return;
+        const t = G.t;
+        if (t.miss) {
+            const v = { a: t.A, b: t.B, c: t.C },
+                part = (k) => (k === t.unk ? "ile" : v[k]);
+            say("Czego brakuje? " + part("a") + (t.op === "+" ? " dodać " : " odjąć ") + part("b") + " równa się " + t.C);
+        } else say($(".hintTxt").textContent);
+    }
+    $(".speakBtn").onclick = speakHint;
+
+    async function goStep(i) {
+        const t = G.t,
+            myT = t;
+        G.step = i;
+        G.slotMist = 0;
+        G.buf = "";
+        const k = G.steps[i];
+        // odejmowanie: przed „ile zniknęło” część przedmiotów odlatuje
+        if (t.op === "-" && k === "b" && !t.miss && !G.flown) {
+            G.busy = true;
+            $(".pad").classList.add("idle");
+            hint(G.things.A.bf !== undefined ? "Ojej, motylki odlatują!" : "Hokus-pokus!", true);
+            await wait(500);
+            if (!G || G.t !== myT) return;
+            await flyAway();
+            if (!G || G.t !== myT) return;
+            G.busy = false;
+        }
+        // trudny poziom: przed wynikiem chmurka zasłania — liczymy w głowie
+        if (t.hide && k === "c" && !G.covered) {
+            G.covered = true;
+            clearCount();
+            addCloud(true);
+            sfx.fly();
+        }
+        $(".pad").classList.remove("idle");
+        clearCount();
+        markActive();
+        hint(hintText(), true);
+    }
+    async function flyAway() {
+        const its = G.items.B,
+            bf = G.things.A.bf !== undefined;
+        G.flown = true;
+        for (let j = 0; j < its.length; j++) {
+            const it = its[j],
+                ghost = it.cloneNode(true),
+                c = center(it);
+            ghost.className = "it" + (bf ? " bf" : "");
+            ghost.style.position = "fixed";
+            ghost.style.left = c.x - it.offsetWidth / 2 + "px";
+            ghost.style.top = c.y - it.offsetHeight / 2 + "px";
+            ghost.style.transform = "scale(" + SC + ")";
+            fx.appendChild(ghost);
+            it.classList.add("ghost");
+            const dx = (Math.random() - 0.5) * 260 * SC;
+            if (bf) {
+                sfx.fly();
+                ghost.animate(
+                    [
+                        { transform: `translate(0,0) scale(${SC})`, opacity: 1 },
+                        { transform: `translate(${dx * 0.5}px,${-120 * SC}px) scale(${SC})`, opacity: 1, offset: 0.5 },
+                        { transform: `translate(${dx}px,${-innerHeight * 0.6}px) scale(${SC * 0.6})`, opacity: 0 },
+                    ],
+                    { duration: 1100, easing: "ease-in" }
+                ).onfinish = () => ghost.remove();
+            } else {
+                sfx.poof();
+                stars(c.x, c.y, 6, 44);
+                ghost.animate(
+                    [
+                        { transform: `scale(${SC})`, opacity: 1 },
+                        { transform: `scale(${SC * 1.35}) rotate(15deg)`, opacity: 0.8, offset: 0.4 },
+                        { transform: `translateY(${-40 * SC}px) scale(0)`, opacity: 0 },
+                    ],
+                    { duration: 550, easing: "ease-in" }
+                ).onfinish = () => ghost.remove();
+            }
+            await wait(330);
+        }
+        await wait(500);
+    }
+
+    // ── Liczenie palcem (stuknięcie = numerek i głos) ──────────────
+    function clearCount() {
+        G.counted = [];
+        $$(".it .num").forEach((n) => n.remove());
+    }
+    function countState() {
+        return (G.counted || []).map((it) => [...$$(".sceneIn .it")].indexOf(it));
+    }
+    function restoreCount(idx) {
+        const all = $$(".sceneIn .it");
+        G.counted = [];
+        idx.forEach((i) => all[i] && numberIt(all[i], false));
+    }
+    function numberIt(it, speak = true) {
+        G.counted.push(it);
+        const n = document.createElement("b");
+        n.className = "num";
+        n.textContent = G.counted.length;
+        it.appendChild(n);
+        if (speak) {
+            sfx.tick(G.counted.length);
+            say(String(G.counted.length));
+        }
+    }
+    function tapItem(e, it) {
+        if (!G || G.busy || G.covered || !it) return;
+        const k = G.steps[G.step];
+        if (!k || it.style.visibility === "hidden") return;
+        // „czego brakuje”: można liczyć wszystko, co widać; inaczej tylko liczoną grupę
+        if (G.t.miss ? it.classList.contains("ghost") && !G.revealed : !groupFor(k).includes(it)) return;
+        if (G.counted.includes(it)) return;
+        numberIt(it);
+        it.classList.remove("jump");
+        void it.offsetWidth;
+        it.classList.add("jump");
+    }
+    // liczymy razem: gra numeruje po kolei i mówi liczby
+    async function countTogether(k) {
+        const myT = G.t,
+            grp = groupFor(k);
+        G.busy = true;
+        $(".pad").classList.add("idle");
+        clearCount();
+        hint("Policzmy razem!", true);
+        await wait(1100);
+        for (const it of grp) {
+            if (!G || G.t !== myT) return;
+            numberIt(it);
+            it.classList.remove("jump");
+            void it.offsetWidth;
+            it.classList.add("jump");
+            await wait(620);
+        }
+        if (!G || G.t !== myT) return;
+        G.busy = false;
+        $(".pad").classList.remove("idle");
+        hint("Wpisz: " + grp.length, false);
+        say("Razem " + grp.length + ". Wpisz " + grp.length + ".");
+    }
+    // pomoc przy „czego brakuje” / chmurce: odsłoń to, co było schowane
+    async function reveal() {
+        const t = G.t,
+            k = G.steps[G.step];
+        if (G.covered) removeCloud();
+        if ($(".gift")) {
+            uncover();
+            G.revealed = true;
+        }
+        if (t.miss && t.op === "-" && k === "b" && !G.flown) {
+            G.busy = true;
+            await wait(300);
+            await flyAway();
+            G.busy = false;
+        }
+        if (t.miss && t.op === "-" && k === "a" && !G.flown) {
+            G.flown = true;
+            G.items.B.forEach((i) => i.classList.add("ghost"));
+        }
+        await wait(500);
+        markActive();
+    }
+
+    // ── Wpisywanie ──────────────────────────────────────────────────
+    function press(k) {
+        if (!G || G.busy || G.step < 0 || $(".pad").hidden) return;
+        const key = G.steps[G.step],
+            s = slotEl(key);
+        if (!s) return;
+        sfx.key();
+        if (k === "⌫") G.buf = G.buf.slice(0, -1);
+        else if (k === "OK") return check();
+        else if (G.buf.length < 2) G.buf = G.buf === "0" ? k : G.buf + k;
+        showBuf();
+    }
+    function showBuf() {
+        const s = slotEl(G.steps[G.step]),
+            gh = s.querySelector(".ghostAns");
+        s.textContent = G.buf || "?";
+        s.classList.toggle("typed", !!G.buf);
+        s.classList.toggle("todo", !G.buf);
+        if (gh && !G.buf) s.appendChild(gh);
+    }
+    function answerFor(k) {
+        return { a: G.t.A, b: G.t.B, c: G.t.C }[k];
+    }
+    function check() {
+        const k = G.steps[G.step],
+            s = slotEl(k);
+        if (G.buf === "") {
+            speakHint();
+            return;
+        }
+        const want = answerFor(k);
+        if (+G.buf === want) return correct(k, s);
+        // pomyłka: delikatnie, bez kary
+        G.mist++;
+        G.slotMist++;
+        sfx.miss();
+        s.classList.remove("bad");
+        void s.offsetWidth;
+        s.classList.add("bad");
+        G.buf = "";
+        setTimeout(() => {
+            s.classList.remove("bad");
+            showBuf();
+        }, 500);
+        if (G.slotMist === 1) hint("Prawie! Spróbuj jeszcze raz.", true);
+        else if (G.slotMist === 2) {
+            (async () => {
+                const myT = G.t;
+                if (G.covered || $(".gift") || (G.t.miss && G.t.op === "-" && !G.flown)) await reveal();
+                if (G && G.t === myT) countTogether(k);
+            })();
+        } else {
+            // od trzeciej pomyłki podpowiedź w kratce
+            let gh = s.querySelector(".ghostAns");
+            if (!gh) {
+                gh = document.createElement("span");
+                gh.className = "ghostAns";
+                gh.textContent = want;
+            }
+            setTimeout(() => s.appendChild(gh), 520);
+            hint("Wpisz: " + want, true);
+        }
+    }
+    function correct(k, s) {
+        s.textContent = answerFor(k);
+        s.classList.remove("active", "typed", "todo");
+        s.classList.add("ok");
+        const c = center(s);
+        stars(c.x, c.y, 8, 60);
+        sfx.good();
+        groupFor(k).forEach((it) => {
+            it.classList.remove("jump");
+            void it.offsetWidth;
+            it.classList.add("jump");
+        });
+        if (G.step + 1 < G.steps.length) {
+            say(String(answerFor(k)));
+            G.busy = true;
+            setTimeout(() => {
+                if (!G || !G.t) return;
+                G.busy = false;
+                goStep(G.step + 1);
+            }, 650);
+        } else taskDone();
+    }
+    function taskDone() {
+        const t = G.t;
+        G.busy = true;
+        record(t, G.mist, performance.now() - G.t0);
+        $$(".eq .sl").forEach((x) => {
+            x.textContent = answerFor(x.dataset.k);
+            x.className = "sl ok";
+        });
+        if (G.covered) removeCloud();
+        if ($(".gift")) uncover();
+        $$(".tray").forEach((tr) => tr.classList.remove("active"));
+        $$(".sceneIn .it").forEach((it) => (it.style.visibility = ""));
+        clearCount();
+        const eq = center($(".eq"));
+        confetti(eq.x, eq.y, 40);
+        setTimeout(() => sfx.win(), 150);
+        hint(pick(["Brawo!", "Super!", "Świetnie!", "Ekstra!", "Mistrz!", "Wspaniale!"]), false);
+        say(t.A + (t.op === "+" ? " dodać " : " odjąć ") + t.B + " równa się " + t.C + ". " + $(".hintTxt").textContent);
+        // naklejka leci na pasek postępu
+        const th = G.things[t.op === "+" ? pick(["A", "B"]) : "A"],
+            i = G.i;
+        G.got[i] = th;
+        const dst = $$(".prog .slot")[i];
+        flyTo($(".eq .sl[data-k='c']"), dst, () => thing(th, 48), () => {
+            if (!G) return;
+            drawProg();
+            const c = center(dst);
+            stars(c.x, c.y, 6, 30);
+        });
+        G.i++;
+        setTimeout(() => {
+            if (!G || G.t !== t) return;
+            if (G.i >= G.total) return roundWin();
+            $(".pad").hidden = true;
+            $(".nextBtn").hidden = false;
+        }, 1300);
+    }
+    $(".nextBtn").onclick = () => {
+        if (!G) return;
+        sfx.key();
+        $(".nextBtn").hidden = true;
+        nextTask();
+    };
+
+    // ── Koniec rundy ────────────────────────────────────────────────
+    function roundWin() {
+        D.rounds++;
+        D.cups++;
+        D.tot.finish++;
+        store();
+        $(".win").hidden = false;
+        const box = $(".winStickers");
+        box.innerHTML = "";
+        G.got.forEach((th, i) => {
+            const s = thing(th, G.total > 6 ? 40 : 52);
+            s.style.animationDelay = 0.3 + i * 0.15 + "s";
+            box.appendChild(s);
+        });
+        sfx.win();
+        say("Brawo! Wszystko policzone! Zdobywasz puchar!");
+        const burst = () => {
+            if ($(".win").hidden) return;
+            confetti(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * 0.45, 30, 1.2);
+        };
+        burst();
+        setTimeout(burst, 600);
+        setTimeout(burst, 1300);
+        G.t = null;
+    }
+    $(".againBtn").onclick = () => {
+        sfx.key();
+        startRound();
+    };
+    $(".endBtn").onclick = () => goHome();
+    $(".homeBtn").onclick = () => {
+        if (G && G.t) D.tot.home++;
+        store();
+        goHome();
+    };
+    function goHome() {
+        G = null;
+        if (window.speechSynthesis) speechSynthesis.cancel();
+        $(".play").hidden = true;
+        $(".win").hidden = true;
+        $(".news").hidden = true;
+        $(".start").hidden = false;
+        document.body.className = "w-sad";
+        $(".trophyN").textContent = D.cups;
+    }
+
+    // ── Nowość: nowe działanie ──────────────────────────────────────
+    function showNews(kind, onOk) {
+        const el = $(".news"),
+            sign = $(".newsSign"),
+            ex = $(".newsEx");
+        sign.className = "newsSign " + kind;
+        sign.textContent = kind === "sub" ? "−" : "?";
+        $(".newsName").textContent = kind === "sub" ? "Odejmowanie" : "Czego brakuje?";
+        ex.innerHTML = "";
+        const row = document.createElement("div"),
+            eqs = document.createElement("div");
+        row.className = "row";
+        eqs.className = "eqs";
+        if (kind === "sub") {
+            const its = [];
+            for (let i = 0; i < 5; i++) row.appendChild((its[i] = thing({ f: "apple" }, 44)));
+            eqs.innerHTML = "<span>5</span><span style='color:#ff8a3d'>−</span><span>2</span><span>=</span><span class='r'>3</span>";
+            eqs.style.visibility = "hidden";
+            setTimeout(() => {
+                [its[3], its[4]].forEach((s, j) =>
+                    setTimeout(() => {
+                        s.style.transition = "opacity .4s, filter .4s";
+                        s.style.opacity = 0.25;
+                        s.style.filter = "grayscale(1)";
+                        sfx.poof();
+                    }, j * 400)
+                );
+                setTimeout(() => (eqs.style.visibility = ""), 1000);
+            }, 900);
+            say("Nowość! Odejmowanie. Było pięć, dwa zniknęły, zostały trzy.");
+        } else {
+            for (let i = 0; i < 3; i++) row.appendChild(thing({ f: "pear" }, 40));
+            const plus = document.createElement("b");
+            plus.textContent = "+";
+            plus.style.cssText = "font-size:34px;color:#2f8fe0;margin:0 4px";
+            row.appendChild(plus);
+            const gift = document.createElement("div");
+            gift.className = "gift";
+            gift.style.cssText = "position:relative;width:48px;height:48px;border-width:3px";
+            gift.innerHTML = "<b style='font-size:26px'>?</b>";
+            row.appendChild(gift);
+            eqs.innerHTML = "<span>3</span><span style='color:#2f8fe0'>+</span><span class='q'>?</span><span>=</span><span>5</span>";
+            say("Nowość! Czego brakuje? Trzy i ile, żeby było pięć?");
+        }
+        ex.append(row, eqs);
+        sfx.magic();
+        el.hidden = false;
+        $(".bigOk").onclick = () => {
+            el.hidden = true;
+            D.seen[kind] = true;
+            store();
+            sfx.key();
+            onOk();
+        };
+    }
+
+    // ── Rodzic ──────────────────────────────────────────────────────
+    let pQ = null,
+        pBuf = "",
+        resetArmed = false;
+    function pNewQ() {
+        pQ = { a: rnd(6, 9), b: rnd(6, 9) };
+        $(".pQ").textContent = pQ.a + " × " + pQ.b + " = ?";
+        pBuf = "";
+        $(".pIn").innerHTML = "&nbsp;";
+    }
+    buildPad($(".pPad"), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"], pPress);
+    function pPress(k) {
+        if (k === "⌫") pBuf = pBuf.slice(0, -1);
+        else if (k === "OK") {
+            if (pQ && +pBuf === pQ.a * pQ.b) {
+                $(".pGate").hidden = true;
+                $(".pBody").hidden = false;
+                renderParent();
+                return;
+            }
+            const f = $(".pGate");
+            f.classList.remove("bad");
+            void f.offsetWidth;
+            f.classList.add("bad");
+            return pNewQ();
+        } else if (pBuf.length < 3) pBuf += k;
+        $(".pIn").innerHTML = pBuf || "&nbsp;";
+    }
+    $(".pGate").onsubmit = (e) => e.preventDefault();
+    $(".lockBtn").onclick = () => {
+        pNewQ();
+        $(".pGate").hidden = false;
+        $(".pBody").hidden = true;
+        $(".parent").hidden = false;
+    };
+    $(".pClose").onclick = () => {
+        $(".parent").hidden = true;
+        resetArmed = false;
+    };
+    function seg(label, key, opts, note) {
+        return (
+            '<div class="pOpt"><b>' + label + '</b><div class="seg" data-key="' + key + '">' +
+            opts.map(([v, t]) => '<button data-v="' + v + '" class="' + (String(cfg[key]) === String(v) ? "on" : "") + '">' + t + "</button>").join("") +
+            "</div>" + (note ? '<p class="pNote">' + note + "</p>" : "") + "</div>"
+        );
+    }
+    function renderParent() {
+        const lvOpts = [["auto", "Gra dobiera"]].concat(LV.map((l, i) => [i, i + 1 + ": " + l.t]));
+        const week = [];
+        for (let d = 6; d >= 0; d--) {
+            const k = new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
+            week.push(D.days[k] || 0);
+        }
+        const dots = (lvl, max) => Array.from({ length: max + 1 }, (_, i) => '<i class="' + (i <= lvl ? "on" : "") + '"></i>').join("");
+        const rows = ["add", "sub", "miss"]
+            .map((k) => {
+                const s = D[k],
+                    on = s.on || cfg.ops !== "auto";
+                if (!on) return '<div class="pRow off"><b>' + NAMES[k] + "</b><small>jeszcze zablokowane — odblokuje się samo, gdy łatwiejsze działanie pójdzie pewnie</small></div>";
+                return (
+                    '<div class="pRow"><b>' + NAMES[k] + '</b><span class="pDots">' + dots(s.lvl, autoMax()) + "</span><small>poziom " + (s.lvl + 1) + " (" + LV[s.lvl].t + ")" +
+                    (s.n ? " · bez pomyłek " + Math.round((s.ok / s.n) * 100) + "% · średnio " + String(Math.round(s.ms / s.n / 100) / 10).replace(".", ",") + " s · " + s.n + " zadań" : " · jeszcze bez zadań") +
+                    "</small></div>"
+                );
+            })
+            .join("");
+        const mist = Object.entries(D.err)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 6)
+            .map(([k, n]) => k.replace(/^(.)(\d+),(\d+)$/, "$2 $1 $3") + " (" + n + "×)")
+            .join(", ");
+        $(".pBody").innerHTML =
+            '<div class="pTtl">Ustawienia</div>' +
+            seg("Działania", "ops", [["auto", "Gra dobiera"], ["add", "Tylko +"], ["sub", "Tylko −"], ["both", "+ i −"], ["all", "+, − i ?"]], "„Gra dobiera”: zaczyna od dodawania, odejmowanie i „czego brakuje” odblokowują się same.") +
+            seg("Poziom", "level", lvOpts, "„W głowie”: przed wynikiem chmurka zasłania owoce.") +
+            seg("Gra dobiera do", "r20", [[false, "10"], [true, "20"]]) +
+            seg("Zadań w rundzie", "tasks", [[3, "3"], [5, "5"], [8, "8"], [10, "10"]]) +
+            seg("Czytanie na głos", "voice", [[true, "Tak"], [false, "Nie"]], window.speechSynthesis ? (plVoice ? "Głos: " + plVoice.name : "Brak polskiego głosu w tym urządzeniu — może czytać obcym akcentem.") : "To urządzenie nie umie czytać na głos.") +
+            seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
+            '<div class="pSec">Postępy</div>' + rows +
+            '<div class="pSec">Do powtórki</div><p class="pNote" style="font-size:15px">' + (mist || "brak — nic nie wymaga powtórki") + "</p>" +
+            '<div class="pSec">Ostatnie 7 dni (zadania)</div><p class="pNote" style="font-size:15px">' + week.join(" · ") + "</p>" +
+            '<table class="pTab"><tr><td>Rundy rozpoczęte</td><td>' + D.tot.start + "</td></tr><tr><td>Rundy dokończone (puchary)</td><td>" + D.tot.finish + "</td></tr><tr><td>Wyjścia w trakcie</td><td>" + D.tot.home + "</td></tr><tr><td>Zadania razem</td><td>" + D.tasks + "</td></tr></table>" +
+            '<button class="pReset">' + (resetArmed ? "Na pewno? Dotknij jeszcze raz" : "Zacznij naukę od nowa") + "</button>" +
+            '<p class="pNote">Zeruje poziomy, postępy i puchary. Ustawienia zostają.</p>';
+        $$(".pBody .seg").forEach((sg) =>
+            sg.querySelectorAll("button").forEach(
+                (b) =>
+                    (b.onclick = () => {
+                        const key = sg.dataset.key,
+                            v = b.dataset.v;
+                        cfg[key] = v === "true" ? true : v === "false" ? false : /^\d+$/.test(v) ? +v : v;
+                        if (key === "level" && v !== "auto") cfg.level = String(v);
+                        store();
+                        renderParent();
+                        if (key === "sound" && cfg.sound) sfx.good();
+                        if (key === "voice" && cfg.voice) say("Cześć! Liczymy razem.");
+                    })
+            )
+        );
+        const rb = $(".pReset");
+        rb.classList.toggle("armed", resetArmed);
+        rb.onclick = () => {
+            if (!resetArmed) {
+                resetArmed = true;
+                return renderParent();
+            }
+            resetArmed = false;
+            const keep = { ...cfg };
+            D = fresh();
+            D.cfg = keep;
+            store();
+            location.reload();
+        };
+    }
+
+    // ── Ekran startowy ──────────────────────────────────────────────
+    function startScreen() {
+        const l2 = $(".logo .l2"),
+            cols = ["#e8457a", "#ff8a3d", "#e0a800", "#3aa84a", "#2f8fe0", "#8a5bd8", "#e8457a", "#ff8a3d"];
+        l2.innerHTML = [..."liczenie"].map((ch, i) => '<i style="color:' + cols[i] + ";animation-delay:" + i * 0.12 + 's">' + ch + "</i>").join("");
+        $$("[data-icon]").forEach((el) => icon(el.dataset.icon, +el.dataset.size, el));
+        $(".trophyN").textContent = D.cups;
+        // latające motylki i owoce
+        const fl = $(".floaters");
+        const items = [{ bf: 0 }, { bf: 2 }, { bf: 4 }, { f: "apple" }, { f: "lollipop" }, { f: "icecream" }, { f: "grapes" }, { bf: 3 }, { f: "candy" }, { f: "pear" }];
+        items.forEach((th, i) => {
+            const s = thing(th, th.bf !== undefined ? 52 : 46);
+            const x = 20 + ((i * 37) % 320),
+                y = 300 + ((i * 53) % 160);
+            s.style.left = x + "px";
+            s.style.top = y + "px";
+            if (th.bf !== undefined) s.style.animation = "flap .45s steps(3) infinite";
+            fl.appendChild(s);
+            const path = [];
+            for (let p = 0; p <= 4; p++) path.push({ transform: `translate(${Math.sin(i + p * 1.7) * 30}px,${Math.cos(i * 2 + p * 1.3) * 26}px) rotate(${Math.sin(i + p) * 12}deg)` });
+            path[4] = path[0];
+            s.animate(path, { duration: 5000 + i * 450, iterations: Infinity, easing: "ease-in-out" });
+        });
+    }
+    $(".playBtn").onclick = () => {
+        sfx.good();
+        // pierwsze stuknięcie odblokowuje dźwięk i mowę w przeglądarce
+        say("Liczymy!");
+        startRound();
+    };
+
+    startScreen();
+    fit();
+    // do testów
+    window.WL = { get G() { return G; }, get D() { return D; }, cfg, pickTask, LV, startRound, goHome };
+})();
