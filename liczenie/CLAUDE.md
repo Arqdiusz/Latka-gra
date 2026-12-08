@@ -25,43 +25,21 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 4. Commit i push na gałąź `ccr-a613e612-91k7bh`. Do `main` (publikacja) tylko na prośbę autora.
 5. Krótka odpowiedź ze zrzutami.
 
-## Status (v1.5)
+## Status (v1.6)
 - Pliki: `index.html`, `liczenie.css`, `liczenie.js`.
-- Działa: dodawanie, odejmowanie, „czego brakuje”, liczenie stukaniem z głosem, dobór poziomu, naklejki i puchary, panel rodzica.
-- Na prośbę autora gra jest też kafelkiem w menu Gry Łatki: Łatka otwiera `liczenie/?embed=1` w ramce (`.wlFull`, `wlTryStart` w `js/games-menu.js`). Tryb osadzony (`EMBED`): ✕ na ekranie startowym → `postMessage("wl-close")`, puchar → `postMessage("wl-win")` (nagroda dla pieska). Bez `?embed=1` gra działa jak dotąd.
-- Osobny link: artefakt claude.ai https://claude.ai/artifact/87wNtrEtRfMCydvnjKTS3G (slug `39a7f1ce-470a-454d-b797-a3e9e4afce37`; kopia paczki z grafikami w `assets/`, ścieżki `../assets/` → `assets/`, bez `viewport-fit`, z `claude:search`), stan v1.5 — przy zmianach w grze opublikować go ponownie (`publish_files` ze slug). Upublicznia go autor przyciskiem „Share” na claude.ai.
+- Działa: dodawanie, odejmowanie, „czego brakuje”, liczenie stukaniem z głosem, dobór poziomu (zakres liczb), stopniowe zasłanianie, gwiazdki i różowe gwiazdy, panel rodzica.
+- **Stopniowe zasłanianie** (v1.6, działania do 10, osobno + i −; `D.add.st`/`D.sub.st` 0–3, historia `sh`; `t.stage` w `pickTask`, -1 gdy powyżej 10 lub „czego brakuje”): 1 — wpisuje 3 liczby; 2 — tylko wynik (a i b od razu w działaniu); 3 — chmurka nad jedną grupą (`.cloud.part`, `partRect()`; dodawanie: losowa taca `coverKey`; odejmowanie: te, które zostały, są na górze tacy, a znikające w osobnym rzędzie na dole — `fillTray(…, split)`); 4 — „Popatrz i zapamiętaj!” przez 3 s, potem chmurka nad wszystkim. Awans po 3 dobrych z rzędu, cofnięcie po 2 słabszych z ostatnich 3. Poziom LV[4] to teraz „od 7 do 10” (bez „w głowie”); „do 20, w głowie” (LV[7]) działa jak dawniej. Po 2 pomyłkach chmurka znika i gra liczy razem.
+- **Gwiazdki** (`starsFor`): pomoc (liczenie razem/podpowiedź) ⭐; do 5 albo ±1 ⭐; trudne (odejmowanie z 6–10 co najmniej 4, „czego brakuje”, etap 4, powyżej 10) ⭐⭐⭐; reszta ⭐⭐. Lecą z działania do paska z 10 miejscami w nagłówku (`giveStars`, `VIS` = to, co widać); pełny pasek → duża różowa gwiazda leci do licznika (`pinkBurst`), nadwyżka zostaje. Zapis: `D.stars`, `D.bar`, `D.pink`. Kropki pod paskiem = postęp rundy. Różowa gwiazda = sprite gwiazdki z filtrem (`.spr.pink`).
+- Ekran startowy: półka z różowymi gwiazdami (do 12, potem „× N”) i mały pasek postępu (`drawShelf`). Ekran wygranej: duża gwiazda (różowa, jeśli wpadła w tej rundzie) i gwiazdki z rundy.
+- Puchary ukryte: nie są przyznawane ani pokazywane, `D.cups` zostaje w zapisie (reset też go nie kasuje). Reset zeruje poziomy, etapy, postępy i gwiazdki.
+- Na prośbę autora gra jest też kafelkiem w menu Gry Łatki: Łatka otwiera `liczenie/?embed=1` w ramce (`.wlFull`, `wlTryStart` w `js/games-menu.js`). Tryb osadzony (`EMBED`): ✕ na ekranie startowym → `postMessage("wl-close")`, koniec rundy → `postMessage("wl-win")` (nagroda dla pieska). Bez `?embed=1` gra działa jak dotąd.
+- Osobny link: artefakt claude.ai https://claude.ai/artifact/87wNtrEtRfMCydvnjKTS3G (slug `39a7f1ce-470a-454d-b797-a3e9e4afce37`; kopia paczki z grafikami w `assets/`, ścieżki `../assets/` → `assets/`, bez `viewport-fit`, z `claude:search`), stan v1.6 — przy zmianach w grze opublikować go ponownie (`publish_files` ze slug). Upublicznia go autor przyciskiem „Share” na claude.ai.
 - Pełny ekran: `goFull()` przy „Gramy” i „Jeszcze raz” (nie w ramce Łatki — tam włącza go kafelek), wyłączany w panelu rodzica (`cfg.full`).
-- Lektor: liczby 0–20 zawsze słownie (`NUM_PL`, `spoken()` w `say()`); zaklęcia przy znikaniu (`MAGIC`); przed wynikiem czyta działanie (`hintSpeech()`), po wyniku całe działanie; puchar po zakończeniu mowy (`sayDone()`). Własna kolejka mowy (`speakNow`, jedna wypowiedź naraz, czas zapasowy, `resume()`), bo kolejka Chrome potrafi się zaciąć; „▶ Test głosu” w panelu rodzica.
+- Lektor: liczby 0–20 zawsze słownie (`NUM_PL`, `spoken()` w `say()`); zaklęcia przy znikaniu (`MAGIC`); przed wynikiem czyta działanie (`hintSpeech()`), po wyniku całe działanie i liczbę gwiazdek; koniec rundy po zakończeniu mowy i lotu gwiazdek. Własna kolejka mowy (`speakNow`, jedna wypowiedź naraz, czas zapasowy, `resume()`), bo kolejka Chrome potrafi się zaciąć; „▶ Test głosu” w panelu rodzica.
 - Grafiki, czcionka i ikona są jeszcze brane z `../assets/`.
 
-## Do zrobienia — zasłanianie i gwiazdki
-**Zmieniaj tylko pliki w `liczenie/`.** Nie ruszaj gry z pieskiem: żadnych zmian w `js/`, `css/`, głównym `index.html`, głównym `CLAUDE.md` ani `docs/REGULY.md`, bez podbijania wersji Łatki. Kafelek w Łatce ładuje tę samą grę, więc zachowaj komunikaty `wl-close` i `wl-win` (po rundzie) bez zmian.
-
-### 1. Stopniowe zasłanianie (dla działań do 10)
-Etapy, osobno dla każdego działania:
-1. Wszystko widać, dziecko wpisuje 3 liczby.
-2. Wszystko widać, wpisuje tylko wynik.
-3. Jedna grupa pod chmurką, drugą widać; wpisuje wynik. W odejmowaniu chmurka zakrywa te, które zostały, a to, co zniknęło, widać.
-4. Po paru sekundach chowa się wszystko; wpisuje wynik.
-
-Awans po 3 dobrych z rzędu, cofnięcie po 2 słabszych z ostatnich 3. Zasłanianie nie czeka na najwyższy zakres liczb. „Czego brakuje” zostaje z jedną niewiadomą w prezencie.
-
-### 2. Gwiazdki za zadanie (pierwsza pasująca reguła)
-- Gra liczyła razem z dzieckiem albo podpowiedziała cyfrę: ⭐
-- Liczby do 5 albo ±1 (np. 2+2, 7+1): ⭐
-- Trudne (odejmowanie z 6–10 co najmniej 4, np. 9−6; „czego brakuje” do 10; działanie z etapu 4; zakres powyżej 10): ⭐⭐⭐
-- Pozostałe do 10 (np. 4+3, 8−2): ⭐⭐
-
-Gwiazdek nigdy nie zabieramy.
-
-### 3. Różowa gwiazda
-- Pasek z 10 miejscami; małe gwiazdki wlatują do niego po zadaniu.
-- 10 gwiazdek = duża różowa gwiazda; nadwyżka przechodzi na następny pasek. Postęp paska zostaje między rundami.
-- Różowe gwiazdy zbierają się na ekranie startowym.
-- Puchary na później: na razie nie pokazuj ich ani nie przyznawaj, zapisanych nie kasuj.
-- Zapis w `localStorage["wesole-liczenie-v1"]` bez kasowania dotychczasowych postępów. Reset u rodzica zeruje też gwiazdki.
-
-### Poza tym zadaniem
+## Do zrobienia
+- Poczekać na uwagi autora po testach z córką: tempo awansu etapów, czas „Popatrz i zapamiętaj” (3 s), wygląd paska gwiazdek i różowej gwiazdy, czy wrócić do pucharów (np. za różowe gwiazdy).
 - Kopiowanie plików z `../assets/` do `liczenie/assets/` — tylko propozycja, czeka na decyzję autora.
 
 ## Na później — hasło „CZAS NA MALUCHY”

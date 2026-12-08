@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#7fd0ff">
-<title>Wesołe liczenie v1.5</title>
+<title>Wesołe liczenie v1.6</title>
 <link rel="icon" href="../assets/icons/favicon-32.png">
-<link rel="stylesheet" href="liczenie.css?v=6">
-<script src="liczenie.js?v=6" defer></script>
+<link rel="stylesheet" href="liczenie.css?v=7">
+<script src="liczenie.js?v=7" defer></script>
 </head>
 <body class="w-sad">
 <div id="app">
@@ -19,7 +19,7 @@
     <h1 class="logo" aria-label="Wesołe liczenie"><span class="l1">Wesołe</span><span class="l2">liczenie</span></h1>
     <div class="demo"><span class="dn">2</span><span class="ds add">+</span><span class="dn">3</span><span class="ds">=</span><span class="dn res">5</span></div>
     <button class="playBtn" aria-label="Gramy!"><svg viewBox="0 0 60 60"><path d="M20 12 L48 30 L20 48 Z" fill="#fff" stroke="#2f8a3a" stroke-width="3" stroke-linejoin="round"/></svg></button>
-    <div class="trophies" aria-label="Zebrane puchary"><i class="spr" data-icon="cup" data-size="44"></i><b class="trophyN">0</b></div>
+    <div class="shelf" aria-label="Różowe gwiazdy"><div class="pinkShelf"></div><b class="pinkCnt"></b><div class="miniBar"></div></div>
     <button class="exitBtn" hidden aria-label="Wróć do pieska">✕</button>
     <button class="lockBtn" aria-label="Dla rodzica"><i class="spr" data-icon="lock" data-size="30"></i></button>
   </section>
@@ -28,7 +28,8 @@
   <section class="scr play" hidden>
     <header class="bar">
       <button class="homeBtn" aria-label="Wyjdź"><i class="spr" data-icon="home" data-size="38"></i></button>
-      <div class="prog"></div>
+      <div class="stars"><div class="sbar"></div><div class="rdots"></div></div>
+      <div class="pinkBox" aria-label="Różowe gwiazdy"><i class="spr pink" data-icon="star" data-size="34"></i><b class="pinkN">0</b></div>
     </header>
     <div class="hint"><button class="speakBtn" aria-label="Powtórz"><i class="spr" data-icon="sound" data-size="30"></i></button><span class="hintTxt">Policz!</span></div>
     <div class="scene"><div class="sceneIn"></div></div>

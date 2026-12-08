@@ -8,7 +8,12 @@
 // • Uczymy się razem: stuknięcie owocka liczy go na głos; po 2 pomyłkach gra
 //   liczy razem z dzieckiem, po 3 podpowiada cyfrę. Bez kar.
 // • Każde zadanie w innym świecie (sad, cukiernia, lodziarnia, piknik, łąka
-//   z motylkami), za dobry wynik naklejka na pasku i konfetti, po rundzie puchar.
+//   z motylkami). Za zadanie 1–3 gwiazdki wlatują do paska z 10 miejscami;
+//   pełny pasek = duża różowa gwiazda (zbierają się na ekranie startowym).
+// • Stopniowe zasłanianie (działania do 10, osobno + i −): etap 1 — wpisuje
+//   3 liczby; 2 — tylko wynik; 3 — jedna grupa pod chmurką; 4 — po chwili
+//   chmurka zasłania wszystko. Awans po 3 dobrych z rzędu, cofnięcie po 2
+//   słabszych z ostatnich 3.
 // • Rodzic (kłódka na ekranie startowym → mnożenie): działania, poziom,
 //   zakres do 20, długość rundy, głos, dźwięki, postępy, reset.
 // ═══════════════════════════════════════════════════════════════
@@ -48,6 +53,12 @@
         return el;
     }
     const icon = (name, size, el) => spr("icons", ICON[name] - 1, size, el);
+    const goldStar = (size) => icon("star", size);
+    const pinkStar = (size) => {
+        const e = icon("star", size);
+        e.classList.add("pink");
+        return e;
+    };
     // motylek: kolor = wiersz, klatki w kolumnach (trzepot w CSS)
     const FOOD = { lollipop: 0, icecream: 1, cake: 2, candy: 3, watermelon: 4, apple: 5, pear: 6, grapes: 7 };
     function thing(t, size) {
@@ -213,7 +224,7 @@
             { min: 2, max: 6, t: "do 6" },
             { min: 4, max: 8, t: "od 4 do 8" },
             { min: 6, max: 10, t: "do 10" },
-            { min: 6, max: 10, hide: 1, t: "do 10, w głowie" },
+            { min: 7, max: 10, t: "od 7 do 10" },
             { min: 10, max: 15, t: "do 15" },
             { min: 10, max: 20, t: "do 20" },
             { min: 12, max: 20, hide: 1, t: "do 20, w głowie" },
@@ -223,14 +234,18 @@
     const fresh = () => ({
         v: 1,
         cfg: { ...CFG0 },
-        add: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: true },
-        sub: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: false },
-        miss: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: false },
+        // st: etap zasłaniania 0–3 (działania do 10), sh: historia do etapów
+        add: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: true, st: 0, sh: [] },
+        sub: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: false, st: 0, sh: [] },
+        miss: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: false, st: 0, sh: [] },
         seen: { sub: false, miss: false },
         err: {},
         tasks: 0,
         rounds: 0,
-        cups: 0,
+        cups: 0, // puchary na później: nie pokazujemy ani nie przyznajemy, zapisane zostają
+        stars: 0, // wszystkie gwiazdki
+        bar: 0, // gwiazdki w pasku (0–9)
+        pink: 0, // różowe gwiazdy
         tot: { start: 0, finish: 0, home: 0 },
         days: {},
         last: null,
@@ -238,7 +253,11 @@
     let D = fresh();
     try {
         const s = JSON.parse(localStorage.getItem(KEY) || "null");
-        if (s && s.v === 1) D = Object.assign(fresh(), s, { cfg: { ...CFG0, ...(s.cfg || {}) } });
+        if (s && s.v === 1) {
+            const f = fresh();
+            D = Object.assign(f, s, { cfg: { ...CFG0, ...(s.cfg || {}) } });
+            for (const k of ["add", "sub", "miss"]) D[k] = { ...fresh()[k], ...(s[k] || {}) };
+        }
     } catch (e) {}
     const cfg = D.cfg;
     function store() {
@@ -316,9 +335,14 @@
             B = +m[3];
         } else ({ A, B } = makeNums(op, def, D.last));
         D.last = op + A + "," + B;
+        // etap zasłaniania: tylko działania do 10 (nie „czego brakuje”)
+        const top = op === "+" ? A + B : A,
+            stage = sk !== "miss" && top <= 10 ? D[sk].st || 0 : -1;
         return {
             skill: sk, op, A, B, C: op === "+" ? A + B : A - B, lvl, challenge, review: !!review,
-            hide: !!def.hide && sk !== "miss",
+            hide: stage < 0 && !!def.hide && sk !== "miss",
+            stage,
+            coverKey: Math.random() < 0.5 ? "A" : "B", // etap 3 w dodawaniu: która taca pod chmurką
             miss: sk === "miss",
             unk: sk === "miss" ? (Math.random() < 0.5 ? "a" : "b") : "c",
             news: index === 0 && news ? news : null,
@@ -348,7 +372,28 @@
                 s.hist = [];
             }
         }
+        // etapy zasłaniania: awans po 3 dobrych z rzędu, cofnięcie po 2 słabszych z ostatnich 3
+        if (t.stage >= 0 && t.stage === s.st && !(t.challenge && !good)) {
+            s.sh.push(good ? 1 : 0);
+            if (s.sh.length > 6) s.sh.shift();
+            const l3 = s.sh.slice(-3);
+            if (l3.length === 3 && l3.every((x) => x) && s.st < 3) {
+                s.st++;
+                s.sh = [];
+            } else if (l3.length === 3 && l3.filter((x) => !x).length >= 2 && s.st > 0) {
+                s.st--;
+                s.sh = [];
+            }
+        }
         store();
+    }
+    // gwiazdki za zadanie (pierwsza pasująca reguła)
+    function starsFor(t, helped) {
+        const top = t.op === "+" ? t.C : t.A;
+        if (helped) return 1;
+        if (top <= 5 || t.B === 1 || (t.op === "+" && t.A === 1)) return 1;
+        if (top > 10 || t.miss || (t.op === "-" && t.A >= 6 && t.B >= 4) || t.stage === 3) return 3;
+        return 2;
     }
 
     // ── Skalowanie ekranu ───────────────────────────────────────────
@@ -474,7 +519,7 @@
     function startRound() {
         D.tot.start++;
         store();
-        G = { i: 0, total: cfg.tasks, got: [], worlds: [] };
+        G = { i: 0, total: cfg.tasks, got: [], worlds: [], pink0: D.pink };
         $(".start").hidden = true;
         $(".win").hidden = true;
         $(".play").hidden = false;
@@ -489,16 +534,125 @@
         }
         return G.worlds.shift();
     }
+    // kropki postępu rundy (pod paskiem gwiazdek)
     function drawProg() {
-        const p = $(".prog");
-        p.classList.toggle("many", G.total > 6);
+        const p = $(".rdots");
         p.innerHTML = "";
         for (let i = 0; i < G.total; i++) {
-            const s = document.createElement("div");
-            s.className = "slot" + (G.got[i] ? " on" : "");
-            if (G.got[i]) s.appendChild(thing(G.got[i], G.total > 6 ? 24 : 30));
+            const s = document.createElement("i");
+            s.className = i < G.i ? "on" : i === G.i ? "now" : "";
             p.appendChild(s);
         }
+    }
+    // ── Pasek gwiazdek (10 miejsc) i różowe gwiazdy ─────────────────
+    // VIS: to, co widać (dogania zapis D po animacji lotu)
+    const VIS = { bar: D.bar, pink: D.pink };
+    let starChain = Promise.resolve();
+    function drawBar() {
+        const b = $(".sbar");
+        if (b.children.length !== 10) {
+            b.innerHTML = "";
+            for (let i = 0; i < 10; i++) b.appendChild(document.createElement("i"));
+        }
+        [...b.children].forEach((sl, i) => {
+            const on = i < VIS.bar;
+            if (on && !sl.firstChild) sl.appendChild(goldStar(22));
+            if (!on && sl.firstChild) sl.innerHTML = "";
+            sl.classList.toggle("on", on);
+        });
+        $(".pinkN").textContent = VIS.pink;
+    }
+    function flyStar(src, dst, make, dur) {
+        return new Promise((done) => {
+            const a = center(src),
+                b = center(dst),
+                el = make();
+            el.classList.add("flyS");
+            el.style.left = a.x - 24 + "px";
+            el.style.top = a.y - 24 + "px";
+            fx.appendChild(el);
+            el.animate(
+                [
+                    { transform: `translate(0,0) scale(${SC * 0.6})` },
+                    { transform: `translate(${(b.x - a.x) * 0.35}px,${(b.y - a.y) * 0.35 - 60 * SC}px) scale(${SC * 1.2})`, offset: 0.35 },
+                    { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(${SC * 0.46})` },
+                ],
+                { duration: dur, easing: "ease-in-out" }
+            ).onfinish = () => {
+                el.remove();
+                done();
+            };
+        });
+    }
+    // n gwiazdek leci z działania do paska; pełny pasek = różowa gwiazda
+    function giveStars(n, src) {
+        D.stars += n;
+        D.bar += n;
+        while (D.bar >= 10) {
+            D.bar -= 10;
+            D.pink++;
+        }
+        store();
+        const c0 = center(src);
+        starChain = starChain.then(async () => {
+            for (let j = 0; j < n; j++) {
+                const dst = $(".sbar").children[VIS.bar];
+                sfx.tick(8 + j * 3);
+                await flyStar({ getBoundingClientRect: () => ({ left: c0.x, top: c0.y, width: 0, height: 0 }) }, dst, () => goldStar(48), 560);
+                VIS.bar++;
+                drawBar();
+                const c = center(dst);
+                stars(c.x, c.y, 4, 22);
+                if (VIS.bar >= 10) await pinkBurst();
+                await wait(90);
+            }
+        });
+        return starChain;
+    }
+    async function pinkBurst() {
+        const bar = $(".sbar"),
+            box = $(".pinkBox"),
+            big = pinkStar(48),
+            sc = $(".scene");
+        await wait(250);
+        bar.classList.add("full");
+        sfx.magic();
+        // duża różowa gwiazda na środku sceny
+        const c = center(sc);
+        big.classList.add("bigPink");
+        big.style.left = c.x - 24 + "px";
+        big.style.top = c.y - 24 + "px";
+        fx.appendChild(big);
+        await big.animate(
+            [
+                { transform: `scale(${SC * 0.3}) rotate(-40deg)`, opacity: 0 },
+                { transform: `scale(${SC * 3.6}) rotate(10deg)`, opacity: 1, offset: 0.35 },
+                { transform: `scale(${SC * 3.2}) rotate(0)`, opacity: 1 },
+            ],
+            { duration: 1100, easing: "ease-out", fill: "forwards" }
+        ).finished.catch(() => {});
+        stars(c.x, c.y, 12, 150);
+        confetti(c.x, c.y, 30);
+        say("Różowa gwiazda!", false);
+        await wait(500);
+        const b = center(box);
+        await big.animate(
+            [
+                { transform: `translate(0,0) scale(${SC * 3.2})` },
+                { transform: `translate(${b.x - c.x - 12 * SC}px,${b.y - c.y}px) scale(${SC * 0.6})` },
+            ],
+            { duration: 750, easing: "ease-in", fill: "forwards" }
+        ).finished.catch(() => {});
+        big.remove();
+        bar.classList.remove("full");
+        VIS.bar = 0;
+        VIS.pink++;
+        drawBar();
+        box.classList.remove("pop");
+        void box.offsetWidth;
+        box.classList.add("pop");
+        stars(b.x, b.y, 8, 40);
+        sfx.good();
     }
     function nextTask() {
         const t = pickTask(G.i);
@@ -518,10 +672,13 @@
         G.buf = "";
         G.t0 = 0;
         G.covered = false;
+        G.coverPart = false;
+        G.helped = false;
         G.flown = false;
         G.revealed = false;
         // pola do wpisania po kolei
-        G.steps = t.miss ? [t.unk] : ["a", "b", "c"];
+        // od etapu 2 (st ≥ 1) dziecko wpisuje tylko wynik
+        G.steps = t.miss ? [t.unk] : t.stage >= 1 ? ["c"] : ["a", "b", "c"];
         $(".nextBtn").hidden = true;
         $(".pad").hidden = false;
         $(".pad").classList.add("idle");
@@ -546,7 +703,7 @@
             const s = document.createElement("div");
             s.className = "sl";
             s.dataset.k = k;
-            const shown = t.miss ? k !== t.unk : false;
+            const shown = t.miss ? k !== t.unk : t.stage >= 1 && k !== "c";
             s.textContent = shown ? v[k] : "?";
             if (!shown) s.classList.add("todo");
             s.onclick = () => {
@@ -646,7 +803,10 @@
             const r = rects[0],
                 tr = mk("A", r);
             G.trays.B = tr;
-            fillTray(tr, "A", t.A, r, animate, 0);
+            // etap 3: te, które zostaną, na górze, a te, które znikną, w osobnym rzędzie na dole
+            // (chmurka zakryje górę, a duszki zostaną widoczne)
+            if (t.stage === 2 && !t.miss) fillTray(tr, "A", t.A, r, animate, 0, t.A - t.B);
+            else fillTray(tr, "A", t.A, r, animate, 0);
             // A przedmiotów; B ostatnich „ucieknie” (staną się duszkami)
             G.items.B = G.items.A.slice(t.A - t.B);
         }
@@ -655,11 +815,20 @@
             if (t.op === "+") cover(t.unk === "a" ? "A" : "B");
             else if (t.unk === "a") cover("A");
         }
-        if (G.covered) addCloud(false);
+        if (G.covered) drawCover(false);
     }
-    function fillTray(tr, key, n, r, animate, delayIdx) {
-        const { size, pos } = grid(n, r.w, r.h),
-            th = G.things[key];
+    function fillTray(tr, key, n, r, animate, delayIdx, split) {
+        let { size, pos } = grid(n, r.w, r.h);
+        if (split) {
+            const h1 = Math.round(r.h * Math.min(0.68, Math.max(0.42, split / n))),
+                g1 = grid(split, r.w, h1),
+                g2 = grid(n - split, r.w, r.h - h1);
+            size = Math.min(g1.size, g2.size);
+            const fix = (g, dy) => g.pos.map((p) => ({ x: p.x + (g.size - size) / 2, y: p.y + dy + (g.size - size) / 2 }));
+            pos = fix(g1, 0).concat(fix(g2, h1));
+            G.splitH = h1;
+        }
+        const th = G.things[key];
         for (let i = 0; i < n; i++) {
             const it = document.createElement("div");
             it.className = "it" + (th.bf !== undefined ? " bf" : "") + (animate ? " drop" : "");
@@ -700,19 +869,34 @@
         });
         sfx.magic();
     }
-    function addCloud(anim) {
+    function addCloud(anim, rect) {
         const c = document.createElement("div");
-        c.className = "cloud";
+        c.className = "cloud" + (rect ? " part" : "");
         if (!anim) c.style.animation = "none";
+        if (rect) Object.assign(c.style, { left: rect.x + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
         c.innerHTML = "<b>?</b>";
         $(".sceneIn").appendChild(c);
     }
+    // chmurka nad jedną grupą (etap 3): w dodawaniu cała taca, w odejmowaniu to, co zostało
+    function partRect() {
+        const t = G.t;
+        if (t.op === "+") {
+            const tr = G.trays[t.coverKey];
+            return { x: tr.offsetLeft - 4, y: tr.offsetTop - 4, w: tr.offsetWidth + 8, h: tr.offsetHeight + 8 };
+        }
+        const tr = G.trays.A;
+        return { x: tr.offsetLeft - 4, y: tr.offsetTop - 4, w: tr.offsetWidth + 8, h: (G.splitH || tr.offsetHeight / 2) + 6 };
+    }
+    function drawCover(anim) {
+        addCloud(anim, G.coverPart ? partRect() : null);
+    }
     function removeCloud() {
-        const c = $(".cloud");
-        if (!c) return;
-        c.classList.add("out");
-        setTimeout(() => c.remove(), 700);
+        $$(".cloud").forEach((c) => {
+            c.classList.add("out");
+            setTimeout(() => c.remove(), 700);
+        });
         G.covered = false;
+        G.coverPart = false;
     }
     // przy zmianie rozmiaru okna: przebuduj (bez animacji) i odtwórz stan
     function layout() {
@@ -754,6 +938,7 @@
             k = G.steps[G.step],
             bf = G.things.A.bf !== undefined;
         if (t.miss) return "Czego brakuje? Pomyśl!";
+        if (G.coverPart) return t.op === "+" ? "Ile jest razem?" : "Ile zostało?";
         if (G.covered) return "Schowały się! Policz w głowie.";
         if (t.op === "+") return k === "a" ? (G.trays.A.offsetTop === G.trays.B.offsetTop ? "Ile jest po lewej?" : "Ile jest na górze?") : k === "b" ? (G.trays.A.offsetTop === G.trays.B.offsetTop ? "Ile jest po prawej?" : "Ile jest na dole?") : "Ile jest razem?";
         return k === "a" ? "Ile jest wszystkich?" : k === "b" ? (bf ? "Ile odleciało?" : "Ile zniknęło?") : "Ile zostało?";
@@ -779,6 +964,7 @@
         }
         if (k === "c") {
             const q = t.op === "+" ? "Ile jest razem?" : "Ile zostało?";
+            if (G.coverPart) return (t.op === "+" ? "Część schowała się pod chmurką! " : "Te, które zostały, schowały się pod chmurką! ") + eqWords(t) + ". " + q;
             return (G.covered ? "Schowały się! " : "") + eqWords(t) + ". " + q + (G.covered ? " Policz w głowie." : "");
         }
         return hintText();
@@ -806,7 +992,7 @@
         G.buf = "";
         const k = G.steps[i];
         // odejmowanie: przed „ile zniknęło” część przedmiotów odlatuje
-        if (t.op === "-" && k === "b" && !t.miss && !G.flown) {
+        if (t.op === "-" && (k === "b" || (k === "c" && G.steps.length === 1)) && !t.miss && !G.flown) {
             G.busy = true;
             $(".pad").classList.add("idle");
             {
@@ -819,11 +1005,22 @@
             if (!G || G.t !== myT) return;
             G.busy = false;
         }
-        // trudny poziom: przed wynikiem chmurka zasłania — liczymy w głowie
-        if (t.hide && k === "c" && !G.covered) {
+        // etap 4: chwilę widać wszystko, potem chmurka zasłania — liczymy w głowie
+        if (t.stage === 3 && k === "c" && !G.covered) {
+            G.busy = true;
+            $(".pad").classList.add("idle");
+            markActive();
+            hint("Popatrz i zapamiętaj!", eqWords(t) + ". Popatrz i zapamiętaj!", false);
+            await wait(3000);
+            if (!G || G.t !== myT) return;
+            G.busy = false;
+        }
+        // trudny poziom / etap 4: przed wynikiem chmurka zasłania wszystko; etap 3: jedną grupę
+        if ((t.hide || t.stage === 3 || t.stage === 2) && k === "c" && !G.covered) {
             G.covered = true;
+            G.coverPart = t.stage === 2;
             clearCount();
-            addCloud(true);
+            drawCover(true);
             sfx.fly();
         }
         $(".pad").classList.remove("idle");
@@ -1003,6 +1200,7 @@
         }, 500);
         if (G.slotMist === 1) hint("Prawie! Spróbuj jeszcze raz.", true);
         else if (G.slotMist === 2) {
+            G.helped = true;
             (async () => {
                 const myT = G.t;
                 if (G.covered || $(".gift") || (G.t.miss && G.t.op === "-" && !G.flown)) await reveal();
@@ -1059,24 +1257,18 @@
         confetti(eq.x, eq.y, 40);
         setTimeout(() => sfx.win(), 150);
         hint(pick(["Brawo!", "Super!", "Świetnie!", "Ekstra!", "Mistrz!", "Wspaniale!"]), false);
-        say(eqWords(t) + " równa się " + t.C + ". " + $(".hintTxt").textContent);
-        // naklejka leci na pasek postępu
-        const th = G.things[t.op === "+" ? pick(["A", "B"]) : "A"],
-            i = G.i;
-        G.got[i] = th;
-        const dst = $$(".prog .slot")[i];
-        flyTo($(".eq .sl[data-k='c']"), dst, () => thing(th, 48), () => {
-            if (!G) return;
-            drawProg();
-            const c = center(dst);
-            stars(c.x, c.y, 6, 30);
-        });
+        // gwiazdki lecą do paska
+        const n = starsFor(t, G.helped || G.mist >= 2);
+        G.got[G.i] = n;
+        say(eqWords(t) + " równa się " + t.C + ". " + $(".hintTxt").textContent + " " + ["Gwiazdka!", "Dwie gwiazdki!", "Trzy gwiazdki!"][n - 1]);
+        const anim = giveStars(n, $(".eq"));
         G.i++;
+        drawProg();
         setTimeout(() => {
             if (!G || G.t !== t) return;
             if (G.i >= G.total) {
                 // koniec rundy dopiero, gdy lektor przeczyta całe działanie i pochwałę
-                return sayDone(8000).then(() => G && G.t === t && roundWin());
+                return Promise.all([sayDone(8000), anim]).then(() => G && G.t === t && roundWin());
             }
             $(".pad").hidden = true;
             $(".nextBtn").hidden = false;
@@ -1092,20 +1284,31 @@
     // ── Koniec rundy ────────────────────────────────────────────────
     function roundWin() {
         D.rounds++;
-        D.cups++;
         D.tot.finish++;
         store();
         if (EMBED) parent.postMessage("wl-win", "*"); // w Łatce: nagroda dla pieska
         $(".win").hidden = false;
-        const box = $(".winStickers");
+        // gwiazdki z tej rundy (i różowe gwiazdy, jeśli wpadły)
+        const box = $(".winStickers"),
+            newPink = D.pink - G.pink0,
+            got = G.got.reduce((a, b) => a + (b || 0), 0);
         box.innerHTML = "";
-        G.got.forEach((th, i) => {
-            const s = thing(th, G.total > 6 ? 40 : 52);
-            s.style.animationDelay = 0.3 + i * 0.15 + "s";
+        let k = 0;
+        for (let i = 0; i < newPink; i++) {
+            const s = pinkStar(56);
+            s.style.animationDelay = 0.3 + k++ * 0.12 + "s";
             box.appendChild(s);
-        });
+        }
+        for (let i = 0; i < got; i++) {
+            const s = goldStar(got > 18 ? 26 : 34);
+            s.style.animationDelay = 0.3 + k++ * 0.08 + "s";
+            box.appendChild(s);
+        }
+        const wc = $(".winCup");
+        wc.innerHTML = "";
+        wc.appendChild(newPink ? pinkStar(150) : goldStar(150));
         sfx.win();
-        say("Brawo! Wszystko policzone! Zdobywasz puchar!", false);
+        say("Brawo! Wszystko policzone!" + (newPink ? " Masz różową gwiazdę!" : ""), false);
         const burst = () => {
             if ($(".win").hidden) return;
             confetti(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * 0.45, 30, 1.2);
@@ -1134,7 +1337,27 @@
         $(".news").hidden = true;
         $(".start").hidden = false;
         document.body.className = "w-sad";
-        $(".trophyN").textContent = D.cups;
+        drawShelf();
+    }
+    // różowe gwiazdy na ekranie startowym + postęp paska
+    function drawShelf() {
+        const sh = $(".pinkShelf");
+        sh.innerHTML = "";
+        const show = Math.min(D.pink, 12);
+        for (let i = 0; i < show; i++) {
+            const s = pinkStar(D.pink > 6 ? 30 : 38);
+            s.style.animationDelay = i * 0.07 + "s";
+            sh.appendChild(s);
+        }
+        if (!D.pink) sh.appendChild(Object.assign(pinkStar(38), { className: "spr pink empty" }));
+        $(".pinkCnt").textContent = D.pink > 12 || !D.pink ? (D.pink ? "× " + D.pink : "") : "";
+        const mb = $(".miniBar");
+        mb.innerHTML = "";
+        for (let i = 0; i < 10; i++) {
+            const d = document.createElement("i");
+            if (i < D.bar) d.className = "on";
+            mb.appendChild(d);
+        }
     }
 
     // ── Nowość: nowe działanie ──────────────────────────────────────
@@ -1255,7 +1478,7 @@
                 return (
                     '<div class="pRow"><b>' + NAMES[k] + '</b><span class="pDots">' + dots(s.lvl, autoMax()) + "</span><small>poziom " + (s.lvl + 1) + " (" + LV[s.lvl].t + ")" +
                     (s.n ? " · bez pomyłek " + Math.round((s.ok / s.n) * 100) + "% · średnio " + String(Math.round(s.ms / s.n / 100) / 10).replace(".", ",") + " s · " + s.n + " zadań" : " · jeszcze bez zadań") +
-                    "</small></div>"
+                    (k !== "miss" ? " · zasłanianie: etap " + ((s.st || 0) + 1) + "/4" : "") + "</small></div>"
                 );
             })
             .join("");
@@ -1267,7 +1490,7 @@
         $(".pBody").innerHTML =
             '<div class="pTtl">Ustawienia</div>' +
             seg("Działania", "ops", [["auto", "Gra dobiera"], ["add", "Tylko +"], ["sub", "Tylko −"], ["both", "+ i −"], ["all", "+, − i ?"]], "„Gra dobiera”: zaczyna od dodawania, odejmowanie i „czego brakuje” odblokowują się same.") +
-            seg("Poziom", "level", lvOpts, "„W głowie”: przed wynikiem chmurka zasłania owoce.") +
+            seg("Poziom", "level", lvOpts, "Poziom to zakres liczb. Zasłanianie (do 10) gra dobiera sama, osobno dla + i −: 1 — trzy liczby, 2 — tylko wynik, 3 — jedna grupa pod chmurką, 4 — po chwili chowa się wszystko. „W głowie” (do 20): chmurka zasłania owoce.") +
             seg("Gra dobiera do", "r20", [[false, "10"], [true, "20"]]) +
             seg("Zadań w rundzie", "tasks", [[3, "3"], [5, "5"], [8, "8"], [10, "10"]]) +
             seg("Czytanie na głos", "voice", [[true, "Tak"], [false, "Nie"]], window.speechSynthesis ? (plVoice ? "Głos: " + plVoice.name : "Brak polskiego głosu w tym urządzeniu — może czytać obcym akcentem.") : "To urządzenie nie umie czytać na głos.") +
@@ -1277,9 +1500,9 @@
             '<div class="pSec">Postępy</div>' + rows +
             '<div class="pSec">Do powtórki</div><p class="pNote" style="font-size:15px">' + (mist || "brak — nic nie wymaga powtórki") + "</p>" +
             '<div class="pSec">Ostatnie 7 dni (zadania)</div><p class="pNote" style="font-size:15px">' + week.join(" · ") + "</p>" +
-            '<table class="pTab"><tr><td>Rundy rozpoczęte</td><td>' + D.tot.start + "</td></tr><tr><td>Rundy dokończone (puchary)</td><td>" + D.tot.finish + "</td></tr><tr><td>Wyjścia w trakcie</td><td>" + D.tot.home + "</td></tr><tr><td>Zadania razem</td><td>" + D.tasks + "</td></tr></table>" +
+            '<table class="pTab"><tr><td>Rundy rozpoczęte</td><td>' + D.tot.start + "</td></tr><tr><td>Rundy dokończone</td><td>" + D.tot.finish + "</td></tr><tr><td>Gwiazdki razem</td><td>" + D.stars + "</td></tr><tr><td>Różowe gwiazdy</td><td>" + D.pink + "</td></tr><tr><td>Wyjścia w trakcie</td><td>" + D.tot.home + "</td></tr><tr><td>Zadania razem</td><td>" + D.tasks + "</td></tr></table>" +
             '<button class="pReset">' + (resetArmed ? "Na pewno? Dotknij jeszcze raz" : "Zacznij naukę od nowa") + "</button>" +
-            '<p class="pNote">Zeruje poziomy, postępy i puchary. Ustawienia zostają.</p>';
+            '<p class="pNote">Zeruje poziomy, etapy, postępy i gwiazdki. Ustawienia zostają.</p>';
         $$(".pBody .seg").forEach((sg) =>
             sg.querySelectorAll("button").forEach(
                 (b) =>
@@ -1328,9 +1551,11 @@
                 return renderParent();
             }
             resetArmed = false;
-            const keep = { ...cfg };
+            const keep = { ...cfg },
+                cups = D.cups;
             D = fresh();
             D.cfg = keep;
+            D.cups = cups; // puchary na później — nie kasujemy
             store();
             location.reload();
         };
@@ -1342,7 +1567,8 @@
             cols = ["#e8457a", "#ff8a3d", "#e0a800", "#3aa84a", "#2f8fe0", "#8a5bd8", "#e8457a", "#ff8a3d"];
         l2.innerHTML = [..."liczenie"].map((ch, i) => '<i style="color:' + cols[i] + ";animation-delay:" + i * 0.12 + 's">' + ch + "</i>").join("");
         $$("[data-icon]").forEach((el) => icon(el.dataset.icon, +el.dataset.size, el));
-        $(".trophyN").textContent = D.cups;
+        drawShelf();
+        drawBar();
         // latające motylki i owoce
         const fl = $(".floaters");
         const items = [{ bf: 0 }, { bf: 2 }, { bf: 4 }, { f: "apple" }, { f: "lollipop" }, { f: "icecream" }, { f: "grapes" }, { bf: 3 }, { f: "candy" }, { f: "pear" }];
@@ -1393,5 +1619,5 @@
     startScreen();
     fit();
     // do testów
-    window.WL = { get G() { return G; }, get D() { return D; }, cfg, pickTask, LV, startRound, goHome };
+    window.WL = { get G() { return G; }, get D() { return D; }, cfg, pickTask, LV, startRound, goHome, starsFor, VIS };
 })();
