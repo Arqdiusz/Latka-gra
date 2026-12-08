@@ -805,3 +805,11 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - **Łatka:** stuknięcie kafelka „Wesołe liczenie” włącza pełny ekran (`requestFullscreen` / `webkitRequestFullscreen` w `wlTryStart`, prosto z dotyku; odmowa po cichu). Wyjście z gry nie wyłącza pełnego ekranu (jak przycisk ⛶). Ramka: `liczenie/?embed=1&v=4`.
 - **Osobna gra:** `goFull()` przy „Gramy” i „Jeszcze raz” (przeglądarki pozwalają tylko po dotknięciu, nie przy otwarciu strony), z próbą blokady pionu. W ramce Łatki nic nie robi. Panel rodzica: „Pełny ekran po »Gramy«: Tak/Nie” (`cfg.full`, domyślnie Tak). iPhone (Safari) nie daje stronom pełnego ekranu — tam pomaga „Dodaj do ekranu początkowego”.
 - Testy: osobno po „Gramy” `fullscreenElement` jest ustawiony, przy `full: false` nie; w Łatce po kafelku pełny ekran i nakładka; brak błędów JS.
+
+## §104 Wesołe liczenie v1.4: lektor (v0.8.284)
+- **Liczby zawsze słownie:** `spoken()` w `say()` zamienia każdą liczbę 0–20 na słowo („jeden, dwa, trzy, cztery, pięć, sześć, siedem, osiem, dziewięć, dziesięć…”, tablica `NUM_PL`) — syntezatory czytały czasem „jedna”, „raz”, „pierwszy”. Zastępuje zamianę samej „1” z §102.
+- **Zaklęcia przy znikaniu** (odejmowanie), losowo bez powtórki z rzędu: Hokus-pokus, Czary-mary, Hocki-klocki, Abrakadabra, Simsalabim, Fiku-miku, Bęc-myk (`MAGIC`, `magicWord()`); przy motylkach z dopiskiem „Motylki odlatują!”.
+- **Działanie przed pytaniem o wynik:** lektor mówi „7 odjąć 5. Ile zostało?” / „2 dodać 3. Ile jest razem?” (przy chmurce: „Schowały się! … Policz w głowie.”), napis na ekranie bez zmian (`hintSpeech()`, też przycisk głośnika). Po dobrym wyniku działanie czytane jeszcze raz w całości („… równa się 2. Brawo!”). Po dobrej liczbie kolejne polecenie czeka w kolejce lektora, nie ucina liczby.
+- **Koniec rundy:** ekran z pucharem dopiero, gdy lektor skończy działanie i pochwałę (`sayDone()`, najdłużej 8 s); „Brawo! Wszystko policzone!” nie przerywa poprzedniej wypowiedzi.
+- Ramka w Łatce: `liczenie/?embed=1&v=5`. Osobny link zaktualizowany.
+- Testy: zapis wypowiedzi z udawanym lektorem (2 s na wypowiedź) — liczby słownie, zaklęcia, działanie przed pytaniem i po wyniku, puchar po zakończeniu mowy; brak błędów JS.

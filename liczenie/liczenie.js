@@ -111,12 +111,22 @@
         voices();
         speechSynthesis.onvoiceschanged = voices;
     }
+    // Liczby czytane zawsze słownie, w formie „jeden, dwa, trzy…” (syntezatory czytały
+    // czasem „jedna”, „raz”, „pierwszy” albo cyframi po angielsku)
+    const NUM_PL = ["zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "dziesięć", "jedenaście", "dwanaście", "trzynaście", "czternaście", "piętnaście", "szesnaście", "siedemnaście", "osiemnaście", "dziewiętnaście", "dwadzieścia"];
+    const spoken = (text) => String(text).replace(/\d+/g, (n) => NUM_PL[+n] || n);
+    // czeka, aż lektor skończy mówić (najdłużej maxMs)
+    async function sayDone(maxMs = 7000) {
+        if (!cfg.voice || !window.speechSynthesis) return;
+        const t0 = Date.now();
+        await wait(250);
+        while ((speechSynthesis.speaking || speechSynthesis.pending) && Date.now() - t0 < maxMs) await wait(150);
+    }
     function say(text, cut = true) {
         if (!cfg.voice || !window.speechSynthesis) return;
         try {
             if (cut) speechSynthesis.cancel();
-            // samotna „1” zawsze jako „jeden” (syntezatory czytają ją czasem „jedna”, „raz” albo „pierwszy”)
-            const u = new SpeechSynthesisUtterance(String(text).replace(/(^|[^\d,.])1(?!\d)(?![,.]\d)/g, "$1jeden"));
+            const u = new SpeechSynthesisUtterance(spoken(text));
             u.lang = "pl-PL";
             if (plVoice) u.voice = plVoice;
             u.rate = 0.92;
@@ -679,22 +689,43 @@
         if (t.op === "+") return k === "a" ? (G.trays.A.offsetTop === G.trays.B.offsetTop ? "Ile jest po lewej?" : "Ile jest na górze?") : k === "b" ? (G.trays.A.offsetTop === G.trays.B.offsetTop ? "Ile jest po prawej?" : "Ile jest na dole?") : "Ile jest razem?";
         return k === "a" ? "Ile jest wszystkich?" : k === "b" ? (bf ? "Ile odleciało?" : "Ile zniknęło?") : "Ile zostało?";
     }
-    function hint(txt, speak = true) {
+    // speak: true = przeczytaj napis, tekst = przeczytaj ten tekst; cut = przerwij poprzednią wypowiedź
+    function hint(txt, speak = true, cut = true) {
         const h = $(".hintTxt");
         h.textContent = txt;
         h.classList.remove("flash");
         void h.offsetWidth;
         h.classList.add("flash");
-        if (speak) say(txt);
+        if (speak) say(typeof speak === "string" ? speak : txt, cut);
     }
-    function speakHint() {
-        if (!G || !G.t) return;
-        const t = G.t;
+    const eqWords = (t) => t.A + (t.op === "+" ? " dodać " : " odjąć ") + t.B;
+    // co mówi lektor przy bieżącym polu: przed wynikiem najpierw działanie („7 odjąć 5. Ile zostało?”)
+    function hintSpeech() {
+        const t = G.t,
+            k = G.steps[G.step];
         if (t.miss) {
             const v = { a: t.A, b: t.B, c: t.C },
-                part = (k) => (k === t.unk ? "ile" : v[k]);
-            say("Czego brakuje? " + part("a") + (t.op === "+" ? " dodać " : " odjąć ") + part("b") + " równa się " + t.C);
-        } else say($(".hintTxt").textContent);
+                part = (x) => (x === t.unk ? "ile" : v[x]);
+            return "Czego brakuje? " + part("a") + (t.op === "+" ? " dodać " : " odjąć ") + part("b") + " równa się " + t.C + "?";
+        }
+        if (k === "c") {
+            const q = t.op === "+" ? "Ile jest razem?" : "Ile zostało?";
+            return (G.covered ? "Schowały się! " : "") + eqWords(t) + ". " + q + (G.covered ? " Policz w głowie." : "");
+        }
+        return hintText();
+    }
+    function speakHint() {
+        if (!G || !G.t || G.step < 0) return;
+        say(hintSpeech());
+    }
+    // zaklęcia przy znikaniu (odejmowanie), bez powtórki dwa razy z rzędu
+    const MAGIC = ["Hokus-pokus!", "Czary-mary!", "Hocki-klocki!", "Abrakadabra!", "Simsalabim!", "Fiku-miku!", "Bęc-myk!"];
+    let lastMagic = "";
+    function magicWord() {
+        let m;
+        do m = pick(MAGIC);
+        while (m === lastMagic);
+        return (lastMagic = m);
     }
     $(".speakBtn").onclick = speakHint;
 
@@ -709,7 +740,10 @@
         if (t.op === "-" && k === "b" && !t.miss && !G.flown) {
             G.busy = true;
             $(".pad").classList.add("idle");
-            hint(G.things.A.bf !== undefined ? "Ojej, motylki odlatują!" : "Hokus-pokus!", true);
+            {
+                const m = magicWord();
+                hint(G.things.A.bf !== undefined ? m + " Motylki odlatują!" : m, true, false);
+            }
             await wait(500);
             if (!G || G.t !== myT) return;
             await flyAway();
@@ -726,7 +760,8 @@
         $(".pad").classList.remove("idle");
         clearCount();
         markActive();
-        hint(hintText(), true);
+        // po dobrej odpowiedzi nie przerywamy lektora (dokończy liczbę), tylko czekamy w kolejce
+        hint(hintText(), hintSpeech(), i === 0);
     }
     async function flyAway() {
         const its = G.items.B,
@@ -955,7 +990,7 @@
         confetti(eq.x, eq.y, 40);
         setTimeout(() => sfx.win(), 150);
         hint(pick(["Brawo!", "Super!", "Świetnie!", "Ekstra!", "Mistrz!", "Wspaniale!"]), false);
-        say(t.A + (t.op === "+" ? " dodać " : " odjąć ") + t.B + " równa się " + t.C + ". " + $(".hintTxt").textContent);
+        say(eqWords(t) + " równa się " + t.C + ". " + $(".hintTxt").textContent);
         // naklejka leci na pasek postępu
         const th = G.things[t.op === "+" ? pick(["A", "B"]) : "A"],
             i = G.i;
@@ -970,7 +1005,10 @@
         G.i++;
         setTimeout(() => {
             if (!G || G.t !== t) return;
-            if (G.i >= G.total) return roundWin();
+            if (G.i >= G.total) {
+                // koniec rundy dopiero, gdy lektor przeczyta całe działanie i pochwałę
+                return sayDone(8000).then(() => G && G.t === t && roundWin());
+            }
             $(".pad").hidden = true;
             $(".nextBtn").hidden = false;
         }, 1300);
@@ -998,7 +1036,7 @@
             box.appendChild(s);
         });
         sfx.win();
-        say("Brawo! Wszystko policzone! Zdobywasz puchar!");
+        say("Brawo! Wszystko policzone! Zdobywasz puchar!", false);
         const burst = () => {
             if ($(".win").hidden) return;
             confetti(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * 0.45, 30, 1.2);
