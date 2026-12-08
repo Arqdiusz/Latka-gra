@@ -10,10 +10,10 @@
 // • Każde zadanie w innym świecie (sad, cukiernia, lodziarnia, piknik, łąka
 //   z motylkami). Za zadanie 1–3 gwiazdki wlatują do paska z 10 miejscami;
 //   pełny pasek = duża różowa gwiazda (zbierają się na ekranie startowym).
-// • Stopniowe zasłanianie (działania do 10, osobno + i −): etap 1 — wpisuje
-//   3 liczby; 2 — tylko wynik; 3 — jedna grupa pod chmurką; 4 — po chwili
-//   chmurka zasłania wszystko. Awans po 3 dobrych z rzędu, cofnięcie po 2
-//   słabszych z ostatnich 3.
+// • Stopniowe zasłanianie (działania do 10, osobno + i −). Dziecko zawsze
+//   wpisuje wszystkie 3 liczby. Etap 1 — wszystko widać; 2 — po wpisaniu a i b
+//   „Popatrz i zapamiętaj”, potem chmurka nad wszystkim. Awans po 3 dobrych
+//   z rzędu, cofnięcie po 2 słabszych z ostatnich 3.
 // • Rodzic (kłódka na ekranie startowym → mnożenie): działania, poziom,
 //   zakres do 20, długość rundy, głos, dźwięki, postępy, reset.
 // ═══════════════════════════════════════════════════════════════
@@ -234,7 +234,7 @@
     const fresh = () => ({
         v: 1,
         cfg: { ...CFG0 },
-        // st: etap zasłaniania 0–3 (działania do 10), sh: historia do etapów
+        // st: etap zasłaniania 0–1 (działania do 10), sh: historia do etapów
         add: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: true, st: 0, sh: [] },
         sub: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: false, st: 0, sh: [] },
         miss: { lvl: 0, hist: [], n: 0, ok: 0, ms: 0, on: false, st: 0, sh: [] },
@@ -249,6 +249,7 @@
         tot: { start: 0, finish: 0, home: 0 },
         days: {},
         last: null,
+        stv: 2, // wersja etapów (2 = dwa etapy od v1.8)
     });
     let D = fresh();
     try {
@@ -257,6 +258,14 @@
             const f = fresh();
             D = Object.assign(f, s, { cfg: { ...CFG0, ...(s.cfg || {}) } });
             for (const k of ["add", "sub", "miss"]) D[k] = { ...fresh()[k], ...(s[k] || {}) };
+            // v1.6–1.7 miały 4 etapy: dawny 4 → nowy 2, dawne 1–3 → nowy 1
+            if (s.stv !== 2) {
+                for (const k of ["add", "sub", "miss"]) {
+                    D[k].st = (s[k] && s[k].st) >= 3 ? 1 : 0;
+                    D[k].sh = [];
+                }
+                D.stv = 2;
+            }
         }
     } catch (e) {}
     const cfg = D.cfg;
@@ -342,7 +351,6 @@
             skill: sk, op, A, B, C: op === "+" ? A + B : A - B, lvl, challenge, review: !!review,
             hide: stage < 0 && !!def.hide && sk !== "miss",
             stage,
-            coverKey: Math.random() < 0.5 ? "A" : "B", // etap 3 w dodawaniu: która taca pod chmurką
             miss: sk === "miss",
             unk: sk === "miss" ? (Math.random() < 0.5 ? "a" : "b") : "c",
             news: index === 0 && news ? news : null,
@@ -377,7 +385,7 @@
             s.sh.push(good ? 1 : 0);
             if (s.sh.length > 6) s.sh.shift();
             const l3 = s.sh.slice(-3);
-            if (l3.length === 3 && l3.every((x) => x) && s.st < 3) {
+            if (l3.length === 3 && l3.every((x) => x) && s.st < 1) {
                 s.st++;
                 s.sh = [];
             } else if (l3.length === 3 && l3.filter((x) => !x).length >= 2 && s.st > 0) {
@@ -392,7 +400,7 @@
         const top = t.op === "+" ? t.C : t.A;
         if (helped) return 1;
         if (top <= 5 || t.B === 1 || (t.op === "+" && t.A === 1)) return 1;
-        if (top > 10 || t.miss || (t.op === "-" && t.A >= 6 && t.B >= 4) || t.stage === 3) return 3;
+        if (top > 10 || t.miss || (t.op === "-" && t.A >= 6 && t.B >= 4) || t.stage === 1) return 3;
         return 2;
     }
 
@@ -715,8 +723,8 @@
         G.flown = false;
         G.revealed = false;
         // pola do wpisania po kolei
-        // od etapu 2 (st ≥ 1) dziecko wpisuje tylko wynik
-        G.steps = t.miss ? [t.unk] : t.stage >= 1 ? ["c"] : ["a", "b", "c"];
+        // dziecko zawsze wpisuje wszystkie liczby (w „czego brakuje” — jedną niewiadomą)
+        G.steps = t.miss ? [t.unk] : ["a", "b", "c"];
         $(".nextBtn").hidden = true;
         $(".pad").hidden = false;
         $(".pad").classList.add("idle");
@@ -741,7 +749,7 @@
             const s = document.createElement("div");
             s.className = "sl";
             s.dataset.k = k;
-            const shown = t.miss ? k !== t.unk : t.stage >= 1 && k !== "c";
+            const shown = t.miss ? k !== t.unk : false;
             s.textContent = shown ? v[k] : "?";
             if (!shown) s.classList.add("todo");
             s.onclick = () => {
@@ -841,10 +849,7 @@
             const r = rects[0],
                 tr = mk("A", r);
             G.trays.B = tr;
-            // etap 3: te, które zostaną, na górze, a te, które znikną, w osobnym rzędzie na dole
-            // (chmurka zakryje górę, a duszki zostaną widoczne)
-            if (t.stage === 2 && !t.miss) fillTray(tr, "A", t.A, r, animate, 0, t.A - t.B);
-            else fillTray(tr, "A", t.A, r, animate, 0);
+            fillTray(tr, "A", t.A, r, animate, 0);
             // A przedmiotów; B ostatnich „ucieknie” (staną się duszkami)
             G.items.B = G.items.A.slice(t.A - t.B);
         }
@@ -1043,8 +1048,8 @@
             if (!G || G.t !== myT) return;
             G.busy = false;
         }
-        // etap 4: chwilę widać wszystko, potem chmurka zasłania — liczymy w głowie
-        if (t.stage === 3 && k === "c" && !G.covered) {
+        // etap 2: po wpisaniu a i b chwilę widać wszystko, potem chmurka zasłania — liczymy w głowie
+        if (t.stage === 1 && k === "c" && !G.covered) {
             G.busy = true;
             $(".pad").classList.add("idle");
             markActive();
@@ -1053,10 +1058,10 @@
             if (!G || G.t !== myT) return;
             G.busy = false;
         }
-        // trudny poziom / etap 4: przed wynikiem chmurka zasłania wszystko; etap 3: jedną grupę
-        if ((t.hide || t.stage === 3 || t.stage === 2) && k === "c" && !G.covered) {
+        // trudny poziom / etap 2: przed wynikiem chmurka zasłania wszystko
+        if ((t.hide || t.stage === 1) && k === "c" && !G.covered) {
             G.covered = true;
-            G.coverPart = t.stage === 2;
+            G.coverPart = false;
             clearCount();
             drawCover(true);
             sfx.fly();
@@ -1517,7 +1522,7 @@
                 return (
                     '<div class="pRow"><b>' + NAMES[k] + '</b><span class="pDots">' + dots(s.lvl, autoMax()) + "</span><small>poziom " + (s.lvl + 1) + " (" + LV[s.lvl].t + ")" +
                     (s.n ? " · bez pomyłek " + Math.round((s.ok / s.n) * 100) + "% · średnio " + String(Math.round(s.ms / s.n / 100) / 10).replace(".", ",") + " s · " + s.n + " zadań" : " · jeszcze bez zadań") +
-                    (k !== "miss" ? " · zasłanianie: etap " + ((s.st || 0) + 1) + "/4" : "") + "</small></div>"
+                    (k !== "miss" ? " · zasłanianie: etap " + ((s.st || 0) + 1) + "/2" : "") + "</small></div>"
                 );
             })
             .join("");
@@ -1529,7 +1534,7 @@
         $(".pBody").innerHTML =
             '<div class="pTtl">Ustawienia</div>' +
             seg("Działania", "ops", [["auto", "Gra dobiera"], ["add", "Tylko +"], ["sub", "Tylko −"], ["both", "+ i −"], ["all", "+, − i ?"]], "„Gra dobiera”: zaczyna od dodawania, odejmowanie i „czego brakuje” odblokowują się same.") +
-            seg("Poziom", "level", lvOpts, "Poziom to zakres liczb. Zasłanianie (do 10) gra dobiera sama, osobno dla + i −: 1 — trzy liczby, 2 — tylko wynik, 3 — jedna grupa pod chmurką, 4 — po chwili chowa się wszystko. „W głowie” (do 20): chmurka zasłania owoce.") +
+            seg("Poziom", "level", lvOpts, "Poziom to zakres liczb. Zasłanianie (do 10) gra dobiera sama, osobno dla + i −: 1 — wszystko widać, 2 — po wpisaniu dwóch liczb chmurka zasłania owoce przed wynikiem. Dziecko zawsze wpisuje wszystkie liczby. „W głowie” (do 20): chmurka zasłania owoce.") +
             seg("Gra dobiera do", "r20", [[false, "10"], [true, "20"]]) +
             seg("Zadań w rundzie", "tasks", [[3, "3"], [5, "5"], [8, "8"], [10, "10"]]) +
             seg("Czytanie na głos", "voice", [[true, "Tak"], [false, "Nie"]], window.speechSynthesis ? (plVoice ? "Głos: " + plVoice.name : "Brak polskiego głosu w tym urządzeniu — może czytać obcym akcentem.") : "To urządzenie nie umie czytać na głos.") +
