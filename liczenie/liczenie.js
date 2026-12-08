@@ -1136,23 +1136,18 @@
             if (!G || G.t !== myT) return;
             G.busy = false;
         }
-        // etap 2: po wpisaniu a i b chwilę widać wszystko, potem chmurka zasłania — liczymy w głowie
-        if (t.stage === 1 && k === "c" && !G.covered) {
-            G.busy = true;
-            $(".pad").classList.add("idle");
-            markActive();
-            hint("Popatrz i zapamiętaj!", eqWords(t) + ". Popatrz i zapamiętaj!", false);
-            await wait(3000);
-            if (!G || G.t !== myT) return;
-            G.busy = false;
-        }
-        // trudny poziom / etap 2: przed wynikiem chmurka zasłania wszystko
+        // trudny poziom / etap 2: zaraz po wpisaniu drugiej liczby chmurka zasłania wszystko
+        // (wjazd ok. 0,3 s), polecenie o wyniku dopiero, gdy owoce są już schowane
         if ((t.hide || t.stage === 1) && k === "c" && !G.covered) {
             G.covered = true;
             G.coverPart = false;
+            G.busy = true;
             clearCount();
             drawCover(true);
             sfx.fly();
+            await wait(320);
+            if (!G || G.t !== myT) return;
+            G.busy = false;
         }
         $(".pad").classList.remove("idle");
         clearCount();
@@ -1364,11 +1359,13 @@
         if (G.step + 1 < G.steps.length) {
             say(String(answerFor(k)));
             G.busy = true;
+            // przed chmurką bez czekania — dziecko nie zdąży policzyć wyniku
+            const coverNext = G.steps[G.step + 1] === "c" && (G.t.hide || G.t.stage === 1) && !G.covered;
             setTimeout(() => {
                 if (!G || !G.t) return;
                 G.busy = false;
                 goStep(G.step + 1);
-            }, 650);
+            }, coverNext ? 0 : 650);
         } else taskDone();
     }
     function taskDone() {
