@@ -42,7 +42,12 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 
 ## Do zrobienia
 ### Zadanie: duży, stały licznik gwiazdek w grze
-Polecenie jest precyzyjne — rób od razu, bez makiet. Zmieniaj tylko `liczenie/`.
+**Najpierw 3 makiety, kodowanie dopiero po wyborze autora** (makiety nie idą na `main`). Zmieniaj tylko `liczenie/`. Pokaż każdą na ekranie telefonu, w zaznaczonym miejscu, z klatkami animacji:
+- A: trzy duże gwiazdy obok siebie, liczba pod każdą;
+- B: trzy słoiki, do których wpadają gwiazdki;
+- C: jedna wielka gwiazda, która napełnia się kolorem do następnej zamiany, obok małe liczniki.
+
+Punkty poniżej to wymagania dla każdego wariantu.
 
 1. **Usuń z góry belki** z 10 złotymi i 5 niebieskimi miejscami — są nieczytelne. W nagłówku zostaje dom i kropki rundy.
 2. **Licznik jak na ekranie startowym, tylko większy:** ikona każdej gwiazdki i liczba (niebieskie `3/5`, złote `7/10`, różowe wszystkie). Stoi **stale na środku, między poleceniem a tacami** — duży, ładny, dobrze widoczny. Nie może zasłaniać poleceń, tac ani klawiatury, także na niskich ekranach.
