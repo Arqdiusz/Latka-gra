@@ -46,6 +46,9 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Grafiki, czcionka i ikona są jeszcze brane z `../assets/`.
 
 ## Do zrobienia
+### Zadanie: chmurka od razu
+- Na etapie z zasłanianiem chmurka ma wjechać **natychmiast po wpisaniu drugiej liczby** (cały wjazd ok. 0,3 s). Usuń 3-sekundowe „Popatrz i zapamiętaj!” — dziecko zdąży w tym czasie policzyć. Polecenie o wyniku czytaj, gdy owoce są już zasłonięte. Reszta bez zmian. Potem na `main`.
+
 - Nagroda za różowe gwiazdy — do ustalenia z autorem (nic nie dodawać bez decyzji).
 - Poczekać na uwagi autora o ramce (wielkość marginesów, wybór tła; domyślne tło to kolor świata).
 - Poczekać na uwagi autora po testach z córką: tempo awansu do etapu z chmurką, czas „Popatrz i zapamiętaj” (3 s), wygląd licznika-żetonów, tempo animacji gwiazdek i ekran końca rundy, czy wrócić do pucharów (np. za różowe gwiazdy).
