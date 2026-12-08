@@ -53,6 +53,7 @@ Polecenie jest precyzyjne — rób od razu, bez makiet. Zmieniaj tylko `liczenie
    - „Poziom startowy”: poziomy z przykładem działania. Gra zaczyna od niego (działa od razu i po resecie) i dalej sama dobiera trudność w górę i w dół.
    - „Trzymaj ten poziom”: Tak / Nie (zastępuje obecny wybór „Gra dobiera” / stały poziom).
 3. **Bez powtórek:** to samo działanie nie może wystąpić drugi raz w rundzie (np. kilka razy `1 + 1`), chyba że zakres jest za mały, żeby było inne. Powtórki pomyłek mogą wracać najwcześniej w następnej rundzie.
+4. **Ekran startowy:** licznik gwiazdek wyśrodkowany w poziomie na dole. Kłódkę rodzica przenieś do górnego rogu, żeby nie spychała licznika; nie może nachodzić na tytuł ani na ✕ w kafelku Łatki (`?embed=1`).
 
 - Nagroda za różowe gwiazdy — do ustalenia z autorem (nic nie dodawać bez decyzji).
 - Poczekać na uwagi autora o ramce (wielkość marginesów, wybór tła; domyślne tło to kolor świata).
