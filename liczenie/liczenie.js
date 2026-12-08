@@ -8,8 +8,8 @@
 // • Uczymy się razem: stuknięcie owocka liczy go na głos; po 2 pomyłkach gra
 //   liczy razem z dzieckiem, po 3 podpowiada cyfrę. Bez kar.
 // • Każde zadanie w innym świecie (sad, cukiernia, lodziarnia, piknik, łąka
-//   z motylkami). Za zadanie 1–3 gwiazdki wlatują do paska z 10 miejscami;
-//   pełny pasek = duża różowa gwiazda (zbierają się na ekranie startowym).
+//   z motylkami). Za zadanie gwiazdki: niebieskie (słabsze) i złote.
+//   5 niebieskich = złota, 10 złotych = różowa (zamiana sama, z animacją).
 // • Stopniowe zasłanianie (działania do 10, osobno + i −). Dziecko zawsze
 //   wpisuje wszystkie 3 liczby. Etap 1 — wszystko widać; 2 — po wpisaniu a i b
 //   „Popatrz i zapamiętaj”, potem chmurka nad wszystkim. Awans po 3 dobrych
@@ -57,6 +57,11 @@
     const pinkStar = (size) => {
         const e = icon("star", size);
         e.classList.add("pink");
+        return e;
+    };
+    const blueStar = (size) => {
+        const e = icon("star", size);
+        e.classList.add("blue");
         return e;
     };
     // motylek: kolor = wiersz, klatki w kolumnach (trzepot w CSS)
@@ -243,8 +248,10 @@
         tasks: 0,
         rounds: 0,
         cups: 0, // puchary na później: nie pokazujemy ani nie przyznajemy, zapisane zostają
-        stars: 0, // wszystkie gwiazdki
-        bar: 0, // gwiazdki w pasku (0–9)
+        stars: 0, // wszystkie złote gwiazdki (razem z tymi z zamiany)
+        bar: 0, // złote w pasku (0–9), 10 = różowa
+        blue: 0, // niebieskie w pasku (0–4), 5 = złota
+        blues: 0, // wszystkie niebieskie
         pink: 0, // różowe gwiazdy
         tot: { start: 0, finish: 0, home: 0 },
         days: {},
@@ -286,7 +293,8 @@
     function unlockNews() {
         if (cfg.ops !== "auto") return null;
         if (!D.sub.on && D.add.lvl >= 2) D.sub.on = true;
-        if (!D.miss.on && D.add.lvl >= 3 && D.sub.lvl >= 1) D.miss.on = true;
+        // „czego brakuje” (3 + ? = 7) wcześnie: po 5 rozwiązanych zadaniach
+        if (!D.miss.on && D.tasks >= 5) D.miss.on = true;
         if (D.sub.on && !D.seen.sub) return "sub";
         if (D.miss.on && !D.seen.miss) return "miss";
         return null;
@@ -323,6 +331,8 @@
         let r = Math.random() * sks.reduce((s, k) => s + w[k], 0),
             sk = sks[0];
         for (const k of sks) if ((r -= w[k]) <= 0) { sk = k; break; }
+        // co najmniej jedno „czego brakuje” w rundzie (ostatnie zadanie, jeśli wcześniej nie było)
+        if (sks.includes("miss") && G && !G.hadMiss && index === G.total - 1) sk = "miss";
         if (index === 0 && news) sk = news;
         const fixed = cfg.level !== "auto";
         let lvl = fixed ? Math.min(+cfg.level, LV.length - 1) : Math.min(D[sk].lvl, autoMax()),
@@ -335,7 +345,9 @@
             challenge = true;
         }
         const def = LV[lvl];
-        let op = sk === "add" ? "+" : sk === "sub" ? "-" : Math.random() < 0.5 ? "+" : "-",
+        // „czego brakuje” z odejmowaniem (8 − ? = 5) dopiero, gdy dziecko zna odejmowanie
+        const subOk = sks.includes("sub");
+        let op = sk === "add" ? "+" : sk === "sub" ? "-" : subOk && Math.random() < 0.5 ? "-" : "+",
             A, B;
         if (review) {
             const m = review.match(/^(.)(\d+),(\d+)$/);
@@ -353,7 +365,7 @@
             stage,
             miss: sk === "miss",
             unk: sk === "miss" ? (Math.random() < 0.5 ? "a" : "b") : "c",
-            news: index === 0 && news ? news : null,
+            news: index === 0 && news ? news : sk === "miss" && !D.seen.miss && cfg.ops === "auto" ? "miss" : null,
             key: (op === "+" ? "+" : "−") + A + "," + B,
         };
     }
@@ -395,13 +407,13 @@
         }
         store();
     }
-    // gwiazdki za zadanie (pierwsza pasująca reguła)
+    // gwiazdki za zadanie (pierwsza pasująca reguła): b = niebieskie, g = złote
     function starsFor(t, helped) {
         const top = t.op === "+" ? t.C : t.A;
-        if (helped) return 1;
-        if (top <= 5 || t.B === 1 || (t.op === "+" && t.A === 1)) return 1;
-        if (top > 10 || t.miss || (t.op === "-" && t.A >= 6 && t.B >= 4) || t.stage === 1) return 3;
-        return 2;
+        if (helped) return { b: 1, g: 0 };
+        if (top <= 5 || t.B === 1 || (t.op === "+" && t.A === 1)) return { b: 2, g: 0 };
+        if (top > 10 || t.miss || (t.op === "-" && t.A >= 6 && t.B >= 4) || t.stage === 1) return { b: 0, g: 2 };
+        return { b: 0, g: 1 };
     }
 
     // ── Skalowanie ekranu ───────────────────────────────────────────
@@ -564,7 +576,7 @@
     function startRound() {
         D.tot.start++;
         store();
-        G = { i: 0, total: cfg.tasks, got: [], worlds: [], pink0: D.pink };
+        G = { i: 0, total: cfg.tasks, got: [], worlds: [], cnt: { b: 0, g: 0, p: 0 }, hadMiss: false };
         $(".start").hidden = true;
         $(".win").hidden = true;
         $(".play").hidden = false;
@@ -591,20 +603,23 @@
     }
     // ── Pasek gwiazdek (10 miejsc) i różowe gwiazdy ─────────────────
     // VIS: to, co widać (dogania zapis D po animacji lotu)
-    const VIS = { bar: D.bar, pink: D.pink };
+    const VIS = { bar: D.bar, pink: D.pink, blue: D.blue };
     let starChain = Promise.resolve();
-    function drawBar() {
-        const b = $(".sbar");
-        if (b.children.length !== 10) {
+    function fillSlots(b, n, on, make, size) {
+        if (b.children.length !== n) {
             b.innerHTML = "";
-            for (let i = 0; i < 10; i++) b.appendChild(document.createElement("i"));
+            for (let i = 0; i < n; i++) b.appendChild(document.createElement("i"));
         }
         [...b.children].forEach((sl, i) => {
-            const on = i < VIS.bar;
-            if (on && !sl.firstChild) sl.appendChild(goldStar(22));
-            if (!on && sl.firstChild) sl.innerHTML = "";
-            sl.classList.toggle("on", on);
+            const v = i < on;
+            if (v && !sl.firstChild) sl.appendChild(make(size));
+            if (!v && sl.firstChild) sl.innerHTML = "";
+            sl.classList.toggle("on", v);
         });
+    }
+    function drawBar() {
+        fillSlots($(".sbar"), 10, VIS.bar, goldStar, 22);
+        fillSlots($(".bbar"), 5, VIS.blue, blueStar, 18);
         $(".pinkN").textContent = VIS.pink;
     }
     function flyStar(src, dst, make, dur) {
@@ -629,21 +644,46 @@
             };
         });
     }
-    // n gwiazdek leci z działania do paska; pełny pasek = różowa gwiazda
-    function giveStars(n, src) {
+    // gwiazdki lecą z działania do pasków; 5 niebieskich = złota, 10 złotych = różowa
+    function addGold(n, cnt) {
         D.stars += n;
         D.bar += n;
+        if (cnt) cnt.g += n;
         while (D.bar >= 10) {
             D.bar -= 10;
             D.pink++;
+            if (cnt) cnt.p++;
         }
+    }
+    function giveStars(o, src) {
+        const cnt = G && G.cnt;
+        D.blues += o.b;
+        D.blue += o.b;
+        if (cnt) cnt.b += o.b;
+        while (D.blue >= 5) {
+            D.blue -= 5;
+            addGold(1, cnt);
+        }
+        addGold(o.g, cnt);
         store();
-        const c0 = center(src);
+        const c0 = center(src),
+            from = { getBoundingClientRect: () => ({ left: c0.x, top: c0.y, width: 0, height: 0 }) };
         starChain = starChain.then(async () => {
-            for (let j = 0; j < n; j++) {
+            for (let j = 0; j < o.b; j++) {
+                const dst = $(".bbar").children[VIS.blue];
+                sfx.tick(5 + j * 3);
+                await flyStar(from, dst, () => blueStar(48), 560);
+                VIS.blue++;
+                drawBar();
+                const c = center(dst);
+                stars(c.x, c.y, 4, 18);
+                if (VIS.blue >= 5) await blueToGold();
+                await wait(90);
+            }
+            for (let j = 0; j < o.g; j++) {
                 const dst = $(".sbar").children[VIS.bar];
                 sfx.tick(8 + j * 3);
-                await flyStar({ getBoundingClientRect: () => ({ left: c0.x, top: c0.y, width: 0, height: 0 }) }, dst, () => goldStar(48), 560);
+                await flyStar(from, dst, () => goldStar(48), 560);
                 VIS.bar++;
                 drawBar();
                 const c = center(dst);
@@ -653,6 +693,28 @@
             }
         });
         return starChain;
+    }
+    // 5 niebieskich zamienia się w złotą
+    async function blueToGold() {
+        const bb = $(".bbar");
+        await wait(200);
+        bb.classList.add("full");
+        sfx.magic();
+        say("Złota gwiazdka!", false);
+        await wait(700);
+        const dst = $(".sbar").children[VIS.bar];
+        VIS.blue = 0;
+        drawBar();
+        bb.classList.remove("full");
+        const c = center(bb);
+        stars(c.x, c.y, 8, 40);
+        await flyStar(bb, dst, () => goldStar(48), 650);
+        VIS.bar++;
+        drawBar();
+        const d = center(dst);
+        stars(d.x, d.y, 6, 26);
+        sfx.good();
+        if (VIS.bar >= 10) await pinkBurst();
     }
     async function pinkBurst() {
         const bar = $(".sbar"),
@@ -711,6 +773,7 @@
         applyFrame();
         const [ta, tb] = G.world.items();
         G.t = t;
+        if (t.miss) G.hadMiss = true;
         G.things = { A: ta, B: t.op === "-" ? ta : tb };
         G.mist = 0; // pomyłki w całym zadaniu
         G.step = -1;
@@ -1303,7 +1366,8 @@
         // gwiazdki lecą do paska
         const n = starsFor(t, G.helped || G.mist >= 2);
         G.got[G.i] = n;
-        say(eqWords(t) + " równa się " + t.C + ". " + $(".hintTxt").textContent + " " + ["Gwiazdka!", "Dwie gwiazdki!", "Trzy gwiazdki!"][n - 1]);
+        const words = n.b ? (n.b === 1 ? "Niebieska gwiazdka!" : "Dwie niebieskie gwiazdki!") : n.g === 1 ? "Złota gwiazdka!" : "Dwie złote gwiazdki!";
+        say(eqWords(t) + " równa się " + t.C + ". " + $(".hintTxt").textContent + " " + words);
         const anim = giveStars(n, $(".eq"));
         G.i++;
         drawProg();
@@ -1331,27 +1395,29 @@
         store();
         if (EMBED) parent.postMessage("wl-win", "*"); // w Łatce: nagroda dla pieska
         $(".win").hidden = false;
-        // gwiazdki z tej rundy (i różowe gwiazdy, jeśli wpadły)
-        const box = $(".winStickers"),
-            newPink = D.pink - G.pink0,
-            got = G.got.reduce((a, b) => a + (b || 0), 0);
+        // podsumowanie: ile gwiazdek każdego koloru w tej rundzie (złote razem z zamianą)
+        const cnt = G.cnt,
+            box = $(".winSum");
         box.innerHTML = "";
-        let k = 0;
-        for (let i = 0; i < newPink; i++) {
-            const s = pinkStar(56);
-            s.style.animationDelay = 0.3 + k++ * 0.12 + "s";
-            box.appendChild(s);
-        }
-        for (let i = 0; i < got; i++) {
-            const s = goldStar(got > 18 ? 26 : 34);
-            s.style.animationDelay = 0.3 + k++ * 0.08 + "s";
-            box.appendChild(s);
-        }
+        [
+            [cnt.p, pinkStar],
+            [cnt.g, goldStar],
+            [cnt.b, blueStar],
+        ].forEach(([n, mk], i) => {
+            const row = document.createElement("div");
+            row.className = "wsRow" + (n ? "" : " zero");
+            row.style.animationDelay = 0.3 + i * 0.2 + "s";
+            row.appendChild(mk(54));
+            const b = document.createElement("b");
+            b.textContent = "× " + n;
+            row.appendChild(b);
+            box.appendChild(row);
+        });
         const wc = $(".winCup");
         wc.innerHTML = "";
-        wc.appendChild(newPink ? pinkStar(150) : goldStar(150));
+        wc.appendChild(cnt.p ? pinkStar(130) : cnt.g ? goldStar(130) : blueStar(130));
         sfx.win();
-        say("Brawo! Wszystko policzone!" + (newPink ? " Masz różową gwiazdę!" : ""), false);
+        say("Brawo! Wszystko policzone!" + (cnt.p ? " Masz różową gwiazdę!" : ""), false);
         const burst = () => {
             if ($(".win").hidden) return;
             confetti(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * 0.45, 30, 1.2);
@@ -1361,12 +1427,12 @@
         setTimeout(burst, 1300);
         G.t = null;
     }
+    // „Dalej” na ekranie końca rundy: następna runda
     $(".againBtn").onclick = () => {
         goFull();
         sfx.key();
         startRound();
     };
-    $(".endBtn").onclick = () => goHome();
     $(".homeBtn").onclick = () => {
         if (G && G.t) D.tot.home++;
         store();
@@ -1381,29 +1447,41 @@
         $(".start").hidden = false;
         document.body.className = "w-sad";
         applyFrame();
-        drawShelf();
+        drawCounter();
     }
-    // różowe gwiazdy na ekranie startowym + postęp paska
-    function drawShelf() {
-        const sh = $(".pinkShelf");
-        sh.innerHTML = "";
-        const show = Math.min(D.pink, 12);
-        for (let i = 0; i < show; i++) {
-            const s = pinkStar(D.pink > 6 ? 30 : 38);
-            s.style.animationDelay = i * 0.07 + "s";
-            sh.appendChild(s);
-        }
-        if (!D.pink) sh.appendChild(Object.assign(pinkStar(38), { className: "spr pink empty" }));
-        $(".pinkCnt").textContent = D.pink > 12 || !D.pink ? (D.pink ? "× " + D.pink : "") : "";
-        const mb = $(".miniBar");
-        mb.innerHTML = "";
-        for (let i = 0; i < 10; i++) {
-            const d = document.createElement("i");
-            if (i < D.bar) d.className = "on";
-            mb.appendChild(d);
-        }
+    // licznik gwiazdek na ekranie startowym: niebieskie /5, złote /10, różowe wszystkie
+    function drawCounter() {
+        $(".cntB").textContent = D.blue + "/5";
+        $(".cntG").textContent = D.bar + "/10";
+        $(".cntP").textContent = D.pink;
     }
-
+    // działanie na ekranie startowym zmienia się co chwilę, „?” w różnych miejscach
+    let demoT = 0;
+    function demoTick() {
+        clearTimeout(demoT);
+        const box = $(".demo");
+        if (!$(".start").hidden && box) {
+            const add = Math.random() < 0.5,
+                A = add ? rnd(1, 6) : rnd(3, 9),
+                B = add ? rnd(1, 9 - A) : rnd(1, A - 1),
+                C = add ? A + B : A - B,
+                q = pick(["a", "b", "c"]),
+                v = { a: A, b: B, c: C },
+                cell = (k) => '<span class="dn' + (k === q ? " q" : "") + '" data-k="' + k + '">' + (k === q ? "?" : v[k]) + "</span>";
+            box.innerHTML = cell("a") + '<span class="ds ' + (add ? "add" : "sub") + '">' + (add ? "+" : "−") + "</span>" + cell("b") + '<span class="ds">=</span>' + cell("c");
+            box.classList.remove("swap");
+            void box.offsetWidth;
+            box.classList.add("swap");
+            // po chwili „?” zamienia się w odpowiedź
+            setTimeout(() => {
+                const el = box.querySelector(".q");
+                if (!el) return;
+                el.textContent = v[q];
+                el.className = "dn res pop";
+            }, 1900);
+        }
+        demoT = setTimeout(demoTick, 3600);
+    }
     // ── Nowość: nowe działanie ──────────────────────────────────────
     function showNews(kind, onOk) {
         const el = $(".news"),
@@ -1545,7 +1623,7 @@
             '<div class="pSec">Postępy</div>' + rows +
             '<div class="pSec">Do powtórki</div><p class="pNote" style="font-size:15px">' + (mist || "brak — nic nie wymaga powtórki") + "</p>" +
             '<div class="pSec">Ostatnie 7 dni (zadania)</div><p class="pNote" style="font-size:15px">' + week.join(" · ") + "</p>" +
-            '<table class="pTab"><tr><td>Rundy rozpoczęte</td><td>' + D.tot.start + "</td></tr><tr><td>Rundy dokończone</td><td>" + D.tot.finish + "</td></tr><tr><td>Gwiazdki razem</td><td>" + D.stars + "</td></tr><tr><td>Różowe gwiazdy</td><td>" + D.pink + "</td></tr><tr><td>Wyjścia w trakcie</td><td>" + D.tot.home + "</td></tr><tr><td>Zadania razem</td><td>" + D.tasks + "</td></tr></table>" +
+            '<table class="pTab"><tr><td>Rundy rozpoczęte</td><td>' + D.tot.start + "</td></tr><tr><td>Rundy dokończone</td><td>" + D.tot.finish + "</td></tr><tr><td>Niebieskie gwiazdki</td><td>" + D.blues + "</td></tr><tr><td>Złote gwiazdki</td><td>" + D.stars + "</td></tr><tr><td>Różowe gwiazdy</td><td>" + D.pink + "</td></tr><tr><td>Wyjścia w trakcie</td><td>" + D.tot.home + "</td></tr><tr><td>Zadania razem</td><td>" + D.tasks + "</td></tr></table>" +
             '<button class="pReset">' + (resetArmed ? "Na pewno? Dotknij jeszcze raz" : "Zacznij naukę od nowa") + "</button>" +
             '<p class="pNote">Zeruje poziomy, etapy, postępy i gwiazdki. Ustawienia zostają.</p>';
         $$(".pBody .seg").forEach((sg) =>
@@ -1613,8 +1691,9 @@
             cols = ["#e8457a", "#ff8a3d", "#e0a800", "#3aa84a", "#2f8fe0", "#8a5bd8", "#e8457a", "#ff8a3d"];
         l2.innerHTML = [..."liczenie"].map((ch, i) => '<i style="color:' + cols[i] + ";animation-delay:" + i * 0.12 + 's">' + ch + "</i>").join("");
         $$("[data-icon]").forEach((el) => icon(el.dataset.icon, +el.dataset.size, el));
-        drawShelf();
+        drawCounter();
         drawBar();
+        demoTick();
         // latające motylki i owoce
         const fl = $(".floaters");
         const items = [{ bf: 0 }, { bf: 2 }, { bf: 4 }, { f: "apple" }, { f: "lollipop" }, { f: "icecream" }, { f: "grapes" }, { bf: 3 }, { f: "candy" }, { f: "pear" }];

@@ -978,3 +978,88 @@ html.f-system #app { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(
 .miniBar i.on { background: #ffcf3f; }
 .cloud.part { inset: auto; border-radius: 40px; }
 .cloud.part b { font-size: 54px; }
+
+/* ── v1.9: trzy gwiazdki, licznik na starcie, koniec rundy ─────────── */
+.spr.blue { filter: hue-rotate(165deg) saturate(1.3) brightness(1.05); }
+.bar { height: 66px; }
+.homeCol { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.homeCol .homeBtn { width: 46px; height: 46px; }
+.homeCol .rdots { gap: 3px; height: 6px; }
+.homeCol .rdots i { width: 6px; height: 6px; }
+.stars { gap: 3px; }
+.bbar {
+    display: flex;
+    gap: 2px;
+    padding: 2px 4px;
+    background: #e3eefb;
+    border: 2px solid #b9cde6;
+    border-radius: 14px;
+    transition: box-shadow 0.3s, background 0.3s;
+}
+.bbar i {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #f6faff;
+    box-shadow: inset 0 0 0 2px #cfdcee;
+    display: grid;
+    place-items: center;
+}
+.bbar i.on { background: #dceeff; box-shadow: none; }
+.bbar i.on .spr { animation: popIn 0.35s ease-out; }
+.bbar.full { background: #fff3c4; box-shadow: 0 0 0 3px #ffd23f, 0 0 12px #ffcf3f; animation: barGlow 0.35s ease-in-out 2; }
+/* licznik na ekranie startowym: same ikony i liczby */
+.counter {
+    position: absolute;
+    z-index: 3;
+    left: 14px;
+    bottom: 26px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: rgba(255, 248, 234, 0.92);
+    border: 3px solid #d9c9a8;
+    border-radius: 18px;
+    padding: 2px 12px 2px 6px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #6a4a2b;
+}
+.counter span { display: flex; align-items: center; gap: 1px; }
+.cntB { color: #2f6fb8; }
+.cntP { color: #c2306a; }
+/* działanie na starcie zmienia się */
+.demo.swap { animation: popIn 0.4s ease-out; }
+.demo .dn { min-width: 0.7em; text-align: center; }
+.demo .q { color: #ff8a3d; animation: hintIn 0.6s ease-in-out infinite alternate; }
+.demo .ds.sub { color: #ff8a3d; }
+.demo .pop { animation: popIn 0.4s ease-out; }
+/* koniec rundy */
+.winCup { margin-top: 70px; }
+.winSum {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 26px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 22px;
+    margin-top: 6px;
+}
+.wsRow { display: flex; align-items: center; gap: 12px; font-size: 40px; font-weight: 800; color: #6a4a2b; animation: popIn 0.4s ease-out backwards; }
+.wsRow.zero { opacity: 0.35; }
+.winBtns { margin-bottom: 60px; }
+.win .againBtn {
+    width: 260px;
+    height: 96px;
+    border-radius: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 44px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 3px 0 #2f8a3a;
+}
+.win .againBtn svg { width: 40px; height: 40px; }
