@@ -39,6 +39,17 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Grafiki, czcionka i ikona są jeszcze brane z `../assets/`.
 
 ## Do zrobienia
+### Marginesy na telefonie (v1.7) — najpierw to
+**Zmieniaj tylko pliki w `liczenie/`.** Problem: na telefonie u góry jest kamera / wcięcie / pasek stanu, a na dole pasek gestów, więc przyciski przy krawędziach (dom, pasek gwiazdek, klawiatura, OK, kłódka, półka z gwiazdami, przyciski wygranej) są zasłonięte albo stuknięcie odpala gest systemu. Także boczne krawędzie (gest „wstecz” na Androidzie).
+1. **Bezpieczny obszar:** gra rysuje treść tylko wewnątrz ramki z marginesami: góra `max(env(safe-area-inset-top), 28px)`, dół `max(env(safe-area-inset-bottom), 24px)`, boki `max(env(safe-area-inset-left/right), 10px)`. Odczytaj `env()` w JS z ukrytego elementu z takimi paddingami (`getComputedStyle`) i użyj w `fit()`: skala `SC` liczona z obszaru po odjęciu marginesów, `#app` przesunięty o górny margines (`top`), wysokość `#app` = dostępna wysokość / `SC`. Logiczny ekran dalej 384 × min. 640.
+2. **Marginesy nie mogą być puste:** tło świata (`body.w-*`, gradient ekranu startowego, tło wygranej, `.play::before`) ma wychodzić pod pasy marginesów i po bokach (jak `--bleed` w Łatce), żeby nie było białych/czarnych pasów. Klikalne rzeczy tylko w środku.
+3. **Tryb osadzony (`?embed=1`):** ramka `.wlFull` w Łatce sięga do krawędzi ekranu, a w ramce `env()` daje 0 — więc w `EMBED` zawsze stosuj co najmniej te minimalne marginesy (ew. większe, np. góra 36, dół 28; dobierz na zrzutach). Łatki nie zmieniaj.
+4. **Artefakt (osobny link):** tam nie ma `viewport-fit=cover` (aplikacja Claude rysuje pod swoim paskiem), minimalne marginesy też zostają.
+5. Pełny ekran (`goFull`) i obrót: po zmianie (`fullscreenchange`, `resize`, `orientationchange`, `visualViewport` resize) wywołaj `fit()` ponownie; marginesy z `env()` mogą się wtedy zmienić.
+6. **Do testów:** parametr `?safe=GÓRA,DÓŁ` (np. `?safe=47,34`) udaje wcięcie, bo Playwright nie symuluje `env()`. Zrzuty: start, gra (dodawanie dwie tace, odejmowanie, chmurka), „Nowość”, wygrana, panel rodzica — na 360×640, 390×844 (`?safe=47,34`), 412×915 (`?safe=32,24`) i w ramce z `?embed=1`. Sprawdź, że nic nie jest ucięte, klawiatura i OK są nad dolnym marginesem, dom i pasek gwiazdek pod górnym, a na 360×640 scena dalej się mieści (w razie potrzeby zmniejsz odstępy, nie przyciski).
+7. Podbij wersję do v1.7 (`<title>`, `?v=8`), zaktualizuj Status, commit i push na `ccr-a613e612-91k7bh`, opublikuj ponownie artefakt (patrz Status: osobny link) i pokaż zrzuty.
+
+### Potem
 - Poczekać na uwagi autora po testach z córką: tempo awansu etapów, czas „Popatrz i zapamiętaj” (3 s), wygląd paska gwiazdek i różowej gwiazdy, czy wrócić do pucharów (np. za różowe gwiazdy).
 - Kopiowanie plików z `../assets/` do `liczenie/assets/` — tylko propozycja, czeka na decyzję autora.
 
