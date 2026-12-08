@@ -53,17 +53,46 @@
         return el;
     }
     const icon = (name, size, el) => spr("icons", ICON[name] - 1, size, el);
-    const goldStar = (size) => icon("star", size);
-    const pinkStar = (size) => {
-        const e = icon("star", size);
-        e.classList.add("pink");
-        return e;
+    // Gwiazdki: pucołowate, błyszczące (SVG z gradientem i połyskiem). b — niebieska, g — złota, p — różowa
+    const STAR_PAL = {
+        b: ["#e6f4ff", "#86c8ff", "#3d8ef0", "#1f5fc0", "#123a7a"],
+        g: ["#fff6b8", "#ffd94a", "#f5b400", "#c97f00", "#7a4300"],
+        p: ["#ffe6f2", "#ff9fcb", "#ff5fa2", "#cf3577", "#7e1846"],
     };
-    const blueStar = (size) => {
-        const e = icon("star", size);
-        e.classList.add("blue");
+    const starPts = (R, r) =>
+        Array.from({ length: 10 }, (_, i) => {
+            const a = ((-90 + i * 36) * Math.PI) / 180,
+                q = i % 2 ? r : R;
+            return (50 + Math.cos(a) * q).toFixed(1) + "," + (54 + Math.sin(a) * q).toFixed(1);
+        }).join(" ");
+    const STAR_O = starPts(44, 21),
+        STAR_I = starPts(30, 14);
+    let starUid = 0;
+    function starSvg(c) {
+        const [hi, li, ba, da, rim] = STAR_PAL[c],
+            id = "st" + ++starUid;
+        return (
+            '<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible">' +
+            '<defs><radialGradient id="' + id + '" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="' + hi + '"/><stop offset=".28" stop-color="' + li + '"/><stop offset=".68" stop-color="' + ba + '"/><stop offset="1" stop-color="' + da + '"/></radialGradient>' +
+            '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+            '<polygon points="' + STAR_O + '" fill="' + rim + '" stroke="' + rim + '" stroke-width="14" stroke-linejoin="round" transform="translate(0 4)" opacity=".35"/>' +
+            '<polygon points="' + STAR_O + '" fill="' + rim + '" stroke="' + rim + '" stroke-width="14" stroke-linejoin="round"/>' +
+            '<polygon points="' + STAR_O + '" fill="url(#' + id + ')" stroke="url(#' + id + ')" stroke-width="7" stroke-linejoin="round"/>' +
+            '<polygon points="' + STAR_I + '" fill="none" stroke="' + da + '" stroke-opacity=".35" stroke-width="3" stroke-linejoin="round"/>' +
+            '<ellipse cx="38" cy="37" rx="15" ry="9" fill="url(#' + id + 's)" transform="rotate(-28 38 37)"/>' +
+            '<circle cx="62" cy="31" r="3.2" fill="#fff" opacity=".9"/></svg>'
+        );
+    }
+    function mkStar(c, size) {
+        const e = document.createElement("i");
+        e.className = "gst gst-" + c;
+        e.style.width = e.style.height = size + "px";
+        e.innerHTML = starSvg(c);
         return e;
-    };
+    }
+    const goldStar = (size) => mkStar("g", size),
+        pinkStar = (size) => mkStar("p", size),
+        blueStar = (size) => mkStar("b", size);
     // motylek: kolor = wiersz, klatki w kolumnach (trzepot w CSS)
     const FOOD = { lollipop: 0, icecream: 1, cake: 2, candy: 3, watermelon: 4, apple: 5, pear: 6, grapes: 7 };
     function thing(t, size) {
@@ -601,50 +630,87 @@
             p.appendChild(s);
         }
     }
-    // ── Pasek gwiazdek (10 miejsc) i różowe gwiazdy ─────────────────
+    // ── Licznik gwiazdek (żetony między poleceniem a tacami) ────────
     // VIS: to, co widać (dogania zapis D po animacji lotu)
-    const VIS = { bar: D.bar, pink: D.pink, blue: D.blue };
+    const VIS = { b: D.blue, g: D.bar, p: D.pink };
     let starChain = Promise.resolve();
-    function fillSlots(b, n, on, make, size) {
-        if (b.children.length !== n) {
-            b.innerHTML = "";
-            for (let i = 0; i < n; i++) b.appendChild(document.createElement("i"));
-        }
-        [...b.children].forEach((sl, i) => {
-            const v = i < on;
-            if (v && !sl.firstChild) sl.appendChild(make(size));
-            if (!v && sl.firstChild) sl.innerHTML = "";
-            sl.classList.toggle("on", v);
-        });
+    const chip = (c) => $(".scount .chip[data-c='" + c + "']");
+    function drawCount() {
+        chip("b").querySelector(".n").textContent = VIS.b;
+        chip("g").querySelector(".n").textContent = VIS.g;
+        chip("p").querySelector(".n").textContent = VIS.p;
     }
-    function drawBar() {
-        fillSlots($(".sbar"), 10, VIS.bar, goldStar, 22);
-        fillSlots($(".bbar"), 5, VIS.blue, blueStar, 18);
-        $(".pinkN").textContent = VIS.pink;
+    function bump(el) {
+        el.classList.remove("bump");
+        void el.offsetWidth;
+        el.classList.add("bump");
     }
-    function flyStar(src, dst, make, dur) {
-        return new Promise((done) => {
-            const a = center(src),
-                b = center(dst),
-                el = make();
-            el.classList.add("flyS");
-            el.style.left = a.x - 24 + "px";
-            el.style.top = a.y - 24 + "px";
-            fx.appendChild(el);
-            el.animate(
+    // gwiazdka w warstwie efektów: środek (x, y), rozmiar w px ekranu
+    function fxStar(c, x, y, size) {
+        const e = mkStar(c, 100);
+        e.classList.add("flyS");
+        e.style.left = x - 50 + "px";
+        e.style.top = y - 50 + "px";
+        e.style.transform = "scale(" + size / 100 + ")";
+        fx.appendChild(e);
+        return e;
+    }
+    function moveStar(e, a, b, s0, s1, dur, arc) {
+        return e
+            .animate(
                 [
-                    { transform: `translate(0,0) scale(${SC * 0.6})` },
-                    { transform: `translate(${(b.x - a.x) * 0.35}px,${(b.y - a.y) * 0.35 - 60 * SC}px) scale(${SC * 1.2})`, offset: 0.35 },
-                    { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(${SC * 0.46})` },
+                    { transform: `translate(0,0) scale(${s0 / 100})` },
+                    { transform: `translate(${(b.x - a.x) * 0.45}px,${(b.y - a.y) * 0.45 - arc}px) scale(${((s0 + s1) / 2) / 100})`, offset: 0.45 },
+                    { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(${s1 / 100})` },
                 ],
-                { duration: dur, easing: "ease-in-out" }
-            ).onfinish = () => {
-                el.remove();
-                done();
-            };
-        });
+                { duration: dur, easing: "ease-in-out", fill: "forwards" }
+            )
+            .finished.catch(() => {});
     }
-    // gwiazdki lecą z działania do pasków; 5 niebieskich = złota, 10 złotych = różowa
+    const chipStar = (c) => center(chip(c).querySelector(".gst"));
+    // jedna gwiazdka: pojawia się duża nad działaniem, błysk, leci do żetonu
+    async function starToChip(c, from, j) {
+        const a = { x: from.x, y: from.y - 110 * SC },
+            big = 104 * SC,
+            e = fxStar(c, a.x, a.y, big);
+        e.animate([{ transform: "scale(0) rotate(-60deg)" }, { transform: `scale(${(big / 100) * 1.15}) rotate(8deg)`, offset: 0.7 }, { transform: `scale(${big / 100})` }], { duration: 300, easing: "ease-out" });
+        stars(a.x, a.y, 8, 70);
+        sfx.tick(c === "b" ? 5 + j * 3 : 9 + j * 3);
+        await wait(320);
+        const b = chipStar(c);
+        await moveStar(e, a, b, big, 34 * SC, 480, 40 * SC);
+        e.remove();
+        VIS[c]++;
+        drawCount();
+        bump(chip(c));
+        stars(b.x, b.y, 6, 30);
+        sfx.good();
+    }
+    // zamiana: 5 niebieskich → złota, 10 złotych → różowa (w tym samym miejscu)
+    async function convert(from, to) {
+        const ch = chip(from);
+        await wait(150);
+        ch.classList.add("glow");
+        sfx.magic();
+        say(to === "g" ? "Złota gwiazdka!" : "Różowa gwiazda!", false);
+        await wait(450);
+        ch.classList.remove("glow");
+        VIS[from] = 0;
+        drawCount();
+        const a = chipStar(from),
+            b = chipStar(to),
+            e = fxStar(to, a.x, a.y, 40 * SC);
+        stars(a.x, a.y, 8, 40);
+        await moveStar(e, a, b, 40 * SC, 34 * SC, 600, (to === "p" ? 90 : 60) * SC);
+        e.remove();
+        VIS[to]++;
+        drawCount();
+        bump(chip(to));
+        stars(b.x, b.y, 10, 44);
+        if (to === "p") confetti(b.x, b.y, 30);
+        sfx.good();
+    }
+    // gwiazdki za zadanie lecą z działania; zapis od razu, animacja dogania (~2 s)
     function addGold(n, cnt) {
         D.stars += n;
         D.bar += n;
@@ -666,100 +732,21 @@
         }
         addGold(o.g, cnt);
         store();
-        const c0 = center(src),
-            from = { getBoundingClientRect: () => ({ left: c0.x, top: c0.y, width: 0, height: 0 }) };
+        const from = center(src);
         starChain = starChain.then(async () => {
             for (let j = 0; j < o.b; j++) {
-                const dst = $(".bbar").children[VIS.blue];
-                sfx.tick(5 + j * 3);
-                await flyStar(from, dst, () => blueStar(48), 560);
-                VIS.blue++;
-                drawBar();
-                const c = center(dst);
-                stars(c.x, c.y, 4, 18);
-                if (VIS.blue >= 5) await blueToGold();
-                await wait(90);
+                await starToChip("b", from, j);
+                if (VIS.b >= 5) {
+                    await convert("b", "g");
+                    if (VIS.g >= 10) await convert("g", "p");
+                }
             }
             for (let j = 0; j < o.g; j++) {
-                const dst = $(".sbar").children[VIS.bar];
-                sfx.tick(8 + j * 3);
-                await flyStar(from, dst, () => goldStar(48), 560);
-                VIS.bar++;
-                drawBar();
-                const c = center(dst);
-                stars(c.x, c.y, 4, 22);
-                if (VIS.bar >= 10) await pinkBurst();
-                await wait(90);
+                await starToChip("g", from, j);
+                if (VIS.g >= 10) await convert("g", "p");
             }
         });
         return starChain;
-    }
-    // 5 niebieskich zamienia się w złotą
-    async function blueToGold() {
-        const bb = $(".bbar");
-        await wait(200);
-        bb.classList.add("full");
-        sfx.magic();
-        say("Złota gwiazdka!", false);
-        await wait(700);
-        const dst = $(".sbar").children[VIS.bar];
-        VIS.blue = 0;
-        drawBar();
-        bb.classList.remove("full");
-        const c = center(bb);
-        stars(c.x, c.y, 8, 40);
-        await flyStar(bb, dst, () => goldStar(48), 650);
-        VIS.bar++;
-        drawBar();
-        const d = center(dst);
-        stars(d.x, d.y, 6, 26);
-        sfx.good();
-        if (VIS.bar >= 10) await pinkBurst();
-    }
-    async function pinkBurst() {
-        const bar = $(".sbar"),
-            box = $(".pinkBox"),
-            big = pinkStar(48),
-            sc = $(".scene");
-        await wait(250);
-        bar.classList.add("full");
-        sfx.magic();
-        // duża różowa gwiazda na środku sceny
-        const c = center(sc);
-        big.classList.add("bigPink");
-        big.style.left = c.x - 24 + "px";
-        big.style.top = c.y - 24 + "px";
-        fx.appendChild(big);
-        await big.animate(
-            [
-                { transform: `scale(${SC * 0.3}) rotate(-40deg)`, opacity: 0 },
-                { transform: `scale(${SC * 3.6}) rotate(10deg)`, opacity: 1, offset: 0.35 },
-                { transform: `scale(${SC * 3.2}) rotate(0)`, opacity: 1 },
-            ],
-            { duration: 1100, easing: "ease-out", fill: "forwards" }
-        ).finished.catch(() => {});
-        stars(c.x, c.y, 12, 150);
-        confetti(c.x, c.y, 30);
-        say("Różowa gwiazda!", false);
-        await wait(500);
-        const b = center(box);
-        await big.animate(
-            [
-                { transform: `translate(0,0) scale(${SC * 3.2})` },
-                { transform: `translate(${b.x - c.x - 12 * SC}px,${b.y - c.y}px) scale(${SC * 0.6})` },
-            ],
-            { duration: 750, easing: "ease-in", fill: "forwards" }
-        ).finished.catch(() => {});
-        big.remove();
-        bar.classList.remove("full");
-        VIS.bar = 0;
-        VIS.pink++;
-        drawBar();
-        box.classList.remove("pop");
-        void box.offsetWidth;
-        box.classList.add("pop");
-        stars(b.x, b.y, 8, 40);
-        sfx.good();
     }
     function nextTask() {
         const t = pickTask(G.i);
@@ -774,6 +761,9 @@
         const [ta, tb] = G.world.items();
         G.t = t;
         if (t.miss) G.hadMiss = true;
+        const on = $(".opName");
+        on.textContent = t.miss ? "Czego brakuje?" : t.op === "+" ? "Dodawanie" : "Odejmowanie";
+        on.className = "opName " + (t.miss ? "miss" : t.op === "+" ? "add" : "sub");
         G.things = { A: ta, B: t.op === "-" ? ta : tb };
         G.mist = 0; // pomyłki w całym zadaniu
         G.step = -1;
@@ -1691,8 +1681,9 @@
             cols = ["#e8457a", "#ff8a3d", "#e0a800", "#3aa84a", "#2f8fe0", "#8a5bd8", "#e8457a", "#ff8a3d"];
         l2.innerHTML = [..."liczenie"].map((ch, i) => '<i style="color:' + cols[i] + ";animation-delay:" + i * 0.12 + 's">' + ch + "</i>").join("");
         $$("[data-icon]").forEach((el) => icon(el.dataset.icon, +el.dataset.size, el));
+        $$(".cs").forEach((el) => el.appendChild(mkStar(el.dataset.c, el.closest(".counter") ? 36 : 48)));
         drawCounter();
-        drawBar();
+        drawCount();
         demoTick();
         // latające motylki i owoce
         const fl = $(".floaters");
