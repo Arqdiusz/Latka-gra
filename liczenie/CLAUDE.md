@@ -34,9 +34,13 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Lektor: liczby 0–20 zawsze słownie (`NUM_PL`, `spoken()` w `say()`); zaklęcia przy znikaniu (`MAGIC`); przed wynikiem czyta działanie (`hintSpeech()`), po wyniku całe działanie; puchar po zakończeniu mowy (`sayDone()`). Własna kolejka mowy (`speakNow`, jedna wypowiedź naraz, czas zapasowy, `resume()`), bo kolejka Chrome potrafi się zaciąć; „▶ Test głosu” w panelu rodzica.
 - Grafiki, czcionka i ikona są jeszcze brane z `../assets/`.
 
-## Do zrobienia (propozycje, do potwierdzenia z autorem)
-1. Skopiować używane pliki z `../assets/` do `liczenie/assets/`.
-2. Etapy przed działaniami: liczenie 1–5, rozpoznawanie cyfr, „daj tyle”, „gdzie więcej”.
-3. W łatwych etapach 3 duże kafelki z odpowiedziami zamiast klawiatury i „OK”.
-4. Łatka jako przewodnik (najpierw 3 makiety).
-- Otwarte pytanie: od którego etapu gra ma startować (wiek dziecka).
+## Do zrobienia
+- Skopiować używane pliki z `../assets/` do `liczenie/assets/` (propozycja, do potwierdzenia z autorem).
+
+## Na później — hasło „CZAS NA MALUCHY”
+**Nie koduj niczego z tej sekcji, dopóki autor nie napisze: „CZAS NA MALUCHY”.** Po haśle:
+1. Najpierw pokaż krótki plan i 3 makiety, potem koduj po akceptacji.
+2. Wybór wieku gracza na starcie (obrazkami, bez czytania). Starsze dziecko gra jak dotąd.
+3. Etapy dla najmłodszych: „Policz” (1–5), „Gdzie jest trójka?”, „Daj 4 cukierki” (przekładanie palcem), „Gdzie jest więcej?”.
+4. W tych etapach 3 duże kafelki z odpowiedziami zamiast klawiatury i „OK”.
+5. Łatka jako przewodnik: pokazuje zadanie i cieszy się z dobrej odpowiedzi.
