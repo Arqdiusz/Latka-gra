@@ -14,7 +14,7 @@
 - `assets/`: grafiki (WebP, a PNG 1:1 w `sprites/feed`, `sprites/drink`). `source/`: źródła PNG i skrypty poprawek klatek. `data/`: konfiguracja i animacje.
 - `proto/`: prototypy mechanik (`miska`, `woda`, `menu`), zmiany w nich nie podbijają wersji. `archive/`: stare pliki.
 - `liczenie/`: **osobna gra „Wesołe liczenie”** (nauka + i −, własny `index.html`, `liczenie.js`, `liczenie.css`, wersja `v1.N` w `<title>` i `?v=N`; zmiany w niej nie podbijają wersji Łatki). Zapis `localStorage["wesole-liczenie-v1"]`, w testach `window.WL`.
-- `docs/REGULY.md`: zasady i **dziennik zmian** (sekcje §N, ostatnia §100). `docs/AUDYT.md`: audyt.
+- `docs/REGULY.md`: zasady i **dziennik zmian** (sekcje §N, ostatnia §101). `docs/AUDYT.md`: audyt.
 
 ## Zasady
 - **Przepływ pracy:**
@@ -32,14 +32,14 @@
 - Zostaw panel DEV (5 stuknięć w serduszko przy pasku).
 - Dla dziecka: bez kar, ✕ wychodzi bez skutków, za dobrą grę jest nagroda.
 
-## Status (v0.8.280)
+## Status (v0.8.281)
 **Działa:**
 - Potrzeby, pokoje, autonomia, mini gry (krety, jeżyk, pamięć, pary, puzzle, kostki, bańki, aport, łapki), blokada rodzica.
 - Karmienie: mini gra z miarką i workami, potem jedzenie w warstwach z czarami-marami.
 - Picie: mini gra z karafką. Kropelka na górnej belce goni ciemne pole, na dole suwak, za równe prowadzenie przyspieszenie ×1,5–×2,5. Potem dawna animacja picia a01 z podmienioną miską.
 - Nagroda po czynnościach: 2–4 serduszka i buźki nad głową, bez karty.
 - Menu aktywności na dole: prosty szklany pasek, 5 ikon w pętli w kremowych ramkach, kremowe okienko pośrodku; szklany pas 128 px uniesiony 46 px nad dół ekranu (`--menu-band`, `--menu-gap` w `.dock`, §99), ikony wyśrodkowane w pasie, cienkie ramki 2 px, okienko 112 px nie dotyka sąsiadów (`js/strip-carousel.js`, §95–99; prototypy w `proto/menu`). Dawne koło w `archive/js/arc-carousel.js`.
-- **Wesołe liczenie v1.0** (`liczenie/`, §100): osobna gra z dodawaniem, odejmowaniem i „czego brakuje”, poziom dobiera gra (jak kostki), 5 światów (sad, cukiernia, lodziarnia, piknik, łąka z motylkami), liczenie palcem na głos, pomoc po pomyłkach, naklejki i puchar; panel rodzica za kłódką (działania, poziom, zakres do 20, długość rundy, głos, dźwięki, postępy, reset).
+- **Wesołe liczenie v1.1** (`liczenie/`, §100–101): osobna gra (też kafelek w menu Gry Łatki — nakładka z ramką, ✕ wraca do pieska, puchar = nagroda jak w kostkach; osobny link: artefakt claude.ai) z dodawaniem, odejmowaniem i „czego brakuje”, poziom dobiera gra (jak kostki), 5 światów (sad, cukiernia, lodziarnia, piknik, łąka z motylkami), liczenie palcem na głos, pomoc po pomyłkach, naklejki i puchar; panel rodzica za kłódką (działania, poziom, zakres do 20, długość rundy, głos, dźwięki, postępy, reset).
 
 **Znane błędy i uwagi:**
 - `test-regress` czasem raz nie przechodzi przy ✕ w puzzlach (losowo, po powtórce działa).
@@ -50,7 +50,7 @@
 - Zapytać, czy usunąć wersję picia „z klatek jedzenia” (przełącznik DEV „Picie: …”, `localStorage.latkaDrink`).
 - Zapytać, czy picie ma napełniać wodę do 100% jak karmienie (teraz +35).
 - Kiedyś przenieść `proto/miska` i `proto/woda` do `archive/`.
-- Wesołe liczenie: poczekać na uwagi autora po testach z córką (czy głos czyta dobrze na jej telefonie, wielkość owoców, tempo). Zapytać, czy dodać link do tej gry w Łatce (np. w menu Gry) i czy dodać nowe światy/rodzaje zadań (np. porównywanie, liczenie do 20 z dziesiątkami).
+- Wesołe liczenie: poczekać na uwagi autora po testach z córką (czy głos czyta dobrze na jej telefonie, wielkość owoców, tempo). Zapytać, czy dodać nowe światy/rodzaje zadań (np. porównywanie, liczenie do 20 z dziesiątkami).
 
 ## Styl rysowania (nauczone z poprawek autora)
 - **Siatka:** czysty pixel art, `imageSmoothingEnabled = false`, całe piksele.

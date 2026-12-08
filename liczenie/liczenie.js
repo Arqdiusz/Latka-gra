@@ -13,6 +13,7 @@
 //   zakres do 20, długość rundy, głos, dźwięki, postępy, reset.
 // ═══════════════════════════════════════════════════════════════
 (() => {
+    const EMBED = window.parent !== window && /[?&]embed=1/.test(location.search);
     const $ = (s, r = document) => r.querySelector(s),
         $$ = (s, r = document) => [...r.querySelectorAll(s)],
         rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
@@ -986,6 +987,7 @@
         D.cups++;
         D.tot.finish++;
         store();
+        if (EMBED) parent.postMessage("wl-win", "*"); // w Łatce: nagroda dla pieska
         $(".win").hidden = false;
         const box = $(".winStickers");
         box.innerHTML = "";
@@ -1229,6 +1231,15 @@
         startRound();
     };
 
+    // W Łatce (iframe z ?embed=1): ✕ na ekranie startowym wraca do pieska
+    if (EMBED) {
+        const x = $(".exitBtn");
+        x.hidden = false;
+        x.onclick = () => {
+            if (window.speechSynthesis) speechSynthesis.cancel();
+            parent.postMessage("wl-close", "*");
+        };
+    }
     startScreen();
     fit();
     // do testów

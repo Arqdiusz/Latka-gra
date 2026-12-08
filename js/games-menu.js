@@ -98,7 +98,68 @@ const GAMES_LIST = [
         },
         start: () => bonesTryStart(),
     },
+    {
+        id: "liczenie",
+        name: "Wesołe liczenie",
+        // jabłko + lizak i niebieski znak „+” (osobna gra z liczenie/)
+        draw: (c, s) => {
+            const apple = cells.hedgehogGame[5],
+                lolly = cells.hedgehogGame[0];
+            if (apple) c.drawImage(apple, s * 0.02, s * 0.4, s * 0.46, s * 0.46);
+            if (lolly) c.drawImage(lolly, s * 0.52, s * 0.4, s * 0.46, s * 0.46);
+            c.fillStyle = "#2f8fe0";
+            c.strokeStyle = "#fff";
+            c.lineWidth = 6;
+            c.beginPath();
+            c.arc(s / 2, s * 0.26, s * 0.17, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+            c.fillStyle = "#fff";
+            c.fillRect(s * 0.5 - s * 0.1, s * 0.26 - s * 0.03, s * 0.2, s * 0.06);
+            c.fillRect(s * 0.5 - s * 0.03, s * 0.26 - s * 0.1, s * 0.06, s * 0.2);
+        },
+        start: () => wlTryStart(),
+    },
 ];
+
+// ── Wesołe liczenie: osobna gra (liczenie/index.html) w nakładce z ramką ──
+// ✕ na ekranie startowym gry wysyła „wl-close”, puchar po rundzie „wl-win”
+// (nagroda jak w Liczymy kostki). Ramka powstaje przy wejściu i znika przy wyjściu.
+function wlTryStart() {
+    if (sadBlocks("games")) return sadRefuse(); // smutny piesek nie chce się bawić
+    if (!gameEntryOk()) return;
+    const box = $(".wlFull");
+    box.innerHTML = '<iframe src="liczenie/?embed=1&v=2" title="Wesołe liczenie"></iframe>';
+    box.hidden = false;
+    startQueue([
+        {
+            sheet: "a01",
+            anim: 16,
+            time: 1800000,
+            onStart: () => {
+                phase = "wl-game";
+                stage = "wl-game";
+                locks();
+            },
+        },
+    ]);
+}
+function wlClose() {
+    const box = $(".wlFull");
+    if (box.hidden) return;
+    box.hidden = true;
+    box.innerHTML = "";
+    idle(16);
+}
+addEventListener("message", (e) => {
+    const fr = $(".wlFull iframe");
+    if (!fr || e.source !== fr.contentWindow) return;
+    if (e.data === "wl-close") wlClose();
+    else if (e.data === "wl-win") {
+        changeNeeds(ACTION_EFFECTS.bones);
+        save();
+    }
+});
 
 function gamesBuild() {
     const box = $(".gamesGrid");

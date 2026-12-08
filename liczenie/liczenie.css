@@ -866,3 +866,20 @@ body.w-laka { background: #a6e3ff; }
     color: #a73a33;
 }
 .pReset.armed { background: #e0605a; color: #fff; }
+
+/* ✕ w Łatce (tryb osadzony): wraca do pieska */
+.exitBtn {
+    position: absolute;
+    z-index: 3;
+    right: 12px;
+    top: 12px;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #e0605a;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+    color: #fff;
+    font-size: 26px;
+    font-weight: 800;
+}
