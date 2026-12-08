@@ -44,6 +44,16 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Grafiki, czcionka i ikona są jeszcze brane z `../assets/`.
 
 ## Do zrobienia
+### Zadanie: nagłówek rundy i trudność u rodzica
+Polecenie jest precyzyjne — rób od razu, bez makiet. Zmieniaj tylko `liczenie/`, potem na `main`.
+
+1. **Nagłówek pokazuje, co jest w rundzie:** „Dodawanie”, „Odejmowanie” albo „Dodawanie i odejmowanie”. W rundzie mieszanej wyraźnie wyróżnij działanie z bieżącego zadania. Zadanie z „?” ma być też czytelnie oznaczone. Napis ma się mieścić na wąskim ekranie.
+2. **Panel rodzica — sekcja „Trudność” na samej górze:**
+   - „Działania w rundzie”: Tylko +, Tylko −, + i −, Gra dobiera (istniejące ustawienie, przenieś tutaj).
+   - „Poziom startowy”: poziomy z przykładem działania. Gra zaczyna od niego (działa od razu i po resecie) i dalej sama dobiera trudność w górę i w dół.
+   - „Trzymaj ten poziom”: Tak / Nie (zastępuje obecny wybór „Gra dobiera” / stały poziom).
+3. **Bez powtórek:** to samo działanie nie może wystąpić drugi raz w rundzie (np. kilka razy `1 + 1`), chyba że zakres jest za mały, żeby było inne. Powtórki pomyłek mogą wracać najwcześniej w następnej rundzie.
+
 - Nagroda za różowe gwiazdy — do ustalenia z autorem (nic nie dodawać bez decyzji).
 - Poczekać na uwagi autora o ramce (wielkość marginesów, wybór tła; domyślne tło to kolor świata).
 - Poczekać na uwagi autora po testach z córką: tempo awansu do etapu z chmurką, czas „Popatrz i zapamiętaj” (3 s), wygląd licznika-żetonów, tempo animacji gwiazdek i ekran końca rundy, czy wrócić do pucharów (np. za różowe gwiazdy).
