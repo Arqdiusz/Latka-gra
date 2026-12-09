@@ -287,9 +287,8 @@
         days: {},
         last: null,
         stv: 2, // wersja etapów (2 = dwa etapy od v1.8)
-        wallet: { g: 0, p: 0 }, // portfel sklepu (zdobyte minus wydane); liczniki postępu go nie dotyczą
         own: {}, // kupione przedmioty: id → zapłacone { g, p }
-        wv: 1, // wersja portfela
+        wv: 2, // wersja sklepu (2 = wydaje się z licznika)
     });
     let D = fresh();
     try {
@@ -307,11 +306,10 @@
             }
             if (D.cfg.ops === "all") D.cfg.ops = "both";
             // sklep (v1.13): dziecko dostaje do portfela wszystko, co już zdobyło
-            if (!s.wv) {
-                D.wallet = { g: D.stars || 0, p: D.pink || 0 };
-                D.own = {};
-                D.wv = 1;
-            }
+            // v1.14: portfel to licznik (D.bar złote, D.pink różowe) — bez osobnego portfela
+            if (!s.wv) D.own = {};
+            delete D.wallet;
+            D.wv = 2;
             for (const k of ["add", "sub", "miss"]) D[k] = { ...fresh()[k], ...(s[k] || {}) };
             // v1.6–1.7 miały 4 etapy: dawny 4 → nowy 2, dawne 1–3 → nowy 1
             if (s.stv !== 2) {
@@ -325,7 +323,7 @@
     } catch (e) {}
     // do testów: ?portfel=ZŁOTE,RÓŻOWE ustawia portfel (postępy bez zmian)
     const fakeWallet = location.search.match(/[?&]portfel=(\d+),(\d+)/);
-    if (fakeWallet) D.wallet = { g: +fakeWallet[1], p: +fakeWallet[2] };
+    if (fakeWallet) (D.bar = Math.min(+fakeWallet[1], 9)), (D.pink = +fakeWallet[2]);
     const cfg = D.cfg;
     function store() {
         try {
@@ -472,6 +470,8 @@
         }
         store();
     }
+    const BLUE_N = 3; // tyle niebieskich = złota (v1.14, dawniej 5)
+    const ROUND_GOLD = 2; // złote za skończoną rundę (v1.14)
     // gwiazdki za zadanie (pierwsza pasująca reguła): b = niebieskie, g = złote
     function starsFor(t, helped) {
         const top = t.op === "+" ? t.C : t.A;
@@ -669,6 +669,7 @@
     // ── Licznik gwiazdek (żetony między poleceniem a tacami) ────────
     // VIS: to, co widać (dogania zapis D po animacji lotu)
     const VIS = { b: D.blue, g: D.bar, p: D.pink };
+    const syncVis = () => { VIS.b = D.blue; VIS.g = D.bar; VIS.p = D.pink; drawCount(); };
     let starChain = Promise.resolve();
     const chip = (c) => $(".scount .chip[data-c='" + c + "']");
     function drawCount() {
@@ -750,12 +751,10 @@
     function addGold(n, cnt) {
         D.stars += n;
         D.bar += n;
-        D.wallet.g += n;
         if (cnt) cnt.g += n;
         while (D.bar >= 10) {
             D.bar -= 10;
             D.pink++;
-            D.wallet.p++;
             if (cnt) cnt.p++;
         }
     }
@@ -764,8 +763,8 @@
         D.blues += o.b;
         D.blue += o.b;
         if (cnt) cnt.b += o.b;
-        while (D.blue >= 5) {
-            D.blue -= 5;
+        while (D.blue >= BLUE_N) {
+            D.blue -= BLUE_N;
             addGold(1, cnt);
         }
         addGold(o.g, cnt);
@@ -774,7 +773,7 @@
         starChain = starChain.then(async () => {
             for (let j = 0; j < o.b; j++) {
                 await starToChip("b", from, j);
-                if (VIS.b >= 5) {
+                if (VIS.b >= BLUE_N) {
                     await convert("b", "g");
                     if (VIS.g >= 10) await convert("g", "p");
                 }
@@ -1428,6 +1427,8 @@
     function roundWin() {
         D.rounds++;
         D.tot.finish++;
+        addGold(ROUND_GOLD, G.cnt); // premia za całą rundę (v1.14)
+        syncVis();
         store();
         if (EMBED) parent.postMessage("wl-win", "*"); // w Łatce: nagroda dla pieska
         $(".win").hidden = false;
@@ -1487,7 +1488,7 @@
     }
     // licznik gwiazdek na ekranie startowym: niebieskie /5, złote /10, różowe wszystkie
     function drawCounter() {
-        $(".cntB").textContent = D.blue + "/5";
+        $(".cntB").textContent = D.blue + "/" + BLUE_N;
         $(".cntG").textContent = D.bar + "/10";
         $(".cntP").textContent = D.pink;
     }
@@ -1667,9 +1668,9 @@
             '<button class="pReset">' + (resetArmed ? "Na pewno? Dotknij jeszcze raz" : "Zacznij naukę od nowa") + "</button>" +
             '<p class="pNote">Zeruje poziomy, etapy, postępy i gwiazdki. Ustawienia i kupione rzeczy zostają.</p>' +
             '<div class="pSec">Sklep</div>' +
-            seg("Sklep z gwiazdkami", "shop", [[true, "Pokaż"], [false, "Ukryj"]], "Dziecko wydaje złote i różowe gwiazdki na naklejki-zwierzątka. Wydawanie nie cofa poziomów ani licznika do różowej gwiazdy.") +
-            seg("Ceny", "cheap", [[false, "Zwykłe (2, 4, 6)"], [true, "Tańsze (1, 2, 3)"]], "Rzadkie (różowa ramka) zawsze za 1 różową gwiazdę. Tańsze ceny dla najmłodszych.") +
-            '<p class="pNote" style="font-size:15px">Portfel: ' + D.wallet.g + " złotych, " + D.wallet.p + " różowych · kupione: " + Object.keys(D.own).length + " z " + SHOP_ALL.length + "</p>" +
+            seg("Sklep z gwiazdkami", "shop", [[true, "Pokaż"], [false, "Ukryj"]], "Dziecko wydaje złote i różowe gwiazdki z licznika na zwierzątka. Wydawanie nie cofa poziomów.") +
+            seg("Ceny", "cheap", [[false, "Zwykłe (1–5)"], [true, "Tańsze (1–3)"]], "Zwierzątka w różowej ramce kosztują różowe gwiazdy (przy tańszych zawsze 1). Tańsze ceny dla najmłodszych.") +
+            '<p class="pNote" style="font-size:15px">Do wydania: ' + D.bar + " złotych, " + D.pink + " różowych · kupione: " + Object.keys(D.own).length + " z " + SHOP_ALL.length + "</p>" +
             '<button class="pShopReset">' + (shopResetArmed ? "Na pewno? Dotknij jeszcze raz" : "Oddaj gwiazdki i wyzeruj zakupy") + "</button>" +
             '<p class="pNote">Kupione rzeczy znikają, a wydane gwiazdki wracają do portfela.</p>';
         $$(".pBody .seg").forEach((sg) =>
@@ -1723,9 +1724,11 @@
             }
             shopResetArmed = false;
             for (const k in D.own) {
-                D.wallet.g += D.own[k].g || 0;
-                D.wallet.p += D.own[k].p || 0;
+                D.bar += D.own[k].g || 0;
+                D.pink += D.own[k].p || 0;
             }
+            while (D.bar >= 10) (D.bar -= 10), D.pink++;
+            syncVis();
             D.own = {};
             store();
             renderParent();
@@ -1755,26 +1758,27 @@
     const SHOP = [
         {
             id: "podwoda", n: "Pod wodą", sheet: "assets/sklep/podwoda.png",
+            // g = cena w złotych (1–5), pk = cena w różowych (droższe)
             items: [
-                { id: "rybka", n: "Rybka", f: 1, p: 2 },
-                { id: "rozgwiazda", n: "Rozgwiazda", f: 1, p: 2 },
-                { id: "muszelka", n: "Muszelka", f: 1, p: 4 },
-                { id: "krab", n: "Krab", p: 4 },
-                { id: "konik", n: "Konik morski", p: 4 },
-                { id: "zolw", n: "Żółw", p: 6 },
-                { id: "osmiornica", n: "Ośmiornica", f: 1, p: 6 },
-                { id: "delfin", n: "Delfin", rare: 1 },
+                { id: "rybka", n: "Rybka", f: 1, g: 1 },
+                { id: "rozgwiazda", n: "Rozgwiazda", f: 1, g: 2 },
+                { id: "muszelka", n: "Muszelka", f: 1, g: 3 },
+                { id: "krab", n: "Krab", g: 4 },
+                { id: "konik", n: "Konik morski", g: 5 },
+                { id: "zolw", n: "Żółw", pk: 1 },
+                { id: "osmiornica", n: "Ośmiornica", f: 1, pk: 1 },
+                { id: "delfin", n: "Delfin", pk: 2 },
             ],
         },
     ];
     const SHOP_ALL = SHOP.flatMap((b) => b.items.map((it, i) => ({ ...it, i, b })));
     let shopResetArmed = false,
         shopBusy = false;
-    const cost = (it) => (it.rare ? { g: 0, p: 1 } : { g: cfg.cheap ? Math.ceil(it.p / 2) : it.p, p: 0 });
-    const canBuy = (it) => { const c = cost(it); return D.wallet.g >= c.g && D.wallet.p >= c.p; };
-    const ACC = ["", "jedną gwiazdkę", "dwie gwiazdki", "trzy gwiazdki", "cztery gwiazdki", "pięć gwiazdek", "sześć gwiazdek"],
-        GEN = ["", "jednej", "dwóch", "trzech", "czterech", "pięciu", "sześciu"],
-        COUNT = ["raz", "dwa", "trzy", "cztery", "pięć", "sześć"];
+    // portfel = licznik gwiazdek: złote D.bar (0–9), różowe D.pink
+    const cost = (it) => (it.pk ? { g: 0, p: cfg.cheap ? 1 : it.pk } : { g: cfg.cheap ? Math.ceil(it.g / 2) : it.g, p: 0 });
+    const canBuy = (it) => { const c = cost(it); return D.bar >= c.g && D.pink >= c.p; };
+    const GEN_G = ["", "jednej złotej gwiazdki", "dwóch złotych gwiazdek", "trzech złotych gwiazdek", "czterech złotych gwiazdek", "pięciu złotych gwiazdek"],
+        GEN_P = ["", "jednej różowej gwiazdy", "dwóch różowych gwiazd", "trzech różowych gwiazd"];
     // obrazek przedmiotu z arkusza (komórka 64 px)
     function itemImg(it, size) {
         const e = document.createElement("i");
@@ -1786,8 +1790,8 @@
         return e;
     }
     function drawWallet() {
-        $(".wal[data-c='g'] b").textContent = D.wallet.g;
-        $(".wal[data-c='p'] b").textContent = D.wallet.p;
+        $(".wal[data-c='g'] b").textContent = D.bar;
+        $(".wal[data-c='p'] b").textContent = D.pink;
     }
     function drawShelf() {
         const box = $(".shopShelf");
@@ -1797,14 +1801,13 @@
                 c = cost(it),
                 own = !!D.own[it.id],
                 card = document.createElement("button");
-            card.className = "shopCard" + (it.rare ? " rare" : "") + (own ? " own" : canBuy(it) ? "" : " dear");
+            card.className = "shopCard" + (it.pk ? " rare" : "") + (own ? " own" : canBuy(it) ? "" : " dear");
             card.setAttribute("aria-label", it.n);
             card.appendChild(itemImg(it, 96));
             const tag = document.createElement("div");
             tag.className = "tag";
             if (own) card.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
-            else if (it.rare) tag.appendChild(mkStar("p", 22));
-            else for (let k = 0; k < c.g; k++) tag.appendChild(mkStar("g", 22));
+            else for (let k = 0; k < c.g + c.p; k++) tag.appendChild(mkStar(c.p ? "p" : "g", 22));
             card.appendChild(tag);
             card.onclick = () => openBuy(it);
             box.appendChild(card);
@@ -1817,12 +1820,12 @@
         $(".shop").hidden = false;
         $(".buy").hidden = true;
         drawShelf();
-        say("Sklep! Co kupimy za gwiazdki?");
     }
     function closeShop() {
         if (shopBusy) return;
         $(".shop").hidden = true;
         $(".start").hidden = false;
+        syncVis();
         drawCounter();
     }
     // pusta gwiazdka (obrys) — „tej jeszcze brakuje”
@@ -1833,6 +1836,7 @@
         return e;
     }
     let buyIt = null;
+    // w sklepie lektor milczy; mówi tylko, gdy brakuje gwiazdek
     function openBuy(it) {
         if (shopBusy) return;
         buyIt = it;
@@ -1840,6 +1844,9 @@
         const c = cost(it),
             own = !!D.own[it.id],
             ok = canBuy(it),
+            col = c.p ? "p" : "g",
+            n = c.g + c.p,
+            has = col === "p" ? D.pink : D.bar,
             img = $(".buyImg"),
             pr = $(".buyPrice"),
             btn = $(".buyBtn");
@@ -1849,32 +1856,20 @@
         pr.innerHTML = "";
         btn.disabled = false;
         btn.className = "buyBtn";
-        const has = it.rare ? D.wallet.p : D.wallet.g;
         if (own) {
             btn.classList.add("mine");
             btn.textContent = "Masz już!";
-            say(it.n + " jest " + (it.f ? "twoja" : "twój") + "!");
-        } else if (it.rare) {
-            pr.appendChild(ok ? emptyStar() : emptyStar());
-            if (ok) {
-                btn.textContent = "Kupuję!";
-                say(it.n + ". Kosztuje jedną różową gwiazdę.");
-            } else {
-                btn.classList.add("later");
-                btn.textContent = "Zbieram dalej!";
-                say(it.n + ". Kosztuje jedną różową gwiazdę. Zbieraj złote gwiazdki, a dostaniesz różową!");
-            }
         } else {
             // stać: same obrysy, przy zakupie gwiazdki wlatują po kolei; brakuje: tyle pełnych, ile masz
-            for (let k = 0; k < c.g; k++) pr.appendChild(!ok && k < has ? mkStar("g", 46) : emptyStar());
-            if (ok) {
-                btn.textContent = "Kupuję!";
-                say(it.n + ". Kosztuje " + ACC[c.g] + ".");
-            } else {
+            for (let k = 0; k < n; k++) pr.appendChild(!ok && k < has ? mkStar(col, 46) : emptyStar());
+            if (ok) btn.textContent = "Kupuję!";
+            else {
                 btn.classList.add("later");
                 btn.textContent = "Zbieram dalej!";
-                const miss = c.g - has;
-                say(it.n + ". Kosztuje " + ACC[c.g] + ". Brakuje ci jeszcze " + GEN[miss] + ".");
+                const miss = n - has;
+                say(col === "p"
+                    ? "Brakuje ci jeszcze " + GEN_P[miss] + ". Za dziesięć złotych gwiazdek dostaniesz różową. Liczymy dalej!"
+                    : "Brakuje ci jeszcze " + GEN_G[miss] + ". Rozwiązuj zadania, a je zdobędziesz!");
             }
         }
         $(".buy").hidden = false;
@@ -1884,31 +1879,30 @@
         $(".buy").hidden = true;
         buyIt = null;
     }
-    // zakup: gwiazdki lecą z portfela po jednej, lektor liczy, potem czary-mary
+    // zakup: gwiazdki lecą z portfela po jednej, potem czary-mary (bez lektora)
     async function doBuy() {
         const it = buyIt;
         if (!it || shopBusy || D.own[it.id] || !canBuy(it)) return;
         shopBusy = true;
         const c = cost(it),
-            col = it.rare ? "p" : "g",
-            n = it.rare ? 1 : c.g,
+            col = c.p ? "p" : "g",
+            n = c.g + c.p,
             btn = $(".buyBtn"),
-            slots = $$(".buyPrice > *"),
+            slots = [...document.querySelectorAll(".buyPrice > *")],
             walEl = $(".wal[data-c='" + col + "']");
         btn.disabled = true;
         for (let k = 0; k < n; k++) {
             const a = center(walEl.querySelector(".ws")),
                 b = center(slots[k]),
                 e = fxStar(col, a.x, a.y, 30 * SC);
-            D.wallet[col]--;
+            if (col === "p") D.pink--;
+            else D.bar--;
             drawWallet();
             bump(walEl);
             sfx.tick(5 + k * 2);
-            say(COUNT[k], k === 0);
             await moveStar(e, a, b, 30 * SC, 46 * SC, 520, 60 * SC);
             e.remove();
-            const st = mkStar(col, 46);
-            slots[k].replaceWith(st);
+            slots[k].replaceWith(mkStar(col, 46));
             stars(b.x, b.y, 4, 26);
             await wait(160);
         }
@@ -1921,7 +1915,6 @@
         stars(m.x, m.y, 12, 110);
         confetti(m.x, m.y, 24, 0.8);
         big.animate([{ transform: "scale(1) rotate(0)" }, { transform: "scale(1.2) rotate(-8deg)" }, { transform: "scale(1) rotate(0)" }], { duration: 650, easing: "ease-out" });
-        say("Czary-mary! " + it.n + " jest " + (it.f ? "twoja" : "twój") + "!", false);
         btn.className = "buyBtn mine";
         btn.textContent = "Masz już!";
         await wait(1600);
@@ -1946,7 +1939,6 @@
         l2.innerHTML = [..."liczenie"].map((ch, i) => '<i style="color:' + cols[i] + ";animation-delay:" + i * 0.12 + 's">' + ch + "</i>").join("");
         $$("[data-icon]").forEach((el) => icon(el.dataset.icon, +el.dataset.size, el));
         $$(".cs").forEach((el) => el.appendChild(mkStar(el.dataset.c, el.closest(".counter") ? 36 : 48)));
-        $$(".sbS").forEach((el) => el.appendChild(mkStar(el.dataset.c, 30)));
         $$(".ws").forEach((el) => el.appendChild(mkStar(el.dataset.c, 32)));
         $(".shopBtn").hidden = !cfg.shop;
         drawCounter();
