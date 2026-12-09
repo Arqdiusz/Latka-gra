@@ -44,8 +44,10 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Lektor: liczby 0–20 zawsze słownie (`NUM_PL`, `spoken()` w `say()`); zaklęcia przy znikaniu (`MAGIC`); przed wynikiem czyta działanie (`hintSpeech()`), po wyniku całe działanie i liczbę gwiazdek; koniec rundy po zakończeniu mowy i lotu gwiazdek. Własna kolejka mowy (`speakNow`, jedna wypowiedź naraz, czas zapasowy, `resume()`), bo kolejka Chrome potrafi się zaciąć; „▶ Test głosu” w panelu rodzica.
 - **Ramka (v1.7):** gra w zaokrąglonym okienku z marginesami na kamerę i gesty: góra max(wcięcie, 7% wysokości), dół max(wcięcie, 5%), boki max(wcięcie, 3% szerokości) — `insets()`/`fit()`; wcięcie z `env(safe-area-inset-*)` przez ukryty `probe`, do testów `?safe=GÓRA,DÓŁ`. Tło wokół (`cfg.frame`, `applyFrame()`, klasa `f-*` na `<html>`, panel rodzica „Tło wokół gry”, albo `?ramka=swiat|system|czarne|biale`, zapamiętywane): domyślnie ciemniejszy kolor świata (`body.w-*`), „system” = biały/czarny wg motywu telefonu. `theme-color` dopasowany do tła.
 - Grafiki, czcionka i ikona są jeszcze brane z `../assets/`.
+- **Sklep, Etap 0 (zrobiony):** `propozycje/sklep.html` — 3 układy (A półki, B wyspy, C kafle), 3 style „Pod wodą” (A pixel art z płaskiego SVG, B pucołowate SVG, C naklejki), 8 motywów klawiatury na żywo, ekonomia z symulacji na kodzie gry (złote na rundę: 3–4 l. ok. 2, 5 l. ok. 5, 6 l. ok. 8), 5 pytań. Gra bez zmian.
 
 ## Do zrobienia
+- Sklep: czekać na decyzje autora po Etapie 0 (układ, styl, ceny, migracja, panel), potem Etap 1 z `SKLEP.md`.
 - Nagroda za różowe gwiazdy — do ustalenia z autorem (nic nie dodawać bez decyzji).
 - Poczekać na uwagi autora o ramce (wielkość marginesów, wybór tła; domyślne tło to kolor świata).
 - Poczekać na uwagi autora po testach z córką: tempo awansu do etapu z chmurką, chmurka od razu po drugiej liczbie, wygląd licznika-żetonów, tempo animacji gwiazdek i ekran końca rundy, czy wrócić do pucharów (np. za różowe gwiazdy).
