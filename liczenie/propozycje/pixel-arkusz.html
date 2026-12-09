@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sklep — arkusz przedmiotów (pixel art)</title>
+<style>
+@font-face { font-family: "Baloo 2"; src: url("../../assets/fonts/Baloo2-VF.woff") format("woff"); font-weight: 400 800; }
+body { margin: 0; background: #fff; font-family: "Baloo 2", system-ui, sans-serif; color: #4a2f1d; }
+p { margin: 10px 14px; font-size: 15px; }
+canvas { display: block; max-width: 100%; height: auto; image-rendering: pixelated; margin: 0 auto 20px; }
+</style>
+</head>
+<body>
+<p>Arkusz przedmiotów sklepu (6 biomów × 8). Każda grafika na środku kwadratowej komórki, siatka 21×21 pikseli rysunku (jak owoce w grze: 1 piksel rysunku = 3 px arkusza 64 px). Ostatni w rzędzie to rzadki (za różową gwiazdę).</p>
+<canvas id="lab"></canvas>
+<canvas id="clean"></canvas>
+<script src="przedmioty.js?v=2"></script>
+<script>
+"use strict";
+const G = 21, ART = 18, R = 12; // komórka 21 px, rysunek mieści się w 18 px (+ kontur), próbkowanie 12×12
+const hx = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const toHex = (a) => "#" + a.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+const mix = (c, d, t) => { const a = hx(c), b = hx(d); return toHex(a.map((v, i) => v + (b[i] - v) * t)); };
+const lum = (c) => { const [r, g, b] = hx(c); return 0.3 * r + 0.59 * g + 0.11 * b; };
+const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+// wektor → siatka 21×21 (null = puste, inaczej kolor #rrggbb)
+async function vecToGrid(svgInner) {
+    const pal = [...new Set((svgInner.match(/#[0-9a-f]{6}/gi) || []).map((c) => c.toLowerCase()))].map((c) => [c, hx(c)]);
+    const N = ART * R;
+    const img = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${N}" height="${N}">${svgInner}</svg>`));
+    const cv = document.createElement("canvas"); cv.width = cv.height = N;
+    const g = cv.getContext("2d"); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, N, N).data, off = Math.floor((G - ART) / 2);
+    const grid = Array.from({ length: G }, () => Array(G).fill(null));
+    for (let by = 0; by < ART; by++) for (let bx = 0; bx < ART; bx++) {
+        const cnt = {}; let op = 0;
+        for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) {
+            const i = ((by * R + y) * N + bx * R + x) * 4;
+            if (d[i + 3] < 128) continue;
+            op++;
+            let best = null, bd = 1e9;
+            for (const [c, p] of pal) { const dd = (p[0] - d[i]) ** 2 + (p[1] - d[i + 1]) ** 2 + (p[2] - d[i + 2]) ** 2; if (dd < bd) { bd = dd; best = c; } }
+            cnt[best] = (cnt[best] || 0) + (lum(best) < 70 ? 3 : 1); // ciemne szczegóły (oczy) mają przewagę
+        }
+        if (op < R * R * 0.45) continue;
+        grid[by + off][bx + off] = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0];
+    }
+    return grid;
+}
+// motylek z gry: arkusz 64 px, piksel rysunku = 3 px
+async function spriteToGrid(url, col, row, cols) {
+    const img = await loadImg(url), cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
+    const g = cv.getContext("2d"); g.drawImage(img, 0, 0);
+    const grid = Array.from({ length: G }, () => Array(G).fill(null));
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+        const p = g.getImageData(col * 64 + x * 3 + 1, row * 64 + y * 3 + 1, 1, 1).data;
+        if (p[3] > 128) grid[y][x] = toHex([p[0], p[1], p[2]]);
+    }
+    return { grid, raw: true };
+}
+// wyśrodkowanie, kontur #000, cieniowanie jak jabłko z gry
+function finish(grid) {
+    let x0 = G, y0 = G, x1 = -1, y1 = -1;
+    grid.forEach((r, y) => r.forEach((v, x) => { if (v) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }));
+    const dx = Math.floor((G - 1 - x1 - x0) / 2), dy = Math.floor((G - 1 - y1 - y0) / 2);
+    const src = Array.from({ length: G }, (_, y) => Array.from({ length: G }, (_, x) => (grid[y - dy] || [])[x - dx] || null));
+    const at = (x, y) => (x < 0 || y < 0 || x >= G || y >= G ? null : src[y][x]);
+    const out = src.map((r) => r.slice());
+    // cień i światło: tylko przy brzegu całej sylwetki (wnętrze zostaje płaskie)
+    const sizeOf = {};
+    src.forEach((r) => r.forEach((v) => v && (sizeOf[v] = (sizeOf[v] || 0) + 1)));
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+        const v = src[y][x];
+        if (!v || lum(v) < 70) continue;
+        const white = lum(v) > 235;
+        if (!at(x + 1, y) || !at(x, y + 1)) out[y][x] = mix(v, "#000000", white ? 0.12 : 0.24);
+        else if (!at(x + 2, y) || !at(x + 1, y + 1)) out[y][x] = mix(v, "#000000", white ? 0.06 : 0.12);
+        else if (!at(x - 1, y) || !at(x, y - 1)) out[y][x] = white ? v : mix(v, "#ffffff", 0.3);
+    }
+    // błysk: biały piksel w lewej górnej części największej plamy koloru
+    const main = Object.entries(sizeOf).filter(([c]) => lum(c) > 70 && lum(c) < 235).sort((a, b) => b[1] - a[1])[0];
+    if (main && main[1] > 25) {
+        let best = null;
+        for (let y = 1; y < G - 1; y++) for (let x = 1; x < G - 1; x++)
+            if (src[y][x] === main[0] && src[y - 1][x] === main[0] && src[y][x - 1] === main[0] && src[y + 1][x] === main[0] && src[y][x + 1] === main[0] && (!best || x + y < best[0] + best[1])) best = [x, y];
+        if (best) { out[best[1]][best[0]] = "#ffffff"; out[best[1]][best[0] + 1] = mix(main[0], "#ffffff", 0.55); }
+    }
+    // kontur 1 px (4 sąsiadów), czarny
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++)
+        if (!src[y][x] && [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].some(Boolean)) out[y][x] = "#000000";
+    return out;
+}
+
+async function build() {
+    await document.fonts.load("700 20px 'Baloo 2'");
+    const rows = [];
+    for (const b of SK.B) {
+        const r = [];
+        for (const [n, p, draw, special] of b.items) {
+            if (special === "bf") r.push({ n, p, img: await loadImg("../../assets/sprites/motyle-new.webp"), sx: 0, sy: 64 });
+            else r.push({ n, p, grid: finish(await vecToGrid(draw())) });
+        }
+        rows.push({ n: b.n, items: r });
+    }
+    draw("lab", rows, true);
+    draw("clean", rows, false);
+    window.READY = true;
+}
+function draw(id, rows, labels) {
+    const S = 9, C = G * S, LW = labels ? 170 : 0, TH = labels ? 34 : 0, TOP = labels ? 56 : 0, cols = 8;
+    const cv = document.getElementById(id), W = LW + cols * C + 1, H = TOP + rows.length * (C + TH) + 1;
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    if (labels) {
+        g.fillStyle = "#4a2f1d"; g.font = "800 30px 'Baloo 2'"; g.textBaseline = "middle";
+        g.fillText("Sklep „Wesołe liczenie” — przedmioty (pixel art, siatka 21×21) · różowy podpis = rzadki", 14, 30);
+    }
+    rows.forEach((row, ri) => {
+        const y0 = TOP + ri * (C + TH);
+        if (labels) {
+            g.fillStyle = "#4a2f1d"; g.font = "800 26px 'Baloo 2'"; g.textAlign = "left"; g.textBaseline = "middle";
+            g.fillText(row.n, 14, y0 + C / 2);
+        }
+        row.items.forEach((it, ci) => {
+            const x0 = LW + ci * C;
+            if (it.img) { g.imageSmoothingEnabled = false; g.drawImage(it.img, it.sx, it.sy, 64, 64, x0, y0, C, C); }
+            else for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+                const v = it.grid[y][x];
+                if (v) { g.fillStyle = v; g.fillRect(x0 + x * S, y0 + y * S, S, S); }
+            }
+            g.strokeStyle = "#d6d6d6"; g.lineWidth = 1; g.strokeRect(x0 + 0.5, y0 + 0.5, C, C);
+            if (labels) {
+                g.fillStyle = it.p === "p" ? "#cf3577" : "#6a4a2b"; g.font = "700 18px 'Baloo 2'"; g.textAlign = "center"; g.textBaseline = "middle";
+                g.fillText(it.n, x0 + C / 2, y0 + C + TH / 2);
+            }
+        });
+    });
+}
+build();
+</script>
+</body>
+</html>
