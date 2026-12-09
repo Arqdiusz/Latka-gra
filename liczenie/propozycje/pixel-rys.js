@@ -411,3 +411,60 @@ RYS.push({ id: "krab", n: "Krab", v: 8, draw() {
         ".....RRRRRR",
     ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[5, 8], [6, 8, C.redL], [2, 2]] });
 } });
+
+// ── krab: szczypce „szczypcowate”, nie serduszko; oczy 2×3 ──
+const KRAB_BODY = [
+    "....RRRRRRR",
+    "...RRRRRRRR",
+    "..RRRRRRRRR",
+    ".DDRRRRRRRR",
+    "..RRRRRRRRR",
+    ".DDRRRRdRRR",
+    "..RRRRRRddd",
+    ".DD.RRRRRRR",
+    ".....RRRRRR",
+];
+RYS.push({ id: "krab", n: "Krab V", v: 9, draw() {
+    return PX.finish(PX.canvas().map([
+        ".R.........",
+        ".R...R.....",
+        ".RR.RR.ww..",
+        ".RRRRR.wk..",
+        ".RRRRR.wk..",
+        "..RRR...d..",
+        "...RR...d..",
+        ...KRAB_BODY,
+    ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[5, 10], [6, 10, C.redL]] });
+} });
+RYS.push({ id: "krab", n: "Krab C", v: 10, draw() {
+    return PX.finish(PX.canvas().map([
+        "..RRR......",
+        ".RRRRR.ww..",
+        ".RR....wk..",
+        ".RR....wk..",
+        ".RR.....d..",
+        ".RRRRR..d..",
+        "..RRR......",
+        ...KRAB_BODY,
+    ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[5, 10], [6, 10, C.redL]] });
+} });
+RYS.push({ id: "krab", n: "Krab V, oczy na pancerzu", v: 11, draw() {
+    return PX.finish(PX.canvas().map([
+        ".R.........",
+        ".R...R.....",
+        ".RR.RR.....",
+        ".RRRRR.....",
+        ".RRRRR.....",
+        "..RRR......",
+        "...RR......",
+        "....RRRRRRR",
+        "...RRRRRRRR",
+        "..RRRRwkRRR",
+        ".DDRRRkkRRR",
+        "..RRRRRRRRR",
+        ".DDRRRRdRRR",
+        "..RRRRRRddd",
+        ".DD.RRRRRRR",
+        ".....RRRRRR",
+    ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[2, 3], [5, 9, C.redL], [4, 9, C.redL], [13, 9, "#ffffff"], [14, 9, "#000000"]] });
+} });
