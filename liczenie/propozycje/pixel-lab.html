@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel art — warsztat</title>
+<style>
+body { margin: 0; background: #fff; font-family: system-ui, sans-serif; }
+canvas { display: block; image-rendering: pixelated; max-width: 100%; height: auto; margin: 0 auto 16px; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<script src="pixel.js?v=4"></script>
+<script src="pixel-rys.js?v=7"></script>
+<script>
+"use strict";
+// Porównanie: jabłko i motylek z gry obok moich rysunków.
+// Rząd 1: duże (×8) do oceny pikseli. Rząd 2: wielkość jak w grze (64 px) na białym i na tle tacy.
+(async () => {
+    const only = new URLSearchParams(location.search).get("id");
+    let list = RYS.filter((r) => !only || only.split(",").includes(r.id));
+    const vs = new URLSearchParams(location.search).get("v");
+    if (vs === "ost") list = list.filter((r) => !list.some((q) => q.id === r.id && q.v > r.v));
+    else if (vs) list = list.filter((r) => vs.split(",").includes(r.id + r.v));
+    const img = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = "../../assets/sprites/hedgehog-game.webp"; });
+    const S = 8, C = 21 * S, n = list.length + 1, W = n * (C + 16) + 16, H = C + 32 + 2 * 80 + 24;
+    const cv = document.getElementById("cv"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    // jabłko z gry: komórka 64 px = 21⅓ pikseli rysunku
+    g.drawImage(img, 64, 64, 64, 64, 16, 16, C, C);
+    list.forEach((r, i) => PX.paint(g, r.draw(), 16 + (i + 1) * (C + 16), 16, S));
+    g.strokeStyle = "#ddd";
+    for (let i = 0; i < n; i++) g.strokeRect(16.5 + i * (C + 16), 16.5, C, C);
+    // wielkość z gry
+    const y1 = C + 40;
+    g.fillStyle = "#bfe3f7"; g.fillRect(0, y1 + 80, W, 80);
+    for (const [yy] of [[y1], [y1 + 80]]) {
+        g.drawImage(img, 64, 64, 64, 64, 16, yy + 8, 64, 64);
+        g.drawImage(img, 128, 64, 64, 64, 84, yy + 8, 64, 64);
+        list.forEach((r, i) => PX.paint(g, r.draw(), 160 + i * 72, yy + 8 + 1, 3));
+    }
+    window.READY = true;
+})();
+</script>
+</body>
+</html>

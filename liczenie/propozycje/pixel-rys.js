@@ -1,0 +1,357 @@
+// Ręcznie rysowane pixel arty przedmiotów (siatka 21×21, PX z pixel.js). Każdy rysunek: { n, v (wersja), draw() → siatka }.
+"use strict";
+const RYS = [];
+const C = {
+    K: "#000000", W: "#ffffff",
+    red: "#e8483e", redD: "#b8322a", redL: "#ff7a6a",
+    grn: "#4caf50", grnD: "#2e7d34", grnL: "#a5d86b", skin: "#8bcf5a",
+    yel: "#ffc93c", yelL: "#ffe9a0", org: "#ff9f43", orgD: "#e07a1a",
+};
+
+// ── KRAB v1: przodem, szczypce z wcięciem u góry, oczy na słupkach, 3 nóżki z boku ──
+RYS.push({ id: "krab", n: "Krab", v: 1, draw() {
+    const P = PX.canvas();
+    P.ell(10, 13, 7, 4, C.red);                       // pancerz
+    P.line(4, 14, 1, 15, C.redD).line(4, 15, 1, 17, C.redD).line(5, 16, 3, 18, C.redD); // nóżki
+    P.line(5, 11, 4, 9, C.red).set(5, 10, C.red);     // ramię
+    P.ell(3.5, 6, 2.6, 2.6, C.red);                   // szczypce
+    P.pts([[3, 4], [4, 4], [3, 5]]);                  // wcięcie szczypiec (puste)
+    P.set(8, 9, C.redD, 1).set(8, 8, C.redD, 1);      // słupek oka
+    P.pts([[7, 6], [8, 6], [7, 7]], C.W, 1).set(8, 7, C.K, 1); // oko: 3 białe + źrenica
+    P.mirror();
+    P.pts([[8, 14], [9, 15], [10, 15], [11, 15], [12, 14]], C.redD, 1); // uśmiech
+    return PX.finish(P, { shine: [[6, 11]] });
+} });
+
+// ── ŻÓŁW v1: z boku, kopuła skorupy z płytkami, jaśniejszy brzeg, łebek z okiem, 2 nóżki ──
+RYS.push({ id: "zolw", n: "Żółw", v: 1, draw() {
+    const P = PX.canvas();
+    P.rect(4, 13, 3, 3, C.skin).rect(12, 13, 3, 3, C.skin);   // nóżki
+    P.set(0, 12, C.skin);                                     // ogonek
+    P.ell(18, 9, 2.5, 2.2, C.skin).rect(15, 10, 3, 2, C.skin); // łebek i szyja
+    P.ell(9, 12, 8, 7.5, C.grn, (x, y) => y <= 11);          // kopuła
+    P.rect(1, 12, 16, 2, C.grnL);                             // brzeg skorupy
+    P.pts([[7, 6], [8, 6], [9, 6], [10, 6], [11, 6], [6, 7], [12, 7], [6, 8], [12, 8], [6, 9], [12, 9], [7, 10], [8, 10], [9, 10], [10, 10], [11, 10]], C.grnD, 1); // środkowa płytka
+    P.pts([[3, 8], [4, 9], [15, 9], [14, 8]], C.grnD, 1);     // boczne płytki
+    P.set(19, 8, C.K, 1).set(19, 10, C.grnD, 1);              // oko, buzia
+    return PX.finish(P, { shine: [[5, 6]] });
+} });
+
+// ── KONIK MORSKI v1: z profilu w prawo, ryjek-rurka, korona, brzuszek z paskami, płetwa na plecach, ogon zawinięty ──
+RYS.push({ id: "konik", n: "Konik morski", v: 1, draw() {
+    const P = PX.canvas();
+    P.ell(9.5, 4.5, 2.8, 2.5, C.yel);                 // łebek
+    P.rect(12, 4, 5, 2, C.yel).set(17, 3, C.yel).set(17, 4, C.yel).set(17, 5, C.yel); // ryjek z lejkiem
+    P.pts([[8, 1], [10, 1], [9, 0]], C.org);          // korona
+    P.rect(8, 6, 4, 3, C.yel);                        // szyja
+    P.ell(10.5, 11, 3.6, 4.2, C.yel);                 // brzuch
+    P.pts([[12, 9], [13, 10], [13, 12], [12, 13]], C.yelL, 1); // paski brzucha
+    P.pts([[6, 10], [5, 11], [6, 11], [6, 12], [5, 12]], C.org); // płetwa
+    P.rect(9, 15, 2, 2, C.yel);                       // ogon w dół
+    P.pts([[10, 17], [11, 18], [12, 18], [13, 17], [13, 16], [12, 15]], C.yel); // zawinięcie
+    P.set(10, 3, C.W, 1).set(10, 4, C.K, 1);          // oko
+    return PX.finish(P, { shine: [[9, 9]] });
+} });
+
+// ── v2: mapy znaków (wielka litera = z cieniowaniem, mała = płaski piksel) ──
+RYS.push({ id: "krab", n: "Krab", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        "...........",
+        ".RR.RR.....",
+        ".RR.RR.ww..",
+        ".RRRRR.wk..",
+        "..RRR...d..",
+        "...RR...d..",
+        "....RRRRRRR",
+        "...RRRRRRRR",
+        "..RRRRRRRRR",
+        ".DRRRRRRRRR",
+        "D.RRRRRdRRR",
+        ".DRRRRRRddd",
+        "D..RRRRRRRR",
+        ".D..RRRRRRR",
+        "...........",
+    ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[5, 8], [6, 8, C.redL]] });
+} });
+RYS.push({ id: "zolw", n: "Żółw", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        ".....................",
+        ".....................",
+        ".....................",
+        "......GGGGGG.........",
+        "....GGGdddGGG........",
+        "...GGGdGGGdGGG...SSS.",
+        "..GGGdGGGGGdGGG.SSSSS",
+        "..GGdGGGGGGGdGG.SSwkS",
+        ".GGGdGGGGGGGdGGGSSSSS",
+        ".GGGGdGGGGGdGGGSSSSS.",
+        ".GGGGGdddddGGGGSSS...",
+        "LLLLLLLLLLLLLLLLL....",
+        ".LLLLLLLLLLLLLLL.....",
+        "..SSS.......SSS......",
+        "..SSS.......SSS......",
+        ".....................",
+    ], { G: C.grn, D: C.grnD, L: C.grnL, S: C.skin, W: C.W, K: C.K }), { shine: [[5, 4]] });
+} });
+RYS.push({ id: "konik", n: "Konik morski", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        ".....................",
+        "......o.o............",
+        ".....YYYYY...........",
+        "....YYYYYYYYYYYY.....",
+        "....YYYwkYYYYYYYY....",
+        ".....YYYYY...........",
+        "......YYYY...........",
+        ".....YYYYYB..........",
+        "...OOYYYYYYB.........",
+        "..OOOYYYYYYB.........",
+        "...OOYYYYYYB.........",
+        ".....YYYYYB..........",
+        "......YYYY...........",
+        ".......YY............",
+        "........YY..YYY......",
+        "........YY.YY.YY.....",
+        "........YY.YY.YY.....",
+        ".........YYYYYY......",
+        "..........YYYY.......",
+        ".....................",
+    ], { Y: C.yel, B: C.yelL, O: C.org, W: C.W, K: C.K }), { shine: [[6, 3]] });
+} });
+
+// ── v3 ──
+RYS.push({ id: "krab", n: "Krab", v: 3, draw() {
+    return PX.finish(PX.canvas().map([
+        ".RR.RR.....",
+        "RRR.RRR.ww.",
+        "RRRRRRR.wk.",
+        ".RRRRR...d.",
+        "..RRR....d.",
+        "...RR.RRRRR",
+        "....RRRRRRR",
+        "..RRRRRRRRR",
+        "DDRRRRRRRRR",
+        "..RRRRRRRRR",
+        "DDRRRRRdRRR",
+        "..RRRRRRddd",
+        "DD.RRRRRRRR",
+        "....RRRRRRR",
+    ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[4, 7], [5, 7, C.redL]] });
+} });
+RYS.push({ id: "konik", n: "Konik morski", v: 3, draw() {
+    return PX.finish(PX.canvas().map([
+        ".........o.o.........",
+        "........YYYY.........",
+        ".......YYYYYY...Y....",
+        ".......YYwkYYYYYY....",
+        ".......YYYYYY...Y....",
+        "........YYYYY........",
+        ".........YYYYB.......",
+        "........YYYYYBB......",
+        ".......OYYYYYYBB.....",
+        "......OOYYYYYYBB.....",
+        ".....OOOYYYYYYBB.....",
+        "......OOYYYYYYBB.....",
+        ".......OYYYYYBB......",
+        "........YYYYYB.......",
+        ".........YYYY........",
+        "..........YY.........",
+        "..........YY...YY....",
+        "..........YY..YYY....",
+        "...........YYYYY.....",
+        "............YYY......",
+    ], { Y: C.yel, B: C.yelL, O: C.org, W: C.W, K: C.K }), { shine: [[9, 8]] });
+} });
+
+// ── v4: oko = czarne 2×2 z białym błyskiem; konik: prążki, cienki ryjek, spirala ogona ──
+RYS.push({ id: "krab", n: "Krab", v: 4, draw() {
+    return PX.finish(PX.canvas().map([
+        ".RR.RR.....",
+        "RRR.RRR.wk.",
+        "RRRRRRR.kk.",
+        ".RRRRR...d.",
+        "..RRR....d.",
+        "...RR.RRRRR",
+        "....RRRRRRR",
+        "..RRRRRRRRR",
+        "DDRRRRRRRRR",
+        "..RRRRRRRRR",
+        "DDRRRRRdRRR",
+        "..RRRRRRddd",
+        "DD.RRRRRRRR",
+        "....RRRRRRR",
+    ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[4, 7], [5, 7, C.redL]] });
+} });
+RYS.push({ id: "konik", n: "Konik morski", v: 4, draw() {
+    return PX.finish(PX.canvas().map([
+        "........Y.Y..........",
+        ".......YYYYY.........",
+        "......YwkYYYY........",
+        "......YkkYYYYYYYYY...",
+        ".......YYYYY.....YY..",
+        "........YYYY.........",
+        ".........YYYY........",
+        "........YYYYYY.......",
+        "......OOddddddd......",
+        ".....OOOYYYYYYY......",
+        "......OOddddddd......",
+        ".......OYYYYYYY......",
+        "........dddddd.......",
+        ".........YYYYY.......",
+        "..........YYY........",
+        "..........YY..YYYY...",
+        "..........YY.YY..YY..",
+        "..........YY.YY..YY..",
+        "...........YY...YYY..",
+        "............YYYYY....",
+    ], { Y: C.yel, D: C.orgD, O: C.org, W: C.W, K: C.K }), { shine: [[9, 7]] });
+} });
+
+// ── v5: szczypce pełne z ciemnym wcięciem, białe oczy z czarną źrenicą; konik: jasne płytki brzucha, ogon-haczyk z przerwą 3 px ──
+RYS.push({ id: "krab", n: "Krab", v: 5, draw() {
+    return PX.finish(PX.canvas().map([
+        ".RdR.......",
+        "RRdRR..ww..",
+        "RRRRR..wk..",
+        ".RRR....d..",
+        "..RR....d..",
+        "...RR.RRRRR",
+        "....RRRRRRR",
+        "..RRRRRRRRR",
+        "DDRRRRRRRRR",
+        "..RRRRRRRRR",
+        "DDRRRRRdRRR",
+        "..RRRRRRddd",
+        "DD.RRRRRRRR",
+        "....RRRRRRR",
+    ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[4, 7], [5, 7, C.redL]] });
+} });
+RYS.push({ id: "konik", n: "Konik morski", v: 5, draw() {
+    return PX.finish(PX.canvas().map([
+        "........Y.Y..........",
+        ".......YYYYY.........",
+        "......YwkYYYY........",
+        "......YkkYYYYYYYYY...",
+        ".......YYYYY.....YY..",
+        "........YYYY.........",
+        ".........YYYB........",
+        "........YYYYBB.......",
+        ".......OYYYYYpB......",
+        "......OOYYYYYYB......",
+        ".....OOOYYYYYpB......",
+        "......OOYYYYYYB......",
+        ".......OYYYYYpB......",
+        "........YYYYYB.......",
+        ".........YYYY........",
+        "..........YYY........",
+        "..........YYY........",
+        "..........YYY...YY...",
+        "...........YYYYYYY...",
+        "............YYYYY....",
+    ], { Y: C.yel, B: C.yelL, P: "#e8a020", O: C.org, W: C.W, K: C.K }), { shine: [[9, 8]] });
+} });
+
+// ── v6: krab węższy (max 19 px, żeby kontur się zmieścił) ──
+RYS.push({ id: "krab", n: "Krab", v: 6, draw() {
+    return PX.finish(PX.canvas().map([
+        "..RdR......",
+        ".RRdRR.ww..",
+        ".RRRRR.wk..",
+        "..RRR...d..",
+        "...RR...d..",
+        "....RR.RRRR",
+        ".....RRRRRR",
+        "...RRRRRRRR",
+        ".DDRRRRRRRR",
+        "...RRRRRRRR",
+        ".DDRRRRdRRR",
+        "...RRRRRddd",
+        ".DD.RRRRRRR",
+        ".....RRRRRR",
+    ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[4, 7], [5, 7, C.redL]] });
+} });
+
+// ── reszta „Pod wodą” (v1, po poprawce cieni) ──
+RYS.push({ id: "rybka", n: "Rybka", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        ".......FFFF..........",
+        "......FFFFFF.........",
+        ".....OOOOOOOOO....FF.",
+        "...OOOOOOOSSOOO..FFF.",
+        "..OOwkOOOOSSOOOOFFFF.",
+        "..OOkkOOOOSSOOOOFFFF.",
+        ".dOOOOOOOOSSOOOOFFFF.",
+        "..OOOOOOOOSSOOOOFFFF.",
+        "...OOOOOOOSSOOO..FFF.",
+        ".....OOOOOOOOO....FF.",
+        ".......FFF...........",
+    ], { O: "#ff9a3c", F: "#ff7a1a", S: "#fff3e0", D: "#7a3500", W: C.W, K: C.K }), { shine: [[5, 3]] });
+} });
+RYS.push({ id: "rozgwiazda", n: "Rozgwiazda", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        ".........RR",
+        ".........RR",
+        "........RRR",
+        "........RRR",
+        ".RRRRRRRRRR",
+        "..RRRRRRRRR",
+        "...RRRRwkRR",
+        "....RRRkkRR",
+        ".....RRRdRR",
+        "....RRRRRdd",
+        "....RRRRRRR",
+        "...RRRRR...",
+        "...RRRR....",
+        "..RRR......",
+        "..RR.......",
+    ], { R: "#ff7f6b", D: "#b8402e", W: C.W, K: C.K }), { shine: [[8, 2]] });
+} });
+RYS.push({ id: "muszelka", n: "Muszelka", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "......PPPPP",
+        "....PPPPPPP",
+        "...PPdPPdPd",
+        "..PPPdPPdPd",
+        "..PPPdPPdPd",
+        ".PPPPdPPdPd",
+        ".PPPPPdPdPd",
+        "..PPPPdPdPd",
+        "...PPPPdddd",
+        ".....PPPPPd",
+        "......PPPPP",
+        ".....PPPPPP",
+        ".....PPPPPP",
+    ], { P: "#ffb6c8", D: "#e0708e", W: C.W, K: C.K }), { shine: [[6, 2]] });
+} });
+RYS.push({ id: "osmiornica", n: "Ośmiornica", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "......MMMMM",
+        "....MMMMMMM",
+        "...MMMMMMMM",
+        "..MMMMMMMMM",
+        "..MMMlMMMMM",
+        "..MMMMMwkMM",
+        "..MMMMMkkMM",
+        "..MMMMMMMMM",
+        "..MMMMMMMdM",
+        "..MMMMMMMMd",
+        "..MMMMMMMMM",
+        ".MM.MM.MM..",
+        ".MM.MM.MM..",
+        "MM..MM..MM.",
+        "M...MM...M.",
+    ], { M: "#a46be0", L: "#c9a0ff", D: "#4a1f7a", W: C.W, K: C.K }), { shine: [[6, 2]] });
+} });
+RYS.push({ id: "delfin", n: "Delfin", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "...........BB........",
+        "..........BBB........",
+        ".B......BBBBBBBB.....",
+        ".BB...BBBBBBBBBBBB...",
+        "..BBBBBBBBBBBBBwkBB..",
+        "..BBBBBBBBBBBBBkkBBBB",
+        "..BBBBBLLLLLLLLLLLLd.",
+        ".BB..BBBLLLLLLLLLL...",
+        ".B.......BB..........",
+        "........BB...........",
+    ].map((r) => r.slice(0, 20) + "."), { B: "#5aa7e0", L: "#d6ecff", D: "#1f4f80", W: C.W, K: C.K }), { shine: [[9, 3]] });
+} });

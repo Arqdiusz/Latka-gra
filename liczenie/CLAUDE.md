@@ -48,7 +48,7 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - **Sklep — pixel art (uczenie się stylu):** owoce w grze mają piksel rysunku = 3 px arkusza 64 px (siatka ok. 21×21), gruby czarny kontur, jaśniejsza lewa góra z białym błyskiem, ciemniejszy pas z prawej i na dole (motylki są drobniejsze, ok. 1–2 px). Generator: `propozycje/przedmioty.js` (wektorowe szkice 48 przedmiotów, 6 biomów × 8, rzadki na końcu) → `propozycje/pixel-arkusz.html` (siatka 21×21, głosowanie kolorów w blokach, kontur, cień, błysk) → `pixel-arkusz.png` (z podpisami) i `pixel-arkusz-czysty.png` (sama siatka). Zmiany względem `SKLEP.md`: Plaża bez powtórek z Pod wodą (łopatka, zamek z piasku, koło ratunkowe, skrzynia skarbów jako rzadka). Na ekranie ze stylami w `sklep.html` styl A jest jeszcze starą próbą — do podmiany, gdy autor wybierze pixel art.
 
 ## Do zrobienia
-- Sklep: autor przerabia `propozycje/svg-arkusz.png` na pixel art. Czekać na jego grafiki i uwagi; uczyć się dalej (sekcja „Mój styl grafik”).
+- Sklep: rysować pixel art ręcznie, biom po biomie (kolejność: Las, Plaża, Na wodzie, Powietrze, Boisko); poprawić delfina. Po każdym biomie pokazać autorowi zrzut i zapytać.
 - Sklep: czekać na decyzje autora po Etapie 0 (układ, styl, ceny, migracja, panel), potem Etap 1 z `SKLEP.md`.
 - Nagroda za różowe gwiazdy — do ustalenia z autorem (nic nie dodawać bez decyzji).
 - Poczekać na uwagi autora o ramce (wielkość marginesów, wybór tła; domyślne tło to kolor świata).
@@ -60,9 +60,21 @@ Autor chce, żebym rozwijał własny „graficzny dryg”: zapamiętuj tu zasady
 - **Arkusze:** `propozycje/przedmioty.js` (wspólne szkice wektorowe, viewBox 0–100) → `svg-arkusz.html` (płaskie kolory + czarny kontur sylwetki filtrem `feMorphology`; zapis `svg-arkusz.svg` i `.png` 2048×1536, komórka 256 px, bez podpisów) oraz `pixel-arkusz.html` (moja automatyczna próba pixel artu, siatka 21×21). Po zmianie szkicu wygeneruj oba (Playwright: zapis `window.SVG_OUT` i zrzut `#sheet > svg`; `READY` + `toDataURL` dla pikseli).
 - **Szkice SVG:** płaskie kolory, 1–3 odcienie na przedmiot, grube proste kształty, oczy jako czarne kropki (białko tylko przy dużych oczach), brak cienkich szczegółów (< 5 jednostek znika w pikselach). Rozpoznawalność > szczegół: rysuj rzecz od strony, z której dziecko ją zna (rękawica od dłoni z palcami, łopatka pionowo z uchwytem, zamek z blankami i bramą).
 - **Pixel art jak owoce z gry:** piksel rysunku = 3 px arkusza 64 px (siatka ~21×21), czarny kontur 1 px, jaśniejsza lewa góra, biały błysk 1 px, ciemniejszy pas z prawej i na dole, wnętrze płaskie. Motylki z gry są drobniejsze (~1–2 px).
+- **Rysowanie pixel artu ręcznie (od tej sesji, tak rysuj):** `propozycje/pixel.js` (płótno 21×21: `map()` z mapy znaków — 21 znaków albo 11 z lustrem, wielka litera = piksel cieniowany, mała = płaski; `finish()` środkuje, cieniuje i dodaje kontur), rysunki w `propozycje/pixel-rys.js` (`RYS`, każda wersja osobno: `id`, `v`), podgląd `pixel-lab.html?v=krab6,konik3` (×8 obok jabłka z gry i w wielkości gry na białym i na tle tacy; `?v=ost` = najnowsze). Nie zmniejszaj automatycznie wektorów — to wyglądało gorzej.
+- **Zasady, które wyszły z prób:**
+  1. Rysunek maks. 19×19 (kontur potrzebuje 1 px marginesu, inaczej się ucina).
+  2. Części grube min. 2 px; 1-pikselowe kreski toną w konturze (dobre tylko na krótkie końcówki).
+  3. Przerwa między częściami ≥ 3 px, żeby zostało tło; przerwa 1 px = czarna linia podziału (dobre np. między mackami).
+  4. Oko na kolorowym ciele: czarne 2×2 z 1 białym pikselem błysku (lewa góra). Białe oko ze źrenicą tylko na słupkach (krab). Białe na białym tle wygląda jak dziura.
+  5. Cień: jaśniejsza krawędź lewa/górna, ciemniejsza prawa/dolna (+ drugi pas z prawej), 1 biały błysk z jaśniejszym sąsiadem — jak jabłko.
+  6. Kolory zawsze pełne `#rrggbb` (skrót `#000` popsuł cienie na czarno — był błąd).
+  7. Rozpoznawalność z cech: konik = cienki ryjek, sylwetka S, ogon-haczyk (czubek na głowie robi z niego kaczkę); krab = dwa szczypce u góry z wcięciem, oczy na słupkach, nóżki 2 px; delfin = dziób, łuk ciała (jeszcze do poprawy).
+  8. Zawsze sprawdź w wielkości z gry (64 px) i na kolorowym tle.
+- **Stan pixel artu „Pod wodą”:** rybka v1 (9/10), rozgwiazda v1 (8), muszelka v1 (7), krab v4/v6 (8, do wyboru), konik v3 (8) / v5 (7), żółw v2 (9), ośmiornica v1 (8), delfin v1 (7, wygląda trochę jak rekin). Zrzut: `propozycje/pixel-podwoda.png`.
 - **Uwagi autora (dziennik):**
   - v0 (arkusz pikselowy): „całkiem do rzeczy”, ale nie do rozpoznania: rękawice, łopatka, zamek z piasku → przerysowane (rękawice: para dłoni z 4 palcami i kciukiem, mankiet; łopatka: uchwyt, trzonek, szufelka; zamek: 3 wieże z blankami, brama, okienka, flaga). Moje słabe: krab, żółw, konik, jagody, wiewiórka, kosz, bramka, ryba skacząca.
   - Autor woli sam przerabiać na pixel art z moich SVG; ode mnie: czytelne, płaskie szkice na czystym arkuszu (białe tło, kwadratowe komórki, rysunek na środku).
+  - Potem: „docelowo Ty masz rysować pixel art — ucz się, sam się sprawdzaj, pokazuj wyniki, pytaj”. SVG kraba, żółwia i konika przerysowane (krab: szczypce z wcięciem, oczy na słupkach; żółw: kopuła z płytkami, łebek na szyi; konik: sylwetka S, ryjek, ogon zawinięty).
 
 ## Sklep — hasło „SKLEP”
 **Nie koduj sklepu, dopóki autor nie napisze: „SKLEP”** (albo „SKLEP, etap N”). Wtedy przeczytaj `liczenie/SKLEP.md` (plan, ekonomia, biomy, klawiatury, etapy 0–4), wykonaj bieżący etap (podany na górze pliku) i **zatrzymaj się do decyzji autora**. Etap 0 to tylko strona z propozycjami `liczenie/propozycje/sklep.html` (podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/propozycje/sklep.html), bez zmian w grze. Po każdym etapie zaktualizuj bieżący etap w `SKLEP.md` i „Status” tutaj.
