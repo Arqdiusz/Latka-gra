@@ -355,3 +355,59 @@ RYS.push({ id: "delfin", n: "Delfin", v: 1, draw() {
         "........BB...........",
     ].map((r) => r.slice(0, 20) + "."), { B: "#5aa7e0", L: "#d6ecff", D: "#1f4f80", W: C.W, K: C.K }), { shine: [[9, 3]] });
 } });
+
+// ── poprawki po uwagach autora: krab z wycięciem (z v4) i żółw z całym łebkiem — wszystko w 19 px ──
+RYS.push({ id: "krab", n: "Krab", v: 7, draw() {
+    return PX.finish(PX.canvas().map([
+        ".RR.RR.....",
+        ".RR.RR.....",
+        ".RRRRR.ww..",
+        "..RRR..wk..",
+        "...R....d..",
+        "...RR...d..",
+        "....RRRRRRR",
+        "...RRRRRRRR",
+        "..RRRRRRRRR",
+        ".DDRRRRRRRR",
+        "..RRRRRRRRR",
+        ".DDRRRRdRRR",
+        "..RRRRRRddd",
+        ".DD.RRRRRRR",
+        ".....RRRRRR",
+    ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[5, 8], [6, 8, C.redL]] });
+} });
+RYS.push({ id: "zolw", n: "Żółw", v: 3, draw() {
+    return PX.finish(PX.canvas().map([
+        "......GGGGGG.........",
+        "....GGGdddGGG...SSS..",
+        "...GGdGGGGdGGG.SSSSS.",
+        "..GGdGGGGGGdGG.SSwkS.",
+        "..GdGGGGGGGGdGGSSkkS.",
+        ".GGdGGGGGGGGdGSSSSSS.",
+        ".GGGdGGGGGGdGGSSSSm..",
+        ".GGGGdddddddGGSSS....",
+        ".LLLLLLLLLLLLLLLL....",
+        "..LLLLLLLLLLLLLL.....",
+        "..SSS.......SSS......",
+        "..SSS.......SSS......",
+    ], { G: C.grn, D: C.grnD, L: C.grnL, S: C.skin, M: "#3e7a2a", W: C.W, K: C.K }), { shine: [[6, 1]] });
+} });
+RYS.push({ id: "krab", n: "Krab", v: 8, draw() {
+    return PX.finish(PX.canvas().map([
+        ".RR..RR....",
+        ".RR..RR....",
+        ".RRRRRR.ww.",
+        ".RRRRRR.wk.",
+        "..RRRR...d.",
+        "...RR....d.",
+        "....RRRRRRR",
+        "...RRRRRRRR",
+        "..RRRRRRRRR",
+        ".DDRRRRRRRR",
+        "..RRRRRRRRR",
+        ".DDRRRRdRRR",
+        "..RRRRRRddd",
+        ".DD.RRRRRRR",
+        ".....RRRRRR",
+    ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[5, 8], [6, 8, C.redL], [2, 2]] });
+} });

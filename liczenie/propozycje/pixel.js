@@ -45,6 +45,7 @@ const PX = (() => {
     }
     // kontur #000 (4 sąsiadów), cień z prawej i na dole, światło z lewej i u góry, błysk
     function finish(P, opt = {}) {
+        // ostrzeżenie: rysunek szerszy/wyższy niż 19 px traci kontur na brzegu
         // wyśrodkuj rysunek w kratce (z miejscem na kontur)
         let x0 = N, y0 = N, x1 = -1, y1 = -1;
         P.g.forEach((r, y) => r.forEach((v, x) => { if (v) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }));

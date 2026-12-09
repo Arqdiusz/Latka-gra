@@ -70,10 +70,12 @@ Autor chce, żebym rozwijał własny „graficzny dryg”: zapamiętuj tu zasady
   6. Kolory zawsze pełne `#rrggbb` (skrót `#000` popsuł cienie na czarno — był błąd).
   7. Rozpoznawalność z cech: konik = cienki ryjek, sylwetka S, ogon-haczyk (czubek na głowie robi z niego kaczkę); krab = dwa szczypce u góry z wcięciem, oczy na słupkach, nóżki 2 px; delfin = dziób, łuk ciała (jeszcze do poprawy).
   8. Zawsze sprawdź w wielkości z gry (64 px) i na kolorowym tle.
-- **Stan pixel artu „Pod wodą”:** rybka v1 (9/10), rozgwiazda v1 (8), muszelka v1 (7), krab v4/v6 (8, do wyboru), konik v3 (8) / v5 (7), żółw v2 (9), ośmiornica v1 (8), delfin v1 (7, wygląda trochę jak rekin). Zrzut: `propozycje/pixel-podwoda.png`.
+- **Stan pixel artu „Pod wodą”:** rybka v1 (9/10), rozgwiazda v1 (8), muszelka v1 (7), krab v8 (wybór autora: z wycięciem; pełne szczypce z 2-pikselowym wcięciem, białe oczy ze źrenicą do środka), konik v3 (8) / v5 (7), żółw v3 (łebek już nie ucięty), ośmiornica v1 (8), delfin v1 (7, wygląda trochę jak rekin). Zrzut: `propozycje/pixel-podwoda.png`.
 - **Uwagi autora (dziennik):**
   - v0 (arkusz pikselowy): „całkiem do rzeczy”, ale nie do rozpoznania: rękawice, łopatka, zamek z piasku → przerysowane (rękawice: para dłoni z 4 palcami i kciukiem, mankiet; łopatka: uchwyt, trzonek, szufelka; zamek: 3 wieże z blankami, brama, okienka, flaga). Moje słabe: krab, żółw, konik, jagody, wiewiórka, kosz, bramka, ryba skacząca.
   - Autor woli sam przerabiać na pixel art z moich SVG; ode mnie: czytelne, płaskie szkice na czystym arkuszu (białe tło, kwadratowe komórki, rysunek na środku).
+  - Krab: „z wycięciem, ale popraw” → v8; żółw: „łebek przycięty” (sięgał 21. piksela, kontur się uciął) → v3. Wniosek: zawsze sprawdzaj, czy nic nie dotyka krawędzi kratki (x 0 i 20).
+  - Styl (gruby kontur, cień z prawej, biały błysk) — „wygląda całkiem nieźle”.
   - Potem: „docelowo Ty masz rysować pixel art — ucz się, sam się sprawdzaj, pokazuj wyniki, pytaj”. SVG kraba, żółwia i konika przerysowane (krab: szczypce z wcięciem, oczy na słupkach; żółw: kopuła z płytkami, łebek na szyi; konik: sylwetka S, ryjek, ogon zawinięty).
 
 ## Sklep — hasło „SKLEP”
