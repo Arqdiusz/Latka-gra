@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sklep — arkusz przedmiotów (SVG)</title>
+<style>
+body { margin: 0; background: #fff; }
+#sheet svg { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<div id="sheet"></div>
+<script src="przedmioty.js?v=3"></script>
+<script>
+"use strict";
+// Czysty arkusz: 8 kolumn × 6 biomów, kwadratowa komórka, rysunek na środku, białe tło, bez podpisów.
+// Rysunki płaskie (bez gradientów), z czarnym konturem sylwetki — łatwo przerysować na pixel art.
+const C = 256, PAD = 22, cols = 8, rows = SK.B.length, W = C * cols, H = C * rows;
+let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
+    `<defs><filter id="kontur" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/>` +
+    `<feFlood flood-color="#000"/><feComposite in2="d" operator="in" result="k"/><feMerge><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
+    `<rect width="${W}" height="${H}" fill="#fff"/>`;
+SK.B.forEach((b, r) => b.items.forEach(([n, p, draw], c) => {
+    const x = c * C, y = r * C;
+    out += `<svg x="${x + PAD}" y="${y + PAD}" width="${C - 2 * PAD}" height="${C - 2 * PAD}" viewBox="-4 -4 108 108" overflow="visible"><g filter="url(#kontur)">${draw()}</g></svg>`;
+}));
+for (let i = 0; i <= cols; i++) out += `<line x1="${i * C}" y1="0" x2="${i * C}" y2="${H}" stroke="#d6d6d6" stroke-width="2"/>`;
+for (let j = 0; j <= rows; j++) out += `<line x1="0" y1="${j * C}" x2="${W}" y2="${j * C}" stroke="#d6d6d6" stroke-width="2"/>`;
+out += "</svg>";
+document.getElementById("sheet").innerHTML = out;
+window.SVG_OUT = out;
+</script>
+</body>
+</html>

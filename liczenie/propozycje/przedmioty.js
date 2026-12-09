@@ -59,7 +59,7 @@ const SK = (() => {
                 ln("M26 36 Q38 44 50 36 Q62 44 74 36 M24 54 Q37 62 50 54 Q63 62 76 54 M28 72 Q39 80 50 72 Q61 80 72 72", "#6e3f1c", 6)],
             ["Jeż", 4, () => s("path", 'd="M8 72 L10 50 L20 54 L22 32 L34 42 L40 20 L50 36 L60 20 L64 40 L74 30 L74 50 L80 70 Z"', "#8a5a2b") +
                 s("path", 'd="M62 44 Q90 48 98 64 Q90 78 66 76 Z"', "#f2d3a8") + s("ellipse", 'cx="40" cy="74" rx="32" ry="10"', "#f2d3a8") + s("circle", 'cx="97" cy="64" r="4.5"', "#111111") + eye(78, 56)],
-            ["Wiewiórka", 4, () => ln("M44 80 Q14 80 16 50 Q18 22 40 24", "#d9772e", 24) +
+            ["Wiewiórka", 4, () => ln("M46 80 Q20 80 22 52 Q24 26 44 28", "#d9772e", 22) +
                 s("ellipse", 'cx="60" cy="66" rx="18" ry="22"', "#e8893a") + s("ellipse", 'cx="66" cy="70" rx="9" ry="13"', "#ffe3c0") + s("path", 'd="M56 30 L58 12 L70 26 Z"', "#d9772e") +
                 s("circle", 'cx="68" cy="38" r="15"', "#e8893a") + eye(72, 35) + s("ellipse", 'cx="82" cy="82" rx="8" ry="9"', "#a8683a") + s("path", 'd="M73 76 Q82 68 91 76 Z"', "#6a4a2b")],
             ["Sowa", 6, () => s("path", 'd="M22 30 L26 8 L40 22 Z M78 30 L74 8 L60 22 Z"', "#8a5a2b") + s("ellipse", 'cx="50" cy="56" rx="32" ry="38"', "#a8683a") +
@@ -74,7 +74,8 @@ const SK = (() => {
                 s("circle", 'cx="96" cy="24" r="4"', "#111111") + eye(82, 19, 4) + [[36, 50], [48, 46], [56, 54]].map(([x, y]) => s("circle", `cx="${x}" cy="${y}" r="4"`, "#fff3dc")).join("") + s("circle", 'cx="18" cy="48" r="6"', "#fff3dc")],
         ] },
         { id: "plaza", n: "Plaża", items: [
-            ["Łopatka", 2, () => ln("M22 14 L48 48", "#ffd23f", 10) + s("path", 'd="M42 42 L68 34 Q90 54 76 80 Q58 90 44 74 Q34 56 42 42 Z"', "#2f8fe0")],
+            ["Łopatka", 2, () => `<g transform="rotate(18 50 50)">` + s("rect", 'x="34" y="4" width="32" height="12" rx="6"', "#ffd23f") + s("rect", 'x="44" y="12" width="12" height="40"', "#ffd23f") +
+                s("path", 'd="M26 48 L74 48 L74 70 Q74 94 50 96 Q26 94 26 70 Z"', "#2f8fe0") + s("path", 'd="M34 54 L66 54 L66 70 Q66 86 50 88 Q34 86 34 70 Z"', "#2368b8") + "</g>"],
             ["Wiaderko", 2, () => ln("M22 38 Q50 0 78 38", "#6a4a2b", 5) + s("path", 'd="M20 36 L80 36 L72 90 L28 90 Z"', "#e8483e") + s("rect", 'x="16" y="30" width="68" height="12" rx="3"', "#ff6f5f") +
                 s("polygon", `points="${starPath(50, 64, 14, 6)}"`, "#ffd23f")],
             ["Lody", 4, () => s("path", 'd="M32 52 L68 52 L50 96 Z"', "#e0a050") + ln("M40 60 L56 78 M60 60 L46 82", "#b8742a", 4) +
@@ -83,9 +84,12 @@ const SK = (() => {
                 s("path", 'd="M50 12 Q74 52 50 92 Q90 86 90 52 Q90 18 50 12 Z"', "#2f8fe0") + s("path", 'd="M50 12 Q38 52 50 92 Q62 52 50 12 Z"', "#ffd23f")],
             ["Parasol", 4, () => s("ellipse", 'cx="50" cy="90" rx="40" ry="8"', "#f5d98c") + ln("M50 40 L50 88", "#a8783c", 6) +
                 s("path", 'd="M6 46 Q50 -4 94 46 Z"', "#ff5f6b") + s("path", 'd="M36 46 Q40 18 50 8 Q60 18 64 46 Z"', "#ffffff")],
-            ["Zamek z piasku", 4, () => s("rect", 'x="10" y="52" width="80" height="38"', "#f5d98c") + s("rect", 'x="10" y="32" width="22" height="26"', "#f0cd78") +
-                s("rect", 'x="68" y="32" width="22" height="26"', "#f0cd78") + s("rect", 'x="36" y="22" width="28" height="36"', "#f5d98c") + s("path", 'd="M10 26 L16 26 L16 32 L26 32 L26 26 L32 26 L32 34 L10 34 Z M68 26 L74 26 L74 32 L84 32 L84 26 L90 26 L90 34 L68 34 Z M36 14 L43 14 L43 20 L57 20 L57 14 L64 14 L64 24 L36 24 Z"', "#f0cd78") + s("path", 'd="M42 90 L42 74 Q50 64 58 74 L58 90 Z"', "#b8904a") +
-                ln("M50 22 L50 6", "#8a5a2b", 4) + s("path", 'd="M52 6 L66 11 L52 16 Z"', "#e8483e")],
+            ["Zamek z piasku", 4, () => s("ellipse", 'cx="50" cy="90" rx="48" ry="8"', "#e9c46e") +
+                s("rect", 'x="6" y="40" width="28" height="50"', "#f2cf7a") + s("rect", 'x="66" y="40" width="28" height="50"', "#f2cf7a") +
+                s("path", 'd="M6 32 L12 32 L12 40 L17 40 L17 32 L23 32 L23 40 L28 40 L28 32 L34 32 L34 42 L6 42 Z M66 32 L72 32 L72 40 L77 40 L77 32 L83 32 L83 40 L88 40 L88 32 L94 32 L94 42 L66 42 Z"', "#f2cf7a") +
+                s("rect", 'x="32" y="24" width="36" height="66"', "#f8de96") + s("path", 'd="M32 14 L39 14 L39 22 L46 22 L46 14 L54 14 L54 22 L61 22 L61 14 L68 14 L68 26 L32 26 Z"', "#f8de96") +
+                s("path", 'd="M40 90 L40 70 Q50 58 60 70 L60 90 Z"', "#8a5a2b") + s("rect", 'x="16" y="54" width="8" height="10" rx="3"', "#8a5a2b") + s("rect", 'x="76" y="54" width="8" height="10" rx="3"', "#8a5a2b") +
+                s("rect", 'x="45" y="34" width="10" height="12" rx="4"', "#8a5a2b") + ln("M50 14 L50 0", "#6a4a2b", 3) + s("path", 'd="M51 0 L66 5 L51 10 Z"', "#e8483e")],
             ["Koło ratunkowe", 6, () => ring(50, 52, 40, 18, "#e8483e") + `<circle cx="50" cy="52" r="29" fill="none" stroke="#ffffff" stroke-width="22" stroke-dasharray="22.5 23"/>`],
             ["Skrzynia skarbów", "p", () => s("circle", 'cx="34" cy="26" r="9"', "#ffd23f") + s("circle", 'cx="56" cy="22" r="9"', "#ffcf3f") + s("circle", 'cx="68" cy="30" r="8"', "#ffd23f") +
                 s("rect", 'x="10" y="42" width="80" height="46" rx="4"', "#a8683a") + s("rect", 'x="6" y="34" width="88" height="16" rx="4"', "#c07a3a") +
@@ -94,7 +98,10 @@ const SK = (() => {
         { id: "powietrze", n: "Powietrze", items: [
             ["Chmurka", 2, () => s("circle", 'cx="28" cy="60" r="20"', "#ffffff") + s("circle", 'cx="52" cy="44" r="26"', "#ffffff") + s("circle", 'cx="74" cy="60" r="18"', "#ffffff") +
                 s("rect", 'x="28" y="58" width="48" height="22"', "#ffffff") + eye(44, 56, 4) + eye(62, 56, 4)],
-            ["Motylek", 2, null, "bf"],
+            ["Motylek", 2, () => s("ellipse", 'cx="30" cy="34" rx="22" ry="20"', "#ffc93c") + s("ellipse", 'cx="70" cy="34" rx="22" ry="20"', "#ffc93c") +
+                s("ellipse", 'cx="32" cy="68" rx="16" ry="15"', "#ffb020") + s("ellipse", 'cx="68" cy="68" rx="16" ry="15"', "#ffb020") +
+                s("circle", 'cx="28" cy="32" r="6"', "#8a5a2b") + s("circle", 'cx="72" cy="32" r="6"', "#8a5a2b") +
+                ln("M46 16 L38 4 M54 16 L62 4", "#6a4a2b", 3) + s("rect", 'x="44" y="16" width="12" height="64" rx="6"', "#8a5a2b"), "bf"],
             ["Biedronka", 4, () => ln("M42 22 L32 8 M58 22 L68 8", "#111111", 4) + s("circle", 'cx="50" cy="30" r="15"', "#222222") + s("circle", 'cx="50" cy="60" r="34"', "#e8483e") +
                 ln("M50 28 L50 94", "#222222", 5) + [[34, 50], [66, 50], [30, 72], [70, 72], [50, 76]].map(([x, y]) => s("circle", `cx="${x}" cy="${y}" r="6.5"`, "#222222")).join("") +
                 s("circle", 'cx="43" cy="26" r="4"', "#ffffff") + s("circle", 'cx="57" cy="26" r="4"', "#ffffff")],
@@ -113,7 +120,9 @@ const SK = (() => {
                 s("path", 'd="M50 8 L60 12 L50 20 L40 12 Z M92 46 L84 36 L90 56 Z M8 46 L16 36 L10 56 Z M28 84 L36 76 L42 90 Z M72 84 L64 76 L58 90 Z"', "#222222")],
             ["Gwizdek", 2, () => ln("M24 46 Q10 70 36 88 Q60 96 70 74", "#e8483e", 4) + s("path", 'd="M14 50 Q14 32 32 32 L88 32 L88 46 L60 46 Q64 70 38 70 Q14 70 14 50 Z"', "#c8d0d8") +
                 s("rect", 'x="80" y="32" width="8" height="14"', "#9aa4ae") + s("circle", 'cx="40" cy="44" r="6"', "#4a5560")],
-            ["Rękawice", 4, () => [0, 1].map((k) => `<g transform="${k ? "translate(100 0) scale(-1 1)" : ""}">` + s("path", 'd="M8 82 L8 34 Q8 18 22 18 Q36 18 36 34 L36 48 Q46 40 48 50 Q46 62 36 70 L36 82 Z"', "#2f8fe0") + s("rect", 'x="6" y="78" width="32" height="12"', "#ffffff") + "</g>").join("")],
+            ["Rękawice", 4, () => [["translate(6 2)", "#ff5f6b", "#e8483e"], ["translate(94 2) scale(-1 1)", "#2f8fe0", "#2368b8"]].map(([t, c, d]) => `<g transform="${t}">` +
+                s("ellipse", 'cx="4" cy="56" rx="7" ry="14" transform="rotate(-25 4 56)"', c) + [4, 13.5, 23, 32.5].map((x, k) => s("rect", `x="${x}" y="${k === 1 || k === 2 ? 8 : 16}" width="9" height="42" rx="4.5"`, c)).join("") +
+                s("rect", 'x="4" y="34" width="38" height="44" rx="10"', c) + s("rect", 'x="2" y="74" width="42" height="20" rx="4"', "#ffffff") + s("rect", 'x="2" y="80" width="42" height="6"', d) + "</g>").join("")],
             ["Bramka", 4, () => s("ellipse", 'cx="50" cy="90" rx="46" ry="7"', "#5cb85c") + s("rect", 'x="16" y="28" width="68" height="60"', "#eef4f7") + ln("M33 28 L33 88 M50 28 L50 88 M67 28 L67 88 M16 48 L84 48 M16 68 L84 68", "#9fb2c0", 6) +
                 ln("M12 90 L12 22 L88 22 L88 90", "#ffffff", 9)],
             ["Kosz", 4, () => s("rect", 'x="16" y="6" width="68" height="44"', "#ffffff") + ln("M38 22 L62 22 L62 40 L38 40 Z", "#e8483e", 5) +
