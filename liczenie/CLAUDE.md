@@ -51,6 +51,9 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Poczekać na uwagi autora po testach z córką: tempo awansu do etapu z chmurką, chmurka od razu po drugiej liczbie, wygląd licznika-żetonów, tempo animacji gwiazdek i ekran końca rundy, czy wrócić do pucharów (np. za różowe gwiazdy).
 - Kopiowanie plików z `../assets/` do `liczenie/assets/` — tylko propozycja, czeka na decyzję autora.
 
+## Sklep — hasło „SKLEP”
+**Nie koduj sklepu, dopóki autor nie napisze: „SKLEP”** (albo „SKLEP, etap N”). Wtedy przeczytaj `liczenie/SKLEP.md` (plan, ekonomia, biomy, klawiatury, etapy 0–4), wykonaj bieżący etap (podany na górze pliku) i **zatrzymaj się do decyzji autora**. Etap 0 to tylko strona z propozycjami `liczenie/propozycje/sklep.html` (podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/propozycje/sklep.html), bez zmian w grze. Po każdym etapie zaktualizuj bieżący etap w `SKLEP.md` i „Status” tutaj.
+
 ## Na później — hasło „CZAS NA MALUCHY”
 **Nie koduj niczego z tej sekcji, dopóki autor nie napisze: „CZAS NA MALUCHY”.** Po haśle:
 1. Najpierw pokaż krótki plan i 3 makiety, potem koduj po akceptacji.
