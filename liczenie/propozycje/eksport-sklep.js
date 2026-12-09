@@ -1,0 +1,37 @@
+// Eksport pixel artu sklepu do arkusza PNG dla gry: node liczenie/propozycje/eksport-sklep.js
+// Komórka 64×64 (piksel rysunku = 3 px, siatka 21 → 63 px), przedmioty w kolejności z SKLEP (liczenie.js).
+"use strict";
+const fs = require("fs"), path = require("path"), zlib = require("zlib");
+const dir = __dirname;
+eval(fs.readFileSync(path.join(dir, "pixel.js"), "utf8") + fs.readFileSync(path.join(dir, "pixel-rys.js"), "utf8") + ";global.RYS=RYS;global.PX=PX;");
+const SHEETS = {
+    podwoda: ["rybka1", "rozgwiazda1", "muszelka1", "krab9", "konik3", "zolw3", "osmiornica1", "delfin1"],
+};
+function png(w, h, rgba) {
+    const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+    const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+    const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+    const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+    const raw = Buffer.alloc((w * 4 + 1) * h);
+    for (let y = 0; y < h; y++) rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
+    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
+}
+for (const [name, ids] of Object.entries(SHEETS)) {
+    const W = ids.length * 64, H = 64, buf = Buffer.alloc(W * H * 4);
+    ids.forEach((key, i) => {
+        const [, id, v] = key.match(/^(\D+)(\d+)$/);
+        const r = RYS.find((q) => q.id === id && q.v === +v);
+        if (!r) throw new Error("brak rysunku " + key);
+        r.draw().forEach((row, y) => row.forEach((c, x) => {
+            if (!c) return;
+            const [R, G, B] = [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
+            for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 3; xx++) {
+                const p = ((y * 3 + yy) * W + i * 64 + x * 3 + xx) * 4;
+                buf[p] = R; buf[p + 1] = G; buf[p + 2] = B; buf[p + 3] = 255;
+            }
+        }));
+    });
+    const out = path.join(dir, "..", "assets", "sklep", name + ".png");
+    fs.writeFileSync(out, png(W, H, buf));
+    console.log(out, W + "×" + H);
+}

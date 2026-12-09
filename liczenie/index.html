@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#7fd0ff">
-<title>Wesołe liczenie v1.12</title>
+<title>Wesołe liczenie v1.13</title>
 <link rel="icon" href="../assets/icons/favicon-32.png">
-<link rel="stylesheet" href="liczenie.css?v=13">
-<script src="liczenie.js?v=13" defer></script>
+<link rel="stylesheet" href="liczenie.css?v=14">
+<script src="liczenie.js?v=14" defer></script>
 </head>
 <body class="w-sad">
 <div id="app">
@@ -21,6 +21,7 @@
     <button class="playBtn" aria-label="Gramy!"><svg viewBox="0 0 60 60"><path d="M20 12 L48 30 L20 48 Z" fill="#fff" stroke="#2f8a3a" stroke-width="3" stroke-linejoin="round"/></svg></button>
     <div class="counter" aria-label="Gwiazdki"><span><i class="cs" data-c="b"></i><b class="cntB">0/5</b></span><span><i class="cs" data-c="g"></i><b class="cntG">0/10</b></span><span><i class="cs" data-c="p"></i><b class="cntP">0</b></span></div>
     <button class="exitBtn" hidden aria-label="Wróć do pieska">✕</button>
+    <button class="shopBtn" aria-label="Sklep"><svg viewBox="0 0 100 100"><path d="M34 38 Q34 14 50 14 Q66 14 66 38" fill="none" stroke="#7e1846" stroke-width="7" stroke-linecap="round"/><path d="M16 36 L84 36 L78 90 L22 90 Z" fill="#fff" stroke="#7e1846" stroke-width="5" stroke-linejoin="round"/><path d="M50 48 L55 59 L67 60 L58 68 L61 80 L50 73 L39 80 L42 68 L33 60 L45 59 Z" fill="#ffd23f" stroke="#c97f00" stroke-width="3" stroke-linejoin="round"/></svg><i class="sbS" data-c="g"></i><i class="sbS" data-c="g"></i></button>
     <button class="lockBtn" aria-label="Dla rodzica"><i class="spr" data-icon="lock" data-size="30"></i></button>
   </section>
 
@@ -41,6 +42,25 @@
     <div class="padWrap">
       <div class="pad"></div>
       <button class="nextBtn" hidden>Dalej <svg viewBox="0 0 40 40"><path d="M12 8 L30 20 L12 32 Z" fill="#fff"/></svg></button>
+    </div>
+  </section>
+
+  <!-- SKLEP -->
+  <section class="scr shop" hidden>
+    <header class="bar shopBar">
+      <button class="homeBtn shopHome" aria-label="Wróć"><i class="spr" data-icon="home" data-size="38"></i></button>
+      <div class="shopTtl">Pod wodą</div>
+      <div class="wallet"><span class="wal" data-c="g"><i class="ws" data-c="g"></i><b>0</b></span><span class="wal" data-c="p"><i class="ws" data-c="p"></i><b>0</b></span></div>
+    </header>
+    <div class="shopShelf"></div>
+    <div class="buy" hidden>
+      <div class="buyCard">
+        <button class="buyX" aria-label="Zamknij">✕</button>
+        <div class="buyImg"></div>
+        <div class="buyName"></div>
+        <div class="buyPrice"></div>
+        <button class="buyBtn"></button>
+      </div>
     </div>
   </section>
 

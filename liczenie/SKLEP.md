@@ -1,6 +1,6 @@
 # SKLEP W GRZE „WESOŁE LICZENIE” — plan dla Claude Code
 
-**Bieżący etap: 0 zrobiony (strona `propozycje/sklep.html`), czeka na decyzje autora; następny: 1.** Domyślne odpowiedzi na stronie: układ C (kafle), styl B (pucołowate), ceny 2/4/6 + „Tańszy sklep” w panelu, migracja portfela tak, niebieskie nie do wydawania, „Ukryj sklep” i „Wyzeruj zakupy” w panelu. Po każdym etapie zaktualizuj tę linijkę i „Status” w `liczenie/CLAUDE.md`.
+**Bieżący etap: 1 zrobiony częściowo (v1.13): sklep z biomem „Pod wodą” (pixel art), portfel, zakupy, panel rodzica; brakuje motywów klawiatury. Następny: reszta etapu 1 (klawiatury) albo kolejne biomy — wg decyzji autora.** Domyślne odpowiedzi na stronie: układ C (kafle), styl B (pucołowate), ceny 2/4/6 + „Tańszy sklep” w panelu, migracja portfela tak, niebieskie nie do wydawania, „Ukryj sklep” i „Wyzeruj zakupy” w panelu. Po każdym etapie zaktualizuj tę linijkę i „Status” w `liczenie/CLAUDE.md`.
 Uruchomienie: autor pisze hasło **„SKLEP”** (albo „SKLEP, etap N”). Wtedy wykonaj bieżący etap z tego pliku i zatrzymaj się do decyzji autora.
 
 ## Cel
