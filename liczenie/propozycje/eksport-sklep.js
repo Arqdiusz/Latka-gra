@@ -7,7 +7,7 @@ eval(fs.readFileSync(path.join(dir, "pixel.js"), "utf8") + fs.readFileSync(path.
 const SHEETS = {
     podwoda: ["rybka2", "rozgwiazda2", "muszelka2", "krab12", "konik8", "zolw4", "osmiornica2", "delfin10"],
     las: ["jagody2", "grzyb2", "szyszka4", "jez3", "wiewiorka6", "sowa3", "lis5", "sarna4"],
-    plaza: ["pilka5", "lopatka3", "wiaderko2", "lody2", "parasol1", "zamek2", "kolo1", "skrzynia1"],
+    plaza: ["pilka5", "lopatka8", "wiaderko2", "lody2", "parasol1", "zamek2", "kolo1", "skrzynia1"],
     nawodzie: ["lilia1", "kaczka1", "zabka1", "lodka3", "zaglowka1", "bobr2", "labedz1", "statek1"],
     powietrze: ["chmurka1", "biedronka1", "motylek1", "ptaszek1", "balon1", "latawiec1", "samolot2", "tecza1"],
     boisko: ["pilkan2", "gwizdek1", "skakanka1", "kosz1", "hulajnoga2", "rower1", "medal2", "puchar1"],

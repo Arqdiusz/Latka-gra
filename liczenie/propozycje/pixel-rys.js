@@ -2130,3 +2130,101 @@ RYS.push({ id: "lodka", n: "Łódka (dziób w górę, fale)", v: 3, draw() {
         "...BBBBBBBBBB....",
     ]), { R: NW.wood, W: C.W, B: NW.blue }), { shine: [[1, 5]] });
 } });
+// v1.27: łopatka wg wzoru od autora — pionowa, szeroka szufelka u góry, długi trzonek, kółko z dziurką na końcu
+RYS.push({ id: "lopatka", n: "Łopatka (wzór autora)", v: 4, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "OOOOOOOOOO",
+        "OOOOOOOOOO",
+        "OOOOOOOOOO",
+        "OOOOOOOOOO",
+        "OOOOOOOOOO",
+        ".OOOOOOOO.",
+        "..OOOOOO..",
+        "...OOOO...",
+        "....OO....",
+        "....OO....",
+        "....OO....",
+        "....OO....",
+        "....OO....",
+        "...OOOO...",
+        "..OO..OO..",
+        "..OO..OO..",
+        "...OOOO...",
+    ]), { O: "#f07a30" }), { shine: [[6, 2], [7, 2, "#ffb07a"]] });
+} });
+RYS.push({ id: "lopatka", n: "Łopatka (wzór autora, prosto)", v: 5, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "OOOOOOOOOO",
+        "OOOOOOOOOO",
+        "OOOOOOOOOO",
+        "OOOOOOOOOO",
+        "OOOOOOOOOO",
+        ".OOOOOOOO.",
+        "..OOOOOO..",
+        "....OO....",
+        "....OO....",
+        "....OO....",
+        "....OO....",
+        "....OO....",
+        "....OO....",
+        "....OO....",
+        "...OOOO...",
+        "..OO..OO..",
+        "...OOOO...",
+    ]), { O: "#f07a30" }), { shine: [[6, 2], [7, 2, "#ffb07a"]] });
+} });
+// ukośnie: kształt liczony w obróconym układzie (u wzdłuż trzonka, v w poprzek)
+RYS.push({ id: "lopatka", n: "Łopatka (wzór autora, ukośnie)", v: 6, draw() {
+    const P = PX.canvas(), a = -Math.PI / 4, ca = Math.cos(a), sa = Math.sin(a);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+        const dx = x - 10, dy = y - 10, u = dx * ca - dy * sa, v = dx * sa + dy * ca; // u: od szufelki (-) do kółka (+)
+        const scoop = u >= -9.5 && u <= -2.5 && Math.abs(v) <= 4.2 && !(u > -4.5 && Math.abs(v) > 4.2 - (u + 4.5) * 1.4);
+        const stick = u > -3 && u <= 5 && Math.abs(v) <= 0.8;
+        const ringD = Math.hypot(u - 7.2, v), ring = ringD <= 2.4 && ringD > 0.9;
+        if (scoop || stick || ring) P.set(x, y, "#f07a30");
+    }
+    return PX.finish(P, { shine: [[6, 6]] });
+} });
+RYS.push({ id: "lopatka", n: "Łopatka (wzór autora, ukośnie, łagodne rogi)", v: 7, draw() {
+    const P = PX.canvas(), a = -Math.PI / 4, ca = Math.cos(a), sa = Math.sin(a);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+        const dx = x - 10, dy = y - 10, u = dx * ca - dy * sa, v = dx * sa + dy * ca;
+        const scoop = u >= -10 && u <= -3 && Math.abs(v) <= 4.4 && !(u > -5.2 && Math.abs(v) > 4.4 - (u + 5.2) * 1.1);
+        const stick = u > -3.5 && u <= 5 && Math.abs(v) <= 1.05;
+        const ringD = Math.hypot(u - 7.3, v), ring = ringD <= 2.6 && ringD > 0.9;
+        if (scoop || stick || ring) P.set(x, y, "#f07a30");
+    }
+    return PX.finish(P, { shine: [[5, 7]] });
+} });
+RYS.push({ id: "lopatka", n: "Łopatka (prosto, prostokątna szufelka)", v: 8, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "OOOOOOOOO",
+        "OOOOOOOOO",
+        "OOOOOOOOO",
+        "OOOOOOOOO",
+        "OOOOOOOOO",
+        "OOOOOOOOO",
+        ".OOOOOOO.",
+        "...OOO...",
+        "....O....",
+        "....O....",
+        "....O....",
+        "....O....",
+        "....O....",
+        "...OOO...",
+        "..OO.OO..",
+        "..OO.OO..",
+        "...OOO...",
+    ]), { O: "#f07a30" }), { shine: [[6, 2], [7, 2, "#ffb07a"]] });
+} });
+RYS.push({ id: "lopatka", n: "Łopatka (pochylona 25°)", v: 9, draw() {
+    const P = PX.canvas(), a = -0.45, ca = Math.cos(a), sa = Math.sin(a);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+        const dx = x - 10, dy = y - 10, v = dx * ca + dy * sa, u = -dx * sa + dy * ca; // u: wzdłuż (góra -), v: w poprzek
+        const scoop = u >= -9.5 && u <= -3.2 && Math.abs(v) <= 4.3 && !(u > -4.6 && Math.abs(v) > 4.3 - (u + 4.6) * 1.5);
+        const stick = u > -3.6 && u <= 5.2 && Math.abs(v) <= 0.75;
+        const ringD = Math.hypot(u - 7.4, v), ring = ringD <= 2.5 && ringD > 0.9;
+        if (scoop || stick || ring) P.set(x, y, "#f07a30");
+    }
+    return PX.finish(P, { shine: [[7, 3]] });
+} });

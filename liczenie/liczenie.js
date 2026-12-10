@@ -1922,7 +1922,7 @@
             ],
         },
         {
-            id: "plaza", n: "Plaża", sheet: "assets/sklep/plaza.png?v=2", icon: 3,
+            id: "plaza", n: "Plaża", sheet: "assets/sklep/plaza.png?v=3", icon: 3,
             items: [
                 { id: "pilka", n: "Piłka plażowa", nb: 1 },
                 { id: "lopatka", n: "Łopatka", nb: 2 },
