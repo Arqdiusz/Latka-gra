@@ -2391,3 +2391,337 @@ RYS.push({ id: "flaming", n: "Dmuchany flaming (obwarzanek)", v: 2, draw() {
     P.set(13, 2, C.K, 1).rect(15, 3, 2, 1, C.W).set(16, 4, C.K, 1).set(17, 3, C.K, 1); // oko, dziób
     return PX.finish(P, { shine: [[5, 12], [12, 2]] });
 } });
+
+// ══ ZIMA (propozycja 2026-12-10): zwierzęta przodem, chibi, ten sam szablon twarzy co Las ══
+const ZM = {
+    ice: "#8fd0f5", iceD: "#4a9be0", snow: "#ffffff", snowS: "#d6e9f5",
+    red: "#e8483e", redD: "#b8322a", cream: "#fff4dc",
+    mug: "#3d8ef0", coco: "#8a5a2b", cocoD: "#5a3418",
+    navy: "#2b3550", org: "#ff9f43", grey: "#9aa8b8", greyD: "#6f7f92", greyL: "#c4ced9",
+    wood: "#c98a4a", woodD: "#8a5a2b", hat: "#3b4f8a", pk: "#ff9fb0",
+};
+RYS.push({ id: "platek", n: "Płatek śniegu", v: 1, draw() {
+    const P = PX.canvas();
+    P.rect(9, 3, 3, 15, ZM.ice).rect(3, 9, 15, 3, ZM.ice);           // ramiona: pion i poziom
+    for (let i = 5; i <= 15; i++) { P.set(i, i, ZM.ice).set(20 - i, i, ZM.ice); }   // skosy
+    for (let i = 5; i <= 14; i++) { P.set(i + 1, i, ZM.ice).set(19 - i, i, ZM.ice); }
+    // gałązki „V” na końcach pionu i poziomu
+    P.pts([[8, 4], [7, 3], [12, 4], [13, 3], [8, 16], [7, 17], [12, 16], [13, 17], [4, 8], [3, 7], [4, 12], [3, 13], [16, 8], [17, 7], [16, 12], [17, 13]], ZM.ice);
+    P.ell(10, 10, 2, 2, ZM.snow);                                    // środek
+    P.pts([[10, 10]], ZM.iceD, 1);
+    return PX.finish(P, { shine: [[9, 4]] });
+} });
+RYS.push({ id: "rekawiczka", n: "Rękawiczka", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        ".....RRRRR....",
+        "....RRRRRRR...",
+        "...RRRRRRRRR..",
+        "...RRRRRRRRR..",
+        "...RRwRRRwRR..",
+        "RR.RRRRRRRRR..",
+        "RRRRRRRwRRRR..",
+        "RRRRRRRRRRRR..",
+        ".RRRRwRRRwRR..",
+        "..RRRRRRRRRR..",
+        "...RRRRRRRRR..",
+        "...RRRRRRRRR..",
+        "..WWWWWWWWWWW.",
+        "..WsWsWsWsWsW.",
+        "..WWWWWWWWWWW.",
+    ]), { R: ZM.red, W: ZM.snow, S: ZM.snowS }), { shine: [[6, 2]] });
+} });
+RYS.push({ id: "kakao", n: "Kubek kakao", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "....W...W.......",
+        "...WW..WW.......",
+        "...W...W........",
+        "...WW..WW.......",
+        "....W...W.......",
+        "................",
+        ".MMMMMMMMMMM....",
+        ".MccccwwcccM....",
+        ".MMMMMMMMMMMMMM.",
+        ".MMMMMMMMMMM..MM",
+        ".MMwMMMwMMMM..MM",
+        ".MMMMMMMMMMM..MM",
+        ".MMMMwMMMwMMMMM.",
+        ".MMMMMMMMMMMMM..",
+        "..MMMMMMMMMM....",
+        "...MMMMMMMM.....",
+    ]), { M: ZM.red, C: ZM.coco, W: ZM.snow }), { shine: [[2, 9]] });
+} });
+RYS.push({ id: "balwanek", n: "Bałwanek", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "...........",
+        ".......HHHH",
+        ".......HHHH",
+        ".......HHHH",
+        ".....hhhhhh",
+        "......WWWWW",
+        ".....WWWWWW",
+        ".....WWkkWW",
+        ".....WWkkWo",
+        ".....WWWWWo",
+        "......WWWWW",
+        ".....RRRRRR",
+        "....WWWWRRR",
+        "...WWWWWWWR",
+        "...WWWWWWkk",
+        "..WWWWWWWWW",
+        "..WWWWWWWkk",
+        "..WWWWWWWWW",
+        "...WWWWWWWW",
+        "....WWWWWWW",
+    ], { H: ZM.hat, W: ZM.snow, K: C.K, O: ZM.org, R: ZM.red }), {});
+} });
+RYS.push({ id: "sanki", n: "Sanki", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "..................",
+        "..WWWWWWWWWWWWW...",
+        "..WWWWWWWWWWWWW...",
+        "...dd..dd..dd.....",
+        "..wWWWWWWWWWWWWw..",
+        "..WWWWWWWWWWWWWW..",
+        "...RR.......RR....",
+        "...RR.......RR..RR",
+        "RRRRRRRRRRRRRRRRRR",
+        ".RRRRRRRRRRRRRRRR.",
+    ]), { W: ZM.wood, D: ZM.woodD, R: ZM.red }), { shine: [[3, 1]] });
+} });
+RYS.push({ id: "pingwin", n: "Pingwin", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "......NNNNN",
+        ".....NNNNNN",
+        "....NNNNNNN",
+        "....NNWWWWN",
+        "....NWWWWWW",
+        "....NWWkkWW",
+        "....NWWkkWW",
+        "....NWpWWOO",
+        "...NNNWWWOO",
+        "..NNNWWWWWW",
+        "..NNNWWWWWW",
+        "..NN.WWWWWW",
+        "....NWWWWWW",
+        "....NNWWWWW",
+        ".....NNNNNN",
+        "......OOO..",
+    ], { N: ZM.navy, W: ZM.snow, K: C.K, O: ZM.org, P: ZM.pk }), { shine: [[7, 1], [8, 5], [13, 5]] });
+} });
+RYS.push({ id: "foka", n: "Foka", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "...........",
+        ".......GGGG",
+        ".....GGGGGG",
+        "....GGGGGGG",
+        "....GGkkGGG",
+        "....GGkkGGG",
+        "....GpGLLLk",
+        "....GGLlLLL",
+        ".....GGLLLL",
+        "....GGGGGGG",
+        "..GGGGGLLLL",
+        "..GG.GLLLLL",
+        ".....GLLLLL",
+        "......GGLLL",
+        ".......GGGG",
+        "......GG.GG",
+    ], { G: ZM.grey, L: ZM.greyL, K: C.K, P: ZM.pk }), { shine: [[6, 4], [13, 4], [8, 2]] });
+} });
+RYS.push({ id: "mis", n: "Miś polarny", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "....WWW....",
+        "...WWsWWWWW",
+        "...WWWWWWWW",
+        "....WWWWWWW",
+        "....WWWWWWW",
+        "....WWkkWWW",
+        "....WWkkWWW",
+        "....WpWWWkk",
+        ".....WWWWWW",
+        "......WWWWW",
+        "....WWWWWWW",
+        "...WWWWWWWW",
+        "...WWWWWWWW",
+        "....WWWWWWW",
+        "...WWW.WWWW",
+        "...sss..sss",
+    ], { W: ZM.snow, S: ZM.snowS, K: C.K, P: ZM.pk }), {});
+} });
+RYS.push({ id: "platek", n: "Płatek śniegu (lżejszy)", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        "...........",
+        "...........",
+        ".......B.BB",
+        "........BBB",
+        "....B....BB",
+        ".....BB..BB",
+        "..B..BB..BB",
+        "...B..BBBBB",
+        "....BBBBBBB",
+        ".......BBww",
+        "..BBBBBBBwk",
+        ".......BBww",
+        "....BBBBBBB",
+        "...B..BBBBB",
+        "..B..BB..BB",
+        ".....BB..BB",
+        "....B....BB",
+        "........BBB",
+        ".......B.BB",
+    ], { B: ZM.ice, W: ZM.snow, K: ZM.iceD }), { shine: [[9, 3]] });
+} });
+RYS.push({ id: "balwanek", n: "Bałwanek (mniejszy)", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        "........HHH",
+        "........HHH",
+        "......hhhhh",
+        ".......WWWW",
+        "......WWWWW",
+        "......WkkWW",
+        "......WkkWo",
+        ".......WWWW",
+        "......RRRRR",
+        ".....WWWWWW",
+        "....WWWWWkk",
+        "....WWWWWWW",
+        "....WWWWWkk",
+        "....WWWWWWW",
+        ".....WWWWWW",
+    ], { H: ZM.hat, W: ZM.snow, K: C.K, O: ZM.org, R: ZM.red }), {});
+} });
+RYS.push({ id: "sanki", n: "Sanki (wywinięta płoza)", v: 2, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "................RR",
+        "................RR",
+        "..WWWWWWWWWWWW..RR",
+        "..WWWWWWWWWWWW..RR",
+        "..dddddddddddd..RR",
+        "..WWWWWWWWWWWW.RR.",
+        "..WWWWWWWWWWWW.RR.",
+        "...RR......RR.RR..",
+        "...RR......RR.RR..",
+        "RRRRRRRRRRRRRRRR..",
+        ".RRRRRRRRRRRRRR...",
+    ]), { W: ZM.wood, D: ZM.woodD, R: ZM.red }), { shine: [[3, 2]] });
+} });
+RYS.push({ id: "foka", n: "Foka (płetwy, wąsy)", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        "...........",
+        "........GGG",
+        "......GGGGG",
+        ".....GGGGGG",
+        ".....GkkGGG",
+        ".....GkkGGG",
+        ".....pGkLLk",
+        ".....GkLLLL",
+        "......GGLLL",
+        "....GGGGLLL",
+        "...GGGGGLLL",
+        "....GG.GLLL",
+        ".......GGLL",
+        ".....GG.GGG",
+        ".....GGG...",
+    ], { G: ZM.grey, L: ZM.greyL, K: C.K, P: ZM.pk }), { shine: [[6, 4], [15, 4], [9, 2]] });
+} });
+RYS.push({ id: "mis", n: "Miś polarny (pyszczek)", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        "....WWW....",
+        "....WsWWWWW",
+        "....WWWWWWW",
+        ".....WWWWWW",
+        ".....WkkWWW",
+        ".....WkkWWW",
+        ".....pWWSSk",
+        "......WSSSS",
+        "......WWWWW",
+        ".....WWWWWW",
+        "....WWWWWWW",
+        "....WWWsWWW",
+        ".....WWWWWW",
+        ".....WWW.WW",
+        ".....sss.ss",
+    ], { W: "#fbfdff", S: ZM.snowS, K: C.K, P: ZM.pk }), {});
+} });
+RYS.push({ id: "platek", n: "Płatek śniegu (6 ramion)", v: 3, draw() {
+    const P = PX.canvas(), cx = 9.5, cy = 9.5;
+    const dab = (x, y) => { const i = Math.round(x - 0.5), j = Math.round(y - 0.5); P.rect(i, j, 2, 2, ZM.ice); };
+    for (let a = 0; a < 6; a++) {
+        const t = Math.PI / 2 + (a * Math.PI) / 3, ux = Math.cos(t), uy = Math.sin(t);
+        for (let r = 0; r <= 7; r += 0.5) dab(cx + ux * r, cy + uy * r);
+        for (const s of [-1, 1]) {           // gałązki „V”
+            const t2 = t + s * Math.PI / 3, bx = cx + ux * 4.5, by = cy + uy * 4.5;
+            for (let r = 0; r <= 2.5; r += 0.5) dab(bx + Math.cos(t2) * r, by + Math.sin(t2) * r);
+        }
+    }
+    P.rect(9, 9, 2, 2, ZM.snow);
+    return PX.finish(P, { shine: [[9, 3]] });
+} });
+RYS.push({ id: "balwanek", n: "Bałwanek (szersza głowa)", v: 3, draw() {
+    return PX.finish(PX.canvas().map([
+        "........HHH",
+        "........HHH",
+        "......hhhhh",
+        "......WWWWW",
+        ".....WWWWWW",
+        ".....WWkkWW",
+        ".....WWkkWo",
+        "......WWWWW",
+        "......RRRRR",
+        ".....WWWWWW",
+        "....WWWWWkk",
+        "....WWWWWWW",
+        "....WWWWWkk",
+        "....WWWWWWW",
+        ".....WWWWWW",
+    ], { H: ZM.hat, W: ZM.snow, K: C.K, O: ZM.org, R: ZM.red }), {});
+} });
+RYS.push({ id: "mis", n: "Miś polarny (bliżej oczy)", v: 3, draw() {
+    return PX.finish(PX.canvas().map([
+        "....WW.....",
+        "...WsWWWWWW",
+        "...WWWWWWWW",
+        "...WWWWWWWW",
+        "...WWWkkWWW",
+        "...WWWkkWWW",
+        "...WpWWWSSk",
+        "....WWWWSSS",
+        ".....WWWWWW",
+        "....WWWWWWW",
+        "...WWWWWWWW",
+        "...WWW.WWWW",
+        "....WWWWWWW",
+        "....WWW.WWW",
+        "....sss.sss",
+    ], { W: "#fbfdff", S: ZM.snowS, K: C.K, P: ZM.pk }), {});
+} });
+RYS.push({ id: "platek", n: "Płatek śniegu (6 ramion, przerwy)", v: 4, draw() {
+    const P = PX.canvas(), cx = 9.5, cy = 9.5;
+    const dab = (x, y) => { const i = Math.round(x - 0.5), j = Math.round(y - 0.5); P.rect(i, j, 2, 2, ZM.ice); };
+    for (let a = 0; a < 6; a++) {
+        const t = Math.PI / 2 + (a * Math.PI) / 3, ux = Math.cos(t), uy = Math.sin(t);
+        for (let r = 2; r <= 8; r += 0.5) dab(cx + ux * r, cy + uy * r);
+        for (const s of [-1, 1]) {
+            const t2 = t + s * Math.PI / 4, bx = cx + ux * 5.5, by = cy + uy * 5.5;
+            for (let r = 0; r <= 2; r += 0.5) dab(bx + Math.cos(t2) * r, by + Math.sin(t2) * r);
+        }
+    }
+    P.ell(9.5, 9.5, 1.6, 1.6, ZM.ice);
+    P.rect(9, 9, 2, 2, ZM.snow);
+    return PX.finish(P, { shine: [[9, 2]] });
+} });
+RYS.push({ id: "platek", n: "Płatek śniegu (6 ramion, mniejszy)", v: 5, draw() {
+    const P = PX.canvas(), cx = 9.5, cy = 9.5;
+    const dab = (x, y) => { const i = Math.round(x - 0.5), j = Math.round(y - 0.5); P.rect(i, j, 2, 2, ZM.ice); };
+    for (let a = 0; a < 6; a++) {
+        const t = Math.PI / 2 + (a * Math.PI) / 3, ux = Math.cos(t), uy = Math.sin(t);
+        for (let r = 2; r <= 7; r += 0.5) dab(cx + ux * r, cy + uy * r);
+        for (const s of [-1, 1]) {
+            const t2 = t + s * Math.PI / 4, bx = cx + ux * 4, by = cy + uy * 4;
+            for (let r = 0; r <= 1.5; r += 0.5) dab(bx + Math.cos(t2) * r, by + Math.sin(t2) * r);
+        }
+    }
+    P.ell(9.5, 9.5, 1.6, 1.6, ZM.ice);
+    P.rect(9, 9, 2, 2, ZM.snow);
+    return PX.finish(P, { shine: [[9, 2]] });
+} });
