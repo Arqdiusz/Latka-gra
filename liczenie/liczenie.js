@@ -995,7 +995,7 @@
         await wait(150);
         ch.classList.add("glow");
         sfx.magic();
-        say(to === "g" ? "Złota gwiazdka!" : "Różowa gwiazda!", false);
+        if (to === "p") say("Różowa gwiazda!", false); // v1.37: o niebieskich i złotych lektor nie mówi
         await wait(450);
         ch.classList.remove("glow");
         VIS[from] = 0;
@@ -1672,11 +1672,11 @@
         // gwiazdki lecą do paska
         const n = starsFor(t, G.helped || G.mist >= 2);
         G.got[G.i] = n;
-        const words = n.b ? (n.b === 1 ? "Niebieska gwiazdka!" : "Dwie niebieskie gwiazdki!") : n.g === 1 ? "Złota gwiazdka!" : "Dwie złote gwiazdki!";
         // v1.36 (autor: czytanie całego działania trwało za długo): tylko pochwała i gwiazdki;
         // pochwała z nagrań tylko, gdy jest nagrana — bez mieszania z głosem telefonu
-        if (cfg.po === "dzialanie") say(eqWords(t) + " równa się " + t.C + ". " + words, true, true);
-        else say((!clipOn() || clipPlan(praise, clipSet()) ? praise + " " : "") + words);
+        // v1.37 (autor): bez zdań o gwiazdkach — tylko działanie albo sama pochwała (gdy nagrana)
+        if (cfg.po === "dzialanie") say(eqWords(t) + " równa się " + t.C + ".", true, true);
+        else if (!clipOn() || clipPlan(praise, clipSet())) say(praise);
         const anim = giveStars(n, $(".eq"));
         G.i++;
         drawProg();
@@ -1939,7 +1939,7 @@
                   plVoices.map((v, i) => '<button type="button" data-i="' + i + '" class="' + (vPick === v.voiceURI ? "on" : "") + '">▶ ' + vLabel(v) + "</button>").join("") +
                   '</div><p class="pNote">Dotknij, żeby posłuchać i wybrać. Głosy „z internetu” brzmią zwykle najładniej, ale bez internetu telefon czyta lokalnym.</p></div>'
                 : "") +
-            seg("Po dobrym wyniku", "po", [["krotko", "Pochwała i gwiazdki"], ["dzialanie", "Całe działanie, szybko"]], "„Całe działanie”: lektor szybko powtarza np. „7 dodać 5 równa się 12” i mówi gwiazdki.") +
+            seg("Po dobrym wyniku", "po", [["krotko", "Sama pochwała"], ["dzialanie", "Całe działanie, szybko"]], "„Całe działanie”: lektor szybko powtarza np. „7 dodać 5 równa się 12”. O gwiazdkach mówi tylko przy różowej.") +
             seg("Tempo lektora", "vrate", [["slow", "Wolniej"], ["norm", "Zwykle"], ["fast", "Szybciej"]]) +
             seg("Głosy", "vmix", [[false, "Jeden głos"], [true, "Na zmianę: pani i pan"]], cfg.lek !== "telefon" && !CLIP_SETS.includes("pan") ? "Nagrań pana jeszcze nie ma — nagrany lektor czyta głosem pani." : "Głos zmienia się przy każdym zadaniu. Gdy telefon nie ma męskiego polskiego głosu, ten sam głos czyta niżej.") +
             seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
@@ -1972,7 +1972,7 @@
                         if (key === "lek" && cfg.lek !== "telefon") clipStart();
                         if ((key === "voice" && cfg.voice) || key === "lek") say("Cześć! Liczymy razem.");
                         if (key === "vrate") say("Jeden, dwa, trzy, cztery, pięć.");
-                        if (key === "po") cfg.po === "dzialanie" ? say("7 dodać 5 równa się 12. Dwie złote gwiazdki!", true, true) : say("Super! Dwie złote gwiazdki!");
+                        if (key === "po") cfg.po === "dzialanie" ? say("7 dodać 5 równa się 12.", true, true) : say("Super!");
                         if (key === "vmix" && cfg.vmix) (vTurn = 1), say("Cześć! Dziś czytamy na zmianę.");
                         if (key === "shop") $(".shopBtn").hidden = !cfg.shop;
                     })
