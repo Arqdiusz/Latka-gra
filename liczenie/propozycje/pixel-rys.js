@@ -3061,3 +3061,107 @@ RYS.push({ id: "krowa", n: "Krówka A2 (z boku, duże łaty)", v: 4, draw() {
     P.pts([[17, 10]], WS.nose, 1);
     return PX.finish(P, {});
 } });
+// ── Wieś v3: wg wzorów od autora (owca przodem z runem, krowa 3/4 z łatami, świnka z dużą głową) ──
+RYS.push({ id: "owca", n: "Owieczka (wzór autora)", v: 6, draw() {
+    const P = PX.canvas().map([
+        "........WWW",
+        "......WWWWW",
+        ".....WWWWWW",
+        "..EEEWFFFFF",
+        "...EEFkkFFF",
+        ".....FkkFFF",
+        ".....WFFFFF",
+        "....WWWFFpp",
+        "...WWWWWFFF",
+        "...WWWWWWWW",
+        "..WWWWWWWWW",
+        "...WWWWWWWW",
+        "..WWWWWWWWW",
+        "...WWWWWWWW",
+        "....WWWWWWW",
+        ".......LL..",
+        ".......LL..",
+    ], { W: "#eceff4", F: "#f6d6b2", E: "#ecc39a", K: C.K, P: "#e88a9a", L: "#7a6a62" });
+    P.pts([[5, 1], [7, 0], [13, 0], [15, 1], [4, 10], [6, 12], [14, 11], [16, 13], [8, 13], [12, 12], [5, 14], [15, 9], [10, 14]], "#c3c9d4", 1);
+    P.pts([[7, 6], [13, 6]], "#ff9fb0", 1);
+    return PX.finish(P, { shine: [[7, 4], [12, 4]] });
+} });
+RYS.push({ id: "krowa", n: "Krówka (wzór autora, 3/4)", v: 5, draw() {
+    const P = PX.canvas(), B = "#fff4e0", S = "#8796ab";
+    P.ell(12.5, 10, 6, 3.8, B);
+    P.rect(5, 12, 2, 4, B).rect(8, 12, 2, 4, B).rect(13, 12, 2, 4, B).rect(16, 12, 2, 4, B);
+    P.pts([[5, 15], [6, 15], [8, 15], [9, 15], [13, 15], [14, 15], [16, 15], [17, 15]], "#5f6b7c", 1);
+    P.ell(15, 9, 2, 1.6, S); P.ell(11, 12, 1.4, 1, S); P.pts([[18, 11], [18, 12], [17, 12]], S);
+    P.pts([[19, 9], [19, 8], [19, 7], [18, 6]], B).pts([[18, 5], [19, 5], [18, 4]], S);   // ogon w górę
+    P.ell(6, 8, 4.4, 4, B);                                           // głowa
+    P.pts([[0, 6], [1, 6], [1, 7], [11, 6], [12, 6], [11, 7]], "#f2dcc0");   // uszy
+    P.pts([[2, 2], [2, 3], [3, 4], [10, 2], [10, 3], [9, 4]], "#ffd23f");    // rogi
+    P.pts([[5, 3], [6, 3], [7, 3], [6, 2]], "#ffd23f");                 // grzywka
+    P.ell(8.5, 6, 1.4, 1.2, S);                                       // łata na głowie
+    P.ell(6, 11, 3.6, 2.1, "#ffaebd");                                // pysk
+    P.pts([[4, 11], [8, 11]], "#d9607a", 1);
+    eye2(P, 3, 7); eye2(P, 7, 7);
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "swinka", n: "Świnka (wzór autora)", v: 4, draw() {
+    const P = PX.canvas();
+    P.ell(10, 14.5, 4.6, 3, WS.pig);                                  // tułów
+    P.rect(7, 16, 2, 2, WS.pig).rect(11, 16, 2, 2, WS.pig).pts([[7, 17], [8, 17], [11, 17], [12, 17]], WS.pigD, 1);
+    P.pts([[15, 13], [16, 12], [17, 13], [16, 14], [17, 15]], WS.pigD); // ogonek
+    P.ell(10, 8, 6.5, 5.4, WS.pig);                                   // głowa
+    const ear = (s) => P.pts([[0, 0], [0, 1], [1, 1], [0, 2], [1, 2], [2, 2], [0, 3], [1, 3], [2, 3], [3, 3]].map(([x, y]) => [10 + s * (6 - x), y + 1]), WS.pig);
+    ear(-1); ear(1);
+    P.pts([[5, 3], [5, 4], [15, 3], [15, 4], [6, 4], [14, 4]], WS.pigD, 1);
+    P.ell(10, 10, 2.6, 1.7, WS.snout).pts([[9, 10], [11, 10]], WS.nose, 1);
+    eye2(P, 6, 7); eye2(P, 13, 7);
+    P.pts([[5, 10], [15, 10]], "#ff7f98", 1);
+    return PX.finish(P, { shine: [[6, 5]] });
+} });
+RYS.push({ id: "krowa", n: "Krówka (wzór autora, większa głowa)", v: 6, draw() {
+    const P = PX.canvas(), B = "#fff4e0", S = "#8796ab";
+    P.ell(13, 10.5, 5.6, 3.6, B);
+    P.rect(5, 12, 2, 4, B).rect(8, 12, 2, 4, B).rect(13, 12, 2, 4, B).rect(16, 12, 2, 4, B);
+    P.pts([[5, 15], [6, 15], [8, 15], [9, 15], [13, 15], [14, 15], [16, 15], [17, 15]], "#5f6b7c", 1);
+    P.ell(15.5, 9.5, 1.8, 1.5, S); P.ell(12, 12.5, 1.3, 1, S); P.pts([[18, 11], [18, 12]], S);
+    P.pts([[19, 10], [19, 9], [19, 8], [20, 7]], B).pts([[20, 6], [19, 6], [20, 5]], S);
+    P.ell(6, 7.5, 4.8, 4.4, B);
+    P.pts([[0, 6], [1, 6], [0, 7], [12, 6], [11, 6], [12, 7]], "#f2dcc0");
+    P.pts([[2, 1], [2, 2], [3, 2], [3, 3], [10, 1], [10, 2], [9, 2], [9, 3]], "#ffd23f");
+    P.ell(9, 4.5, 1.3, 1.1, S);
+    P.ell(6, 10.5, 3.6, 1.9, "#ffaebd");
+    P.pts([[4, 10], [8, 10]], "#d9607a", 1);
+    eye2(P, 3, 6); eye2(P, 7, 6);
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "swinka", n: "Świnka (wzór autora, ogonek)", v: 5, draw() {
+    const r = RYS.find((q) => q.id === "swinka" && q.v === 4);
+    const P = PX.canvas();
+    P.ell(10, 14.5, 4.6, 3, WS.pig);
+    P.rect(7, 16, 2, 2, WS.pig).rect(11, 16, 2, 2, WS.pig).pts([[7, 17], [8, 17], [11, 17], [12, 17]], WS.pigD, 1);
+    P.pts([[15, 14], [16, 13], [17, 13], [18, 14], [17, 15], [16, 15]], WS.pigD);
+    P.ell(10, 8, 6.5, 5.4, WS.pig);
+    const ear = (s) => P.pts([[0, 0], [0, 1], [1, 1], [0, 2], [1, 2], [2, 2], [0, 3], [1, 3], [2, 3], [3, 3]].map(([x, y]) => [10 + s * (6 - x), y + 1]), WS.pig);
+    ear(-1); ear(1);
+    P.pts([[5, 3], [5, 4], [15, 3], [15, 4], [6, 4], [14, 4]], WS.pigD, 1);
+    P.ell(10, 10, 2.6, 1.7, WS.snout).pts([[9, 10], [11, 10]], WS.nose, 1);
+    eye2(P, 6, 7); eye2(P, 13, 7);
+    P.pts([[5, 10], [15, 10]], "#ff7f98", 1);
+    return PX.finish(P, { shine: [[6, 5]] });
+} });
+
+RYS.push({ id: "krowa", n: "Krówka (wzór autora, oczy niżej)", v: 7, draw() {
+    const P = PX.canvas(), B = "#fff4e0", S = "#8796ab";
+    P.ell(13, 10.5, 5.6, 3.6, B);
+    P.rect(5, 12, 2, 4, B).rect(8, 12, 2, 4, B).rect(13, 12, 2, 4, B).rect(16, 12, 2, 4, B);
+    P.pts([[5, 15], [6, 15], [8, 15], [9, 15], [13, 15], [14, 15], [16, 15], [17, 15]], "#5f6b7c", 1);
+    P.ell(15.5, 9.5, 1.8, 1.5, S); P.ell(12, 12.5, 1.3, 1, S); P.pts([[18, 11], [18, 12]], S);
+    P.pts([[19, 10], [19, 9], [19, 8], [20, 7]], B).pts([[20, 6], [19, 6], [20, 5]], S);
+    P.ell(6, 8, 4.8, 4.6, B);
+    P.pts([[0, 6], [1, 6], [0, 7], [12, 6], [11, 6], [12, 7]], "#f2dcc0");
+    P.pts([[2, 1], [2, 2], [3, 2], [3, 3], [10, 1], [10, 2], [9, 2], [9, 3]], "#ffd23f");
+    P.ell(9, 4.5, 1.3, 1.1, S);
+    P.ell(6, 11.5, 3.4, 1.7, "#ffaebd");
+    P.pts([[4, 11], [8, 11]], "#d9607a", 1);
+    eye2(P, 3, 7); eye2(P, 7, 7);
+    return PX.finish(P, {});
+} });
