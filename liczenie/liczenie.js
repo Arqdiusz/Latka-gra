@@ -220,7 +220,19 @@
         plVoices = vs.filter((v) => /^pl/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a));
         plVoice = (vPick && plVoices.find((v) => v.voiceURI === vPick)) || plVoices[0] || null;
     }
-    const vLabel = (v) => v.name + (v.localService === false ? " · z internetu" : "");
+    // płeć z nazwy (Android: afb/oda — pani, bmg/jmk/zfg — pan; iPhone: Zosia/Krzysztof; Windows: Paulina/Adam)
+    const vMale = (v) => !/female|kobie|zosia|ewa|paulina|agnieszka|maja|afb|oda/i.test(v.name + " " + v.voiceURI) && /\bmale|mężczy|krzysztof|adam|marek|jacek|jan\b|bmg|jmk|zfg/i.test(v.name + " " + v.voiceURI);
+    const vLabel = (v) => (vMale(v) ? "♂ " : "") + v.name + (v.localService === false ? " · z internetu" : "");
+    // v1.23: na zmianę pani i pan (zmiana przy każdym zadaniu); bez męskiego głosu — ten sam niżej
+    let vTurn = 0;
+    function vNow() {
+        const base = plVoice;
+        if (!cfg.vmix || !vTurn || !base) return { v: base, p: 1.15 };
+        const male = vMale(base) ? null : plVoices.find(vMale);
+        if (vMale(base)) return { v: plVoices.find((v) => !vMale(v)) || base, p: 1.15 };
+        return male ? { v: male, p: 1.0 } : { v: base, p: 0.75 };
+    }
+    const RATE = { slow: 0.95, norm: 1.1, fast: 1.25 };
     if (window.speechSynthesis) {
         voices();
         speechSynthesis.onvoiceschanged = () => {
@@ -248,9 +260,10 @@
             my = ++gen,
             u = new SpeechSynthesisUtterance(text);
         u.lang = "pl-PL";
-        if (plVoice) u.voice = plVoice;
-        u.rate = 0.92;
-        u.pitch = 1.15;
+        const vn = vNow();
+        if (vn.v) u.voice = vn.v;
+        u.rate = RATE[cfg.vrate] || 1.1; // v1.23: szybciej (było 0,92)
+        u.pitch = vn.p;
         curU = u;
         const next = () => {
             if (my !== gen || curU !== u) return;
@@ -338,7 +351,7 @@
         ],
         NAMES = { add: "Dodawanie", sub: "Odejmowanie", miss: "Czego brakuje" };
     // start: poziom startowy (indeks LV), hold: trzymaj ten poziom
-    const CFG0 = { ops: "auto", start: 0, hold: false, r20: false, tasks: 5, voice: true, sound: true, full: true, frame: "swiat", shop: true, cheap: false };
+    const CFG0 = { ops: "auto", start: 0, hold: false, r20: false, tasks: 5, voice: true, vrate: "norm", vmix: false, sound: true, full: true, frame: "swiat", shop: true, cheap: false };
     const fresh = () => ({
         v: 1,
         cfg: { ...CFG0 },
@@ -870,6 +883,7 @@
     }
 
     function beginTask(t) {
+        vTurn ^= 1;
         G.world = nextWorld();
         document.body.className = "w-" + G.world.id;
         applyFrame();
@@ -1480,7 +1494,7 @@
         const n = starsFor(t, G.helped || G.mist >= 2);
         G.got[G.i] = n;
         const words = n.b ? (n.b === 1 ? "Niebieska gwiazdka!" : "Dwie niebieskie gwiazdki!") : n.g === 1 ? "Złota gwiazdka!" : "Dwie złote gwiazdki!";
-        say(eqWords(t) + " równa się " + t.C + ". " + $(".hintTxt").textContent + " " + words);
+        say(eqWords(t) + " równa się " + t.C + ". " + words);
         const anim = giveStars(n, $(".eq"));
         G.i++;
         drawProg();
@@ -1742,6 +1756,8 @@
                   plVoices.map((v, i) => '<button type="button" data-i="' + i + '" class="' + (vPick === v.voiceURI ? "on" : "") + '">▶ ' + vLabel(v) + "</button>").join("") +
                   '</div><p class="pNote">Dotknij, żeby posłuchać i wybrać. Głosy „z internetu” brzmią zwykle najładniej, ale bez internetu telefon czyta lokalnym.</p></div>'
                 : "") +
+            seg("Tempo lektora", "vrate", [["slow", "Wolniej"], ["norm", "Zwykle"], ["fast", "Szybciej"]]) +
+            seg("Głosy", "vmix", [[false, "Jeden głos"], [true, "Na zmianę: pani i pan"]], "Głos zmienia się przy każdym zadaniu. Gdy telefon nie ma męskiego polskiego głosu, ten sam głos czyta niżej.") +
             seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
             seg("Tło wokół gry", "frame", Object.entries(FRAMES), "Pas na górze i na dole zostawia miejsce na kamerę i gesty telefonu.") +
             seg("Pełny ekran po „Gramy”", "full", [[true, "Tak"], [false, "Nie"]], "Na iPhonie przeglądarki nie pozwalają stronom na pełny ekran — tam warto dodać grę do ekranu początkowego.") +
@@ -1770,6 +1786,8 @@
                         if (key === "sound" && cfg.sound) sfx.good();
                         if (key === "frame") applyFrame();
                         if (key === "voice" && cfg.voice) say("Cześć! Liczymy razem.");
+                        if (key === "vrate") say("Jeden, dwa, trzy, cztery, pięć.");
+                        if (key === "vmix" && cfg.vmix) (vTurn = 1), say("Cześć! Dziś czytamy na zmianę.");
                         if (key === "shop") $(".shopBtn").hidden = !cfg.shop;
                     })
             )
