@@ -2947,3 +2947,117 @@ RYS.push({ id: "jajko", n: "Jajko w gniazdku", v: 2, draw() {
     P.pts([[5, 14], [8, 15], [11, 14], [14, 15], [7, 16], [12, 16]], "#8a5a2b", 1).pts([[4, 13], [9, 13], [13, 13], [16, 13]], "#e8b070", 1);
     return PX.finish(P, { shine: [[8, 6], [8, 7]] });
 } });
+// ── Wieś v2: propozycje A (z boku, cała postać) i C (sama główka, jak emoji) ──
+const eye2 = (P, x, y) => P.rect(x, y, 2, 2, C.K).pts([[x, y]], C.W, 1).pts([[x + 1, y], [x, y + 1], [x + 1, y + 1]], C.K, 1);
+RYS.push({ id: "swinka", n: "Świnka A (z boku)", v: 2, draw() {
+    const P = PX.canvas();
+    P.ell(8.5, 10, 6.5, 4.2, WS.pig);                                  // tułów
+    P.ell(14, 8, 3.6, 3.6, WS.pig);                                    // głowa
+    P.rect(17, 7, 2, 4, WS.snout).pts([[18, 8], [18, 9]], WS.nose, 1); // ryjek
+    P.pts([[13, 3], [13, 4], [14, 4], [12, 4], [14, 5], [12, 5]], WS.pigD);    // ucho
+    P.rect(4, 13, 2, 3, WS.pig).rect(7, 13, 2, 3, WS.pig).rect(10, 13, 2, 3, WS.pig).rect(13, 12, 2, 4, WS.pig);
+    P.pts([[4, 15], [5, 15], [7, 15], [8, 15], [10, 15], [11, 15], [13, 15], [14, 15]], WS.pigD, 1);
+    P.pts([[1, 7], [1, 6], [2, 5], [3, 6], [2, 8]], WS.pigD);         // ogonek zakręcony
+    eye2(P, 14, 6); P.set(16, 10, "#ff7f98", 1);
+    return PX.finish(P, { shine: [[6, 7]] });
+} });
+RYS.push({ id: "swinka", n: "Świnka C (główka)", v: 3, draw() {
+    const P = PX.canvas();
+    P.ell(10, 10.5, 7.5, 6.5, WS.pig);
+    P.pts([[3, 2], [4, 2], [3, 3], [4, 3], [5, 3], [3, 4], [4, 4], [5, 4], [6, 4], [4, 5], [5, 5], [6, 5]], WS.pig);
+    P.pts([[17, 2], [16, 2], [17, 3], [16, 3], [15, 3], [17, 4], [16, 4], [15, 4], [14, 4], [16, 5], [15, 5], [14, 5]], WS.pig);
+    P.pts([[4, 3], [4, 4], [5, 4], [16, 3], [16, 4], [15, 4]], WS.pigD, 1);
+    P.ell(10, 13, 3.6, 2.4, WS.snout);
+    P.pts([[9, 12], [9, 13], [11, 12], [11, 13]], WS.nose, 1);
+    eye2(P, 6, 8); eye2(P, 13, 8);
+    P.pts([[5, 11], [15, 11]], "#ff7f98", 1);
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "owca", n: "Owieczka A (z boku)", v: 2, draw() {
+    const P = PX.canvas(), F = "#4f4a5c";
+    for (const [x, y, r] of [[5, 9, 3], [8, 7, 3], [11, 7, 3], [13, 9, 3], [9, 11, 3.4], [5, 12, 2.6], [13, 12, 2.6]]) P.ell(x, y, r, r, WS.wht);
+    P.rect(5, 14, 2, 3, F).rect(12, 14, 2, 3, F).rect(8, 14, 2, 3, F);
+    P.ell(16, 7, 2.6, 3.2, F); P.rect(13, 5, 2, 2, F);                  // głowa i ucho
+    P.ell(15.5, 4.5, 1.8, 1.3, WS.wht);                                  // loczek na czubku
+    P.pts([[16, 6], [17, 6], [16, 7]], C.W, 1).set(17, 7, C.K, 1);      // oko
+    P.set(18, 9, "#ff9fb0", 1);
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "owca", n: "Owieczka C (główka)", v: 3, draw() {
+    const P = PX.canvas(), F = "#4f4a5c";
+    for (const [x, y, r] of [[6, 5, 2.6], [10, 4, 2.8], [14, 5, 2.6], [5, 8, 2.2], [15, 8, 2.2]]) P.ell(x, y, r, r, WS.wht);
+    P.ell(10, 11, 5, 6, F);
+    P.ell(3, 10, 2.4, 1.4, F).ell(17, 10, 2.4, 1.4, F);
+    P.ell(10, 5.5, 3, 2, WS.wht);
+    for (const x of [7, 12]) P.pts([[x, 9], [x + 1, 9], [x, 10]], C.W, 1).set(x + 1, 10, C.K, 1);
+    P.ell(10, 14, 2, 1.2, "#6a6478").pts([[9, 14], [11, 14]], "#2a2632", 1);
+    P.pts([[6, 12], [14, 12]], "#d97a92", 1);
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "krowa", n: "Krówka A (z boku)", v: 2, draw() {
+    const P = PX.canvas();
+    P.rect(2, 7, 12, 6, WS.wht).rect(3, 6, 10, 1, WS.wht).rect(3, 13, 10, 1, WS.wht);   // tułów
+    P.ell(16, 7.5, 2.8, 3, WS.wht); P.rect(16, 9, 3, 3, WS.mzl).pts([[18, 10]], WS.nose, 1);  // głowa, pysk
+    P.pts([[15, 3], [15, 4], [17, 3], [17, 4]], WS.horn);              // rogi
+    P.rect(12, 6, 2, 2, WS.wht);
+    P.rect(3, 14, 2, 3, WS.wht).rect(6, 14, 2, 3, WS.wht).rect(10, 14, 2, 3, WS.wht).rect(12, 14, 2, 3, WS.wht);
+    P.pts([[3, 16], [4, 16], [6, 16], [7, 16], [10, 16], [11, 16], [12, 16], [13, 16]], WS.leg, 1);
+    P.rect(8, 13, 2, 2, WS.mzl);                                         // wymię
+    P.pts([[1, 8], [0, 9], [0, 10], [0, 11]], WS.wht);                   // ogon
+    P.pts([[3, 8], [4, 8], [5, 8], [4, 9], [5, 9], [4, 7], [9, 10], [10, 10], [10, 11], [11, 11], [9, 9], [8, 7], [9, 7]], WS.spot, 1);
+    P.rect(16, 7, 2, 1, C.K).set(16, 8, C.K); P.flat.add(7 * 21 + 16); P.flat.add(7 * 21 + 17); P.flat.add(8 * 21 + 16);
+    P.set(13, 7, "#e6e6ee", 1);
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "krowa", n: "Krówka C (główka)", v: 3, draw() {
+    const P = PX.canvas();
+    P.ell(10, 9, 5.6, 6, WS.wht);
+    P.ell(10, 14, 5.6, 3, WS.mzl);
+    P.ell(3, 7, 2.2, 1.3, WS.wht).ell(17, 7, 2.2, 1.3, WS.wht);
+    P.pts([[3, 7], [17, 7]], "#ffb3c4", 1);
+    P.pts([[5, 1], [5, 2], [6, 2], [6, 3], [15, 1], [15, 2], [14, 2], [14, 3]], WS.horn);
+    P.ell(6.5, 8, 2.2, 2.6, WS.spot, (x, y) => x <= 7);                 // łata na oku
+    P.pts([[12, 3], [13, 3], [13, 4], [11, 4]], WS.spot, 1);
+    P.pts([[6, 8], [7, 8], [6, 9]], C.W, 1).set(7, 9, C.K, 1);          // oko w łacie: białe z czarną źrenicą
+    eye2(P, 12, 8);
+    P.pts([[8, 14], [8, 15], [12, 14], [12, 15]], WS.nose, 1);
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "owca", n: "Owieczka A2 (z boku, większa główka)", v: 4, draw() {
+    const P = PX.canvas(), F = "#6a6478";
+    for (const [x, y, r] of [[4, 9, 2.6], [7, 7, 2.8], [10, 7, 2.8], [12, 9, 2.6], [8, 11, 3.2], [4, 12, 2.4], [12, 12, 2.4]]) P.ell(x, y, r, r, WS.wht);
+    P.rect(4, 14, 2, 3, F).rect(7, 14, 2, 3, F).rect(10, 14, 2, 3, F).rect(12, 14, 2, 3, F);
+    P.ell(15.5, 8, 3.2, 3.6, F);
+    P.rect(12, 7, 2, 2, F).set(11, 8, F);                                // ucho
+    P.ell(15, 4.5, 2.4, 1.5, WS.wht);                                    // loczek
+    P.pts([[15, 7], [16, 7], [15, 8]], C.W, 1).set(16, 8, C.K, 1);      // oko
+    P.pts([[18, 10]], "#2a2632", 1).set(16, 10, "#d97a92", 1);
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "owca", n: "Owieczka C2 (buźka w runie)", v: 5, draw() {
+    const P = PX.canvas(), F = "#f2d9b8";
+    for (let a = 0; a < 10; a++) { const t = (a / 10) * Math.PI * 2; P.ell(10 + Math.cos(t) * 6, 10 + Math.sin(t) * 6, 2.6, 2.6, WS.wht); }
+    P.ell(10, 10, 6, 6, WS.wht);
+    P.ell(3, 11, 2, 1.2, "#e6cba6").ell(17, 11, 2, 1.2, "#e6cba6");
+    P.ell(10, 11.5, 4, 4.6, F);
+    P.ell(10, 7, 3, 1.6, WS.wht);
+    eye2(P, 7, 10); eye2(P, 12, 10);
+    P.pts([[9, 14], [10, 14], [11, 14]], "#8a5a40", 1).set(10, 15, "#8a5a40", 1);
+    P.pts([[6, 13], [14, 13]], WS.pk, 1);
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "krowa", n: "Krówka A2 (z boku, duże łaty)", v: 4, draw() {
+    const P = PX.canvas();
+    P.ell(8, 10, 6.5, 3.8, WS.wht);
+    P.ell(15.5, 7.5, 3, 3.2, WS.wht); P.ell(16.5, 10.5, 2.4, 1.8, WS.mzl);
+    P.pts([[14, 3], [14, 4], [17, 3], [17, 4]], WS.horn);
+    P.ell(12.5, 6.5, 1.4, 1, WS.wht);
+    P.rect(3, 13, 2, 3, WS.wht).rect(6, 13, 2, 3, WS.wht).rect(10, 13, 2, 3, WS.wht).rect(13, 12, 2, 4, WS.wht);
+    P.pts([[3, 15], [4, 15], [6, 15], [7, 15], [10, 15], [11, 15], [13, 15], [14, 15]], WS.leg, 1);
+    P.rect(8, 13, 2, 2, WS.mzl);
+    P.pts([[1, 8], [1, 9], [0, 10], [0, 11], [1, 11]], WS.wht);
+    P.ell(5, 9, 2, 1.6, WS.spot); P.ell(10.5, 8.5, 1.6, 1.3, WS.spot); P.pts([[8, 12], [9, 12], [9, 11]], WS.spot);
+    P.pts([[15, 6], [16, 6], [15, 7]], C.W, 1).pts([[16, 7]], C.K, 1); P.pts([[15, 6]], C.K, 1).pts([[16, 6], [15, 7], [16, 7]], C.K, 1).pts([[15, 6]], C.W, 1);
+    P.pts([[17, 10]], WS.nose, 1);
+    return PX.finish(P, {});
+} });
