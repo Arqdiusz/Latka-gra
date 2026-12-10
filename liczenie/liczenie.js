@@ -312,9 +312,9 @@
             next();
         }
     }
-    function say(text, cut = true) {
+    function say(text, cut = true, fast = false) {
         if (!cfg.voice) return;
-        if (clipSay(text, cut)) return; // v1.32: nagrany lektor
+        if (clipSay(text, cut, fast)) return; // v1.32: nagrany lektor
         if (!SS()) return;
         clipStop();
         text = spoken(text);
@@ -358,7 +358,9 @@
     // Zestawy: "pani" (jest), "pan" (dopisać tutaj, gdy będą nagrania) — „na zmianę” bierze pana.
     const CLIP_SETS = ["pani"],
         CLIP_RATE = { slow: 0.94, norm: 1, fast: 1.1 },
-        CLIP_V = 11; // podbij przy podmianie nagrań (pamięć przeglądarki)
+        CLIP_V = 13,
+        // v1.36: przyspieszone (×1,5, ta sama wysokość) liczby i słowa działania — lektor/<zestaw>/f_<id>.mp3
+        FAST_IDS = [...Array(21).keys()].map((i) => "n" + String(i).padStart(2, "0")).concat(["dodac", "odjac", "rowna"]); // podbij przy podmianie nagrań (pamięć przeglądarki)
     const CL = { phr: new Map(), maxW: 1, buf: {}, want: 0, got: 0, err: 0, src: [], end: 0, started: false };
     const normW = (w) => w.toLowerCase().replace(/[^a-ząćęłńóśźż0-9-]/g, "").replace(/^-+|-+$/g, "");
     function clipAC() {
@@ -379,7 +381,7 @@
         CL.buf[set] = {};
         const ac = clipAC();
         if (!ac) return;
-        const ids = [...new Set(CL.phr.values())];
+        const ids = [...new Set(CL.phr.values()), ...FAST_IDS.map((x) => "f_" + x)];
         CL.want += ids.length;
         let i = 0;
         const one = async () => {
@@ -422,7 +424,7 @@
             .catch(() => {});
     }
     // zdanie → [{id, gap}] albo null, gdy czegoś nie ma w nagraniach
-    function clipPlan(text, set) {
+    function clipPlan(text, set, fast = false) {
         const ws = String(text).split(/\s+/).filter(Boolean),
             nw = ws.map(normW),
             buf = CL.buf[set] || {},
@@ -438,7 +440,7 @@
                 const id = CL.phr.get(nw.slice(i, i + n).join(" "));
                 if (id && buf[id]) {
                     const last = ws[i + n - 1];
-                    out.push({ id, gap: /[.?!:]$/.test(last) ? 0.14 : /,$/.test(last) ? 0.06 : 0 });
+                    out.push({ id: fast && buf["f_" + id] ? "f_" + id : id, gap: /[.?!:]$/.test(last) ? 0.14 : /,$/.test(last) ? 0.06 : 0 });
                     i += n;
                     hit = 1;
                 }
@@ -468,10 +470,10 @@
             r = CLIP_RATE[cfg.vrate] || 1;
         return plan ? plan.reduce((a, p) => a + CL.buf[set][p.id].duration / r + p.gap, 0) : 0;
     }
-    function clipSay(text, cut) {
+    function clipSay(text, cut, fast = false) {
         if (!clipOn()) return false;
         const set = clipSet(),
-            plan = clipPlan(spoken(text), set),
+            plan = clipPlan(spoken(text), set, fast),
             ac = clipAC();
         if (!plan || !ac) return false;
         // telefon milknie
@@ -521,7 +523,7 @@
         ],
         NAMES = { add: "Dodawanie", sub: "Odejmowanie", miss: "Czego brakuje" };
     // start: poziom startowy (indeks LV), hold: trzymaj ten poziom
-    const CFG0 = { ops: "auto", start: 0, hold: false, r20: false, tasks: 5, voice: true, vrate: "norm", vmix: false, lek: "nagrany", sound: true, full: true, frame: "swiat", shop: true, cheap: false };
+    const CFG0 = { ops: "auto", start: 0, hold: false, r20: false, tasks: 5, voice: true, vrate: "norm", vmix: false, lek: "nagrany", po: "dzialanie", sound: true, full: true, frame: "swiat", shop: true, cheap: false };
     const fresh = () => ({
         v: 1,
         cfg: { ...CFG0 },
@@ -1665,12 +1667,16 @@
         const eq = center($(".eq"));
         confetti(eq.x, eq.y, 40);
         setTimeout(() => sfx.win(), 150);
-        hint(pick(["Brawo!", "Super!", "Świetnie!", "Ekstra!", "Mistrz!", "Wspaniale!"]), false);
+        const praise = pick(["Brawo!", "Super!", "Świetnie!", "Ekstra!", "Mistrz!", "Wspaniale!"]);
+        hint(praise, false);
         // gwiazdki lecą do paska
         const n = starsFor(t, G.helped || G.mist >= 2);
         G.got[G.i] = n;
         const words = n.b ? (n.b === 1 ? "Niebieska gwiazdka!" : "Dwie niebieskie gwiazdki!") : n.g === 1 ? "Złota gwiazdka!" : "Dwie złote gwiazdki!";
-        say(eqWords(t) + " równa się " + t.C + ". " + words);
+        // v1.36 (autor: czytanie całego działania trwało za długo): tylko pochwała i gwiazdki;
+        // pochwała z nagrań tylko, gdy jest nagrana — bez mieszania z głosem telefonu
+        if (cfg.po === "dzialanie") say(eqWords(t) + " równa się " + t.C + ". " + words, true, true);
+        else say((!clipOn() || clipPlan(praise, clipSet()) ? praise + " " : "") + words);
         const anim = giveStars(n, $(".eq"));
         G.i++;
         drawProg();
@@ -1933,6 +1939,7 @@
                   plVoices.map((v, i) => '<button type="button" data-i="' + i + '" class="' + (vPick === v.voiceURI ? "on" : "") + '">▶ ' + vLabel(v) + "</button>").join("") +
                   '</div><p class="pNote">Dotknij, żeby posłuchać i wybrać. Głosy „z internetu” brzmią zwykle najładniej, ale bez internetu telefon czyta lokalnym.</p></div>'
                 : "") +
+            seg("Po dobrym wyniku", "po", [["krotko", "Pochwała i gwiazdki"], ["dzialanie", "Całe działanie, szybko"]], "„Całe działanie”: lektor szybko powtarza np. „7 dodać 5 równa się 12” i mówi gwiazdki.") +
             seg("Tempo lektora", "vrate", [["slow", "Wolniej"], ["norm", "Zwykle"], ["fast", "Szybciej"]]) +
             seg("Głosy", "vmix", [[false, "Jeden głos"], [true, "Na zmianę: pani i pan"]], cfg.lek !== "telefon" && !CLIP_SETS.includes("pan") ? "Nagrań pana jeszcze nie ma — nagrany lektor czyta głosem pani." : "Głos zmienia się przy każdym zadaniu. Gdy telefon nie ma męskiego polskiego głosu, ten sam głos czyta niżej.") +
             seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
@@ -1965,6 +1972,7 @@
                         if (key === "lek" && cfg.lek !== "telefon") clipStart();
                         if ((key === "voice" && cfg.voice) || key === "lek") say("Cześć! Liczymy razem.");
                         if (key === "vrate") say("Jeden, dwa, trzy, cztery, pięć.");
+                        if (key === "po") cfg.po === "dzialanie" ? say("7 dodać 5 równa się 12. Dwie złote gwiazdki!", true, true) : say("Super! Dwie złote gwiazdki!");
                         if (key === "vmix" && cfg.vmix) (vTurn = 1), say("Cześć! Dziś czytamy na zmianę.");
                         if (key === "shop") $(".shopBtn").hidden = !cfg.shop;
                     })

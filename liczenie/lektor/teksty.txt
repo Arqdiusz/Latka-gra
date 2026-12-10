@@ -88,3 +88,10 @@ sk_roz3 | trzech różowych gwiazd.
 sk_za_nieb | Niebieskie dostajesz za zadania. Liczymy dalej!
 sk_za_zlote | Rozwiązuj zadania, a je zdobędziesz!
 sk_za_roz | Za dziesięć złotych gwiazdek dostaniesz różową. Liczymy dalej!
+# --- Pochwały po dobrym wyniku (v1.36; dopóki ich nie ma, gra mówi same gwiazdki) ---
+p_brawo | Brawo!
+p_super | Super!
+p_swietnie | Świetnie!
+p_ekstra | Ekstra!
+p_mistrz | Mistrz!
+p_wspaniale | Wspaniale!
