@@ -508,7 +508,7 @@
             ms = Math.max(ins.s, Math.round(W * 0.03)),
             aw = W - 2 * ms,
             ah = H - mt - mb;
-        SC = Math.min(aw / 384, ah / 640);
+        SC = Math.min(aw / 384, ah / 670); // min. 670 px logicznych: gra (pasek, żetony, tace, działanie, klawiatura) potrzebuje ~666
         app.style.top = mt + "px";
         app.style.height = ah / SC + "px";
         app.style.transform = "translateX(-50%) scale(" + SC + ")";

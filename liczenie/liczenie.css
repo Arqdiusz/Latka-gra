@@ -1224,3 +1224,12 @@ html.f-system #app { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(
 .shopTab .kbMini span { border-width: 1px; box-shadow: 0 2px 0 #b99b66; }
 .buyImg .kbMini { margin: 20px 0 10px; }
 .buyImg .kbMini span { border-width: 3px; }
+
+/* ── v1.17: cyfry kwadratowe, „⌫” i „OK” okrągłe ── */
+.pad .key { border-radius: 10px; }
+.pad .key.ok,
+.pad .key.del { border-radius: 50%; height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; min-height: 0; justify-self: center; }
+.pad { grid-template-rows: 1fr 1fr; }
+.pad .key.ok { font-size: 24px; }
+.kbMini span { border-radius: 12%; }
+.kbMini span.kok { border-radius: 50%; }
