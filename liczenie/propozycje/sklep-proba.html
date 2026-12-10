@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Próbny sklep — Wesołe liczenie</title>
+<style>
+@font-face { font-family: "Baloo 2"; src: url("../../assets/fonts/Baloo2-VF.woff") format("woff"); font-weight: 400 800; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #2f6f9f; font-family: "Baloo 2", sans-serif; color: #6a4a2b; user-select: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+#app { position: absolute; left: 50%; top: 0; width: 384px; transform-origin: 50% 0; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column;
+  background: radial-gradient(circle, rgba(255,255,255,.35) 2px, transparent 3px) 0 0 / 34px 34px, var(--bg, linear-gradient(#8fd8ff, #3f9ad8)); transition: background .3s; }
+.bar { flex: none; height: 62px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #fff8ea; border-bottom: 3px solid #d9c9a8; }
+.back { width: 48px; height: 48px; border-radius: 14px; background: #fff; border: 2px solid #d9c9a8; display: grid; place-items: center; }
+.back svg { width: 30px; height: 30px; }
+.wallet { display: flex; gap: 6px; margin-left: auto; }
+.wal { display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 10px 0 8px; border-radius: 14px; border: 3px solid #fff; font-size: 24px; font-weight: 800; }
+.wal[data-c="b"] { background: #e3f1ff; color: #2f6fb8; box-shadow: 0 3px 0 #9cc6ee; }
+.wal[data-c="g"] { background: #fff4c2; color: #b06d00; box-shadow: 0 3px 0 #e0bf6a; }
+.wal[data-c="p"] { background: #ffe6f2; color: #c2306a; box-shadow: 0 3px 0 #eaa0c2; }
+.st { display: block; flex: none; }
+.st svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.itm { display: block; background-repeat: no-repeat; image-rendering: pixelated; flex: none; }
+.itm.vec { image-rendering: auto; mix-blend-mode: multiply; clip-path: inset(4%); }
+.view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* pierwsza strona: dwa duże przyciski */
+.home { gap: 18px; padding: 20px 18px 26px; }
+.big { flex: 1; position: relative; border-radius: 30px; border: 5px solid #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden; }
+.big:active { translate: 0 4px; }
+.big.things { background: radial-gradient(circle at 50% 40%, #fffbe8, #ffe9a8 70%); box-shadow: 0 8px 0 #c9861a; }
+.big.kbs { background: radial-gradient(circle at 50% 40%, #f6f0ff, #dccfff 70%); box-shadow: 0 8px 0 #8a6bd8; }
+.big small { font-size: 20px; font-weight: 800; opacity: .75; }
+.fan { position: relative; width: 300px; height: 150px; }
+.fan > * { position: absolute; left: 50%; top: 50%; }
+.fan .itm { filter: drop-shadow(0 4px 0 rgba(0,0,0,.12)); }
+.big .ray { position: absolute; inset: -60%; background: repeating-conic-gradient(rgba(255,255,255,.45) 0 10deg, transparent 10deg 20deg); animation: spin 30s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.big > :not(.ray) { position: relative; }
+.newDot { position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: #ff5fa2; border: 3px solid #fff; color: #fff; font-size: 15px; font-weight: 800; display: grid; place-items: center; }
+/* strona z półką */
+.pgHead { flex: none; height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 14px 0; border-radius: 18px; background: rgba(255,255,255,.75); border: 3px solid #fff; font-size: 24px; font-weight: 800; }
+.shelf { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10px; padding: 10px 14px 6px; }
+.shelf.k4 { grid-template-rows: 1fr 1fr; }
+.card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 22px; background: #fff8ea; border: 4px solid #d9c9a8; box-shadow: 0 5px 0 rgba(0,0,0,.18); min-height: 0; }
+.card:active { translate: 0 3px; }
+.card.blue { background: #eef6ff; border-color: #9cc6ee; }
+.card.rare { background: #fff0f7; border-color: #ff9fcb; }
+.card.own { background: #e9f8e6; border-color: #8fd27f; }
+.card.dear > .itm, .card.dear > .kbm { opacity: .55; }
+.card.on { box-shadow: 0 0 0 4px #4caf50, 0 5px 0 rgba(0,0,0,.18); }
+.tag { display: flex; gap: 2px; height: 24px; align-items: center; }
+.ok { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; background: #4caf50; border: 3px solid #fff; color: #fff; font-size: 17px; font-weight: 800; display: grid; place-items: center; }
+/* nawigacja stron: strzałki i numery */
+.nav { flex: none; height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 14px 16px; }
+.arr { width: 68px; height: 64px; border-radius: 22px; background: #ffcf3f; border: 4px solid #fff; box-shadow: 0 5px 0 #c9861a; display: grid; place-items: center; flex: none; }
+.arr svg { width: 34px; height: 34px; }
+.arr:active { translate: 0 3px; box-shadow: 0 2px 0 #c9861a; }
+.arr[disabled] { opacity: .35; pointer-events: none; }
+.nums { display: flex; gap: 5px; align-items: center; justify-content: center; flex: 1; }
+.num { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.6); border: 3px solid #fff; font-size: 19px; font-weight: 800; line-height: 1; display: grid; place-items: center; color: #2f5f8f; }
+.num.on { width: 44px; height: 44px; font-size: 25px; background: #fff8ea; border-color: #ffcf3f; color: #6a4a2b; box-shadow: 0 3px 0 #c9861a; }
+/* mała klawiatura */
+.kbm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; padding: 3%; font-weight: 800; line-height: 1; flex: none; }
+.kbm span { display: grid; place-items: center; border-radius: 12%; background: #fff; border: 2px solid #b99b66; box-shadow: 0 3px 0 #b99b66; }
+.kbm span.kok { background: #4caf50; border-color: #2f8a3a; box-shadow: 0 3px 0 #2f8a3a; color: #fff; font-size: .75em; border-radius: 50%; }
+/* okienko zakupu */
+.buy { position: absolute; inset: 0; z-index: 5; background: rgba(20,50,90,.55); display: grid; place-items: center; }
+.buyCard { position: relative; width: 320px; padding: 18px 16px 20px; border-radius: 30px; background: #fff8ea; border: 4px solid #d9c9a8; display: flex; flex-direction: column; align-items: center; animation: pop .25s ease-out; }
+@keyframes pop { from { scale: .6; opacity: 0; } }
+.buyName { font-size: 28px; font-weight: 800; }
+.buyPrice { display: flex; gap: 4px; min-height: 52px; align-items: center; margin: 6px 0 12px; }
+.buyBtn { width: 100%; height: 76px; border-radius: 26px; font-size: 32px; font-weight: 800; color: #fff; background: #4caf50; border: 4px solid #2f8a3a; box-shadow: 0 6px 0 #2f8a3a; }
+.buyBtn.later { background: #ffcf3f; border-color: #c9861a; box-shadow: 0 6px 0 #c9861a; color: #7a4300; font-size: 28px; }
+.buyBtn.mine { background: #8fd27f; border-color: #4caf50; box-shadow: 0 6px 0 #4caf50; }
+.buyX { position: absolute; right: -14px; top: -14px; width: 52px; height: 52px; border-radius: 50%; background: #fff8ea; border: 4px solid #d9c9a8; font-size: 26px; font-weight: 800; }
+.slide-l { animation: inL .25s ease-out; } .slide-r { animation: inR .25s ease-out; }
+@keyframes inL { from { translate: 60px 0; opacity: 0; } } @keyframes inR { from { translate: -60px 0; opacity: 0; } }
+.info { position: fixed; left: 8px; bottom: 6px; font: 12px sans-serif; color: #cfe6f7; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="info">Próbny sklep (bez zapisu). Portfel: ?portfel=N,Z,R</div>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+// ── gwiazdki jak w grze ──
+const PAL = { b: ["#e6f4ff", "#86c8ff", "#3d8ef0", "#1f5fc0", "#123a7a"], g: ["#fff6b8", "#ffd94a", "#f5b400", "#c97f00", "#7a4300"], p: ["#ffe6f2", "#ff9fcb", "#ff5fa2", "#cf3577", "#7e1846"] };
+const pts = (R, r) => Array.from({ length: 10 }, (_, i) => { const a = ((-90 + i * 36) * Math.PI) / 180, q = i % 2 ? r : R; return (50 + Math.cos(a) * q).toFixed(1) + "," + (54 + Math.sin(a) * q).toFixed(1); }).join(" ");
+const SO = pts(44, 21);
+let uid = 0;
+function star(c, size, empty) {
+  const e = document.createElement("i"); e.className = "st"; e.style.width = e.style.height = size + "px";
+  if (empty) { e.innerHTML = `<svg viewBox="0 0 100 100"><polygon points="${SO}" fill="#fff" fill-opacity=".75" stroke="#c9ad78" stroke-width="6" stroke-dasharray="9 6" stroke-linejoin="round"/></svg>`; return e; }
+  const [hi, li, ba, da, rim] = PAL[c], id = "s" + ++uid;
+  e.innerHTML = `<svg viewBox="0 0 100 100"><defs><radialGradient id="${id}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${hi}"/><stop offset=".28" stop-color="${li}"/><stop offset=".68" stop-color="${ba}"/><stop offset="1" stop-color="${da}"/></radialGradient></defs><polygon points="${SO}" fill="${rim}" stroke="${rim}" stroke-width="12" stroke-linejoin="round"/><polygon points="${SO}" fill="url(#${id})" stroke="url(#${id})" stroke-width="5" stroke-linejoin="round"/><circle cx="62" cy="31" r="3.2" fill="#fff" opacity=".9"/></svg>`;
+  return e;
+}
+// ── dane: biomy jak w grze (3 gotowe w pixel arcie, 3 jeszcze jako szkice SVG) ──
+const P = [["nb", 1], ["nb", 2], ["g", 1], ["g", 2], ["g", 2], ["g", 3], ["pk", 1], ["pk", 2]];
+const mk = (names) => names.map((n, i) => ({ n, [P[i][0]]: P[i][1] }));
+const BIO = [
+  { id: "podwoda", n: "Pod wodą", sheet: "../assets/sklep/podwoda.png?v=3", icon: 0, bg: "linear-gradient(#8fd8ff, #3f9ad8)", items: mk(["Rybka", "Rozgwiazda", "Muszelka", "Krab", "Konik morski", "Żółw", "Ośmiornica", "Delfin"]) },
+  { id: "las", n: "Las", sheet: "../assets/sklep/las.png?v=3", icon: 3, bg: "linear-gradient(#bfe8a0, #5fae4a)", items: mk(["Jagody", "Grzybek", "Szyszka", "Jeżyk", "Wiewiórka", "Sowa", "Lisek", "Sarenka"]) },
+  { id: "plaza", n: "Plaża", sheet: "../assets/sklep/plaza.png?v=1", icon: 3, bg: "linear-gradient(#9fe0ff 0 30%, #ffe2a0 30%, #f3c46e)", items: mk(["Piłka plażowa", "Łopatka", "Wiaderko", "Lody", "Parasol", "Zamek z piasku", "Koło ratunkowe", "Skrzynia skarbów"]) },
+  { id: "nawodzie", n: "Na wodzie", row: 1, icon: 0, bg: "linear-gradient(#bfe9ff, #6cc0e8 55%, #3f9ad8)", items: mk(["Kaczka", "Żabka", "Lilia wodna", "Łódka", "Żaglówka", "Łabędź", "Statek", "Ryba skacząca"]) },
+  { id: "powietrze", n: "Powietrze", row: 4, icon: 1, bg: "linear-gradient(#e6f6ff, #a8dcff)", items: mk(["Chmurka", "Motylek", "Biedronka", "Ptaszek", "Balon", "Latawiec", "Samolot", "Tęcza"]) },
+  { id: "boisko", n: "Boisko", row: 5, icon: 0, bg: "repeating-linear-gradient(90deg, #9fdc84 0 32px, #8fd273 32px 64px)", items: mk(["Piłka", "Gwizdek", "Rękawice", "Bramka", "Kosz", "Hulajnoga", "Rower", "Puchar"]) },
+];
+BIO.forEach((b) => b.items.forEach((it, i) => Object.assign(it, { id: b.id + i, i, b })));
+const RAINBOW = ["#e8457a", "#ff8a3d", "#e0a800", "#3aa84a", "#2f8fe0", "#8a5bd8"];
+const KBS = [
+  { id: "kb-tecza", n: "Tęczowa", free: 1 },
+  { id: "kb-morska", n: "Morska", nb: 2, kb: "#e3f4ff", kr: "#4a90c8", dg: ["#1f6fb8", "#1597a8", "#3d6bd8", "#0f7f8f"] },
+  { id: "kb-lesna", n: "Leśna", nb: 3, kb: "#eef7e0", kr: "#6f9a3e", dg: ["#3e8e41", "#8a5a2b", "#5aa02a", "#b0602a"] },
+  { id: "kb-piasek", n: "Piaskowa", g: 1, kb: "#fff3d6", kr: "#d0a560", dg: ["#e0703a", "#c9861a", "#e8566a", "#d08a20"] },
+  { id: "kb-niebo", n: "Niebo", g: 2, kb: "linear-gradient(#ffffff, #dff0ff)", kr: "#8fb6e6", dg: ["#3d8ef0", "#8a5bd8", "#2fa6d8", "#6a6ae0"] },
+  { id: "kb-boisko", n: "Boisko", g: 3, kb: "repeating-linear-gradient(90deg, #c9eeb8 0 10px, #b6e6a2 10px 20px)", kr: "#3f8a3f", dg: ["#1f5f1f", "#2b6fb8", "#1f5f1f", "#c0402a"] },
+  { id: "kb-cukier", n: "Cukierkowa", pk: 1, kb: "#fff0f7", kr: "#f29bbd", dg: ["#ff5fa2", "#2fbf9a", "#c06ad8", "#ff8a6a"] },
+  { id: "kb-zlota", n: "Złota", pk: 2, kb: "linear-gradient(#fff8d0, #ffe27a)", kr: "#c9861a", dg: ["#a0620a", "#b8740f", "#8a5208", "#c07a10"] },
+].map((k) => ({ ...k, kbd: 1 }));
+// ── stan próbny (bez zapisu): portfel z ?portfel=N,Z,R, kilka rzeczy „już kupionych” ──
+const q = (location.search.match(/portfel=(\d+),(\d+),(\d+)/) || [0, 4, 6, 2]).slice(1).map(Number);
+const W = { b: q[0], g: q[1], p: q[2] };
+const OWN = new Set(["podwoda0", "podwoda2", "las0", "las2", "las3", "kb-tecza", "kb-morska"]);
+let KB = "kb-tecza";
+// ── rysunki ──
+function itemImg(it, s) {
+  if (it.kbd) return kbMini(it, s);
+  const e = document.createElement("i"), b = it.b;
+  e.className = "itm" + (b.sheet ? "" : " vec");
+  e.style.width = e.style.height = s + "px";
+  if (b.sheet) Object.assign(e.style, { backgroundImage: `url(${b.sheet})`, backgroundSize: `${s * 8}px ${s}px`, backgroundPosition: `${-it.i * s}px 0` });
+  else Object.assign(e.style, { backgroundImage: "url(svg-arkusz.png)", backgroundSize: `${s * 8}px ${s * 6}px`, backgroundPosition: `${-it.i * s}px ${-b.row * s}px` });
+  return e;
+}
+function kbMini(T, s) {
+  const e = document.createElement("div");
+  e.className = "kbm"; e.style.width = s + "px"; e.style.height = Math.round(s * 0.7) + "px"; e.style.fontSize = Math.round(s * 0.2) + "px";
+  ["1", "2", "3", "4", "5", "OK"].forEach((k, i) => {
+    const sp = document.createElement("span"); sp.textContent = k;
+    if (k === "OK") sp.className = "kok";
+    else { sp.style.color = (T.dg || RAINBOW)[i % (T.dg || RAINBOW).length]; if (T.kb) sp.style.background = T.kb; if (T.kr) { sp.style.borderColor = T.kr; sp.style.boxShadow = "0 3px 0 " + T.kr; } }
+    e.appendChild(sp);
+  });
+  return e;
+}
+const ARR = (d) => `<svg viewBox="0 0 40 40"><path d="${d > 0 ? "M13 6 L31 20 L13 34 Z" : "M27 6 L9 20 L27 34 Z"}" fill="#fff" stroke="#c9861a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const HOUSE = `<svg viewBox="0 0 40 40"><path d="M6 20 L20 7 L34 20" fill="none" stroke="#c0402a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18 V34 H30 V18" fill="#ffe7b8" stroke="#8a5a2b" stroke-width="3"/><rect x="17" y="24" width="7" height="10" fill="#2f8fe0"/></svg>`;
+const BACK = `<svg viewBox="0 0 40 40"><path d="M25 7 L11 20 L25 33" fill="none" stroke="#6a4a2b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// ── ceny ──
+const cost = (it) => (it.free ? { b: 0, g: 0, p: 0 } : { b: it.nb || 0, g: it.g || 0, p: it.pk || 0 });
+const colOf = (c) => (c.p ? "p" : c.b ? "b" : "g");
+const canBuy = (it) => { const c = cost(it); return W.b >= c.b && W.g >= c.g && W.p >= c.p; };
+// ── widoki ──
+let view = "home", page = { things: 0, kbs: 0 };
+const KB_PER = 4;
+function bar() {
+  const h = document.createElement("header"); h.className = "bar";
+  const bk = document.createElement("button"); bk.className = "back"; bk.innerHTML = view === "home" ? HOUSE : BACK;
+  bk.setAttribute("aria-label", view === "home" ? "Wyjdź" : "Wróć");
+  bk.onclick = () => { if (view !== "home") show("home"); };
+  h.appendChild(bk);
+  const w = document.createElement("div"); w.className = "wallet";
+  ["b", "g", "p"].forEach((c) => { const s = document.createElement("span"); s.className = "wal"; s.dataset.c = c; s.appendChild(star(c, 26)); s.insertAdjacentHTML("beforeend", `<b>${W[c]}</b>`); w.appendChild(s); });
+  h.appendChild(w);
+  return h;
+}
+// 3 rzeczy, których dziecko jeszcze nie ma (z gotowych biomów, najpierw najtańsze)
+function teaser() {
+  const all = BIO.filter((b) => b.sheet).flatMap((b) => b.items).filter((it) => !OWN.has(it.id));
+  const pick = [];
+  for (const b of BIO.filter((b) => b.sheet)) { const x = b.items.find((it) => !OWN.has(it.id) && !pick.includes(it)); if (x) pick.push(x); }
+  while (pick.length < 3 && all.length) { const x = all.find((it) => !pick.includes(it)); if (!x) break; pick.push(x); }
+  return pick.slice(0, 3);
+}
+function homeView(v) {
+  v.classList.add("home");
+  const a = document.createElement("button"); a.className = "big things"; a.setAttribute("aria-label", "Zwierzątka i rzeczy");
+  a.innerHTML = '<i class="ray"></i>';
+  const fan = document.createElement("div"); fan.className = "fan";
+  teaser().forEach((it, i) => { const e = itemImg(it, i === 1 ? 120 : 92); e.style.transform = `translate(-50%, -50%) translate(${[-104, 0, 104][i]}px, ${[14, -6, 14][i]}px) rotate(${[-10, 0, 10][i]}deg)`; e.style.zIndex = i === 1 ? 2 : 1; fan.appendChild(e); });
+  a.appendChild(fan);
+  a.insertAdjacentHTML("beforeend", "<small>Zwierzątka i rzeczy</small>");
+  a.onclick = () => show("things");
+  const k = document.createElement("button"); k.className = "big kbs"; k.setAttribute("aria-label", "Klawiatury");
+  k.innerHTML = '<i class="ray"></i>';
+  const fk = document.createElement("div"); fk.className = "fan";
+  const notOwn = KBS.filter((t) => !OWN.has(t.id)).slice(0, 3);
+  notOwn.forEach((t, i) => { const e = kbMini(t, i === 1 ? 124 : 92); e.style.transform = `translate(-50%, -50%) translate(${[-96, 0, 96][i]}px, ${[16, -4, 16][i]}px) rotate(${[-10, 0, 10][i]}deg)`; e.style.zIndex = i === 1 ? 2 : 1; e.style.background = "#fff8ea"; e.style.borderRadius = "14px"; e.style.boxShadow = "0 4px 0 rgba(0,0,0,.15)"; fk.appendChild(e); });
+  k.appendChild(fk);
+  k.insertAdjacentHTML("beforeend", "<small>Klawiatury</small>");
+  k.onclick = () => show("kbs");
+  v.append(a, k);
+}
+function pageCount(kind) { return kind === "things" ? BIO.length : Math.ceil(KBS.length / KB_PER); }
+function shelfView(v, kind, dir) {
+  const n = pageCount(kind), pg = page[kind];
+  const head = document.createElement("div"); head.className = "pgHead";
+  let items;
+  if (kind === "things") { const b = BIO[pg]; items = b.items; app.style.setProperty("--bg", b.bg); head.appendChild(itemImg(b.items[b.icon], 40)); head.insertAdjacentHTML("beforeend", b.n); }
+  else { items = KBS.slice(pg * KB_PER, pg * KB_PER + KB_PER); app.style.setProperty("--bg", "linear-gradient(#e9e0ff, #9f8ae6)"); head.appendChild(kbMini(KBS[0], 46)); head.insertAdjacentHTML("beforeend", "Klawiatury"); }
+  const sh = document.createElement("div"); sh.className = "shelf" + (kind === "kbs" ? " k4" : "") + (dir ? (dir > 0 ? " slide-l" : " slide-r") : "");
+  items.forEach((it) => {
+    const c = cost(it), own = OWN.has(it.id) || it.free, col = colOf(c);
+    const card = document.createElement("button");
+    card.className = "card" + (c.p ? " rare" : c.b ? " blue" : "") + (own ? " own" : canBuy(it) ? "" : " dear") + (it.kbd && KB === it.id ? " on" : "");
+    card.setAttribute("aria-label", it.n);
+    card.appendChild(itemImg(it, it.kbd ? 140 : 80));
+    if (own) card.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
+    const tag = document.createElement("div"); tag.className = "tag";
+    if (!own) for (let i = 0; i < c.b + c.g + c.p; i++) tag.appendChild(star(col, 22));
+    card.appendChild(tag);
+    card.onclick = () => openBuy(it);
+    sh.appendChild(card);
+  });
+  // dół: strzałka, numery stron, strzałka
+  const nav = document.createElement("nav"); nav.className = "nav";
+  const go = (d) => { page[kind] = Math.max(0, Math.min(n - 1, page[kind] + d)); show(kind, d); };
+  const l = document.createElement("button"); l.className = "arr"; l.innerHTML = ARR(-1); l.disabled = pg === 0; l.onclick = () => go(-1); l.setAttribute("aria-label", "Poprzednia strona");
+  const r = document.createElement("button"); r.className = "arr"; r.innerHTML = ARR(1); r.disabled = pg === n - 1; r.onclick = () => go(1); r.setAttribute("aria-label", "Następna strona");
+  const nums = document.createElement("div"); nums.className = "nums";
+  for (let i = 0; i < n; i++) { const b = document.createElement("button"); b.className = "num" + (i === pg ? " on" : ""); b.textContent = i + 1; b.onclick = () => go(i - pg); nums.appendChild(b); }
+  nav.append(l, nums, r);
+  v.append(head, sh, nav);
+  // przesunięcie palcem też zmienia stronę
+  let x0 = null;
+  sh.onpointerdown = (e) => (x0 = e.clientX);
+  sh.onpointerup = (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 60) { go(dx < 0 ? 1 : -1); } };
+}
+function show(v, dir = 0) {
+  view = v;
+  app.innerHTML = "";
+  if (v === "home") app.style.setProperty("--bg", "linear-gradient(#8fd8ff, #3f9ad8)");
+  app.appendChild(bar());
+  const box = document.createElement("div"); box.className = "view";
+  if (v === "home") homeView(box); else shelfView(box, v, dir);
+  app.appendChild(box);
+}
+// okienko zakupu (jak w grze, w uproszczeniu)
+function openBuy(it) {
+  const c = cost(it), col = colOf(c), need = c.b + c.g + c.p, own = OWN.has(it.id) || it.free;
+  const o = document.createElement("div"); o.className = "buy";
+  o.innerHTML = '<div class="buyCard"><button class="buyX" aria-label="Zamknij">✕</button><div class="buyImg"></div><div class="buyName"></div><div class="buyPrice"></div><button class="buyBtn"></button></div>';
+  $(".buyImg", o).appendChild(itemImg(it, it.kbd ? 220 : 192));
+  $(".buyName", o).textContent = it.n;
+  const pr = $(".buyPrice", o), btn = $(".buyBtn", o);
+  if (own) {
+    if (it.kbd && KB !== it.id) { btn.textContent = "Wybieram!"; btn.onclick = () => { KB = it.id; o.remove(); show(view); }; }
+    else { btn.textContent = "Masz już!"; btn.className = "buyBtn mine"; btn.onclick = () => o.remove(); }
+  } else {
+    const have = Math.min(W[col], need);
+    for (let i = 0; i < need; i++) pr.appendChild(canBuy(it) ? star(null, 46, true) : i < have ? star(col, 46) : star(null, 46, true));
+    if (canBuy(it)) { btn.textContent = "Kupuję!"; btn.onclick = () => { W[col] -= need; OWN.add(it.id); if (it.kbd) KB = it.id; o.remove(); show(view); }; }
+    else { btn.textContent = "Zbieram dalej!"; btn.className = "buyBtn later"; btn.onclick = () => o.remove(); }
+  }
+  $(".buyX", o).onclick = () => o.remove();
+  o.onclick = (e) => { if (e.target === o) o.remove(); };
+  app.appendChild(o);
+}
+// dopasowanie do ekranu jak w grze (min. 384×670 logicznych)
+function fit() {
+  const mt = Math.round(innerHeight * 0.04), mb = Math.round(innerHeight * 0.04), ms = Math.round(innerWidth * 0.03);
+  const aw = innerWidth - 2 * ms, ah = innerHeight - mt - mb, sc = Math.min(aw / 384, ah / 670);
+  app.style.top = mt + "px"; app.style.height = ah / sc + "px"; app.style.transform = `translateX(-50%) scale(${sc})`;
+}
+addEventListener("resize", fit);
+fit();
+show("home");
+window.SHOP_PROBA = { show, page, W, OWN };
+</script>
+</body>
+</html>
