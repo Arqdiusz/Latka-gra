@@ -1935,7 +1935,7 @@
             ],
         },
         {
-            id: "nawodzie", n: "Na wodzie", sheet: "assets/sklep/nawodzie.png?v=1", icon: 1,
+            id: "nawodzie", n: "Na wodzie", sheet: "assets/sklep/nawodzie.png?v=2", icon: 1,
             items: [
                 { id: "lilia", n: "Lilia wodna", nb: 1 },
                 { id: "kaczka", n: "Kaczuszka", nb: 2 },
@@ -1961,7 +1961,7 @@
             ],
         },
         {
-            id: "boisko", n: "Boisko", sheet: "assets/sklep/boisko.png?v=1", icon: 0,
+            id: "boisko", n: "Boisko", sheet: "assets/sklep/boisko.png?v=2", icon: 0,
             items: [
                 { id: "pilkan", n: "Piłka", nb: 1 },
                 { id: "gwizdek", n: "Gwizdek", nb: 2 },

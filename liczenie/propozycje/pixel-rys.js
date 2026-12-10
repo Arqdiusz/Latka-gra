@@ -2228,3 +2228,59 @@ RYS.push({ id: "lopatka", n: "Łopatka (pochylona 25°)", v: 9, draw() {
     }
     return PX.finish(P, { shine: [[7, 3]] });
 } });
+// v1.28: lilia wodna jako wyraźny kwiat (autor: „niech wygląda jak kwiatek, jakieś płatki”) — 5 szpiczastych płatków rozdzielonych czarną linią, żółty środek, mały liść
+RYS.push({ id: "lilia", n: "Lilia wodna (płatki)", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        "..........Q",
+        ".........QQ",
+        ".....P...QQ",
+        ".....PP..QQ",
+        ".P...PPP.QQ",
+        ".PP..PPP.QQ",
+        ".PPP.PPPPQQ",
+        "..PPP.PPYYY",
+        "...PPPPPPPP",
+        "...GGGGGGGG",
+        "..GGGGGGGGG",
+        "....GGGGGGG",
+    ], { P: "#ff8fb1", Q: "#ffc2d6", Y: "#ffd23f", G: "#4caf50" }), { shine: [[10, 2], [6, 4], [15, 4]] });
+} });
+RYS.push({ id: "lilia", n: "Lilia wodna (płatki, otwarta)", v: 3, draw() {
+    return PX.finish(PX.canvas().map([
+        "..........Q",
+        "......P..QQ",
+        "......PP.QQ",
+        "..P...PPPQQ",
+        "..PP..PPPQQ",
+        "..PPP.PPPYY",
+        "...PPPPPYYY",
+        "PP..PPPPPPP",
+        ".PPP.PPPPPP",
+        "..GGGGGGGGG",
+        ".GGGGGGGGGG",
+        "...GGGGGGGG",
+    ], { P: "#ff8fb1", Q: "#ffc2d6", Y: "#ffd23f", G: "#4caf50" }), { shine: [[10, 2], [7, 3], [14, 3]] });
+} });
+// v1.28: skakanka czytelniej — drewniane rączki z kolorowymi końcówkami, rozchylone, sznurek 2 px w szeroką pętlę
+RYS.push({ id: "skakanka", n: "Skakanka", v: 2, draw() {
+    const P = PX.canvas(), rope = "#ff5d8f";
+    for (let i = 0; i <= 40; i++) {
+        const t = i / 40, x = 5 + t * 10, y = 7 + Math.sin(t * Math.PI) * 10;
+        P.set(Math.round(x), Math.round(y), rope).set(Math.round(x), Math.round(y) + 1, rope);
+    }
+    // rączki: lewa pochylona w lewo, prawa w prawo
+    [[3, 1], [3, 2], [4, 2], [4, 3], [4, 4], [5, 4], [5, 5], [5, 6]].forEach(([x, y]) => P.set(x, y, "#d9a066").set(x + 1, y, "#d9a066"));
+    [[16, 1], [16, 2], [15, 2], [15, 3], [15, 4], [14, 4], [14, 5], [14, 6]].forEach(([x, y]) => P.set(x, y, "#d9a066").set(x + 1, y, "#d9a066"));
+    P.rect(3, 0, 2, 2, BSK.blue).rect(16, 0, 2, 2, BSK.blue);
+    return PX.finish(P, { shine: [[3, 0], [16, 0]] });
+} });
+RYS.push({ id: "skakanka", n: "Skakanka (okrągła pętla, grube rączki)", v: 3, draw() {
+    const P = PX.canvas(), rope = "#ff5d8f";
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+        const d = Math.hypot((x - 10) / 7.2, (y - 11.5) / 6.4);
+        if (d <= 1.04 && d >= 0.8 && !(y < 9 && x > 6 && x < 14)) P.set(x, y, rope);
+    }
+    const handle = (x) => { P.rect(x, 1, 3, 6, "#d9a066"); P.rect(x, 1, 3, 2, BSK.blue); P.set(x + 1, 5, "#a8783c", 1); };
+    handle(3); handle(15);
+    return PX.finish(P, { shine: [[3, 1], [15, 1]] });
+} });
