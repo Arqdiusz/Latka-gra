@@ -411,6 +411,8 @@
             while (D.blue >= 5) (D.blue -= 5), (D.bar += 1);
             while (D.bar >= 10) (D.bar -= 10), (D.pink += 1);
             D.wv = 2;
+            // v1.29: łódka zastąpiona ważką (kupiona łódka → ważka)
+            if (D.own && D.own.lodka) (D.own.wazka = D.own.wazka || D.own.lodka), delete D.own.lodka;
             for (const k of ["add", "sub", "miss"]) D[k] = { ...fresh()[k], ...(s[k] || {}) };
             // v1.6–1.7 miały 4 etapy: dawny 4 → nowy 2, dawne 1–3 → nowy 1
             if (s.stv !== 2) {
@@ -1935,12 +1937,12 @@
             ],
         },
         {
-            id: "nawodzie", n: "Na wodzie", sheet: "assets/sklep/nawodzie.png?v=2", icon: 1,
+            id: "nawodzie", n: "Na wodzie", sheet: "assets/sklep/nawodzie.png?v=3", icon: 1,
             items: [
                 { id: "lilia", n: "Lilia wodna", nb: 1 },
                 { id: "kaczka", n: "Kaczuszka", nb: 2 },
                 { id: "zabka", n: "Żabka", g: 1 },
-                { id: "lodka", n: "Łódka", g: 2 },
+                { id: "wazka", n: "Ważka", g: 2 },
                 { id: "zaglowka", n: "Żaglówka", g: 2 },
                 { id: "bobr", n: "Bóbr", g: 3 },
                 { id: "labedz", n: "Łabędź", pk: 1 },
