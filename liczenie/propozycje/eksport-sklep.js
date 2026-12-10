@@ -10,6 +10,7 @@ const SHEETS = {
     plaza: ["pilka5", "lopatka8", "wiaderko2", "lody2", "parasol1", "zamek2", "kolo1", "skrzynia1"],
     nawodzie: ["lilia2", "kaczka1", "zabka1", "wazka2", "zaglowka1", "bobr2", "labedz1", "statek1"],
     powietrze: ["chmurka1", "biedronka1", "motylek1", "ptaszek1", "balon1", "latawiec1", "samolot2", "tecza1"],
+    zima: ["platek4", "rekawiczka1", "kakao1", "balwanek3", "sanki3", "pingwin1", "foka3", "mis6"],
     boisko: ["pilkan2", "gwizdek1", "skakanka3", "kosz1", "hulajnoga2", "rower1", "medal2", "puchar1"],
 };
 function png(w, h, rgba) {

@@ -250,3 +250,51 @@ TLA.B.boisko = [
         T.rect(30, 124, 34, 8, "#f2d08a").rect(30, 122, 34, 2, "#b07a44").rect(30, 132, 34, 2, "#b07a44");
     },
 ];
+
+// ════ ZIMA ════
+const ZW = { snow: "#f4f9ff", snowL: "#ffffff", snowD: "#cfe3f3", ice: "#bfe6fb", iceD: "#8fcbef", pine: "#2f8a5a", pineD: "#226b45" };
+const snowPine = (T, x, yb, h) => {
+    TT.pine(T, x, yb, h, ZW.pine, ZW.pineD);
+    for (let i = 0; i < h; i++) if (i % 5 === 0) { const w = Math.round(i * 0.35) + 1; T.rect(x + 1 - w, yb - 3 - h + i, w * 2, 1, ZW.snowL); }
+};
+const flakes = (T, list) => list.forEach(([x, y]) => T.px(x, y, "#ffffff").px(x - 1, y, "#e6f3fd").px(x + 1, y, "#e6f3fd").px(x, y - 1, "#e6f3fd").px(x, y + 1, "#e6f3fd"));
+const SNOWG = (T, y = 116) => TT.ground(T, y, ZW.snow, ZW.snowL, ZW.snowD, 1.2, 8);
+TLA.B.zima = [
+    // 1. zaśnieżone choinki, padający śnieg, bałwanek
+    (T) => {
+        T.bands([[0, "#a9d8f5"], [50, "#d4ecfb"]]); TT.hills(T, 104, "#e4f1fb", 3, 9, 0.5);
+        snowPine(T, 6, 116, 40); snowPine(T, 18, 114, 26); snowPine(T, 88, 118, 46); snowPine(T, 76, 115, 24);
+        SNOWG(T);
+        // bałwanek na dole
+        T.disc(30, 130, 5, ZW.snowL).disc(30, 122, 3.5, ZW.snowL).px(29, 121, "#20304a").px(31, 121, "#20304a").px(30, 122, "#ff9f43").rect(27, 125, 7, 1, "#e8483e").rect(28, 116, 5, 3, "#3b4f8a").rect(27, 118, 7, 1, "#3b4f8a");
+        T.px(26, 134, ZW.snowD).px(34, 134, ZW.snowD);
+        flakes(T, [[12, 14], [30, 30], [52, 10], [70, 24], [88, 12], [6, 60], [90, 66], [44, 40]]);
+    },
+    // 2. górka do zjeżdżania, lodowisko, słońce
+    (T) => {
+        T.bands([[0, "#8fcff4"], [50, "#c4e6fb"]]); TT.sun(T, 80, 18, 6);
+        for (let x = 0; x < 60; x++) T.rect(x, 116 - Math.round(Math.max(0, 30 - x * 0.6) * Math.sin(Math.min(1, x / 18) * 1.57)), 1, 80, ZW.snow);
+        snowPine(T, 90, 118, 36);
+        SNOWG(T);
+        T.disc(56, 140, 30, ZW.iceD, 9).disc(56, 139, 28, ZW.ice, 7.5);
+        for (let i = 0; i < 4; i++) T.rect(38 + i * 9, 136 + (i % 2) * 3, 4, 1, "#ffffff");
+        // sanki na górce
+        T.rect(12, 98, 9, 2, "#c98a4a").rect(12, 101, 11, 1, "#e8483e").px(13, 100, "#e8483e").px(19, 100, "#e8483e").px(23, 100, "#e8483e");
+        TT.cloud(T, 22, 30, 2);
+    },
+    // 3. igloo pod zorzą, wieczór
+    (T) => {
+        T.bands([[0, "#1c2a5a"], [40, "#24407a"], [80, "#3a64a0"]]);
+        for (let x = 0; x < 96; x++) { const y = 22 + Math.round(Math.sin(x / 9) * 5); T.rect(x, y, 1, 3, "#3fd0a0"); T.rect(x, y + 3, 1, 2, "#2a9a8a"); if (x % 3 === 0) T.px(x, y - 1, "#a8f5d8"); }
+        for (let x = 0; x < 96; x++) { const y = 36 + Math.round(Math.sin(x / 7 + 2) * 3); if (x % 2) T.px(x, y, "#c08af0"); }
+        [[8, 8], [30, 6], [50, 12], [72, 4], [90, 10], [14, 54], [84, 60], [4, 76], [92, 84]].forEach(([x, y]) => T.px(x, y, "#ffffff"));
+        T.disc(80, 50, 5, "#fff6c8").disc(82, 48, 4.2, "#24407a");
+        SNOWG(T);
+        // igloo
+        T.disc(74, 120, 14, ZW.snowL, 12); T.rect(60, 120, 29, 10, ZW.snow);
+        for (const y of [111, 116, 121, 126]) T.rect(62, y, 25, 1, ZW.snowD);
+        for (const [x, y] of [[68, 112], [78, 117], [66, 122], [82, 127]]) T.rect(x, y - 4, 1, 4, ZW.snowD);
+        T.disc(70, 126, 4, "#20304a", 5).rect(66, 126, 9, 4, "#20304a");
+        snowPine(T, 8, 118, 30); snowPine(T, 18, 116, 20);
+    },
+];

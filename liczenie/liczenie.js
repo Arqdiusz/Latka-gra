@@ -1975,6 +1975,19 @@
                 { id: "puchar", n: "Puchar", pk: 2 },
             ],
         },
+        {
+            id: "zima", n: "Zima", sheet: "assets/sklep/zima.png?v=1", icon: 5,
+            items: [
+                { id: "platek", n: "Płatek śniegu", nb: 1 },
+                { id: "rekawiczka", n: "Rękawiczka", nb: 2 },
+                { id: "kakao", n: "Kubek kakao", g: 1 },
+                { id: "balwanek", n: "Bałwanek", g: 2 },
+                { id: "sanki", n: "Sanki", g: 2 },
+                { id: "pingwin", n: "Pingwin", g: 3 },
+                { id: "foka", n: "Foka", pk: 1 },
+                { id: "misp", n: "Miś polarny", pk: 2 },
+            ],
+        },
     ];
     // motywy klawiatury (kb: tło klawisza, kr: ramka, dg: kolory cyfr po kolei); tęczowa za darmo
     const KBS = [
@@ -2184,7 +2197,9 @@
         };
         const nums = document.createElement("div");
         nums.className = "pgNums";
-        for (let i = 0; i < n; i++) {
+        // v1.30: przy wielu stronach widać 5 numerów wokół bieżącej (7 biomów nie mieściło się na 360 px)
+        const NV = 5, i0 = n <= NV ? 0 : Math.max(0, Math.min(pg - 2, n - NV));
+        for (let i = i0; i < Math.min(n, i0 + NV); i++) {
             const b = document.createElement("button");
             b.className = "pgNum" + (i === pg ? " on" : "");
             b.textContent = i + 1;

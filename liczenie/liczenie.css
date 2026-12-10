@@ -359,6 +359,7 @@ body.k-plaza { background: #ddb366; }
 body.k-nawodzie { background: #3f8bd0; }
 body.k-powietrze { background: #5fb4e6; }
 body.k-boisko { background: #4f9e44; }
+body.k-zima { background: #6fa8d8; }
 .tray.active {
     box-shadow: 0 0 0 5px #ffd23f, 0 0 24px 6px rgba(255, 210, 63, 0.85);
     animation: glow 1.1s ease-in-out infinite;
@@ -1288,13 +1289,14 @@ body.k-boisko { background: #4f9e44; }
 .shop[data-bio="las"] { --bio: linear-gradient(#bfe8a0, #5fae4a); }
 .shop[data-bio="plaza"] { --bio: linear-gradient(#9fe0ff 0 30%, #ffe2a0 30%, #f3c46e); }
 /* v1.26: strona biomu = karta biomu (tło z pierwszej karty, pixel art) */
-.shop[data-bio="podwoda"], .shop[data-bio="las"], .shop[data-bio="plaza"], .shop[data-bio="nawodzie"], .shop[data-bio="powietrze"], .shop[data-bio="boisko"] { background: var(--bio); image-rendering: pixelated; }
+.shop[data-bio="podwoda"], .shop[data-bio="las"], .shop[data-bio="plaza"], .shop[data-bio="nawodzie"], .shop[data-bio="powietrze"], .shop[data-bio="boisko"], .shop[data-bio="zima"] { background: var(--bio); image-rendering: pixelated; }
 .shop[data-bio="podwoda"] { --bio: url("assets/karty/podwoda1.png?v=1") center / cover, #68b6ef; }
 .shop[data-bio="las"] { --bio: url("assets/karty/las1.png?v=1") center / cover, #7fd062; }
 .shop[data-bio="plaza"] { --bio: url("assets/karty/plaza1.png?v=1") center / cover, #f2d08a; }
 .shop[data-bio="nawodzie"] { --bio: url("assets/karty/nawodzie1.png?v=1") center / cover, #5fb4e6; }
 .shop[data-bio="powietrze"] { --bio: url("assets/karty/powietrze1.png?v=1") center / cover, #a6dcfa; }
 .shop[data-bio="boisko"] { --bio: url("assets/karty/boisko1.png?v=1") center / cover, #7fd062; }
+.shop[data-bio="zima"] { --bio: url("assets/karty/zima1.png?v=1") center / cover, #d4ecfb; }
 .shop[data-bio="kb"] { --bio: linear-gradient(#e9e0ff, #9f8ae6); }
 .shopHome .backIco { display: none; width: 30px; height: 30px; }
 .shop.inPage .shopHome .spr { display: none; }
