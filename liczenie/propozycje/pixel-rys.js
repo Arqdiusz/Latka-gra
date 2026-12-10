@@ -2284,3 +2284,110 @@ RYS.push({ id: "skakanka", n: "Skakanka (okrągła pętla, grube rączki)", v: 3
     handle(3); handle(15);
     return PX.finish(P, { shine: [[3, 1], [15, 1]] });
 } });
+// v1.29: zamienniki łódki (autor: „nie mam pojęcia, co to jest”)
+RYS.push({ id: "wazka", n: "Ważka", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "........kGG",
+        ".........GG",
+        "..WWWWW..GG",
+        ".WWWWWWW.GG",
+        "..WWWWWW.GG",
+        ".........GG",
+        "...WWWWW.GG",
+        "..WWWWWW.GG",
+        "...WWWW..DD",
+        ".........GG",
+        ".........DD",
+        ".........GG",
+        ".........DD",
+        "..........G",
+    ], { W: "#bfe6ff", G: "#3fbf8f", D: "#2a8a68", K: C.K }), { shine: [[3, 3], [16, 3]] });
+} });
+RYS.push({ id: "rybaskok", n: "Skacząca rybka", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "...........OO..",
+        "..........OOOO.",
+        ".........OOwkO.",
+        "........OOOkkO.",
+        ".......OOOOOOd.",
+        "......OOOOOOO..",
+        ".....OSOOOOO...",
+        "....OOSOOOO....",
+        "...OOOSOOO.....",
+        "..FFOOOO.......",
+        ".FFF.OO........",
+        "FFF............",
+        "...............",
+        ".AA..AAAA..AA..",
+        "AAAAAAAAAAAAAAA",
+    ]), { O: "#ff9a3c", S: "#fff3e0", F: "#ff7a1a", D: "#7a3500", W: C.W, K: C.K, A: "#68b6ef" }), { shine: [[9, 4]] });
+} });
+RYS.push({ id: "flaming", n: "Dmuchany flaming", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "..........PP...",
+        ".........PPPP..",
+        ".........PkPWK.",
+        "..........PP.K.",
+        "..........PP...",
+        ".........PP....",
+        ".........PP....",
+        "..PPPPPPPPPPP..",
+        ".PPPPPPPPPPPPP.",
+        "PPPPaaaaaaaPPPP",
+        "PPPPaaaaaaaPPPP",
+        ".PPPPPPPPPPPPP.",
+        "..PPPPPPPPPPP..",
+    ]), { P: "#ff8fb1", A: "#8fd0f4", K: C.K, W: C.W }), { shine: [[3, 8], [10, 1]] });
+} });
+RYS.push({ id: "wazka", n: "Ważka (duże oczy)", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        "........kkG",
+        "........kkG",
+        ".........GG",
+        "..WWWWW..GG",
+        ".WWWWWWW.GG",
+        "..WWWWWW.GG",
+        ".........GG",
+        "...WWWWW.GG",
+        "..WWWWWW.GG",
+        "...WWWW..DD",
+        ".........GG",
+        ".........DD",
+        ".........GG",
+        ".........DD",
+        "..........G",
+    ], { W: "#bfe6ff", G: "#3fbf8f", D: "#2a8a68", K: C.K }), { shine: [[3, 4], [16, 4], [8, 0], [11, 0]] });
+} });
+// rybka obrócona o kąt (próbkowanie wstecz) nad falą z kropelkami
+RYS.push({ id: "rybaskok", n: "Skacząca rybka (obrót)", v: 2, draw() {
+    const src = [
+        "........FFFF....",
+        "FF....OOOOOOO...",
+        "FFF..OSSOOOOOO..",
+        "FFFOOOSSOOOOkwO.",
+        "FFFOOOSSOOOOkkOO",
+        "FFFOOOSSOOOOOOOd",
+        "FFF..OSSOOOOOOO.",
+        "FF....OOOOOOO...",
+        "........FFF.....",
+    ];
+    const pal = { O: "#5aa7e0", S: "#ffb3c6", F: "#3f88c8", D: "#1f4f80", W: C.W, K: C.K };
+    const P = PX.canvas(), a = -0.5, ca = Math.cos(a), sa = Math.sin(a), cx = 8, cy = 4.5;
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+        const dx = x - 10, dy = y - 7, sx = Math.round(cx + dx * ca + dy * sa), sy = Math.round(cy - dx * sa + dy * ca);
+        const ch = src[sy] && src[sy][sx];
+        if (ch && ch !== ".") P.set(x, y, pal[ch.toUpperCase()], ch !== ch.toUpperCase());
+    }
+    for (let x = 3; x < 18; x++) P.set(x, 17 + (x % 4 === 0 ? -1 : 0), "#68b6ef").set(x, 18, "#68b6ef");
+    P.rect(5, 14, 1, 1, "#9fd6ff").rect(15, 14, 1, 1, "#9fd6ff");
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "flaming", n: "Dmuchany flaming (obwarzanek)", v: 2, draw() {
+    const P = PX.canvas(), pk = "#ff8fb1";
+    P.ell(9, 14.5, 7.4, 3.8, pk).ell(9, 14.2, 3.4, 1.4, "#8fd0f4");
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) if (P.g[y][x] === "#8fd0f4") P.flat.add(y * 21 + x);
+    P.rect(13, 6, 2, 6, pk).rect(12, 4, 2, 3, pk);           // szyja
+    P.ell(13, 3, 2, 1.8, pk);                                 // głowa
+    P.set(13, 2, C.K, 1).rect(15, 3, 2, 1, C.W).set(16, 4, C.K, 1).set(17, 3, C.K, 1); // oko, dziób
+    return PX.finish(P, { shine: [[5, 12], [12, 2]] });
+} });
