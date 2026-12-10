@@ -1077,3 +1077,104 @@ RYS.push({ id: "lis", n: "Lisek", v: 4, draw() {
         ".....dd.ddd",
     ], { O: LAS.or, D: "#5a3418", W: C.W, K: C.K, P: LAS.pk }), { shine: [[6, 6], [13, 6], [2, 1]] });
 } });
+
+// ════ LAS v3 — „odchudzone” (prośba autora): głowy węższe (13–15 px zamiast 19), tułowie 7–9 px ════
+RYS.push({ id: "lis", n: "Lisek", v: 5, draw() {
+    return PX.finish(PX.canvas().map([
+        "...o.......",
+        "...OO......",
+        "...OdO.....",
+        "...OddO....",
+        "...OddOOOOO",
+        "...OOOOOOOO",
+        "...OOOkkOOO",
+        "...WOOkkOOO",
+        "...WWpOOWWW",
+        "....WWWWWkk",
+        ".....WWWWWW",
+        "......OOWWW",
+        "......OOWWW",
+        "......OOOWW",
+        "......OOOOO",
+        "......dd...",
+    ], { O: LAS.or, D: "#5a3418", W: C.W, K: C.K, P: LAS.pk }), { shine: [[6, 6], [13, 6], [4, 1]] });
+} });
+RYS.push({ id: "jez", n: "Jeżyk", v: 3, draw() {
+    return PX.finish(PX.canvas().map([
+        "......s...s",
+        "....s.SS.SS",
+        "...SSSSSSSS",
+        "..sSSSSSSSS",
+        "...SSSFFFFF",
+        "..sSSFFFFFF",
+        "...SSFkkFFF",
+        "..sSSFkkFFF",
+        "...SSFpFFkk",
+        "..sSSSFFFFF",
+        "...SSSSFFFF",
+        "....SSSSSSS",
+        ".....dd....",
+    ], { S: LAS.brD, F: LAS.tan, P: LAS.pk, K: C.K, D: "#5a3418" }), { shine: [[6, 6], [13, 6], [6, 2]] });
+} });
+RYS.push({ id: "sowa", n: "Sowa", v: 3, draw() {
+    return PX.finish(PX.canvas().map([
+        "...BB......",
+        "...BBB.....",
+        "...BBBBBBBB",
+        "..BCCCCCBBB",
+        "..BCWWWCBBB",
+        "..BCWkkCBBB",
+        "..BCWkkCBYY",
+        "..BCWWWCBBY",
+        "..BpCCCBBBB",
+        "..BBLLLLLLL",
+        "..BLLvLLLvL",
+        "..BLLLLLLLL",
+        "..BLvLLLvLL",
+        "...BLLLLLLL",
+        "....BLLLLLL",
+        "........YY.",
+    ], { B: LAS.br, C: LAS.cr, W: C.W, K: C.K, L: LAS.tan, V: LAS.brD, Y: LAS.yel, P: LAS.pk }), { shine: [[5, 5], [14, 5], [4, 2]] });
+} });
+RYS.push({ id: "wiewiorka", n: "Wiewiórka", v: 5, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "..t.....t..TTTT..",
+        "..TT...TT.TTTTTT.",
+        "..TTTTTTT.TTllTTT",
+        ".TTTTTTTTT.TTlTTT",
+        ".TTTTTTTTT...TTTT",
+        ".TkkTTTkkT...TTTT",
+        ".TkkTTTkkT..TTTTT",
+        ".pLLLLLLLp.TTTlT.",
+        "..TLLkLLT.TTTlT..",
+        "...LLLLL.TTTlT...",
+        "...TLLLT.TTlTT...",
+        "...TLLLTTTTTT....",
+        "...TLLLTTTTT.....",
+        "...TLLLTTTT......",
+        "....TLTTTT.......",
+        "....d..d.........",
+    ]), { T: LAS2.sq, L: LAS2.sqL, K: C.K, P: LAS.pk, D: "#7a3a16" }), { shine: [[2, 5], [7, 5], [13, 1]] });
+} });
+RYS.push({ id: "sarna", n: "Sarenka", v: 3, draw() {
+    return PX.finish(PX.canvas().map([
+        ".......EEEE",
+        "......EEEEE",
+        "..EE.EEEEEE",
+        "..EppEEEEEE",
+        "...EEEEEEEE",
+        ".....EEEEEE",
+        ".....EkkEEE",
+        ".....EkkEEE",
+        ".....pECCCC",
+        "......ECCkk",
+        ".......CCCC",
+        ".......EEEE",
+        "......EEwEE",
+        "......EEEwE",
+        "......EEEEE",
+        ".......EE..",
+        ".......EE..",
+        ".......dd..",
+    ], { E: LAS2.deer, C: LAS.cr, W: C.W, K: C.K, P: LAS.pk, D: LAS.brD }), { shine: [[6, 6], [13, 6], [8, 1]] });
+} });

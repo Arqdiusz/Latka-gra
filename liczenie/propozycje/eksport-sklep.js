@@ -6,7 +6,7 @@ const dir = __dirname;
 eval(fs.readFileSync(path.join(dir, "pixel.js"), "utf8") + fs.readFileSync(path.join(dir, "pixel-rys.js"), "utf8") + ";global.RYS=RYS;global.PX=PX;");
 const SHEETS = {
     podwoda: ["rybka1", "rozgwiazda1", "muszelka1", "krab9", "konik3", "zolw3", "osmiornica1", "delfin10"],
-    las: ["jagody2", "grzyb1", "szyszka3", "jez2", "wiewiorka4", "sowa2", "lis4", "sarna2"],
+    las: ["jagody2", "grzyb1", "szyszka3", "jez3", "wiewiorka5", "sowa3", "lis5", "sarna3"],
 };
 function png(w, h, rgba) {
     const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });

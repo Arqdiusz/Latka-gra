@@ -1778,7 +1778,7 @@
             ],
         },
         {
-            id: "las", n: "Las", sheet: "assets/sklep/las.png?v=2", icon: 3,
+            id: "las", n: "Las", sheet: "assets/sklep/las.png?v=3", icon: 3,
             items: [
                 { id: "jagody", n: "Jagody", nb: 2 },
                 { id: "grzyb", n: "Grzybek", nb: 3 },
