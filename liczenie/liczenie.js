@@ -358,7 +358,7 @@
     // Zestawy: "pani" (jest), "pan" (dopisać tutaj, gdy będą nagrania) — „na zmianę” bierze pana.
     const CLIP_SETS = ["pani"],
         CLIP_RATE = { slow: 0.94, norm: 1, fast: 1.1 },
-        CLIP_V = 9; // podbij przy podmianie nagrań (pamięć przeglądarki)
+        CLIP_V = 10; // podbij przy podmianie nagrań (pamięć przeglądarki)
     const CL = { phr: new Map(), maxW: 1, buf: {}, want: 0, got: 0, err: 0, src: [], end: 0, started: false };
     const normW = (w) => w.toLowerCase().replace(/[^a-ząćęłńóśźż0-9-]/g, "").replace(/^-+|-+$/g, "");
     function clipAC() {
