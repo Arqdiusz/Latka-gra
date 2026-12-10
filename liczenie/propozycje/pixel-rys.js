@@ -872,3 +872,208 @@ RYS.push({ id: "wiewiorka", n: "Wiewiórka", v: 2, draw() {
         ".........dd..dd....",
     ]), { O: LAS.or, L: "#ffc07a", C: LAS.cr, A: LAS.brD, P: LAS.pk, K: C.K, D: LAS.orD }), { shine: [[3, 1], [12, 3]] });
 } });
+
+// ════ LAS v2 — wszystkie zwierzęta przodem, siedzą, duża głowa (chibi), oczy zawsze w kolumnach 6–7 / 13–14,
+//      wiersze 6–7, błysk z lewej u góry, rumieniec pod okiem, nosek na środku. Lustro (11 znaków). ════
+const LAS2 = { ...LAS, sq: "#b8612a", sqL: "#e9b27a", deer: "#c98a55" };
+RYS.push({ id: "lis", n: "Lisek", v: 2, draw() {
+    const P = PX.canvas().map([
+        ".o.........",
+        ".OO........",
+        ".OdO.......",
+        ".OddO......",
+        ".OddOOOOOOO",
+        ".OOOOOOOOOO",
+        ".OOOOOkkOOO",
+        ".WOOOOkkOOO",
+        ".WWWWpOOWWW",
+        "..WWWWWWWkk",
+        "...WWWWWWWW",
+        "....OOOWWWW",
+        "....OOOWWWW",
+        "....OOOOWWW",
+        "....OOOOOOO",
+        "....dd..dd.",
+    ], { O: LAS.or, D: "#5a3418", W: C.W, K: C.K, P: LAS.pk });
+    P.pts([[16, 11], [17, 11]], null);                     // odstęp przed ogonem
+    P.rect(18, 10, 2, 4, LAS.or).pts([[18, 9], [19, 9], [18, 8], [19, 8]], C.W); // ogon z białym końcem
+    P.pts([[17, 13], [17, 14]], LAS.or);
+    return PX.finish(P, { shine: [[6, 6], [13, 6], [2, 1]] });
+} });
+RYS.push({ id: "wiewiorka", n: "Wiewiórka", v: 3, draw() {
+    const P = PX.canvas().map([
+        "..t........",
+        "..TT.......",
+        "..TTT......",
+        "...TTTTTTTT",
+        "..TTTTTTTTT",
+        "..TTTTTTTTT",
+        "..TTTTkkTTT",
+        "..TTTTkkTTT",
+        "..TTTpLLLLL",
+        "...TTTLLLkk",
+        "....TTLLLLL",
+        ".....TTLLAA",
+        ".....TTLAAA",
+        ".....TTLLCC",
+        ".....TTTLLL",
+        ".....dd..dd",
+    ], { T: LAS2.sq, L: LAS2.sqL, A: LAS.brD, C: "#d9a066", K: C.K, P: LAS.pk, D: "#7a3a16" });
+    // wielki ogon za plecami z prawej: od dołu w górę, zawinięty nad ramieniem
+    const tail = [[17, 15], [18, 15], [17, 14], [18, 14], [19, 14], [18, 13], [19, 13], [18, 12], [19, 12], [18, 11], [19, 11], [18, 10], [19, 10], [17, 9], [18, 9], [19, 9], [17, 8], [18, 8], [16, 8]];
+    P.pts([[16, 13], [16, 14], [16, 15], [17, 12], [17, 11], [17, 10], [16, 9], [15, 8]], null);
+    tail.forEach(([x, y]) => P.set(x, y, LAS2.sq));
+    P.pts([[18, 11], [18, 12]], LAS2.sqL, 1);
+    return PX.finish(P, { shine: [[6, 6], [13, 6], [3, 4]] });
+} });
+RYS.push({ id: "jez", n: "Jeżyk", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        ".....s...s.",
+        "...s.SS.SSS",
+        "..SSSSSSSSS",
+        ".sSSSSSSSSS",
+        "..SSSFFFFFF",
+        ".sSSFFFFFFF",
+        "..SSFFkkFFF",
+        ".sSSFFkkFFF",
+        "..SSFpFFFkk",
+        ".sSSSFFFFFF",
+        "..SSSSFFFFF",
+        "...SSSSSSSS",
+        "....dd.....",
+    ], { S: LAS.brD, F: LAS.tan, P: LAS.pk, K: C.K, D: "#5a3418" }), { shine: [[6, 6], [13, 6], [5, 2]] });
+} });
+RYS.push({ id: "sowa", n: "Sowa", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        "..BB.......",
+        "..BBB......",
+        "..BBBBBBBBB",
+        ".BBCCCCCBBB",
+        ".BCWWWWWCBB",
+        ".BCWWkkWCBB",
+        ".BCWWkkWCYY",
+        ".BCWWWWWCBY",
+        ".BBpCCCCBBB",
+        ".BBBLLLLLLL",
+        ".BBLLvLLLvL",
+        ".BBLLLLLLLL",
+        ".BBLvLLLvLL",
+        "..BLLLLLLLL",
+        "..BBLLLLLLL",
+        "...BBLLLLLL",
+        ".......YY..",
+    ], { B: LAS.br, C: LAS.cr, W: C.W, K: C.K, L: LAS.tan, V: LAS.brD, Y: LAS.yel, P: LAS.pk }), { shine: [[5, 5], [14, 5], [4, 2]] });
+} });
+RYS.push({ id: "sarna", n: "Sarenka", v: 2, draw() {
+    return PX.finish(PX.canvas().map([
+        "......EEEEE",
+        ".....EEEEEE",
+        ".EEE.EEEEEE",
+        ".EppEEEEEEE",
+        "..EEEEEEEEE",
+        "....EEEEEEE",
+        "....EEkkEEE",
+        "....EEkkEEE",
+        "....EpECCCC",
+        ".....ECCCkk",
+        "......CCCCC",
+        "......EEEEE",
+        ".....EEwEEE",
+        ".....EEEEwE",
+        ".....EEEEEE",
+        "......EE...",
+        "......EE...",
+        "......dd...",
+    ], { E: LAS2.deer, C: LAS.cr, W: C.W, K: C.K, P: LAS.pk, D: LAS.brD }), { shine: [[6, 6], [13, 6], [7, 1]] });
+} });
+// jagody v2: widoczne koronki (ciemne „v” w górnej części kulki), większy listek
+RYS.push({ id: "jagody", n: "Jagody", v: 2, draw() {
+    const P = PX.canvas();
+    const berry = (cx, cy) => {
+        P.ell(cx, cy, 4.6, 4.6, null);
+        P.ell(cx, cy, 3.6, 3.6, LAS.bl);
+        P.pts([[cx - 1, cy - 2], [cx + 1, cy - 2], [cx, cy - 1]], LAS.blD, 1);
+    };
+    berry(10, 8); berry(6, 14); berry(14, 14);
+    P.ell(14.5, 3, 3.4, 1.7, LAS.gr).ell(5.5, 3.5, 2.8, 1.5, LAS.gr).set(10, 3, LAS.grD).set(10, 4, LAS.grD);
+    return PX.finish(P, { shine: [[8, 6], [4, 12], [12, 12]] });
+} });
+// szyszka v3: łuski cegiełkami + gałązka z igłami z boku (od razu „las”, nie granat)
+RYS.push({ id: "szyszka", n: "Szyszka", v: 3, draw() {
+    const P = PX.canvas();
+    P.ell(9, 11.5, 5.6, 7.2, LAS.br);
+    for (let y = 4; y < 20; y++) for (let x = 2; x < 17; x++) {
+        if (!P.g[y][x]) continue;
+        const off = (Math.floor(y / 3) % 2) * 2;
+        if (y % 3 === 2 && (x + off) % 4 !== 1) P.set(x, y, LAS.brD, 1);
+        else if (y % 3 === 0 && (x + off) % 4 === 3) P.set(x, y, LAS.brL, 1);
+    }
+    P.rect(8, 2, 3, 2, LAS.brD);
+    P.line(11, 3, 14, 1, LAS.grD).line(12, 3, 17, 3, LAS.gr).line(12, 2, 16, 0, LAS.gr).line(13, 4, 17, 6, LAS.gr);
+    return PX.finish(P, { shine: [[6, 6]] });
+} });
+// wiewiórka v4: przodem, małe uszka z pędzelkami, wielki ogon „S” za plecami z prawej (wyżej niż głowa) — to ją wyróżnia
+RYS.push({ id: "wiewiorka", n: "Wiewiórka", v: 4, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "..t.......t..TTTT..",
+        "..TT.....TT.TTTTTT.",
+        "..TTTTTTTTT.TTllTTT",
+        ".TTTTTTTTTTT.TTlTTT",
+        ".TTTTTTTTTTT...TTTT",
+        ".TTkkTTTkkTT...TTTT",
+        ".TTkkTTTkkTT..TTTTT",
+        ".TpLLLLLLLpT.TTTlT.",
+        "..TLLLkLLLT.TTTlT..",
+        "...LLLLLLL.TTTlT...",
+        "...TTLLLTT.TTlTT...",
+        "..TTLaaaLTTTTTT....",
+        "..TTLAAALTTTTT.....",
+        "..TTLLLLLTTTT......",
+        "...TTLLLTTTT.......",
+        "...dd...dd.........",
+    ]), { T: LAS2.sq, L: LAS2.sqL, A: "#d9a066", K: C.K, P: LAS.pk, D: "#7a3a16" }), { shine: [[3, 5], [8, 5], [14, 1]] });
+} });
+// lisek v3: ogon z odstępem od tułowia (widać go), dłuższy biały koniec
+RYS.push({ id: "lis", n: "Lisek", v: 3, draw() {
+    const P = PX.canvas().map([
+        ".o.........",
+        ".OO........",
+        ".OdO.......",
+        ".OddO......",
+        ".OddOOOOOOO",
+        ".OOOOOOOOOO",
+        ".OOOOOkkOOO",
+        ".WOOOOkkOOO",
+        ".WWWWpOOWWW",
+        "..WWWWWWWkk",
+        "...WWWWWWWW",
+        "....OOOWWWW",
+        "....OOOWWWW",
+        "....OOOOWWW",
+        "....OOOOOOO",
+        "....dd..dd.",
+    ], { O: LAS.or, D: "#5a3418", W: C.W, K: C.K, P: LAS.pk });
+    P.rect(18, 10, 2, 5, LAS.or).rect(18, 7, 2, 3, C.W).set(17, 14, null);
+    return PX.finish(P, { shine: [[6, 6], [13, 6], [2, 1]] });
+} });
+// lisek v4: bez ogona (przy policzku mylił się z buzią), węższy tułów z białą piersią, puszysty koniec ogona między łapkami
+RYS.push({ id: "lis", n: "Lisek", v: 4, draw() {
+    return PX.finish(PX.canvas().map([
+        ".o.........",
+        ".OO........",
+        ".OdO.......",
+        ".OddO......",
+        ".OddOOOOOOO",
+        ".OOOOOOOOOO",
+        ".OOOOOkkOOO",
+        ".WOOOOkkOOO",
+        ".WWWWpOOWWW",
+        "..WWWWWWWkk",
+        "...WWWWWWWW",
+        ".....OOWWWW",
+        ".....OOWWWW",
+        ".....OOOWWW",
+        ".....OOOOOO",
+        ".....dd.ddd",
+    ], { O: LAS.or, D: "#5a3418", W: C.W, K: C.K, P: LAS.pk }), { shine: [[6, 6], [13, 6], [2, 1]] });
+} });
