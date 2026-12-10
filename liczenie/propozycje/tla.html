@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Tła kart biomów</title>
+<style>body{margin:0;background:#eee;font:14px system-ui}#out{display:flex;flex-wrap:wrap;gap:12px;padding:12px}
+figure{margin:0;text-align:center}canvas{width:192px;height:384px;image-rendering:pixelated;border-radius:12px;display:block}</style></head>
+<body><div id="out"></div>
+<script src="tla.js?v=1"></script><script src="tla-rys.js?v=3"></script>
+<script>
+"use strict";
+// ?s=A,B,C (szkice stylów) albo ?b=podwoda (3 karty biomu); window.OUT = { nazwa: dataURL }
+const q = new URLSearchParams(location.search), OUT = (window.OUT = {});
+const add = (name, fn, seed) => { const T = TLA.make(seed); fn(T); OUT[name] = T.cv.toDataURL(); const f = document.createElement("figure"); f.append(T.cv); f.insertAdjacentHTML("beforeend", "<figcaption>" + name + "</figcaption>"); out.append(f); };
+(q.get("s") || "").split(",").filter(Boolean).forEach((s, i) => add(s, TLA.S[s], 7 + i));
+(q.get("b") || "").split(",").filter(Boolean).forEach((b) => (TLA.B[b] || []).forEach((fn, i) => add(b + (i + 1), fn, 11 + i)));
+window.READY = true;
+</script></body></html>

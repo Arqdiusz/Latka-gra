@@ -5,9 +5,12 @@ const fs = require("fs"), path = require("path"), zlib = require("zlib");
 const dir = __dirname;
 eval(fs.readFileSync(path.join(dir, "pixel.js"), "utf8") + fs.readFileSync(path.join(dir, "pixel-rys.js"), "utf8") + ";global.RYS=RYS;global.PX=PX;");
 const SHEETS = {
-    podwoda: ["rybka1", "rozgwiazda1", "muszelka1", "krab9", "konik3", "zolw3", "osmiornica1", "delfin10"],
-    las: ["jagody2", "grzyb1", "szyszka3", "jez3", "wiewiorka5", "sowa3", "lis5", "sarna3"],
-    plaza: ["pilka3", "lopatka3", "wiaderko2", "lody2", "parasol1", "zamek2", "kolo1", "skrzynia1"],
+    podwoda: ["rybka2", "rozgwiazda2", "muszelka2", "krab12", "konik8", "zolw4", "osmiornica2", "delfin10"],
+    las: ["jagody2", "grzyb2", "szyszka4", "jez3", "wiewiorka6", "sowa3", "lis5", "sarna4"],
+    plaza: ["pilka5", "lopatka3", "wiaderko2", "lody2", "parasol1", "zamek2", "kolo1", "skrzynia1"],
+    nawodzie: ["lilia1", "kaczka1", "zabka1", "lodka3", "zaglowka1", "bobr2", "labedz1", "statek1"],
+    powietrze: ["chmurka1", "biedronka1", "motylek1", "ptaszek1", "balon1", "latawiec1", "samolot2", "tecza1"],
+    boisko: ["pilkan2", "gwizdek1", "skakanka1", "kosz1", "hulajnoga2", "rower1", "medal2", "puchar1"],
 };
 function png(w, h, rgba) {
     const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });

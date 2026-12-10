@@ -155,6 +155,18 @@
         return out;
     }
 
+    // ── Karty biomów (v1.26): przedmiot trzyma swój biom, tło to losowa z 3 kart tego biomu ──
+    const CARD_N = 3;
+    function cardFor(things) {
+        const s = things.find((x) => x && x.sh);
+        if (!s) return null;
+        const b = s.sh.b.id;
+        let n = 1 + Math.floor(Math.random() * CARD_N);
+        if (G.lastCard === b + n) n = (n % CARD_N) + 1;
+        G.lastCard = b + n;
+        return { b, n };
+    }
+
     // ── Światy (każde zadanie w innym) ──────────────────────────────
     const WORLDS = [
         { id: "sad", items: () => [{ f: "apple" }, { f: "pear" }] },
@@ -885,9 +897,12 @@
     function beginTask(t) {
         vTurn ^= 1;
         G.world = nextWorld();
-        document.body.className = "w-" + G.world.id;
-        applyFrame();
         const [ta, tb] = mixOwn(G.world.items(), t);
+        // karta biomu: kupiona rzecz na planszy → tło z jej biomu (jedna z 3 kart, losowo)
+        const card = cardFor([ta, tb]);
+        document.body.className = "w-" + G.world.id + (card ? " karta k-" + card.b : "");
+        $(".play").style.setProperty("--karta", card ? "url(assets/karty/" + card.b + card.n + ".png?v=1)" : "none");
+        applyFrame();
         G.t = t;
         if (t.miss) G.hadMiss = true;
         drawOpName(t);
@@ -1881,7 +1896,7 @@
     // ceny: nb = niebieskie (1–4), g = złote (1–5), pk = różowe (droższe); portfel = licznik (D.blue, D.bar, D.pink)
     const SHOP = [
         {
-            id: "podwoda", n: "Pod wodą", sheet: "assets/sklep/podwoda.png?v=3", icon: 0,
+            id: "podwoda", n: "Pod wodą", sheet: "assets/sklep/podwoda.png?v=4", icon: 0,
             items: [
                 { id: "rybka", n: "Rybka", nb: 1 },
                 { id: "rozgwiazda", n: "Rozgwiazda", nb: 2 },
@@ -1894,7 +1909,7 @@
             ],
         },
         {
-            id: "las", n: "Las", sheet: "assets/sklep/las.png?v=3", icon: 3,
+            id: "las", n: "Las", sheet: "assets/sklep/las.png?v=4", icon: 3,
             items: [
                 { id: "jagody", n: "Jagody", nb: 1 },
                 { id: "grzyb", n: "Grzybek", nb: 2 },
@@ -1907,7 +1922,7 @@
             ],
         },
         {
-            id: "plaza", n: "Plaża", sheet: "assets/sklep/plaza.png?v=1", icon: 3,
+            id: "plaza", n: "Plaża", sheet: "assets/sklep/plaza.png?v=2", icon: 3,
             items: [
                 { id: "pilka", n: "Piłka plażowa", nb: 1 },
                 { id: "lopatka", n: "Łopatka", nb: 2 },
@@ -1917,6 +1932,45 @@
                 { id: "zamek", n: "Zamek z piasku", g: 3 },
                 { id: "kolo", n: "Koło ratunkowe", pk: 1 },
                 { id: "skrzynia", n: "Skrzynia skarbów", pk: 2 },
+            ],
+        },
+        {
+            id: "nawodzie", n: "Na wodzie", sheet: "assets/sklep/nawodzie.png?v=1", icon: 1,
+            items: [
+                { id: "lilia", n: "Lilia wodna", nb: 1 },
+                { id: "kaczka", n: "Kaczuszka", nb: 2 },
+                { id: "zabka", n: "Żabka", g: 1 },
+                { id: "lodka", n: "Łódka", g: 2 },
+                { id: "zaglowka", n: "Żaglówka", g: 2 },
+                { id: "bobr", n: "Bóbr", g: 3 },
+                { id: "labedz", n: "Łabędź", pk: 1 },
+                { id: "statek", n: "Statek", pk: 2 },
+            ],
+        },
+        {
+            id: "powietrze", n: "Powietrze", sheet: "assets/sklep/powietrze.png?v=1", icon: 4,
+            items: [
+                { id: "chmurka", n: "Chmurka", nb: 1 },
+                { id: "biedronka", n: "Biedronka", nb: 2 },
+                { id: "motylek", n: "Motylek", g: 1 },
+                { id: "ptaszek", n: "Ptaszek", g: 2 },
+                { id: "balon", n: "Balon", g: 2 },
+                { id: "latawiec", n: "Latawiec", g: 3 },
+                { id: "samolot", n: "Samolot", pk: 1 },
+                { id: "tecza", n: "Tęcza", pk: 2 },
+            ],
+        },
+        {
+            id: "boisko", n: "Boisko", sheet: "assets/sklep/boisko.png?v=1", icon: 0,
+            items: [
+                { id: "pilkan", n: "Piłka", nb: 1 },
+                { id: "gwizdek", n: "Gwizdek", nb: 2 },
+                { id: "skakanka", n: "Skakanka", g: 1 },
+                { id: "kosz", n: "Piłka do kosza", g: 2 },
+                { id: "hulajnoga", n: "Hulajnoga", g: 2 },
+                { id: "rower", n: "Rower", g: 3 },
+                { id: "medal", n: "Medal", pk: 1 },
+                { id: "puchar", n: "Puchar", pk: 2 },
             ],
         },
     ];

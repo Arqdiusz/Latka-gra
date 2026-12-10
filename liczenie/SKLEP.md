@@ -1,6 +1,6 @@
 # SKLEP W GRZE „WESOŁE LICZENIE” — plan dla Claude Code
 
-**Bieżący etap: 1 zrobiony (v1.16: portfel = licznik, zakupy za niebieskie/złote/różowe, klawiatury), Etap 2 w toku: Pod wodą, Las (v1.16) i Plaża (v1.20, ceny 1–3) wdrożone; następne biomy: Na wodzie, Powietrze, Boisko.** Domyślne odpowiedzi na stronie: układ C (kafle), styl B (pucołowate), ceny 2/4/6 + „Tańszy sklep” w panelu, migracja portfela tak, niebieskie nie do wydawania, „Ukryj sklep” i „Wyzeruj zakupy” w panelu. Po każdym etapie zaktualizuj tę linijkę i „Status” w `liczenie/CLAUDE.md`.
+**Bieżący etap: 1 zrobiony (v1.16: portfel = licznik, zakupy za niebieskie/złote/różowe, klawiatury), Etap 2 zrobiony: wszystkie 6 biomów (Na wodzie, Powietrze, Boisko w v1.26) + karty biomów (3 tła na biom, tło planszy wg biomu kupionej rzeczy). Lista przedmiotów w v1.26 trochę inna niż niżej (Na wodzie: bóbr zamiast ryby skaczącej; Boisko: skakanka, piłka do kosza, medal zamiast rękawic, bramki, kosza).** Domyślne odpowiedzi na stronie: układ C (kafle), styl B (pucołowate), ceny 2/4/6 + „Tańszy sklep” w panelu, migracja portfela tak, niebieskie nie do wydawania, „Ukryj sklep” i „Wyzeruj zakupy” w panelu. Po każdym etapie zaktualizuj tę linijkę i „Status” w `liczenie/CLAUDE.md`.
 Uruchomienie: autor pisze hasło **„SKLEP”** (albo „SKLEP, etap N”). Wtedy wykonaj bieżący etap z tego pliku i zatrzymaj się do decyzji autora.
 
 ## Cel
