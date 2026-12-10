@@ -1925,16 +1925,18 @@
         { id: "kb-tecza", n: "Tęczowa", free: 1 },
         { id: "kb-morska", n: "Morska", nb: 2, kb: "#e3f4ff", kr: "#4a90c8", dg: ["#1f6fb8", "#1597a8", "#3d6bd8", "#0f7f8f"] },
         { id: "kb-lesna", n: "Leśna", nb: 3, kb: "#eef7e0", kr: "#6f9a3e", dg: ["#3e8e41", "#8a5a2b", "#5aa02a", "#b0602a"] },
-        { id: "kb-piasek", n: "Piaskowa", g: 1, kb: "#fff3d6", kr: "#d0a560", dg: ["#e0703a", "#c9861a", "#e8566a", "#d08a20"] },
-        { id: "kb-niebo", n: "Niebo", g: 2, kb: "linear-gradient(#ffffff, #dff0ff)", kr: "#8fb6e6", dg: ["#3d8ef0", "#8a5bd8", "#2fa6d8", "#6a6ae0"] },
-        { id: "kb-boisko", n: "Boisko", g: 3, kb: "repeating-linear-gradient(90deg, #c9eeb8 0 10px, #b6e6a2 10px 20px)", kr: "#3f8a3f", dg: ["#1f5f1f", "#2b6fb8", "#1f5f1f", "#c0402a"] },
-        { id: "kb-cukier", n: "Cukierkowa", pk: 1, kb: "#fff0f7", kr: "#f29bbd", dg: ["#ff5fa2", "#2fbf9a", "#c06ad8", "#ff8a6a"] },
-        { id: "kb-zlota", n: "Złota", pk: 2, kb: "linear-gradient(#fff8d0, #ffe27a)", kr: "#c9861a", dg: ["#a0620a", "#b8740f", "#8a5208", "#c07a10"] },
+        { id: "kb-piasek", n: "Piaskowa", g: 1, fx: "sand", kb: "#fff3d6", kr: "#d0a560", dg: ["#e0703a", "#c9861a", "#e8566a", "#d08a20"] },
+        { id: "kb-niebo", n: "Niebo", g: 2, fx: "cloud", kb: "linear-gradient(#ffffff, #dff0ff)", kr: "#8fb6e6", dg: ["#3d8ef0", "#8a5bd8", "#2fa6d8", "#6a6ae0"] },
+        { id: "kb-boisko", n: "Boisko", g: 3, fx: "grass", kb: "repeating-linear-gradient(90deg, #c9eeb8 0 10px, #b6e6a2 10px 20px)", kr: "#3f8a3f", dg: ["#1f5f1f", "#2b6fb8", "#1f5f1f", "#c0402a"] },
+        { id: "kb-cukier", n: "Cukierkowa", pk: 1, fx: "heart", kb: "#fff0f7", kr: "#f29bbd", dg: ["#ff5fa2", "#2fbf9a", "#c06ad8", "#ff8a6a"] },
+        { id: "kb-zlota", n: "Złota", pk: 2, fx: "gold", kb: "linear-gradient(#fff8d0, #ffe27a)", kr: "#c9861a", dg: ["#a0620a", "#b8740f", "#8a5208", "#c07a10"] },
     ];
     const RAINBOW = ["#e8457a", "#ff8a3d", "#e0a800", "#3aa84a", "#2f8fe0", "#8a5bd8", "#e8457a", "#ff8a3d", "#3aa84a", "#2f8fe0"];
     const SHOP_ALL = SHOP.flatMap((b) => b.items.map((it, i) => ({ ...it, i, b }))).concat(KBS.map((k) => ({ ...k, kbd: 1 })));
-    const TABS = [...SHOP.map((b) => ({ id: b.id, n: b.n, biome: b })), { id: "kb", n: "Klawiatury" }];
-    let shopTab = "podwoda",
+    // sklep (v1.25, pomysł autora): najpierw dwa duże przyciski, potem strony (biom = strona, klawiatury po 4) ze strzałkami i numerami
+    const KB_PER = 4;
+    let shopView = "home",
+        shopPage = { things: 0, kbs: 0 },
         shopResetArmed = false,
         shopBusy = false;
     const half = (n) => (cfg.cheap ? Math.ceil(n / 2) : n);
@@ -1997,59 +1999,202 @@
         $(".wal[data-c='g'] b").textContent = D.bar;
         $(".wal[data-c='p'] b").textContent = D.pink;
     }
-    function drawTabs() {
-        const box = $(".shopTabs");
-        box.innerHTML = "";
-        TABS.forEach((t) => {
-            const b = document.createElement("button");
-            b.className = "shopTab" + (t.id === shopTab ? " on" : "");
-            b.setAttribute("aria-label", t.n);
-            if (t.biome) b.appendChild(itemImg(SHOP_ALL.find((it) => it.b === t.biome && it.i === t.biome.icon), 48));
-            else b.appendChild(kbMini(KBS[0], 50));
-            const l = document.createElement("small");
-            l.textContent = t.n;
-            b.appendChild(l);
-            b.onclick = () => {
-                if (shopBusy || shopTab === t.id) return;
-                sfx.key();
-                shopTab = t.id;
-                drawTabs();
-                drawShelf();
-            };
-            box.appendChild(b);
+    // efekt po wciśnięciu klawisza (droższe klawiatury): piasek, chmurki, trawa, serduszka, złote gwiazdki
+    const KFX = {
+        sand: { n: 10, cls: "kfx sand", col: ["#e8c27a", "#d9a84e", "#f3d9a0"], sz: [5, 8], up: 40, fall: 70, t: 650 },
+        cloud: { n: 5, cls: "kfx cloud", sz: [16, 26], up: 46, fall: -20, t: 800 },
+        grass: { n: 8, cls: "kfx grass", col: ["#4caf50", "#7fd062", "#2f8a3a"], sz: [5, 12], up: 55, fall: 60, t: 700 },
+        heart: { n: 4, cls: "kfx heart", col: ["#ff5fa2", "#ff8fbf", "#ff3d8a"], sz: [14, 20], up: 70, fall: -30, t: 900 },
+    };
+    function keyFx(el, kind) {
+        if (!kind || !el) return;
+        const c = center(el);
+        if (kind === "gold") return stars(c.x, c.y, 6, 48);
+        const K = KFX[kind];
+        for (let i = 0; i < K.n; i++) {
+            const e = document.createElement("i"),
+                sz = rnd(K.sz[0], K.sz[1]) * SC,
+                a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4,
+                d = (K.up * (0.6 + Math.random() * 0.6)) * SC;
+            e.className = K.cls;
+            e.style.width = e.style.height = sz + "px";
+            if (kind === "grass") e.style.height = sz * 2.2 + "px";
+            if (K.col) e.style.background = pick(K.col);
+            e.style.left = c.x - sz / 2 + "px";
+            e.style.top = c.y - sz / 2 + "px";
+            fx.appendChild(e);
+            const dx = Math.cos(a) * d,
+                dy = Math.sin(a) * d,
+                r = kind === "grass" ? rnd(-60, 60) : 0;
+            e.animate(
+                [
+                    { transform: `translate(0,0) rotate(${r}deg) scale(.5)`, opacity: 1 },
+                    { transform: `translate(${dx}px,${dy}px) rotate(${r * 2}deg) scale(1)`, opacity: 1, offset: 0.45 },
+                    { transform: `translate(${dx * 1.2}px,${dy + K.fall * SC}px) rotate(${r * 3}deg) scale(${kind === "cloud" ? 1.4 : 0.8})`, opacity: 0 },
+                ],
+                { duration: K.t + Math.random() * 200, easing: "cubic-bezier(.2,.7,.4,1)" }
+            ).onfinish = () => e.remove();
+        }
+    }
+    // w grze: klawiatura z efektem błyska przy każdym dotknięciu
+    $(".pad").addEventListener("pointerdown", (e) => {
+        const k = e.target.closest(".key");
+        if (!k || k.classList.contains("ok") || k.classList.contains("del")) return;
+        const T = KBS.find((t) => t.id === D.kb && isOwn(t));
+        if (T && T.fx) keyFx(k, T.fx);
+    });
+    // 3 rzeczy, których dziecko jeszcze nie ma (po jednej z biomu, najtańsze najpierw); gdy wszystko kupione — ostatnie
+    function teaser() {
+        const out = [];
+        for (const b of SHOP) {
+            const x = SHOP_ALL.find((it) => it.b === b && !isOwn(it) && !out.includes(it));
+            if (x) out.push(x);
+        }
+        for (const it of SHOP_ALL) if (out.length < 3 && !it.kbd && !out.includes(it) && !isOwn(it)) out.push(it);
+        for (const it of SHOP_ALL.filter((x) => !x.kbd).reverse()) if (out.length < 3 && !out.includes(it)) out.push(it);
+        return out.slice(0, 3);
+    }
+    function fan(box, els) {
+        const f = document.createElement("div");
+        f.className = "fan";
+        els.forEach((e, i) => {
+            e.style.transform = `translate(-50%, -50%) translate(${[-100, 0, 100][i]}px, ${[12, -6, 12][i]}px) rotate(${[-10, 0, 10][i]}deg)`;
+            e.style.zIndex = i === 1 ? 2 : 1;
+            f.appendChild(e);
         });
+        box.appendChild(f);
     }
+    function drawHome(v) {
+        v.className = "shopView sHome";
+        const a = document.createElement("button");
+        a.className = "bigShop things";
+        a.setAttribute("aria-label", "Zwierzątka i rzeczy");
+        a.innerHTML = '<i class="ray"></i>';
+        fan(a, teaser().map((it, i) => itemImg(it, i === 1 ? 96 : 72)));
+        a.insertAdjacentHTML("beforeend", "<small>Zwierzątka i rzeczy</small>");
+        a.onclick = () => go("things");
+        const k = document.createElement("button");
+        k.className = "bigShop kbs";
+        k.setAttribute("aria-label", "Klawiatury");
+        k.innerHTML = '<i class="ray"></i>';
+        const ks = KBS.filter((t) => !isOwn(t));
+        fan(k, (ks.length >= 3 ? ks : KBS.slice(-3)).slice(0, 3).map((t, i) => kbMini(t, i === 1 ? 124 : 92)));
+        k.insertAdjacentHTML("beforeend", "<small>Klawiatury</small>");
+        k.onclick = () => go("kbs");
+        v.append(a, k);
+    }
+    const pageCount = (kind) => (kind === "things" ? SHOP.length : Math.ceil(KBS.length / KB_PER));
     function shelfItems() {
-        return shopTab === "kb" ? SHOP_ALL.filter((it) => it.kbd) : SHOP_ALL.filter((it) => it.b && it.b.id === shopTab);
+        const pg = shopPage[shopView];
+        return shopView === "kbs" ? SHOP_ALL.filter((it) => it.kbd).slice(pg * KB_PER, pg * KB_PER + KB_PER) : SHOP_ALL.filter((it) => it.b === SHOP[pg]);
     }
-    function drawShelf() {
-        const box = $(".shopShelf");
-        box.innerHTML = "";
+    function drawPage(v, dir) {
+        const kind = shopView,
+            n = pageCount(kind),
+            pg = shopPage[kind];
+        v.className = "shopView sPage";
+        const head = document.createElement("div");
+        head.className = "pgHead";
+        if (kind === "things") {
+            const b = SHOP[pg];
+            head.appendChild(itemImg(SHOP_ALL.find((it) => it.b === b && it.i === b.icon), 40));
+            head.insertAdjacentHTML("beforeend", "<span>" + b.n + "</span>");
+            $(".shop").dataset.bio = b.id;
+        } else {
+            head.appendChild(kbMini(KBS[0], 44));
+            head.insertAdjacentHTML("beforeend", "<span>Klawiatury</span>");
+            $(".shop").dataset.bio = "kb";
+        }
+        const sh = document.createElement("div");
+        sh.className = "shopShelf" + (kind === "kbs" ? " k4" : "") + (dir ? (dir > 0 ? " slideL" : " slideR") : "");
+        const nav = document.createElement("nav");
+        nav.className = "pgNav";
+        const step = (d) => {
+            if (shopBusy) return;
+            const to = Math.max(0, Math.min(n - 1, pg + d));
+            if (to === pg) return;
+            sfx.key();
+            shopPage[kind] = to;
+            drawShop(d);
+        };
+        const arr = (d) => {
+            const b = document.createElement("button");
+            b.className = "pgArr";
+            b.disabled = d < 0 ? pg === 0 : pg === n - 1;
+            b.setAttribute("aria-label", d < 0 ? "Poprzednia strona" : "Następna strona");
+            b.innerHTML = '<svg viewBox="0 0 40 40"><path d="' + (d > 0 ? "M13 6 L31 20 L13 34 Z" : "M27 6 L9 20 L27 34 Z") + '" fill="#fff" stroke="#c9861a" stroke-width="3" stroke-linejoin="round"/></svg>';
+            b.onclick = () => step(d);
+            return b;
+        };
+        const nums = document.createElement("div");
+        nums.className = "pgNums";
+        for (let i = 0; i < n; i++) {
+            const b = document.createElement("button");
+            b.className = "pgNum" + (i === pg ? " on" : "");
+            b.textContent = i + 1;
+            b.onclick = () => step(i - pg);
+            nums.appendChild(b);
+        }
+        nav.append(arr(-1), nums, arr(1));
+        v.append(head, sh, nav);
+        fillShelf(sh);
+        // przesunięcie palcem też zmienia stronę
+        let x0 = null;
+        sh.onpointerdown = (e) => (x0 = e.clientX);
+        sh.onpointerup = (e) => {
+            if (x0 === null) return;
+            const dx = e.clientX - x0;
+            x0 = null;
+            if (Math.abs(dx) > 50 * SC) step(dx < 0 ? 1 : -1);
+        };
+    }
+    function fillShelf(box) {
         shelfItems().forEach((it) => {
             const c = cost(it),
                 own = isOwn(it),
+                on = it.kbd && (D.kb || KBS[0].id) === it.id,
                 col = costCol(c),
                 card = document.createElement("button");
-            card.className = "shopCard" + (c.p ? " rare" : c.b ? " blue" : "") + (own ? " own" : canBuy(it) ? "" : " dear") + (it.kbd && (D.kb || KBS[0].id) === it.id ? " on" : "");
+            card.className = "shopCard" + (c.p ? " rare" : c.b ? " blue" : "") + (own ? " own" : canBuy(it) ? "" : " dear") + (on ? " on" : "");
             card.setAttribute("aria-label", it.n);
-            card.appendChild(itemImg(it, it.kbd ? 100 : 80));
+            card.appendChild(itemImg(it, it.kbd ? 128 : 64));
+            if (it.fx) card.insertAdjacentHTML("beforeend", '<i class="fxMark"></i>');
+            // klawiatury: wybrana = złota ramka i zielony znaczek ✓; kupiona = pusty kółeczko „można wybrać”
+            if (on) card.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
+            else if (own && it.kbd) card.insertAdjacentHTML("beforeend", '<span class="ok pick"></span>');
+            else if (own) card.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
             const tag = document.createElement("div");
             tag.className = "tag";
-            if (own) card.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
-            else for (let k = 0; k < c.b + c.g + c.p; k++) tag.appendChild(mkStar(col, 22));
+            if (!own) for (let k = 0; k < c.b + c.g + c.p; k++) tag.appendChild(mkStar(col, 22));
             card.appendChild(tag);
             card.onclick = () => openBuy(it);
             box.appendChild(card);
         });
+    }
+    function drawShop(dir = 0) {
+        const v = $(".shopView");
+        v.innerHTML = "";
+        $(".shop").classList.toggle("inPage", shopView !== "home");
+        if (shopView === "home") {
+            delete $(".shop").dataset.bio;
+            drawHome(v);
+        } else drawPage(v, dir);
         drawWallet();
+    }
+    const drawShelf = () => drawShop();
+    function go(view) {
+        if (shopBusy) return;
+        sfx.key();
+        shopView = view;
+        drawShop();
     }
     function openShop() {
         sfx.good();
         $(".start").hidden = true;
         $(".shop").hidden = false;
         $(".buy").hidden = true;
-        drawTabs();
-        drawShelf();
+        shopView = "home";
+        drawShop();
     }
     function closeShop() {
         if (shopBusy) return;
@@ -2081,7 +2226,8 @@
             pr = $(".buyPrice"),
             btn = $(".buyBtn");
         img.innerHTML = "";
-        img.appendChild(itemImg(it, it.kbd ? 200 : 192));
+        img.appendChild(itemImg(it, it.kbd ? 200 : 144));
+        if (it.fx) img.querySelectorAll(".kbMini span:not(.kok)").forEach((k) => (k.onpointerdown = () => keyFx(k, it.fx)));
         $(".buyName").textContent = it.n;
         pr.innerHTML = "";
         btn.disabled = false;
@@ -2169,7 +2315,7 @@
         closeBuy();
     }
     $(".shopBtn").onclick = openShop;
-    $(".shopHome").onclick = closeShop;
+    $(".shopHome").onclick = () => (shopView === "home" ? closeShop() : go("home"));
     $(".buyX").onclick = closeBuy;
     $(".buy").onclick = (e) => { if (e.target === $(".buy")) closeBuy(); };
     $(".buyBtn").onclick = () => {

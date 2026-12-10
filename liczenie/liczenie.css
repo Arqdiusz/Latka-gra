@@ -1269,3 +1269,56 @@ html.f-system #app { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(
 .winTxt { font-size: 64px; line-height: 1.1; }
 .winSum { gap: 0; padding: 8px 26px; }
 .winBtns { margin-top: auto; margin-bottom: 40px; padding-top: 16px; }
+
+/* ── v1.25: sklep — dwa duże przyciski, strony ze strzałkami i numerami (pomysł autora) ── */
+.shop { --bio: linear-gradient(#8fd8ff, #3f9ad8); background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 2px, transparent 3px) 0 0 / 34px 34px, var(--bio); }
+.shop[data-bio="las"] { --bio: linear-gradient(#bfe8a0, #5fae4a); }
+.shop[data-bio="plaza"] { --bio: linear-gradient(#9fe0ff 0 30%, #ffe2a0 30%, #f3c46e); }
+.shop[data-bio="kb"] { --bio: linear-gradient(#e9e0ff, #9f8ae6); }
+.shopHome .backIco { display: none; width: 30px; height: 30px; }
+.shop.inPage .shopHome .spr { display: none; }
+.shop.inPage .shopHome .backIco { display: block; }
+.shopView { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sHome { gap: 18px; padding: 20px 18px 26px; }
+.bigShop { flex: 1; min-height: 0; position: relative; border-radius: 30px; border: 5px solid #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; overflow: hidden; }
+.bigShop:active { translate: 0 4px; }
+.bigShop.things { background: radial-gradient(circle at 50% 40%, #fffbe8, #ffe9a8 70%); box-shadow: 0 8px 0 #c9861a; }
+.bigShop.kbs { background: radial-gradient(circle at 50% 40%, #f6f0ff, #dccfff 70%); box-shadow: 0 8px 0 #8a6bd8; }
+.bigShop .ray { position: absolute; inset: -60%; background: repeating-conic-gradient(rgba(255, 255, 255, 0.45) 0 10deg, transparent 10deg 20deg); animation: spin 30s linear infinite; }
+.bigShop > :not(.ray) { position: relative; }
+.bigShop small { font-size: 20px; font-weight: 800; opacity: 0.75; }
+.fan { position: relative; width: 300px; height: 130px; flex: none; }
+.fan > * { position: absolute !important; left: 50%; top: 50%; }
+.fan .itm { filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.12)); }
+.fan .kbMini { background: #fff8ea; border-radius: 14px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15); }
+.pgHead { flex: none; height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 14px 0; border-radius: 18px; background: rgba(255, 255, 255, 0.75); border: 3px solid #fff; font-size: 24px; font-weight: 800; }
+.sPage .shopShelf { padding: 10px 14px 4px; }
+.shopShelf.k4 { grid-template-rows: 1fr 1fr; }
+.shopCard .itm { width: 64px; height: 64px; }
+.shopCard { gap: 4px; }
+.slideL { animation: slideL 0.25s ease-out; }
+.slideR { animation: slideR 0.25s ease-out; }
+@keyframes slideL { from { translate: 60px 0; opacity: 0; } }
+@keyframes slideR { from { translate: -60px 0; opacity: 0; } }
+.pgNav { flex: none; height: 86px; display: flex; align-items: center; gap: 6px; padding: 6px 14px 16px; }
+.pgArr { flex: none; width: 68px; height: 62px; border-radius: 22px; background: #ffcf3f; border: 4px solid #fff; box-shadow: 0 5px 0 #c9861a; display: grid; place-items: center; }
+.pgArr svg { width: 34px; height: 34px; }
+.pgArr:active { translate: 0 3px; box-shadow: 0 2px 0 #c9861a; }
+.pgArr[disabled] { opacity: 0.35; pointer-events: none; }
+.pgNums { flex: 1; display: flex; gap: 5px; align-items: center; justify-content: center; }
+.pgNum { width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); border: 3px solid #fff; font-size: 19px; font-weight: 800; line-height: 1; display: grid; place-items: center; color: #2f5f8f; }
+.pgNum.on { width: 44px; height: 44px; font-size: 25px; background: #fff8ea; border-color: #ffcf3f; color: #6a4a2b; box-shadow: 0 3px 0 #c9861a; }
+/* klawiatury: wybrana = złota ramka + zielony ✓; kupiona = puste kółeczko (można wybrać) */
+.shopCard.own.on { background: #fffbe0; border: 5px solid #ffcf3f; box-shadow: 0 0 0 3px #fff, 0 0 16px 4px #ffd23f, 0 5px 0 #c9861a; }
+.shopCard .ok { width: 34px; height: 34px; right: 7px; top: 7px; font-size: 19px; }
+.shopCard .ok.pick { background: #fff; border: 4px solid #8fd27f; }
+.shopCard .kbMini { margin-top: 4px; }
+.fxMark { position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; background: #ffd23f; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: fxTw 1.6s ease-in-out infinite; }
+@keyframes fxTw { 50% { scale: 0.6; rotate: 45deg; } }
+.buyImg .itm { width: 144px; height: 144px; margin: 8px 0; }
+/* efekty klawiszy */
+.fx .kfx { border-radius: 2px; }
+.fx .kfx.cloud { background: #fff; border-radius: 50%; box-shadow: 0 0 0 2px #cfe6ff; }
+.fx .kfx.grass { border-radius: 50% 50% 2px 2px; }
+.fx .kfx.heart { clip-path: path("M10 18 L2 9 A4.6 4.6 0 0 1 10 3.6 A4.6 4.6 0 0 1 18 9 Z"); }
+.pgHead .kbMini { margin: 0; padding: 0; }
