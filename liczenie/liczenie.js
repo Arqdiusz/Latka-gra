@@ -313,7 +313,10 @@
         }
     }
     function say(text, cut = true) {
-        if (!cfg.voice || !SS()) return;
+        if (!cfg.voice) return;
+        if (clipSay(text, cut)) return; // v1.32: nagrany lektor
+        if (!SS()) return;
+        clipStop();
         text = spoken(text);
         if (!cut) {
             if (curU || cutWait) sq.push(text);
@@ -341,10 +344,165 @@
     }
     // czeka, aż lektor skończy mówić (najdłużej maxMs)
     async function sayDone(maxMs = 7000) {
-        if (!cfg.voice || !SS()) return;
+        if (!cfg.voice) return;
         const t0 = Date.now();
         await wait(250);
-        while ((curU || cutWait || sq.length) && Date.now() - t0 < maxMs) await wait(150);
+        while ((curU || cutWait || sq.length || clipBusy()) && Date.now() - t0 < maxMs) await wait(150);
+    }
+
+    // ── Nagrany lektor (v1.32) ──────────────────────────────────────
+    // Nagrania z liczenie/lektor/<zestaw>/<id>.mp3, teksty w lektor/teksty.txt („id | tekst”).
+    // say() rozkłada zdanie na znane kawałki (najdłuższe dopasowanie), np.
+    // „7 dodać 5. Ile jest razem?” → n07 + dodac + n05 + q_razem, i gra je jeden po drugim
+    // przez Web Audio (bez czekania). Gdy czegoś brakuje — całe zdanie czyta głos telefonu.
+    // Zestawy: "pani" (jest), "pan" (dopisać tutaj, gdy będą nagrania) — „na zmianę” bierze pana.
+    const CLIP_SETS = ["pani"],
+        CLIP_RATE = { slow: 0.94, norm: 1, fast: 1.1 },
+        CLIP_V = 9; // podbij przy podmianie nagrań (pamięć przeglądarki)
+    const CL = { phr: new Map(), maxW: 1, buf: {}, want: 0, got: 0, err: 0, src: [], end: 0, started: false };
+    const normW = (w) => w.toLowerCase().replace(/[^a-ząćęłńóśźż0-9-]/g, "").replace(/^-+|-+$/g, "");
+    function clipAC() {
+        try {
+            AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+            if (AC.state === "suspended") AC.resume();
+        } catch (e) {}
+        return AC;
+    }
+    // iPhone: Web Audio milknie przy wyciszonym telefonie — „playback” gra jak lektor systemowy
+    try {
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (e) {}
+    const clipSet = () => (cfg.vmix && vTurn && CLIP_SETS.includes("pan") ? "pan" : "pani");
+    const clipOn = () => cfg.lek !== "telefon" && CL.phr.size > 0;
+    async function clipLoad(set) {
+        if (CL.buf[set]) return;
+        CL.buf[set] = {};
+        const ac = clipAC();
+        if (!ac) return;
+        const ids = [...new Set(CL.phr.values())];
+        CL.want += ids.length;
+        let i = 0;
+        const one = async () => {
+            while (i < ids.length) {
+                const id = ids[i++];
+                try {
+                    const r = await fetch("lektor/" + set + "/" + id + ".mp3?v=" + CLIP_V);
+                    if (!r.ok) throw 0;
+                    const ab = await r.arrayBuffer();
+                    CL.buf[set][id] = await new Promise((ok, no) => ac.decodeAudioData(ab, ok, no));
+                    CL.got++;
+                } catch (e) {
+                    CL.err++;
+                }
+            }
+        };
+        await Promise.all([one(), one(), one(), one()]);
+    }
+    function clipStart() {
+        if (CL.started || cfg.lek === "telefon") return;
+        CL.started = true;
+        fetch("lektor/teksty.txt?v=" + CLIP_V)
+            .then((r) => (r.ok ? r.text() : ""))
+            .then((t) => {
+                t.split(/\r?\n/).forEach((l) => {
+                    const m = l.match(/^\s*([a-z0-9_]+)\s*\|\s*(.+)$/);
+                    if (!m) return;
+                    const key = m[2].split(/\s+/).map(normW).filter(Boolean);
+                    CL.phr.set(key.join(" "), m[1]);
+                    CL.maxW = Math.max(CL.maxW, key.length);
+                });
+                CL.phr.forEach((id, k) => {
+                    // liczby także cyframi („7”)
+                    const n = /^n(\d\d)$/.exec(id);
+                    if (n) CL.phr.set(String(+n[1]), id);
+                });
+                clipLoad("pani");
+                if (cfg.vmix && CLIP_SETS.includes("pan")) clipLoad("pan");
+            })
+            .catch(() => {});
+    }
+    // zdanie → [{id, gap}] albo null, gdy czegoś nie ma w nagraniach
+    function clipPlan(text, set) {
+        const ws = String(text).split(/\s+/).filter(Boolean),
+            nw = ws.map(normW),
+            buf = CL.buf[set] || {},
+            out = [];
+        let i = 0;
+        while (i < ws.length) {
+            if (!nw[i]) {
+                i++;
+                continue;
+            }
+            let hit = 0;
+            for (let n = Math.min(CL.maxW, ws.length - i); n > 0 && !hit; n--) {
+                const id = CL.phr.get(nw.slice(i, i + n).join(" "));
+                if (id && buf[id]) {
+                    const last = ws[i + n - 1];
+                    out.push({ id, gap: /[.?!:]$/.test(last) ? 0.14 : /,$/.test(last) ? 0.06 : 0 });
+                    i += n;
+                    hit = 1;
+                }
+            }
+            if (!hit) return null;
+        }
+        return out.length ? out : null;
+    }
+    const clipBusy = () => !!AC && AC.currentTime < CL.end - 0.02;
+    function clipStop() {
+        const t = AC ? AC.currentTime : 0;
+        CL.src.forEach((x) => {
+            try {
+                x.g.gain.setValueAtTime(x.g.gain.value, t);
+                x.g.gain.linearRampToValueAtTime(0, t + 0.03);
+                x.s.stop(t + 0.04);
+            } catch (e) {}
+        });
+        CL.src = [];
+        CL.end = 0;
+    }
+    // długość zdania z nagrań w sekundach (0, gdy czyta telefon)
+    function clipLen(text) {
+        if (!cfg.voice || !clipOn()) return 0;
+        const set = clipSet(),
+            plan = clipPlan(spoken(text), set),
+            r = CLIP_RATE[cfg.vrate] || 1;
+        return plan ? plan.reduce((a, p) => a + CL.buf[set][p.id].duration / r + p.gap, 0) : 0;
+    }
+    function clipSay(text, cut) {
+        if (!clipOn()) return false;
+        const set = clipSet(),
+            plan = clipPlan(spoken(text), set),
+            ac = clipAC();
+        if (!plan || !ac) return false;
+        // telefon milknie
+        if (curU || sq.length || cutWait || (SS() && (SS().speaking || SS().pending))) {
+            sq = [];
+            gen++;
+            curU = null;
+            clearTimeout(curT);
+            try {
+                SS().cancel();
+            } catch (e) {}
+        }
+        if (cut) clipStop();
+        const r = CLIP_RATE[cfg.vrate] || 1;
+        let t = Math.max(ac.currentTime + 0.02, CL.end);
+        CL.src = CL.src.filter((x) => x.e > ac.currentTime);
+        for (const p of plan) {
+            const b = CL.buf[set][p.id],
+                s = ac.createBufferSource(),
+                g = ac.createGain();
+            s.buffer = b;
+            s.playbackRate.value = r;
+            s.connect(g).connect(ac.destination);
+            s.start(t);
+            const e = t + b.duration / r;
+            CL.src.push({ s, g, e });
+            t = e + p.gap;
+        }
+        CL.end = t;
+        VS.ok++;
+        return true;
     }
 
     // ── Zapis: ustawienia rodzica, poziomy, statystyki ──────────────
@@ -363,7 +521,7 @@
         ],
         NAMES = { add: "Dodawanie", sub: "Odejmowanie", miss: "Czego brakuje" };
     // start: poziom startowy (indeks LV), hold: trzymaj ten poziom
-    const CFG0 = { ops: "auto", start: 0, hold: false, r20: false, tasks: 5, voice: true, vrate: "norm", vmix: false, sound: true, full: true, frame: "swiat", shop: true, cheap: false };
+    const CFG0 = { ops: "auto", start: 0, hold: false, r20: false, tasks: 5, voice: true, vrate: "norm", vmix: false, lek: "nagrany", sound: true, full: true, frame: "swiat", shop: true, cheap: false };
     const fresh = () => ({
         v: 1,
         cfg: { ...CFG0 },
@@ -430,6 +588,7 @@
     const cfg = D.cfg;
     vPick = cfg.vpick || "";
     voices();
+    clipStart();
     function store() {
         try {
             localStorage.setItem(KEY, JSON.stringify(D));
@@ -1364,14 +1523,14 @@
         $(".pad").classList.add("idle");
         clearCount();
         hint("Policzmy razem!", true);
-        await wait(1100);
+        await wait(Math.max(1100, clipLen("Policzmy razem!") * 1000 + 100));
         for (const it of grp) {
             if (!G || G.t !== myT) return;
             numberIt(it);
             it.classList.remove("jump");
             void it.offsetWidth;
             it.classList.add("jump");
-            await wait(620);
+            await wait(Math.max(620, clipLen(String(G.counted.length)) * 1000 + 40));
         }
         if (!G || G.t !== myT) return;
         G.busy = false;
@@ -1766,15 +1925,16 @@
             '<div class="pSec">Ustawienia</div>' +
             seg("Zadań w rundzie", "tasks", [[3, "3"], [5, "5"], [8, "8"], [10, "10"]]) +
             seg("Czytanie na głos", "voice", [[true, "Tak"], [false, "Nie"]], window.speechSynthesis ? (plVoice ? "Głos: " + plVoice.name : "Brak polskiego głosu w tym urządzeniu — może czytać obcym akcentem.") : "To urządzenie nie umie czytać na głos.") +
+            seg("Lektor", "lek", [["nagrany", "Nagrany"], ["telefon", "Głos telefonu"]], "„Nagrany”: prawdziwe nagrania pani, gra czyta od razu. Czego nie ma w nagraniach, przeczyta głos telefonu.") +
             '<button type="button" class="pTest">▶ Test głosu</button><p class="pNote pVT"></p>' +
-            (plVoices.length > 1
+            (cfg.lek === "telefon" && plVoices.length > 1
                 ? '<div class="pOpt"><b>Głos lektora</b><div class="pVoices">' +
                   '<button type="button" data-u="" class="' + (vPick ? "" : "on") + '">▶ Sam wybierz <small>(' + (plVoices[0] ? vLabel(plVoices[0]) : "") + ")</small></button>" +
                   plVoices.map((v, i) => '<button type="button" data-i="' + i + '" class="' + (vPick === v.voiceURI ? "on" : "") + '">▶ ' + vLabel(v) + "</button>").join("") +
                   '</div><p class="pNote">Dotknij, żeby posłuchać i wybrać. Głosy „z internetu” brzmią zwykle najładniej, ale bez internetu telefon czyta lokalnym.</p></div>'
                 : "") +
             seg("Tempo lektora", "vrate", [["slow", "Wolniej"], ["norm", "Zwykle"], ["fast", "Szybciej"]]) +
-            seg("Głosy", "vmix", [[false, "Jeden głos"], [true, "Na zmianę: pani i pan"]], "Głos zmienia się przy każdym zadaniu. Gdy telefon nie ma męskiego polskiego głosu, ten sam głos czyta niżej.") +
+            seg("Głosy", "vmix", [[false, "Jeden głos"], [true, "Na zmianę: pani i pan"]], cfg.lek !== "telefon" && !CLIP_SETS.includes("pan") ? "Nagrań pana jeszcze nie ma — nagrany lektor czyta głosem pani." : "Głos zmienia się przy każdym zadaniu. Gdy telefon nie ma męskiego polskiego głosu, ten sam głos czyta niżej.") +
             seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
             seg("Tło wokół gry", "frame", Object.entries(FRAMES), "Pas na górze i na dole zostawia miejsce na kamerę i gesty telefonu.") +
             seg("Pełny ekran po „Gramy”", "full", [[true, "Tak"], [false, "Nie"]], "Na iPhonie przeglądarki nie pozwalają stronom na pełny ekran — tam warto dodać grę do ekranu początkowego.") +
@@ -1802,7 +1962,8 @@
                         renderParent();
                         if (key === "sound" && cfg.sound) sfx.good();
                         if (key === "frame") applyFrame();
-                        if (key === "voice" && cfg.voice) say("Cześć! Liczymy razem.");
+                        if (key === "lek" && cfg.lek !== "telefon") clipStart();
+                        if ((key === "voice" && cfg.voice) || key === "lek") say("Cześć! Liczymy razem.");
                         if (key === "vrate") say("Jeden, dwa, trzy, cztery, pięć.");
                         if (key === "vmix" && cfg.vmix) (vTurn = 1), say("Cześć! Dziś czytamy na zmianę.");
                         if (key === "shop") $(".shopBtn").hidden = !cfg.shop;
@@ -1828,6 +1989,11 @@
         );
         // Test głosu: czyta zdanie i pokazuje, co odpowiedziało urządzenie
         $(".pTest").onclick = () => {
+            if (cfg.lek !== "telefon" && cfg.voice) {
+                const ok = clipSay("Cześć! Liczymy razem.", true);
+                $(".pVT").textContent = "Nagrany lektor: " + CL.got + " z " + CL.want + " nagrań" + (CL.err ? ", błędy: " + CL.err : "") + (ok ? " · czyta ✓" : " · nagrania jeszcze się wczytują albo ich brak — czyta głos telefonu");
+                if (ok) return;
+            }
             const out = $(".pVT"),
                 ss = SS(),
                 vs = ss ? ss.getVoices() : [],
@@ -2495,5 +2661,5 @@
     applyFrame();
     fit();
     // do testów
-    window.WL = { get G() { return G; }, get D() { return D; }, cfg, pickTask, LV, startRound, goHome, starsFor, VIS, begin: (t) => beginTask(t), SHOP, openShop };
+    window.WL = { get G() { return G; }, get D() { return D; }, cfg, CL, clipPlan, clipLen, say, pickTask, LV, startRound, goHome, starsFor, VIS, begin: (t) => beginTask(t), SHOP, openShop };
 })();
