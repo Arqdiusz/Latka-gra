@@ -96,7 +96,63 @@
     // motylek: kolor = wiersz, klatki w kolumnach (trzepot w CSS)
     const FOOD = { lollipop: 0, icecream: 1, cake: 2, candy: 3, watermelon: 4, apple: 5, pear: 6, grapes: 7 };
     function thing(t, size) {
+        if (t.sh) return shopSpr(t.sh, size);
         return t.bf !== undefined ? spr("bf", t.bf * 3, size) : spr("food", FOOD[t.f], size);
+    }
+    // przedmiot ze sklepu jako kafelek planszy (arkusz: 1 rząd komórek 64 px)
+    function shopSpr(it, size) {
+        const e = document.createElement("i");
+        e.className = "spr";
+        e.style.width = e.style.height = size + "px";
+        e.style.backgroundImage = "url(" + it.b.sheet + ")";
+        e.style.backgroundSize = it.b.items.length * size + "px " + size + "px";
+        e.style.backgroundPosition = -it.i * size + "px 0";
+        return e;
+    }
+    // Kupione w sklepie rzeczy na planszach: świeżo kupione częściej.
+    // D.own[id].at = numer zadania przy zakupie, .n = ile razy już było na planszy.
+    // Nowy przedmiot (n = 0) trafia na najbliższą planszę; potem waga maleje o połowę co 8 zadań (min. 1).
+    function ownItems() {
+        return SHOP_ALL.filter((it) => !it.kbd && D.own[it.id]);
+    }
+    function ownWeight(it) {
+        const o = D.own[it.id],
+            age = o.at === undefined ? 99 : Math.max(0, D.tasks - o.at);
+        return 1 + 8 * Math.pow(0.5, age / 8);
+    }
+    function ownPick(list, avoid) {
+        list = list.filter((it) => !avoid.includes(it.id));
+        if (!list.length) return null;
+        const fresh = list.filter((it) => !D.own[it.id].n);
+        if (fresh.length) return fresh.sort((a, b) => (D.own[b.id].at || 0) - (D.own[a.id].at || 0))[0];
+        let sum = 0;
+        const w = list.map((it) => (sum += ownWeight(it)));
+        const r = Math.random() * sum;
+        return list[w.findIndex((x) => x > r)];
+    }
+    function mixOwn(pair, t) {
+        const own = ownItems();
+        if (!own.length) return pair;
+        const fresh = own.some((it) => !D.own[it.id].n),
+            recent = own.some((it) => ownWeight(it) > 3);
+        // szansa na kupioną rzecz: nowa — zawsze, świeża — 75%, potem 35–60% (rośnie z kolekcją)
+        const p = fresh ? 1 : recent ? 0.75 : Math.min(0.6, 0.3 + 0.04 * own.length);
+        if (Math.random() >= p) return pair;
+        const avoid = G.lastOwn || [],
+            a = ownPick(own, avoid) || ownPick(own, []);
+        const out = pair.slice(),
+            slot = t.op === "-" ? 0 : Math.random() < 0.5 ? 0 : 1;
+        out[slot] = { sh: a };
+        const used = [a.id];
+        // w dodawaniu czasem obie grupy z kolekcji
+        if (t.op !== "-" && own.length > 1 && Math.random() < 0.4) {
+            const b = ownPick(own, used);
+            if (b) (out[1 - slot] = { sh: b }), used.push(b.id);
+        }
+        used.forEach((id) => (D.own[id].n = (D.own[id].n || 0) + 1));
+        G.lastOwn = used;
+        store();
+        return out;
     }
 
     // ── Światy (każde zadanie w innym) ──────────────────────────────
@@ -817,7 +873,7 @@
         G.world = nextWorld();
         document.body.className = "w-" + G.world.id;
         applyFrame();
-        const [ta, tb] = G.world.items();
+        const [ta, tb] = mixOwn(G.world.items(), t);
         G.t = t;
         if (t.miss) G.hadMiss = true;
         drawOpName(t);
@@ -2076,7 +2132,7 @@
             stars(b.x, b.y, 4, 26);
             await wait(160);
         }
-        D.own[it.id] = c;
+        D.own[it.id] = Object.assign(c, { at: D.tasks, n: 0 }); // at, n — częściej na planszach (mixOwn)
         if (it.kbd) D.kb = it.id; // nowa klawiatura od razu włączona
         store();
         applyKb();
@@ -2121,6 +2177,8 @@
         // latające motylki i owoce
         const fl = $(".floaters");
         const items = [{ bf: 0 }, { bf: 2 }, { bf: 4 }, { f: "apple" }, { f: "lollipop" }, { f: "icecream" }, { f: "grapes" }, { bf: 3 }, { f: "candy" }, { f: "pear" }];
+        // kupione rzeczy też fruwają (najnowsze pierwsze, do 4)
+        ownItems().sort((a, b) => (D.own[b.id].at || 0) - (D.own[a.id].at || 0)).slice(0, 4).forEach((it, k) => (items[[3, 5, 8, 9][k]] = { sh: it }));
         items.forEach((th, i) => {
             const s = thing(th, th.bf !== undefined ? 52 : 46);
             const x = 20 + ((i * 37) % 320),
