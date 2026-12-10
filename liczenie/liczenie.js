@@ -147,14 +147,31 @@
     };
 
     // ── Głos (synteza mowy, po polsku) ──────────────────────────────
-    let plVoice = null;
+    // v1.21: lista polskich głosów, wybór u rodzica (cfg.vpick = voiceURI, "" = sam).
+    // Sam wybiera najpierw ładne głosy „sieciowe” (Android/Chrome ma ten sam głos też
+    // w wersji lokalnej, która brzmi robotycznie), potem znane żeńskie, na końcu lokalne.
+    let plVoice = null,
+        plVoices = [],
+        vPick = "";
+    const vScore = (v) =>
+        (v.localService === false ? 40 : 0) +
+        (/network|online|natural|neural|enhanced|premium|wavenet/i.test(v.name + " " + v.voiceURI) ? 30 : 0) +
+        (/zosia|ewa|paulina|agnieszka|maja|female|google/i.test(v.name) ? 10 : 0) +
+        (/-local|compact|espeak/i.test(v.name + " " + v.voiceURI) ? -30 : 0) +
+        (v.default ? 2 : 0);
     function voices() {
         const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-        plVoice = vs.find((v) => /^pl/i.test(v.lang) && /female|zosia|ewa|paulina|google/i.test(v.name)) || vs.find((v) => /^pl/i.test(v.lang)) || null;
+        plVoices = vs.filter((v) => /^pl/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a));
+        plVoice = (vPick && plVoices.find((v) => v.voiceURI === vPick)) || plVoices[0] || null;
     }
+    const vLabel = (v) => v.name + (v.localService === false ? " · z internetu" : "");
     if (window.speechSynthesis) {
         voices();
-        speechSynthesis.onvoiceschanged = voices;
+        speechSynthesis.onvoiceschanged = () => {
+            voices();
+            const p = document.querySelector(".parent");
+            if (p && !p.hidden && typeof renderParent === "function") renderParent();
+        };
     }
     // Liczby czytane zawsze słownie, w formie „jeden, dwa, trzy…” (syntezatory czytały
     // czasem „jedna”, „raz”, „pierwszy” albo cyframi po angielsku)
@@ -328,6 +345,8 @@
     const fakeWallet = location.search.match(/[?&]portfel=(\d+),(\d+)(?:,(\d+))?/);
     if (fakeWallet) fakeWallet[3] !== undefined ? ((D.blue = Math.min(+fakeWallet[1], 4)), (D.bar = Math.min(+fakeWallet[2], 9)), (D.pink = +fakeWallet[3])) : ((D.bar = Math.min(+fakeWallet[1], 9)), (D.pink = +fakeWallet[2]));
     const cfg = D.cfg;
+    vPick = cfg.vpick || "";
+    voices();
     function store() {
         try {
             localStorage.setItem(KEY, JSON.stringify(D));
@@ -1661,6 +1680,12 @@
             seg("Zadań w rundzie", "tasks", [[3, "3"], [5, "5"], [8, "8"], [10, "10"]]) +
             seg("Czytanie na głos", "voice", [[true, "Tak"], [false, "Nie"]], window.speechSynthesis ? (plVoice ? "Głos: " + plVoice.name : "Brak polskiego głosu w tym urządzeniu — może czytać obcym akcentem.") : "To urządzenie nie umie czytać na głos.") +
             '<button type="button" class="pTest">▶ Test głosu</button><p class="pNote pVT"></p>' +
+            (plVoices.length > 1
+                ? '<div class="pOpt"><b>Głos lektora</b><div class="pVoices">' +
+                  '<button type="button" data-u="" class="' + (vPick ? "" : "on") + '">▶ Sam wybierz <small>(' + (plVoices[0] ? vLabel(plVoices[0]) : "") + ")</small></button>" +
+                  plVoices.map((v, i) => '<button type="button" data-i="' + i + '" class="' + (vPick === v.voiceURI ? "on" : "") + '">▶ ' + vLabel(v) + "</button>").join("") +
+                  '</div><p class="pNote">Dotknij, żeby posłuchać i wybrać. Głosy „z internetu” brzmią zwykle najładniej, ale bez internetu telefon czyta lokalnym.</p></div>'
+                : "") +
             seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
             seg("Tło wokół gry", "frame", Object.entries(FRAMES), "Pas na górze i na dole zostawia miejsce na kamerę i gesty telefonu.") +
             seg("Pełny ekran po „Gramy”", "full", [[true, "Tak"], [false, "Nie"]], "Na iPhonie przeglądarki nie pozwalają stronom na pełny ekran — tam warto dodać grę do ekranu początkowego.") +
@@ -1692,6 +1717,23 @@
                         if (key === "shop") $(".shopBtn").hidden = !cfg.shop;
                     })
             )
+        );
+        $$(".pVoices button").forEach(
+            (b) =>
+                (b.onclick = () => {
+                    const v = b.dataset.i !== undefined ? plVoices[+b.dataset.i] : null;
+                    vPick = cfg.vpick = v ? v.voiceURI : "";
+                    voices();
+                    store();
+                    renderParent();
+                    sq = [];
+                    gen++;
+                    curU = null;
+                    try {
+                        SS().cancel();
+                    } catch (e) {}
+                    setTimeout(() => speakNow("Cześć! Jeden, dwa, trzy. Liczymy razem."), 120);
+                })
         );
         // Test głosu: czyta zdanie i pokazuje, co odpowiedziało urządzenie
         $(".pTest").onclick = () => {

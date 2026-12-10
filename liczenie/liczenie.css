@@ -1233,3 +1233,18 @@ html.f-system #app { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(
 .pad .key.ok { font-size: 24px; }
 .kbMini span { border-radius: 12%; }
 .kbMini span.kok { border-radius: 50%; }
+
+/* v1.21: wybór głosu lektora u rodzica */
+.pVoices { display: flex; flex-direction: column; gap: 5px; }
+.pVoices button {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 2px solid #d9c9a8;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    color: #6a4a2b;
+}
+.pVoices button small { font-weight: 600; opacity: 0.7; }
+.pVoices button.on { background: #4caf50; border-color: #2f8a3a; color: #fff; }
