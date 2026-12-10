@@ -2725,3 +2725,93 @@ RYS.push({ id: "platek", n: "Płatek śniegu (6 ramion, mniejszy)", v: 5, draw()
     P.rect(9, 9, 2, 2, ZM.snow);
     return PX.finish(P, { shine: [[9, 2]] });
 } });
+RYS.push({ id: "sanki", n: "Sanki (płoza z zawijasem, nóżki)", v: 3, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "..............RRRR..",
+        ".............RR..RR.",
+        ".............RR..RR.",
+        "..WWWWWWWWWW......RR",
+        "..WWWWWWWWWW......RR",
+        "..dddddddddd.....RR.",
+        "...RR..RR..RR....RR.",
+        "...RR..RR..RR...RR..",
+        "RRRRRRRRRRRRRRRRRR..",
+        ".RRRRRRRRRRRRRRR....",
+    ]), { W: ZM.wood, D: ZM.woodD, R: ZM.red }), { shine: [[3, 3]] });
+} });
+RYS.push({ id: "foka", n: "Foka (z boku, główka w górze)", v: 3, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "...........GGGG...",
+        "..........GGGGGG..",
+        "..........GGkkGGG.",
+        "..........GGkkGLLL",
+        "..........GpGGLLkk",
+        "..........GGGGLLL.",
+        "........GGGGGGG...",
+        "GG.....GGGGGGGG...",
+        "GGG..GGGGGGLLLG...",
+        ".GGGGGGGGLLLLLLG..",
+        "..GGGGGLLLLLLLLG..",
+        "....GGGGGGGGGGGGGG",
+        "............GGG...",
+    ]), { G: ZM.grey, L: ZM.greyL, K: C.K, P: ZM.pk }), { shine: [[12, 2], [12, 0]] });
+} });
+RYS.push({ id: "mis", n: "Miś polarny (kremowy, pyszczek)", v: 4, draw() {
+    return PX.finish(PX.canvas().map([
+        "....WW.....",
+        "...WppWWWWW",
+        "...WWWWWWWW",
+        "...WWWWWWWW",
+        "...WWkkWWWW",
+        "...WWkkWmmm",
+        "...WqWWmmkk",
+        "....WWWmmmm",
+        ".....WWWWWW",
+        "....WWWWWWW",
+        "...WWWWWWWW",
+        "...WWWWWWWW",
+        "....WWWWWWW",
+        "....WWWWWW.",
+        "....sssss..",
+    ], { W: "#f3e6c8", M: "#fffaf0", S: "#cdb98f", K: C.K, P: "#e8b3a0", Q: ZM.pk }), { shine: [[5, 4], [14, 4]] });
+} });
+RYS.push({ id: "mis", n: "Miś polarny (kremowy, łapki)", v: 5, draw() {
+    return PX.finish(PX.canvas().map([
+        "...WWW.....",
+        "..WWpWW....",
+        "..WWWWWWWWW",
+        "...WWWWWWWW",
+        "...WWWWWWWW",
+        "...WWkkWWWW",
+        "...WWkkWmmm",
+        "...WqWWmmkk",
+        "....WWWmmmm",
+        ".....WWWWWW",
+        "......WWWWW",
+        "....WWWWWWW",
+        "...WWW.WWWW",
+        "...WW..WWWW",
+        ".......WWW.",
+        ".......sss.",
+    ], { W: "#f3e6c8", M: "#fffaf0", S: "#cdb98f", K: C.K, P: "#e8b3a0", Q: ZM.pk }), {});
+} });
+RYS.push({ id: "mis", n: "Miś polarny (węższa głowa)", v: 6, draw() {
+    return PX.finish(PX.canvas().map([
+        "....WWW....",
+        "...WWpWW...",
+        "...WWWWWWWW",
+        "....WWWWWWW",
+        "....WWWWWWW",
+        "....WWkkWWW",
+        "....WWkkmmm",
+        "....WqWmmkk",
+        ".....WWmmmm",
+        "......WWWWW",
+        ".......WWWW",
+        ".....WWWWWW",
+        "....WWW.WWW",
+        "....WW..WWW",
+        "........WW.",
+        "........ss.",
+    ], { W: "#f6ecd4", M: "#fffaf0", S: "#cdb98f", K: C.K, P: "#e8b3a0", Q: ZM.pk }), {});
+} });
