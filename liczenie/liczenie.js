@@ -2141,7 +2141,7 @@
         a.innerHTML = '<i class="ray"></i>';
         fan(a, teaser().map((it, i) => itemImg(it, i === 1 ? 96 : 72)));
         a.insertAdjacentHTML("beforeend", "<small>Zwierzątka i rzeczy</small>");
-        a.onclick = () => go("things");
+        a.onclick = () => go("bios");
         const k = document.createElement("button");
         k.className = "bigShop kbs";
         k.setAttribute("aria-label", "Klawiatury");
@@ -2151,6 +2151,39 @@
         k.insertAdjacentHTML("beforeend", "<small>Klawiatury</small>");
         k.onclick = () => go("kbs");
         v.append(a, k);
+    }
+    // v1.31 (prośba autora): po „Zwierzątka i rzeczy” kafelki biomów (z SHOP, nowe biomy dochodzą same).
+    // Kafelek = karta 1 biomu + jego ikona, kropki = ile kupione, migająca gwiazdka = coś do kupienia teraz.
+    function drawBios(v) {
+        v.className = "shopView sBios";
+        const g = document.createElement("div");
+        g.className = "bioGrid" + (SHOP.length > 9 ? " many" : "");
+        SHOP.forEach((b, pg) => {
+            const its = SHOP_ALL.filter((it) => it.b === b),
+                got = its.filter(isOwn).length,
+                t = document.createElement("button");
+            t.className = "bioTile" + (got === its.length ? " full" : "");
+            t.dataset.bio = b.id;
+            t.setAttribute("aria-label", b.n);
+            t.style.backgroundImage = "url(assets/karty/" + b.id + "1.png?v=1)";
+            const ic = document.createElement("span");
+            ic.className = "bioIco";
+            ic.appendChild(itemImg(its[b.icon], 64));
+            t.appendChild(ic);
+            const dots = document.createElement("span");
+            dots.className = "bioDots";
+            its.forEach((it) => dots.insertAdjacentHTML("beforeend", "<i" + (isOwn(it) ? ' class="on"' : "") + "></i>"));
+            t.appendChild(dots);
+            if (got === its.length) t.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
+            else if (its.some((it) => !isOwn(it) && canBuy(it))) t.insertAdjacentHTML("beforeend", '<i class="fxMark"></i>');
+            t.onclick = () => {
+                if (shopBusy) return;
+                shopPage.things = pg;
+                go("things");
+            };
+            g.appendChild(t);
+        });
+        v.appendChild(g);
     }
     const pageCount = (kind) => (kind === "things" ? SHOP.length : Math.ceil(KBS.length / KB_PER));
     function shelfItems() {
@@ -2246,9 +2279,9 @@
         const v = $(".shopView");
         v.innerHTML = "";
         $(".shop").classList.toggle("inPage", shopView !== "home");
-        if (shopView === "home") {
+        if (shopView === "home" || shopView === "bios") {
             delete $(".shop").dataset.bio;
-            drawHome(v);
+            (shopView === "home" ? drawHome : drawBios)(v);
         } else drawPage(v, dir);
         drawWallet();
     }
@@ -2386,7 +2419,7 @@
         closeBuy();
     }
     $(".shopBtn").onclick = openShop;
-    $(".shopHome").onclick = () => (shopView === "home" ? closeShop() : go("home"));
+    $(".shopHome").onclick = () => (shopView === "home" ? closeShop() : go(shopView === "things" ? "bios" : "home"));
     $(".buyX").onclick = closeBuy;
     $(".buy").onclick = (e) => { if (e.target === $(".buy")) closeBuy(); };
     $(".buyBtn").onclick = () => {
