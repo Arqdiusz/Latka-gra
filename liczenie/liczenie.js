@@ -2154,6 +2154,19 @@
                 { id: "misp", n: "Miś polarny", pk: 2 },
             ],
         },
+        {
+            id: "wies", n: "Wieś", sheet: "assets/sklep/wies.png?v=1", icon: 4,
+            items: [
+                { id: "jajko", n: "Jajko", nb: 1 },
+                { id: "marchewka", n: "Marchewka", nb: 2 },
+                { id: "kurczak", n: "Kurczaczek", g: 1 },
+                { id: "kura", n: "Kura", g: 2 },
+                { id: "swinka", n: "Świnka", g: 2 },
+                { id: "owca", n: "Owieczka", g: 3 },
+                { id: "krowa", n: "Krówka", pk: 1 },
+                { id: "traktor", n: "Traktor", pk: 2 },
+            ],
+        },
     ];
     // motywy klawiatury (kb: tło klawisza, kr: ramka, dg: kolory cyfr po kolei); tęczowa za darmo
     const KBS = [

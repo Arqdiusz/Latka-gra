@@ -11,6 +11,7 @@ const SHEETS = {
     nawodzie: ["lilia2", "kaczka1", "zabka1", "wazka2", "zaglowka1", "bobr2", "labedz1", "statek1"],
     powietrze: ["chmurka1", "biedronka1", "motylek1", "ptaszek1", "balon1", "latawiec1", "samolot2", "tecza1"],
     zima: ["platek4", "rekawiczka1", "kakao1", "balwanek3", "sanki3", "pingwin1", "foka3", "mis6"],
+    wies: ["jajko2", "marchewka1", "kurczak1", "kura1", "swinka3", "owca5", "krowa3", "traktor1"],
     boisko: ["pilkan2", "gwizdek1", "skakanka3", "kosz1", "hulajnoga2", "rower1", "medal2", "puchar1"],
 };
 function png(w, h, rgba) {

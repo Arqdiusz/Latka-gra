@@ -298,3 +298,54 @@ TLA.B.zima = [
         snowPine(T, 8, 118, 30); snowPine(T, 18, 116, 20);
     },
 ];
+
+// ════ WIEŚ ════
+const fence = (T, y, x0 = 0, x1 = 96, c = "#fff4dc", cd = "#c9a878") => {
+    for (let x = x0; x < x1; x += 8) T.rect(x + 2, y - 8, 2, 10, c).px(x + 3, y - 8, cd);
+    T.rect(x0, y - 6, x1 - x0, 1, c).rect(x0, y - 2, x1 - x0, 1, c).rect(x0, y - 5, x1 - x0, 1, cd).rect(x0, y - 1, x1 - x0, 1, cd);
+};
+const sunflower = (T, x, yb, h) => {
+    T.rect(x, yb - h, 1, h, "#4f9e44").px(x + 1, yb - h * 0.5, "#4f9e44").px(x + 2, yb - h * 0.5 - 1, "#7fd062");
+    T.disc(x + 0.5, yb - h - 2, 3, "#ffc93c").disc(x + 0.5, yb - h - 2, 1.4, "#8a5a2b");
+};
+TLA.B.wies = [
+    // 1. czerwona stodoła, płotek, kwiatki
+    (T) => {
+        SKY(T); TT.sun(T, 82, 16, 6); TT.cloud(T, 16, 22, 2);
+        TT.hills(T, 106, "#9fd889", 3, 10, 2);
+        const bx = 4, by = 116; // stodoła po lewej
+        T.rect(bx, by - 22, 22, 22, "#d8473d").rect(bx, by - 22, 22, 1, "#f2877a");
+        for (let i = 0; i < 12; i++) T.rect(bx - 2 + i, by - 22 - i, 26 - 2 * i, 1, "#a7332d");
+        T.rect(bx + 7, by - 12, 8, 12, "#fff4dc").rect(bx + 8, by - 11, 6, 11, "#a7332d");
+        T.line ? 0 : 0; for (let i = 0; i < 6; i++) T.px(bx + 8 + i, by - 11 + i * 2, "#fff4dc").px(bx + 13 - i, by - 11 + i * 2, "#fff4dc");
+        T.rect(bx + 9, by - 30, 4, 4, "#fff4dc").rect(bx + 10, by - 29, 2, 2, "#8a5a2b");
+        TT.ground(T, 116, "#7fd062", "#a8e283", "#5fae4a", 1, 8);
+        fence(T, 120, 30, 96);
+        [[20, 130, "#ff8fb1"], [44, 136, "#ffd23f"], [70, 132, "#ffffff"], [86, 138, "#ff8fb1"]].forEach(([x, y, c]) => TT.flower(T, x, y, c));
+    },
+    // 2. pole słoneczników i wiatrak
+    (T) => {
+        SKY(T, "#9fdcff", "#e5f6ff"); TT.cloud(T, 50, 16, 2);
+        TT.hills(T, 104, "#a8d878", 4, 8, 0);
+        const wx = 80; // wiatrak
+        for (let i = 0; i < 26; i++) T.rect(wx - 3 - Math.floor(i / 6), 116 - i, 6 + 2 * Math.floor(i / 6), 1, i % 6 ? "#fff4dc" : "#e6d2b0");
+        T.rect(wx - 2, 110, 4, 6, "#8a5a2b");
+        T.rect(wx - 4, 84, 8, 6, "#a7332d");
+        for (let i = -12; i <= 12; i++) { T.px(wx + i, 87 + i, "#8a5a2b"); T.px(wx + i, 87 - i, "#8a5a2b"); }
+        T.disc(wx, 87, 1.5, "#5a3418");
+        TT.ground(T, 116, "#7fd062", "#a8e283", "#5fae4a", 1, 7);
+        for (const [x, h] of [[4, 18], [12, 14], [20, 20], [28, 12], [62, 14], [70, 18], [90, 16]]) sunflower(T, x, 122, h);
+        for (const [x, h] of [[8, 10], [36, 10], [56, 9], [84, 11]]) sunflower(T, x, 136, h);
+    },
+    // 3. stóg siana o zachodzie
+    (T) => {
+        T.bands([[0, "#ff9e7a"], [30, "#ffb98a"], [60, "#ffd8a0"], [90, "#ffe9c0"]]);
+        T.disc(48, 104, 12, "#fff0a0").disc(48, 104, 9, "#ffd23f");
+        TT.hills(T, 108, "#c9b060", 3, 9, 1);
+        TT.ground(T, 116, "#d9b85a", "#ecd283", "#b8963a", 1, 9);
+        const hay = (x, yb, w, h) => { T.disc(x, yb, w, "#e8c45a", h); for (let i = 0; i < 6; i++) T.rect(x - w + 2 + i * (w / 3), yb - h * 0.6 + (i % 2), 1, h * 0.8, "#c9a03a"); T.rect(x - w, yb, 2 * w, 2, "#b8963a"); };
+        hay(14, 120, 11, 14); hay(84, 122, 9, 11);
+        fence(T, 126, 30, 66, "#a8783c", "#7a5428");
+        [[8, 20], [22, 14], [70, 18], [86, 26]].forEach(([x, y]) => T.px(x, y, "#5a3418").px(x - 1, y - 1, "#5a3418").px(x + 1, y - 1, "#5a3418"));
+    },
+];
