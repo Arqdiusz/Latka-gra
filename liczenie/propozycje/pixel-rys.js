@@ -2815,3 +2815,135 @@ RYS.push({ id: "mis", n: "Miś polarny (węższa głowa)", v: 6, draw() {
         "........ss.",
     ], { W: "#f6ecd4", M: "#fffaf0", S: "#cdb98f", K: C.K, P: "#e8b3a0", Q: ZM.pk }), {});
 } });
+
+// ══ WIEŚ (2026-12-10): zwierzęta przodem, chibi (oczy 2×2, rumieńce), jak Las i Zima ══
+const WS = {
+    egg: "#f3d6ae", yel: "#ffd23f", yelD: "#e0a800", org: "#ff9f43", red: "#e8483e",
+    wht: "#ffffff", gry: "#cfd8e0", pig: "#ffb3c4", pigD: "#f28aa5", snout: "#ff93ad", nose: "#b84a6a",
+    face: "#f2d9b8", leg: "#5a4a40", horn: "#fff0c8", spot: "#3b2a1a", mzl: "#ffb3c4", pk: "#ff9fb0",
+    grn: "#4caf50", grnL: "#8bd06a", carrot: "#ff8a2a", tire: "#3d3d46", hub: "#c4ced9", glass: "#9fd6ff", trac: "#e8483e",
+};
+RYS.push({ id: "jajko", n: "Jajko", v: 1, draw() {
+    const P = PX.canvas();
+    P.ell(10, 10.5, 5, 6.5, WS.egg);
+    return PX.finish(P, { shine: [[7, 6], [8, 6]] });
+} });
+RYS.push({ id: "marchewka", n: "Marchewka", v: 1, draw() {
+    const P = PX.canvas();
+    for (let t = 0; t <= 10; t += 0.5) { const r = 2.6 - t * 0.22; P.ell(12 - t * 0.85, 8 + t * 0.85, Math.max(0.6, r), Math.max(0.6, r), WS.carrot); }
+    P.pts([[9, 10], [10, 10], [8, 12], [9, 12], [11, 8], [12, 8], [7, 14]], "#d8641a", 1);   // rowki
+    P.rect(13, 3, 2, 4, WS.grn).rect(15, 5, 3, 2, WS.grnL).rect(11, 2, 2, 3, WS.grnL).rect(16, 2, 2, 3, WS.grn).set(15, 4, WS.grn);
+    return PX.finish(P, { shine: [[11, 7]] });
+} });
+RYS.push({ id: "kurczak", n: "Kurczaczek", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "..........Y",
+        "........YYY",
+        "......YYYYY",
+        ".....YYYYYY",
+        ".....YkkYYY",
+        ".....YkkYoo",
+        ".....qYYYYo",
+        "....YYYYYYY",
+        "...DDYYYYYY",
+        "...DDYYYYYY",
+        "....YYYYYYY",
+        ".....YYYYYY",
+        ".......oo..",
+    ], { Y: WS.yel, D: WS.yelD, K: C.K, O: WS.org, Q: WS.pk }), { shine: [[6, 4], [13, 4]] });
+} });
+RYS.push({ id: "kura", n: "Kura", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "........R.R",
+        "........RRR",
+        "......WWWWW",
+        ".....WWWWWW",
+        ".....WkkWWW",
+        ".....WkkWoo",
+        ".....qWWWWo",
+        "......WWWWr",
+        "....WWWWWWr",
+        "...WWWWWWWW",
+        "...WgWWWWWW",
+        "...WWgWWWWW",
+        "....WWWWWWW",
+        ".....WWWWWW",
+        ".......oo..",
+    ], { R: WS.red, W: WS.wht, K: C.K, O: WS.org, Q: WS.pk, G: WS.gry }), {});
+} });
+RYS.push({ id: "swinka", n: "Świnka", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "....PP.....",
+        "....PdP....",
+        "....PPPPPPP",
+        "...PPPPPPPP",
+        "...PPPkkPPP",
+        "...PPPkkPPP",
+        "...PqPSSSSS",
+        "...PPPSnSSS",
+        "....PPSSSSS",
+        ".....PPPPPP",
+        "....PPPPPPP",
+        "....PPPPPPP",
+        "....PPPPPP.",
+        ".....dd..d.",
+    ], { P: WS.pig, D: WS.pigD, K: C.K, S: WS.snout, N: WS.nose, Q: "#ff7f98" }), { shine: [[6, 4], [13, 4], [6, 2]] });
+} });
+RYS.push({ id: "owca", n: "Owieczka", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        ".....WW.WW.",
+        "....WWWWWWW",
+        "...WWWWWWWW",
+        "..eeWWFFFFF",
+        "..eeWFFkkFF",
+        "....WFFkkFF",
+        "....WFqFFFF",
+        "...WWWFFFnF",
+        "...WWWWFFFF",
+        "...WWWWWWWW",
+        "...WWWWWWWW",
+        "....WWWWWWW",
+        ".....WWWWWW",
+        ".....ll..l.",
+    ], { W: WS.wht, F: WS.face, E: "#e6cba6", K: C.K, Q: WS.pk, N: "#8a5a40", L: WS.leg }), { shine: [[7, 4], [12, 4]] });
+} });
+RYS.push({ id: "krowa", n: "Krówka", v: 1, draw() {
+    const P = PX.canvas().map([
+        "....h......",
+        "....hhWWWWW",
+        "..eeWWWWWWW",
+        "..eeWWkkWWW",
+        "....WWkkWWW",
+        "....WqWWWWW",
+        "....MMMMMMM",
+        "....MMnMMMM",
+        ".....MMMMMM",
+        "....WWWWWWW",
+        "...WWWWWWWW",
+        "...WWWWWWWW",
+        "....WWWWWWW",
+        "....WWW.WW.",
+        "....dd..dd.",
+    ], { W: WS.wht, H: WS.horn, E: WS.wht, K: C.K, Q: WS.pk, M: WS.mzl, N: WS.nose, D: WS.leg });
+    P.pts([[5, 10], [6, 10], [5, 11], [6, 11], [14, 11], [15, 11], [15, 12], [11, 1], [12, 1], [12, 2], [13, 2], [2, 2], [3, 2]], WS.spot, 1);
+    return PX.finish(P, {});
+} });
+RYS.push({ id: "traktor", n: "Traktor", v: 1, draw() {
+    const P = PX.canvas();
+    P.rect(12, 2, 2, 4, "#8a95a3");                         // rura wydechowa
+    P.rect(3, 3, 7, 1, WS.trac).rect(3, 4, 1, 5, WS.trac).rect(9, 4, 1, 5, WS.trac);   // kabina
+    P.rect(4, 4, 5, 4, WS.glass); P.flat.add(4 * 21 + 4);
+    P.rect(9, 7, 9, 5, WS.trac).rect(3, 8, 7, 4, WS.trac);  // maska i dół kabiny
+    P.ell(6, 13, 3.6, 3.6, WS.tire).ell(6, 13, 1.4, 1.4, WS.hub);
+    P.ell(15.5, 14, 2.3, 2.3, WS.tire).set(15, 14, WS.hub).set(16, 14, WS.hub);
+    P.pts([[17, 8], [17, 9]], "#ffd23f", 1);                // światło
+    return PX.finish(P, { shine: [[4, 4], [10, 7]] });
+} });
+RYS.push({ id: "jajko", n: "Jajko w gniazdku", v: 2, draw() {
+    const P = PX.canvas();
+    P.ell(10, 9, 4.2, 5.5, "#fff3e0", (x, y) => y <= 9).ell(10, 9, 4.6, 5, "#fff3e0", (x, y) => y > 9);
+    P.ell(10, 15, 7, 2.6, "#c98a4a", (x, y) => y >= 13);
+    P.rect(3, 13, 15, 1, "#c98a4a");
+    P.pts([[5, 14], [8, 15], [11, 14], [14, 15], [7, 16], [12, 16]], "#8a5a2b", 1).pts([[4, 13], [9, 13], [13, 13], [16, 13]], "#e8b070", 1);
+    return PX.finish(P, { shine: [[8, 6], [8, 7]] });
+} });
