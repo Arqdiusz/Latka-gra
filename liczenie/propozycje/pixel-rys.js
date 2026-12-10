@@ -1178,3 +1178,278 @@ RYS.push({ id: "sarna", n: "Sarenka", v: 3, draw() {
         ".......dd..",
     ], { E: LAS2.deer, C: LAS.cr, W: C.W, K: C.K, P: LAS.pk, D: LAS.brD }), { shine: [[6, 6], [13, 6], [8, 1]] });
 } });
+
+// ════ BIOM PLAŻA (v1) — same rzeczy, bez zwierząt; nie na całą kratkę, z powietrzem po bokach ════
+const PLZ = {
+    sand: "#f2d08a", sandD: "#d9aa5a", red: "#e8483e", redL: "#ff7a6a", blue: "#2f8fe0", blueD: "#2368b8",
+    yel: "#ffd23f", yelD: "#e0a800", grn: "#4caf50", pink: "#ff8fb1", mint: "#8fe3c0", cone: "#e3a857", coneD: "#b9782f",
+    wood: "#a0643a", woodD: "#7a4a28", gold: "#ffcf3f", goldD: "#c9861a", W: C.W, K: C.K,
+};
+RYS.push({ id: "lopatka", n: "Łopatka", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "...YYYYYYY...",
+        "...YYYYYYY...",
+        "......Y......",
+        "......Y......",
+        ".....YYY.....",
+        ".....YYY.....",
+        ".....YYY.....",
+        ".....YYY.....",
+        "..BBBBBBBBB..",
+        "..BBddddBBB..",
+        "..BBddddBBB..",
+        "..BBddddBBB..",
+        "..BBBddBBBB..",
+        "...BBBBBBB...",
+        "....BBBBB....",
+        ".....BBB.....",
+    ]), { Y: PLZ.yel, B: PLZ.blue, D: PLZ.blueD }), { shine: [[3, 9]] });
+} });
+RYS.push({ id: "wiaderko", n: "Wiaderko", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        ".....hhhhhhh.....",
+        "...hh.......hh...",
+        "..h...........h..",
+        ".LLLLLLLLLLLLLLL.",
+        ".LLLLLLLLLLLLLLL.",
+        "..RRRRRRRRRRRRR..",
+        "..RRRRRRyRRRRRR..",
+        "..RRRRRyyyRRRRR..",
+        "...RRyyyyyyyRR...",
+        "...RRRRyyyRRRR...",
+        "...RRRyyRyyRRR...",
+        "....RRRRRRRRR....",
+        "....RRRRRRRRR....",
+    ]), { H: "#6a4a2b", L: PLZ.redL, R: PLZ.red, Y: PLZ.yel }), { shine: [[4, 6]] });
+} });
+RYS.push({ id: "lody", n: "Lody", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "......rr.....",
+        ".....rrr.....",
+        "...PPPPPPP...",
+        "..PPPPPPPPP..",
+        "..PPPPPPPPP..",
+        ".MMPPPPPPPMM.",
+        "MMMMMMMMMMMMM",
+        "MMMMMMMMMMMMM",
+        ".MMMMMMMMMMM.",
+        ".CCCCCCCCCCC.",
+        "..CcCCcCCcC..",
+        "..CCCCCCCCC..",
+        "...cCCcCCc...",
+        "...CCCCCCC...",
+        "....CcCCc....",
+        ".....CCC.....",
+        "......C......",
+    ]), { R: PLZ.red, P: PLZ.pink, M: PLZ.mint, C: PLZ.cone }), { shine: [[4, 3], [2, 6]] });
+} });
+// piłka plażowa: kliny w 4 kolorach od punktu w lewym górnym rogu, biała czapeczka
+RYS.push({ id: "pilka", n: "Piłka plażowa", v: 1, draw() {
+    const P = PX.canvas(), cols = [PLZ.red, C.W, PLZ.blue, PLZ.yel];
+    P.ell(10, 10, 7.5, 7.5, C.W);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+        if (!P.g[y][x]) continue;
+        const a = Math.atan2(y - 6, x - 6) + Math.PI;           // kąt od punktu (6,6)
+        P.set(x, y, cols[Math.floor(a / (Math.PI / 4)) % 4]);
+    }
+    P.ell(6, 6, 1.6, 1.6, C.W);
+    return PX.finish(P, { shine: [[6, 5]] });
+} });
+RYS.push({ id: "parasol", n: "Parasol", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "........k........",
+        "......RRRWW......",
+        "....RRRRWWWRR....",
+        "...RRRRWWWWRRR...",
+        "..RRRRWWWWWRRRR..",
+        ".RRRRRWWWWWRRRRR.",
+        "RRRRRWWWWWWWRRRRR",
+        "..R...W.k.W...R..",
+        "........k........",
+        "........k........",
+        "........k........",
+        "........k........",
+        "........k........",
+        "........k........",
+        "....SSSSSSSSS....",
+        "..SSSSSSSSSSSSS..",
+    ]), { R: PLZ.red, W: C.W, K: "#6a4a2b", S: PLZ.sand }), { shine: [[6, 2]] });
+} });
+RYS.push({ id: "zamek", n: "Zamek z piasku", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "........Fff.......",
+        "........Fff.......",
+        "........F.........",
+        "..S.S..S.S.S..S.S.",
+        "..SSS..SSSSS..SSS.",
+        "..SSS..SSSSS..SSS.",
+        "..SdS..SSdSS..SdS.",
+        "..SSS..SSSSS..SSS.",
+        "..SSSSSSSSSSSSSSS.",
+        "..S.S.S.SSS.S.S.S.",
+        "..SSSSSSSSSSSSSSS.",
+        "..SSSSSSdddSSSSSS.",
+        "..SSSSSdddddSSSSS.",
+        "..SSSSSdddddSSSSS.",
+        ".AAAAAAAAAAAAAAAAA",
+    ]).map((r) => r.replace(/^(.{0,8})F/, "$1F")), { S: PLZ.sand, D: PLZ.woodD, F: "#6a4a2b", A: PLZ.sandD }), { shine: [[3, 4]] });
+} });
+RYS.push({ id: "kolo", n: "Koło ratunkowe", v: 1, draw() {
+    const P = PX.canvas();
+    P.ell(10, 10, 8, 8, PLZ.red);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+        if (!P.g[y][x]) continue;
+        const a = Math.atan2(y - 10, x - 10) + Math.PI;
+        if (Math.floor((a + Math.PI / 4) / (Math.PI / 2)) % 2 === 0) P.set(x, y, C.W);
+    }
+    P.ell(10, 10, 4, 4, null);
+    return PX.finish(P, { shine: [[5, 4]] });
+} });
+RYS.push({ id: "skrzynia", n: "Skrzynia skarbów", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "....g..g.g..g....",
+        "...GGGGGGGGGGG...",
+        "..GgGGgGGgGGgGG..",
+        ".WWWWWWWWWWWWWWW.",
+        ".WOWWWWWWWWWWWOW.",
+        ".WOWWWWWWWWWWWOW.",
+        ".OOOOOOOLLOOOOOO.",
+        ".WOWWWWLkkLWWWOW.",
+        ".WOWWWWLLLLWWWOW.",
+        ".WOWWWWWWWWWWWOW.",
+        ".WOWWWWWWWWWWWOW.",
+        ".OOOOOOOOOOOOOOO.",
+    ]), { G: PLZ.gold, W: PLZ.wood, O: PLZ.goldD, L: PLZ.gold, K: C.K }), { shine: [[4, 1], [3, 4]] });
+} });
+// zamek v2: trzy osobne wieże z blankami (środkowa wyższa, z flagą), mur niżej, brama, okienka
+RYS.push({ id: "zamek", n: "Zamek z piasku", v: 2, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        ".........RRR.....",
+        "........kRRRR....",
+        "........k........",
+        "......S.S.S......",
+        "......SSSSS......",
+        "......SSdSS......",
+        "S.S.S.SSdSS.S.S.S",
+        "SSSSS.SSSSS.SSSSS",
+        "SSdSS.SSSSS.SSdSS",
+        "SSdSS.SSSSS.SSdSS",
+        "SSSSSSSSSSSSSSSSS",
+        "SSSSSSSdddSSSSSSS",
+        "SSSSSSdddddSSSSSS",
+        "SSSSSSdddddSSSSSS",
+        "AAAAAAAAAAAAAAAAA",
+    ]), { S: PLZ.sand, D: PLZ.woodD, R: PLZ.red, K: "#6a4a2b", A: PLZ.sandD }), { shine: [[7, 4], [1, 7]] });
+} });
+// piłka v2: paski zakrzywione jak na kuli (od bieguna do bieguna), biała czapeczka na górze
+RYS.push({ id: "pilka", n: "Piłka plażowa", v: 2, draw() {
+    const P = PX.canvas(), cols = [PLZ.red, C.W, PLZ.blue, PLZ.yel, C.W, PLZ.grn];
+    const cx = 10, cy = 10, r = 7.5;
+    P.ell(cx, cy, r, r, C.W);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+        if (!P.g[y][x]) continue;
+        const w = Math.sqrt(Math.max(0.01, r * r - (y - cy) * (y - cy)));
+        const t = Math.asin(Math.max(-1, Math.min(1, (x - cx) / w)));      // -π/2..π/2 wzdłuż szerokości
+        P.set(x, y, cols[Math.min(5, Math.floor((t + Math.PI / 2) / (Math.PI / 6)))]);
+    }
+    P.ell(cx, cy - 6.5, 1.6, 1.1, C.W);
+    return PX.finish(P, { shine: [[6, 6]] });
+} });
+// lody v2: wafel w ciemniejszą kratkę
+RYS.push({ id: "lody", n: "Lody", v: 2, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "......rr.....",
+        ".....rrr.....",
+        "...PPPPPPP...",
+        "..PPPPPPPPP..",
+        "..PPPPPPPPP..",
+        ".MMPPPPPPPMM.",
+        "MMMMMMMMMMMMM",
+        "MMMMMMMMMMMMM",
+        ".MMMMMMMMMMM.",
+        ".CCdCCCdCCCC.",
+        "..CCdCdCCdC..",
+        "..CCCdCCCdC..",
+        "...CdCdCdC...",
+        "...dCCCdCC...",
+        "....CdCdC....",
+        ".....CdC.....",
+        "......C......",
+    ]), { R: PLZ.red, P: PLZ.pink, M: PLZ.mint, C: PLZ.cone, D: PLZ.coneD }), { shine: [[4, 3], [2, 6]] });
+} });
+// piłka v3: 4 równe pasy (czerwony, biały, niebieski, żółty) wygięte wzdłuż kuli, biała czapeczka
+RYS.push({ id: "pilka", n: "Piłka plażowa", v: 3, draw() {
+    const P = PX.canvas(), cols = [PLZ.red, C.W, PLZ.blue, PLZ.yel];
+    const cx = 10, cy = 10, r = 7.5;
+    P.ell(cx, cy, r, r, C.W);
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+        if (!P.g[y][x]) continue;
+        const w = Math.sqrt(Math.max(0.01, r * r - (y - cy) * (y - cy))) + 0.5;
+        const u = (x - cx) / w;                                   // -1..1 w każdym wierszu
+        P.set(x, y, cols[Math.max(0, Math.min(3, Math.floor((u + 1) * 2)))]);
+    }
+    P.ell(cx, cy - 6.6, 1.6, 1.1, C.W);
+    return PX.finish(P, { shine: [[6, 6]] });
+} });
+// Plaża v2: łopatka z długim trzonkiem 2 px i uchwytem „T”, szufelka spiczasta; wiaderko z grubszym pałąkiem
+RYS.push({ id: "lopatka", n: "Łopatka", v: 2, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        ".YYYYYYY.",
+        ".YYYYYYY.",
+                "...YYY...",
+        "...YYY...",
+        "...YYY...",
+        "...YYY...",
+        "..BBBBB..",
+        ".BBBBBBB.",
+        "BBBBBBBBB",
+        "BBBdddBBB",
+        "BBBdddBBB",
+        "BBBBdBBBB",
+        ".BBBBBBB.",
+        "..BBBBB..",
+        "...BBB...",
+        "....B....",
+    ]), { Y: PLZ.yel, B: PLZ.blue, D: PLZ.blueD }), { shine: [[7, 10]] });
+} });
+RYS.push({ id: "wiaderko", n: "Wiaderko", v: 2, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "....hhhhhhhhh....",
+        "...hh.......hh...",
+        "..hh.........hh..",
+        "..h...........h..",
+        ".LLLLLLLLLLLLLLL.",
+        ".LLLLLLLLLLLLLLL.",
+        "..RRRRRRRRRRRRR..",
+        "..RRRRRRyRRRRRR..",
+        "..RRRRRyyyRRRRR..",
+        "...RRyyyyyyyRR...",
+        "...RRRRyyyRRRR...",
+        "...RRRyyRyyRRR...",
+        "....RRRRRRRRR....",
+        "....RRRRRRRRR....",
+    ]), { H: "#8a8f99", L: PLZ.redL, R: PLZ.red, Y: PLZ.yel }), { shine: [[4, 7]] });
+} });
+// łopatka v3: ukośnie (uchwyt prawa góra, szufelka lewy dół) — pionowa czytała się jak buteleczka
+RYS.push({ id: "lopatka", n: "Łopatka", v: 3, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "..................",
+        "...............YY.",
+        "..............YYYY",
+        ".............YYYY.",
+        "............YYYY..",
+        "...........YYY....",
+        "..........YYY.....",
+        ".........YYY......",
+        "........YYY.......",
+        "...BBBBYYY........",
+        "..BBBBBBY.........",
+        ".BBBBBBBB.........",
+        ".BBBddBBB.........",
+        ".BBddBBBB.........",
+        ".BdBBBBBB.........",
+        ".BBBBBBB..........",
+        ".BBBBBB...........",
+        ".BBBB.............",
+    ]), { Y: PLZ.yel, B: PLZ.blue, D: PLZ.blueD }), { shine: [[4, 12]] });
+} });

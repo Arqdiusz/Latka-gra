@@ -1672,7 +1672,7 @@
             '<p class="pNote">Zeruje poziomy, etapy, postępy i gwiazdki. Ustawienia i kupione rzeczy zostają.</p>' +
             '<div class="pSec">Sklep</div>' +
             seg("Sklep z gwiazdkami", "shop", [[true, "Pokaż"], [false, "Ukryj"]], "Dziecko wydaje niebieskie, złote i różowe gwiazdki z licznika na zwierzątka i klawiatury. Wydawanie nie cofa poziomów.") +
-            seg("Ceny", "cheap", [[false, "Zwykłe"], [true, "Tańsze (o połowę)"]], "Ceny: niebieskie 2–4, złote 2–5, różowe 1–2 (przy tańszych: o połowę, różowe zawsze 1). Klawiatury też w sklepie.") +
+            seg("Ceny", "cheap", [[false, "Zwykłe"], [true, "Tańsze (o połowę)"]], "Ceny od 1 do 3 gwiazdek (niebieskie, złote albo różowe); tańsze: wszystko 1–2. Klawiatury też w sklepie.") +
             '<p class="pNote" style="font-size:15px">Do wydania: ' + D.blue + " niebieskich, " + D.bar + " złotych, " + D.pink + " różowych · kupione: " + Object.keys(D.own).length + " z " + SHOP_ALL.length + "</p>" +
             '<button class="pShopReset">' + (shopResetArmed ? "Na pewno? Dotknij jeszcze raz" : "Oddaj gwiazdki i wyzeruj zakupy") + "</button>" +
             '<p class="pNote">Kupione rzeczy znikają, a wydane gwiazdki wracają do portfela.</p>';
@@ -1767,12 +1767,12 @@
         {
             id: "podwoda", n: "Pod wodą", sheet: "assets/sklep/podwoda.png?v=3", icon: 0,
             items: [
-                { id: "rybka", n: "Rybka", nb: 2 },
-                { id: "rozgwiazda", n: "Rozgwiazda", nb: 3 },
-                { id: "muszelka", n: "Muszelka", g: 2 },
-                { id: "krab", n: "Krab", g: 3 },
-                { id: "konik", n: "Konik morski", g: 4 },
-                { id: "zolw", n: "Żółw", g: 5 },
+                { id: "rybka", n: "Rybka", nb: 1 },
+                { id: "rozgwiazda", n: "Rozgwiazda", nb: 2 },
+                { id: "muszelka", n: "Muszelka", g: 1 },
+                { id: "krab", n: "Krab", g: 2 },
+                { id: "konik", n: "Konik morski", g: 2 },
+                { id: "zolw", n: "Żółw", g: 3 },
                 { id: "osmiornica", n: "Ośmiornica", pk: 1 },
                 { id: "delfin", n: "Delfin", pk: 2 },
             ],
@@ -1780,25 +1780,38 @@
         {
             id: "las", n: "Las", sheet: "assets/sklep/las.png?v=3", icon: 3,
             items: [
-                { id: "jagody", n: "Jagody", nb: 2 },
-                { id: "grzyb", n: "Grzybek", nb: 3 },
-                { id: "szyszka", n: "Szyszka", g: 2 },
-                { id: "jez", n: "Jeżyk", g: 3 },
-                { id: "wiewiorka", n: "Wiewiórka", g: 4 },
-                { id: "sowa", n: "Sowa", g: 5 },
+                { id: "jagody", n: "Jagody", nb: 1 },
+                { id: "grzyb", n: "Grzybek", nb: 2 },
+                { id: "szyszka", n: "Szyszka", g: 1 },
+                { id: "jez", n: "Jeżyk", g: 2 },
+                { id: "wiewiorka", n: "Wiewiórka", g: 2 },
+                { id: "sowa", n: "Sowa", g: 3 },
                 { id: "lis", n: "Lisek", pk: 1 },
                 { id: "sarna", n: "Sarenka", pk: 2 },
+            ],
+        },
+        {
+            id: "plaza", n: "Plaża", sheet: "assets/sklep/plaza.png?v=1", icon: 3,
+            items: [
+                { id: "pilka", n: "Piłka plażowa", nb: 1 },
+                { id: "lopatka", n: "Łopatka", nb: 2 },
+                { id: "wiaderko", n: "Wiaderko", g: 1 },
+                { id: "lody", n: "Lody", g: 2 },
+                { id: "parasol", n: "Parasol", g: 2 },
+                { id: "zamek", n: "Zamek z piasku", g: 3 },
+                { id: "kolo", n: "Koło ratunkowe", pk: 1 },
+                { id: "skrzynia", n: "Skrzynia skarbów", pk: 2 },
             ],
         },
     ];
     // motywy klawiatury (kb: tło klawisza, kr: ramka, dg: kolory cyfr po kolei); tęczowa za darmo
     const KBS = [
         { id: "kb-tecza", n: "Tęczowa", free: 1 },
-        { id: "kb-morska", n: "Morska", nb: 3, kb: "#e3f4ff", kr: "#4a90c8", dg: ["#1f6fb8", "#1597a8", "#3d6bd8", "#0f7f8f"] },
-        { id: "kb-lesna", n: "Leśna", nb: 4, kb: "#eef7e0", kr: "#6f9a3e", dg: ["#3e8e41", "#8a5a2b", "#5aa02a", "#b0602a"] },
-        { id: "kb-piasek", n: "Piaskowa", g: 3, kb: "#fff3d6", kr: "#d0a560", dg: ["#e0703a", "#c9861a", "#e8566a", "#d08a20"] },
-        { id: "kb-niebo", n: "Niebo", g: 4, kb: "linear-gradient(#ffffff, #dff0ff)", kr: "#8fb6e6", dg: ["#3d8ef0", "#8a5bd8", "#2fa6d8", "#6a6ae0"] },
-        { id: "kb-boisko", n: "Boisko", g: 5, kb: "repeating-linear-gradient(90deg, #c9eeb8 0 10px, #b6e6a2 10px 20px)", kr: "#3f8a3f", dg: ["#1f5f1f", "#2b6fb8", "#1f5f1f", "#c0402a"] },
+        { id: "kb-morska", n: "Morska", nb: 2, kb: "#e3f4ff", kr: "#4a90c8", dg: ["#1f6fb8", "#1597a8", "#3d6bd8", "#0f7f8f"] },
+        { id: "kb-lesna", n: "Leśna", nb: 3, kb: "#eef7e0", kr: "#6f9a3e", dg: ["#3e8e41", "#8a5a2b", "#5aa02a", "#b0602a"] },
+        { id: "kb-piasek", n: "Piaskowa", g: 1, kb: "#fff3d6", kr: "#d0a560", dg: ["#e0703a", "#c9861a", "#e8566a", "#d08a20"] },
+        { id: "kb-niebo", n: "Niebo", g: 2, kb: "linear-gradient(#ffffff, #dff0ff)", kr: "#8fb6e6", dg: ["#3d8ef0", "#8a5bd8", "#2fa6d8", "#6a6ae0"] },
+        { id: "kb-boisko", n: "Boisko", g: 3, kb: "repeating-linear-gradient(90deg, #c9eeb8 0 10px, #b6e6a2 10px 20px)", kr: "#3f8a3f", dg: ["#1f5f1f", "#2b6fb8", "#1f5f1f", "#c0402a"] },
         { id: "kb-cukier", n: "Cukierkowa", pk: 1, kb: "#fff0f7", kr: "#f29bbd", dg: ["#ff5fa2", "#2fbf9a", "#c06ad8", "#ff8a6a"] },
         { id: "kb-zlota", n: "Złota", pk: 2, kb: "linear-gradient(#fff8d0, #ffe27a)", kr: "#c9861a", dg: ["#a0620a", "#b8740f", "#8a5208", "#c07a10"] },
     ];
