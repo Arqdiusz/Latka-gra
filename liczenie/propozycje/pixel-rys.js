@@ -592,3 +592,283 @@ RYS.push({ id: "delfin", n: "Delfin", v: 7, draw() {
         "DD....DD...........",
     ]), DELF), { shine: [[3, 9]] });
 } });
+// v8: wg wzoru autora — smukły, wygięty w „C”: głowa w prawym górnym rogu, dziób w prawo w dół,
+//     plecy łukiem przez lewą stronę, ogon na dole z dwoma płatami, płetwa grzbietowa z lewej u góry
+RYS.push({ id: "delfin", n: "Delfin", v: 8, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        ".......BBBBBB......",
+        "DD...BBBBBBBBBB....",
+        ".DD.BBBBBBBBBBBB...",
+        "..DBBBBBBBBBBwkBB..",
+        "..BBBBLLLLLBBkkBBB.",
+        ".BBBBL.....LLLLmBBB",
+        ".BBBL.DD....LLLmmm.",
+        "BBBBL..DD..........",
+        "BBBL....D..........",
+        "BBBL...............",
+        "BBBL...............",
+        "BBBBL..............",
+        ".BBBL..............",
+        ".BBBBL.............",
+        "..BBBL.............",
+        "...BBL....DD.......",
+        "....BBDDDDDDD......",
+        ".....DDD...........",
+        ".....DD............",
+    ]), DELF), { shine: [[2, 9]] });
+} });
+// v9: jak v8, ale grubsza głowa (oko nie styka się z konturem), wyraźny dziób, płetwa przy brzuchu, płaski jasny brzuszek
+RYS.push({ id: "delfin", n: "Delfin", v: 9, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        ".......BBBBBB......",
+        "DD...BBBBBBBBBB....",
+        ".DD.BBBBBBBBBBBB...",
+        "..DBBBBBBBBBBBBBB..",
+        "..BBBBBBBBBBBwkBBB.",
+        ".BBBBBBBBBBBBkkBBBB",
+        ".BBBBllllllllllmBBB",
+        "BBBBll.......llmmm.",
+        "BBBBlDD............",
+        "BBBBl.DD...........",
+        "BBBBl..D...........",
+        "BBBBl..............",
+        "BBBBBl.............",
+        ".BBBBl.............",
+        ".BBBBBl............",
+        "..BBBBl............",
+        "...BBBBl..DDD......",
+        "....BBBBDDDDDD.....",
+        ".....DDDD..........",
+    ]), DELF), { shine: [[2, 10]] });
+} });
+
+// v10: wzór od autora (pixel art 25×29) przepisany do moich kolorów — siatka 29, w sklepie 2 px na piksel.
+//      Rumieńce, języczek, duże oko z błyskiem, jasny brzuszek po wewnętrznej stronie łuku.
+RYS.push({ id: "delfin", n: "Delfin", v: 10, draw() {
+    return PX.finish(PX.canvas(29).map([
+        ".",
+        ".BBBBB.....BBBBBBB",
+        "..BBBD..BBBBBBBBBBB",
+        "...BD.BBBBBBBBBBBBBB",
+        ".....BBBBBBBBBBBBBBB",
+        "....BBBBBBBBBBBkkBBBB",
+        "...BBBBBBBBBBBkwkBBBB",
+        "...BBBBBBBBBBLkkkLBBBB",
+        "..BBBBBBBBBBLLkkkLBBBBBB",
+        "..BBBBBBBBBLLpLLLL",
+        ".BBBBBBBBBLLLppLLLL.tt",
+        ".BBBBBBBBLLLLLLLLLLL",
+        ".BBBBBBBLLLLLLL",
+        ".BBBBBBLLL",
+        ".BBBBBLL...DD",
+        ".BBBBBL....BB",
+        "..BBBLL....B",
+        "..BBBL",
+        "...BBL",
+        "...BBL",
+        "....BBL.....BBB",
+        ".....BL.....BB",
+        "......BB...BB",
+        ".......BBBBB",
+        "..........BB",
+        "...........BB",
+        "...........BB",
+        "............B",
+        ".",
+        "."
+    ].map((r) => r.padEnd(29, ".")), { ...DELF, P: "#ffb3c6", T: "#ff6b8a" }), { shine: [[15, 2], [14, 2, "#a9d8f7"], [16, 2, "#a9d8f7"]] });
+} });
+
+// ════ BIOM LAS (v1: pierwsze próby) — kawaii jak delfin od autora: duże oczy z błyskiem, rumieńce ════
+const LAS = {
+    br: "#a0643a", brD: "#7a4a28", brL: "#c98a55", cr: "#f6e2bd", tan: "#e8bf86",
+    or: "#f08a30", orD: "#c9661c", gr: "#4caf50", grD: "#2e7d34", bl: "#5468d8", blD: "#3a48a8",
+    rd: "#e8483e", yel: "#ffb347", pk: "#ffb3c6", W: C.W, K: C.K,
+};
+// jagody: trzy kulki z koronkami i listek
+RYS.push({ id: "jagody", n: "Jagody", v: 1, draw() {
+    const P = PX.canvas();
+    const berry = (cx, cy) => {
+        P.ell(cx, cy, 4.6, 4.6, null);                 // szczelina wokół (czarna linia po konturze)
+        P.ell(cx, cy, 3.6, 3.6, LAS.bl);
+        P.pts([[Math.round(cx) - 1, Math.round(cy - 3)], [Math.round(cx), Math.round(cy - 2)], [Math.round(cx) + 1, Math.round(cy - 3)]], LAS.blD, 1); // koronka
+    };
+    berry(10, 7); berry(6, 13); berry(14, 13);
+    P.ell(15.5, 3, 3, 1.6, LAS.gr).ell(4.5, 3.5, 2.6, 1.4, LAS.gr);   // listki
+    return PX.finish(P, { shine: [[8, 5], [4, 11], [12, 11]] });
+} });
+// grzyb: czerwony kapelusz w białe kropki, kremowa nóżka z buźką
+RYS.push({ id: "grzyb", n: "Grzybek", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        ".......RRRRR.......",
+        ".....RRRRRRRRR.....",
+        "...RRRwwRRRRRRRR...",
+        "..RRRRwwRRRRRwwRR..",
+        ".RRRRRRRRRRRRwwRRR.",
+        ".RRwwRRRRRwwRRRRRR.",
+        "RRRwwRRRRRwwRRRRwwR",
+        "RRRRRRRRRRRRRRRRwwR",
+        "...................",
+        "......CCCCCCC......",
+        ".....CCkCCCkCC.....",
+        ".....CCkCCCkCC.....",
+        ".....CpCCCCCpC.....",
+        ".....CCCCCCCCC.....",
+        "......CCCCCCC......",
+        ".....CCCCCCCCC.....",
+    ]), { R: LAS.rd, C: LAS.cr, W: C.W, K: C.K, P: LAS.pk }), { shine: [[8, 1]] });
+} });
+// szyszka: owal z łuskami w kratkę, gałązka z igłami
+RYS.push({ id: "szyszka", n: "Szyszka", v: 1, draw() {
+    const P = PX.canvas();
+    P.ell(10, 11.5, 5.6, 7.6, LAS.br);
+    for (let y = 5; y < 20; y++) for (let x = 4; x < 17; x++)
+        if (P.g[y][x] && ((x + y) % 4 === 0 || (x - y + 40) % 4 === 0) && y % 2 === 0) P.set(x, y, LAS.brD, 1);
+    P.rect(9, 2, 2, 2, LAS.brD);                                   // ogonek
+    P.line(11, 2, 15, 0, LAS.gr).line(11, 3, 16, 2, LAS.gr).line(8, 2, 5, 0, LAS.gr); // igły
+    return PX.finish(P, { shine: [[7, 7]] });
+} });
+// jeż: z boku w prawo, kolczasty grzbiet, jasna buźka, nosek, oczko, rumieniec
+RYS.push({ id: "jez", n: "Jeżyk", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        ".....s...s...s.....",
+        "...s.SS.SSS.SS.....",
+        "..SSSSSSSSSSSSS....",
+        ".sSSdSSSdSSSdSSS...",
+        "..SSSSSSSSSSSSSFF..",
+        "sSSdSSSdSSSdSFFFF..",
+        ".SSSSSSSSSSSFFkFFF.",
+        "sSSSdSSSdSSFFFkkFFF",
+        ".SSSSSSSSSSFpFFFFkk",
+        "..SSSSSSSSSFFFFFFF.",
+        "...FFFFFFFFFFFFF...",
+        "....dd....dd.......",
+    ]), { S: LAS.brD, D: "#5a3418", F: LAS.tan, P: LAS.pk, K: C.K }), { shine: [[5, 2]] });
+} });
+// wiewiórka: siedzi w prawo, wielki puszysty ogon z lewej, żołądź w łapkach
+RYS.push({ id: "wiewiorka", n: "Wiewiórka", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "..OOOO.......o.....",
+        ".OOOOOO.....OO.....",
+        "OOOooOOO...OOOOO...",
+        "OOo..OOO..OOOOOOO..",
+        "OO....OO..OOOkkOOO.",
+        "OO....OO.OOOOkkOOOO",
+        ".O....OO.OOpOOOOOkk",
+        "......OO..OOOOOOOO.",
+        ".....OOO...OCCAAA..",
+        "....OOO...OOCAAAAA.",
+        "...OOO...OOOCCAAA..",
+        "..OOO...OOOOCCCC...",
+        "..OOO..OOOOOCCCC...",
+        "..OOOO.OOOOOCCCC...",
+        "...OOOOOOOOOCCC....",
+        "....OOOOOOOOOOO....",
+        "........dd..dd.....",
+    ]), { O: LAS.or, C: LAS.cr, A: LAS.brD, P: LAS.pk, K: C.K, D: LAS.orD }), { shine: [[2, 1], [11, 3]] });
+} });
+// sowa: przodem (lustro), duże oczy z błyskiem, dziobek, kępki uszu, brzuszek w „v”
+RYS.push({ id: "sowa", n: "Sowa", v: 1, draw() {
+    return PX.finish(PX.canvas().map([
+        "..BB.......",
+        "..BBB......",
+        "..BBBBBBBBB",
+        ".BBCCCCCBBB",
+        ".BCWWWWWCBB",
+        ".BCWWkkWCBB",
+        ".BCWWkkWCYY",
+        ".BCWWWWWCBY",
+        ".BBCCCCCBBB",
+        ".BBBLLLLLLL",
+        ".BBLLvLLLvL",
+        ".BBLLLLLLLL",
+        ".BBLvLLLvLL",
+        "..BLLLLLLLL",
+        "..BBLLLLLLL",
+        "...BBLLLLLL",
+        ".......YY..",
+    ], { B: LAS.br, C: LAS.cr, W: C.W, K: C.K, L: LAS.tan, V: LAS.brD, Y: LAS.yel }), { shine: [[5, 5], [14, 5], [4, 2]] });
+} });
+// lis: siedzi przodem (lustro), wielkie uszy, białe policzki i pierś, nosek; ogon z prawej z białym końcem
+RYS.push({ id: "lis", n: "Lisek", v: 1, draw() {
+    const P = PX.canvas().map([
+        "..o........",
+        "..OO.......",
+        "..OdO......",
+        "..OddOOOOOO",
+        "..OOOOOOOOO",
+        ".OOOOOOOOOO",
+        ".OOOkkOOOOO",
+        ".WOOkkOOOOO",
+        ".WWWOOOWWWW",
+        "...WWWWWWkk",
+        "....WWWWWWW",
+        ".....OOWWWW",
+        "....OOOWWWW",
+        "....OOOWWWW",
+        "....OOOOWWW",
+        "....OOOOOOO",
+        "....dd..dd.",
+    ], { O: LAS.or, D: "#5a3418", W: C.W, K: C.K });
+    P.pts([[18, 11], [19, 11], [18, 12], [19, 12], [18, 13], [19, 13], [18, 14], [19, 14], [17, 15], [18, 15]], LAS.or);
+    P.pts([[18, 9], [19, 9], [18, 10], [19, 10]], C.W);
+    return PX.finish(P, { shine: [[4, 6], [14, 6], [5, 4]] });
+} });
+// sarenka (rzadka): stoi w prawo, białe kropki, duże ucho, biały ogonek, cienkie nóżki
+RYS.push({ id: "sarna", n: "Sarenka", v: 1, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "............EE.....",
+        "...........EEE.....",
+        "..........EEbE.....",
+        "...........EEEEE...",
+        "..........EEEEkkE..",
+        "..........EEEEkkEE.",
+        "..........EpEEEEEkk",
+        "..........EEEEEEE..",
+        "..w.......EEECCC...",
+        ".wEEEEEEEEEEECC....",
+        "..EEwEEEwEEEECC....",
+        "..EEEEEwEEEEECC....",
+        "..EEwEEEEEwECC.....",
+        "...EEEEEEEECC......",
+        "...EE.EE..EE.EE....",
+        "...EE.EE..EE.EE....",
+        "...EE.EE..EE.EE....",
+        "...dd.dd..dd.dd....",
+    ]), { E: LAS.brL, B: LAS.br, C: LAS.cr, W: C.W, K: C.K, P: LAS.pk, D: LAS.brD }), { shine: [[12, 3]] });
+} });
+// szyszka v2: łuski „cegiełki” (przerywane ciemne linie co 3 wiersze, na zmianę przesunięte), jasne czubki, krótki ogonek
+RYS.push({ id: "szyszka", n: "Szyszka", v: 2, draw() {
+    const P = PX.canvas();
+    P.ell(10, 10.5, 6.2, 8, LAS.br);
+    for (let y = 3; y < 20; y++) for (let x = 3; x < 18; x++) {
+        if (!P.g[y][x]) continue;
+        const off = (Math.floor(y / 3) % 2) * 2;
+        if (y % 3 === 2 && (x + off) % 4 !== 1) P.set(x, y, LAS.brD, 1);
+        else if (y % 3 === 0 && (x + off) % 4 === 3) P.set(x, y, LAS.brL, 1);
+    }
+    P.rect(9, 1, 3, 2, LAS.brD);
+    return PX.finish(P, { shine: [[7, 5]] });
+} });
+// wiewiórka v2: pełny, gruby ogon z jasnym zawijasem (bez dziur), żołądź w łapkach
+RYS.push({ id: "wiewiorka", n: "Wiewiórka", v: 2, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "...OOOO............",
+        ".OOOOOOOO....o.....",
+        "OOOOOOOOOO..OO.....",
+        "OOOlllOOOO.OOOOO...",
+        "OOlOOOlOOO.OOOkkO..",
+        "OOlOOOOOOO.OOOkkOOO",
+        "OOOlOOOOO..OpOOOOkk",
+        ".OOOlOOOO..OOOOOOO.",
+        "..OOOOOOO...OCCAAA.",
+        "....OOOOO..OOCAAAAA",
+        ".....OOOO.OOOCCAAA.",
+        ".....OOOOOOOOCCCC..",
+        ".....OOOOOOOOCCCC..",
+        "......OOOOOOOCCCC..",
+        ".......OOOOOOCCC...",
+        "........OOOOOOO....",
+        ".........dd..dd....",
+    ]), { O: LAS.or, L: "#ffc07a", C: LAS.cr, A: LAS.brD, P: LAS.pk, K: C.K, D: LAS.orD }), { shine: [[3, 1], [12, 3]] });
+} });

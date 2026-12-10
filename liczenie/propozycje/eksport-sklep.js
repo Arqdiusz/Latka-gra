@@ -5,7 +5,8 @@ const fs = require("fs"), path = require("path"), zlib = require("zlib");
 const dir = __dirname;
 eval(fs.readFileSync(path.join(dir, "pixel.js"), "utf8") + fs.readFileSync(path.join(dir, "pixel-rys.js"), "utf8") + ";global.RYS=RYS;global.PX=PX;");
 const SHEETS = {
-    podwoda: ["rybka1", "rozgwiazda1", "muszelka1", "krab9", "konik3", "zolw3", "osmiornica1", "delfin7"],
+    podwoda: ["rybka1", "rozgwiazda1", "muszelka1", "krab9", "konik3", "zolw3", "osmiornica1", "delfin10"],
+    las: ["jagody1", "grzyb1", "szyszka2", "jez1", "wiewiorka2", "sowa1", "lis1", "sarna1"],
 };
 function png(w, h, rgba) {
     const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
@@ -22,11 +23,12 @@ for (const [name, ids] of Object.entries(SHEETS)) {
         const [, id, v] = key.match(/^(\D+)(\d+)$/);
         const r = RYS.find((q) => q.id === id && q.v === +v);
         if (!r) throw new Error("brak rysunku " + key);
-        r.draw().forEach((row, y) => row.forEach((c, x) => {
+        const grid = r.draw(), S = grid.length > 21 ? Math.floor(64 / grid.length) : 3, O = grid.length > 21 ? Math.floor((64 - S * grid.length) / 2) : 0;
+        grid.forEach((row, y) => row.forEach((c, x) => {
             if (!c) return;
             const [R, G, B] = [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
-            for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 3; xx++) {
-                const p = ((y * 3 + yy) * W + i * 64 + x * 3 + xx) * 4;
+            for (let yy = 0; yy < S; yy++) for (let xx = 0; xx < S; xx++) {
+                const p = ((O + y * S + yy) * W + i * 64 + O + x * S + xx) * 4;
                 buf[p] = R; buf[p + 1] = G; buf[p + 2] = B; buf[p + 3] = 255;
             }
         }));

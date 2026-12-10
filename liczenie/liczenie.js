@@ -287,6 +287,7 @@
         days: {},
         last: null,
         stv: 2, // wersja etapów (2 = dwa etapy od v1.8)
+        kb: "kb-tecza", // motyw klawiatury
         own: {}, // kupione przedmioty: id → zapłacone { g, p }
         wv: 2, // wersja sklepu (2 = wydaje się z licznika)
     });
@@ -309,6 +310,8 @@
             // v1.14: portfel to licznik (D.bar złote, D.pink różowe) — bez osobnego portfela
             if (!s.wv) D.own = {};
             delete D.wallet;
+            while (D.blue >= 5) (D.blue -= 5), (D.bar += 1);
+            while (D.bar >= 10) (D.bar -= 10), (D.pink += 1);
             D.wv = 2;
             for (const k of ["add", "sub", "miss"]) D[k] = { ...fresh()[k], ...(s[k] || {}) };
             // v1.6–1.7 miały 4 etapy: dawny 4 → nowy 2, dawne 1–3 → nowy 1
@@ -322,8 +325,8 @@
         }
     } catch (e) {}
     // do testów: ?portfel=ZŁOTE,RÓŻOWE ustawia portfel (postępy bez zmian)
-    const fakeWallet = location.search.match(/[?&]portfel=(\d+),(\d+)/);
-    if (fakeWallet) (D.bar = Math.min(+fakeWallet[1], 9)), (D.pink = +fakeWallet[2]);
+    const fakeWallet = location.search.match(/[?&]portfel=(\d+),(\d+)(?:,(\d+))?/);
+    if (fakeWallet) fakeWallet[3] !== undefined ? ((D.blue = Math.min(+fakeWallet[1], 4)), (D.bar = Math.min(+fakeWallet[2], 9)), (D.pink = +fakeWallet[3])) : ((D.bar = Math.min(+fakeWallet[1], 9)), (D.pink = +fakeWallet[2]));
     const cfg = D.cfg;
     function store() {
         try {
@@ -470,7 +473,7 @@
         }
         store();
     }
-    const BLUE_N = 3; // tyle niebieskich = złota (v1.14, dawniej 5)
+    const BLUE_N = 5; // tyle niebieskich = złota (v1.16: z powrotem 5)
     const ROUND_GOLD = 2; // złote za skończoną rundę (v1.14)
     // gwiazdki za zadanie (pierwsza pasująca reguła): b = niebieskie, g = złote
     function starsFor(t, helped) {
@@ -1668,9 +1671,9 @@
             '<button class="pReset">' + (resetArmed ? "Na pewno? Dotknij jeszcze raz" : "Zacznij naukę od nowa") + "</button>" +
             '<p class="pNote">Zeruje poziomy, etapy, postępy i gwiazdki. Ustawienia i kupione rzeczy zostają.</p>' +
             '<div class="pSec">Sklep</div>' +
-            seg("Sklep z gwiazdkami", "shop", [[true, "Pokaż"], [false, "Ukryj"]], "Dziecko wydaje złote i różowe gwiazdki z licznika na zwierzątka. Wydawanie nie cofa poziomów.") +
-            seg("Ceny", "cheap", [[false, "Zwykłe (1–5)"], [true, "Tańsze (1–3)"]], "Zwierzątka w różowej ramce kosztują różowe gwiazdy (przy tańszych zawsze 1). Tańsze ceny dla najmłodszych.") +
-            '<p class="pNote" style="font-size:15px">Do wydania: ' + D.bar + " złotych, " + D.pink + " różowych · kupione: " + Object.keys(D.own).length + " z " + SHOP_ALL.length + "</p>" +
+            seg("Sklep z gwiazdkami", "shop", [[true, "Pokaż"], [false, "Ukryj"]], "Dziecko wydaje niebieskie, złote i różowe gwiazdki z licznika na zwierzątka i klawiatury. Wydawanie nie cofa poziomów.") +
+            seg("Ceny", "cheap", [[false, "Zwykłe"], [true, "Tańsze (o połowę)"]], "Ceny: niebieskie 2–4, złote 2–5, różowe 1–2 (przy tańszych: o połowę, różowe zawsze 1). Klawiatury też w sklepie.") +
+            '<p class="pNote" style="font-size:15px">Do wydania: ' + D.blue + " niebieskich, " + D.bar + " złotych, " + D.pink + " różowych · kupione: " + Object.keys(D.own).length + " z " + SHOP_ALL.length + "</p>" +
             '<button class="pShopReset">' + (shopResetArmed ? "Na pewno? Dotknij jeszcze raz" : "Oddaj gwiazdki i wyzeruj zakupy") + "</button>" +
             '<p class="pNote">Kupione rzeczy znikają, a wydane gwiazdki wracają do portfela.</p>';
         $$(".pBody .seg").forEach((sg) =>
@@ -1724,10 +1727,14 @@
             }
             shopResetArmed = false;
             for (const k in D.own) {
+                D.blue += D.own[k].b || 0;
                 D.bar += D.own[k].g || 0;
                 D.pink += D.own[k].p || 0;
             }
+            while (D.blue >= BLUE_N) (D.blue -= BLUE_N), D.bar++;
             while (D.bar >= 10) (D.bar -= 10), D.pink++;
+            D.kb = "kb-tecza";
+            applyKb();
             syncVis();
             D.own = {};
             store();
@@ -1755,32 +1762,66 @@
     }
 
     // ── Sklep: gwiazdki z portfela na przedmioty (pixel art, assets/sklep) ──
+    // ceny: nb = niebieskie (1–4), g = złote (1–5), pk = różowe (droższe); portfel = licznik (D.blue, D.bar, D.pink)
     const SHOP = [
         {
-            id: "podwoda", n: "Pod wodą", sheet: "assets/sklep/podwoda.png?v=2",
-            // g = cena w złotych (1–5), pk = cena w różowych (droższe)
+            id: "podwoda", n: "Pod wodą", sheet: "assets/sklep/podwoda.png?v=3", icon: 0,
             items: [
-                { id: "rybka", n: "Rybka", f: 1, g: 1 },
-                { id: "rozgwiazda", n: "Rozgwiazda", f: 1, g: 2 },
-                { id: "muszelka", n: "Muszelka", f: 1, g: 3 },
-                { id: "krab", n: "Krab", g: 4 },
-                { id: "konik", n: "Konik morski", g: 5 },
-                { id: "zolw", n: "Żółw", pk: 1 },
-                { id: "osmiornica", n: "Ośmiornica", f: 1, pk: 1 },
+                { id: "rybka", n: "Rybka", nb: 2 },
+                { id: "rozgwiazda", n: "Rozgwiazda", nb: 3 },
+                { id: "muszelka", n: "Muszelka", g: 2 },
+                { id: "krab", n: "Krab", g: 3 },
+                { id: "konik", n: "Konik morski", g: 4 },
+                { id: "zolw", n: "Żółw", g: 5 },
+                { id: "osmiornica", n: "Ośmiornica", pk: 1 },
                 { id: "delfin", n: "Delfin", pk: 2 },
             ],
         },
+        {
+            id: "las", n: "Las", sheet: "assets/sklep/las.png?v=1", icon: 3,
+            items: [
+                { id: "jagody", n: "Jagody", nb: 2 },
+                { id: "grzyb", n: "Grzybek", nb: 3 },
+                { id: "szyszka", n: "Szyszka", g: 2 },
+                { id: "jez", n: "Jeżyk", g: 3 },
+                { id: "wiewiorka", n: "Wiewiórka", g: 4 },
+                { id: "sowa", n: "Sowa", g: 5 },
+                { id: "lis", n: "Lisek", pk: 1 },
+                { id: "sarna", n: "Sarenka", pk: 2 },
+            ],
+        },
     ];
-    const SHOP_ALL = SHOP.flatMap((b) => b.items.map((it, i) => ({ ...it, i, b })));
-    let shopResetArmed = false,
+    // motywy klawiatury (kb: tło klawisza, kr: ramka, dg: kolory cyfr po kolei); tęczowa za darmo
+    const KBS = [
+        { id: "kb-tecza", n: "Tęczowa", free: 1 },
+        { id: "kb-morska", n: "Morska", nb: 3, kb: "#e3f4ff", kr: "#4a90c8", dg: ["#1f6fb8", "#1597a8", "#3d6bd8", "#0f7f8f"] },
+        { id: "kb-lesna", n: "Leśna", nb: 4, kb: "#eef7e0", kr: "#6f9a3e", dg: ["#3e8e41", "#8a5a2b", "#5aa02a", "#b0602a"] },
+        { id: "kb-piasek", n: "Piaskowa", g: 3, kb: "#fff3d6", kr: "#d0a560", dg: ["#e0703a", "#c9861a", "#e8566a", "#d08a20"] },
+        { id: "kb-niebo", n: "Niebo", g: 4, kb: "linear-gradient(#ffffff, #dff0ff)", kr: "#8fb6e6", dg: ["#3d8ef0", "#8a5bd8", "#2fa6d8", "#6a6ae0"] },
+        { id: "kb-boisko", n: "Boisko", g: 5, kb: "repeating-linear-gradient(90deg, #c9eeb8 0 10px, #b6e6a2 10px 20px)", kr: "#3f8a3f", dg: ["#1f5f1f", "#2b6fb8", "#1f5f1f", "#c0402a"] },
+        { id: "kb-cukier", n: "Cukierkowa", pk: 1, kb: "#fff0f7", kr: "#f29bbd", dg: ["#ff5fa2", "#2fbf9a", "#c06ad8", "#ff8a6a"] },
+        { id: "kb-zlota", n: "Złota", pk: 2, kb: "linear-gradient(#fff8d0, #ffe27a)", kr: "#c9861a", dg: ["#a0620a", "#b8740f", "#8a5208", "#c07a10"] },
+    ];
+    const RAINBOW = ["#e8457a", "#ff8a3d", "#e0a800", "#3aa84a", "#2f8fe0", "#8a5bd8", "#e8457a", "#ff8a3d", "#3aa84a", "#2f8fe0"];
+    const SHOP_ALL = SHOP.flatMap((b) => b.items.map((it, i) => ({ ...it, i, b }))).concat(KBS.map((k) => ({ ...k, kbd: 1 })));
+    const TABS = [...SHOP.map((b) => ({ id: b.id, n: b.n, biome: b })), { id: "kb", n: "Klawiatury" }];
+    let shopTab = "podwoda",
+        shopResetArmed = false,
         shopBusy = false;
-    // portfel = licznik gwiazdek: złote D.bar (0–9), różowe D.pink
-    const cost = (it) => (it.pk ? { g: 0, p: cfg.cheap ? 1 : it.pk } : { g: cfg.cheap ? Math.ceil(it.g / 2) : it.g, p: 0 });
-    const canBuy = (it) => { const c = cost(it); return D.bar >= c.g && D.pink >= c.p; };
-    const GEN_G = ["", "jednej złotej gwiazdki", "dwóch złotych gwiazdek", "trzech złotych gwiazdek", "czterech złotych gwiazdek", "pięciu złotych gwiazdek"],
-        GEN_P = ["", "jednej różowej gwiazdy", "dwóch różowych gwiazd", "trzech różowych gwiazd"];
-    // obrazek przedmiotu z arkusza (komórka 64 px)
+    const half = (n) => (cfg.cheap ? Math.ceil(n / 2) : n);
+    const cost = (it) => (it.free ? { b: 0, g: 0, p: 0 } : it.pk ? { b: 0, g: 0, p: cfg.cheap ? 1 : it.pk } : it.nb ? { b: half(it.nb), g: 0, p: 0 } : { b: 0, g: half(it.g), p: 0 });
+    const costCol = (c) => (c.p ? "p" : c.b ? "b" : "g");
+    const has = (col) => (col === "p" ? D.pink : col === "b" ? D.blue : D.bar);
+    const isOwn = (it) => !!(it.free || D.own[it.id]);
+    const canBuy = (it) => { const c = cost(it); return D.blue >= c.b && D.bar >= c.g && D.pink >= c.p; };
+    const GEN = {
+        b: ["", "jednej niebieskiej gwiazdki", "dwóch niebieskich gwiazdek", "trzech niebieskich gwiazdek", "czterech niebieskich gwiazdek"],
+        g: ["", "jednej złotej gwiazdki", "dwóch złotych gwiazdek", "trzech złotych gwiazdek", "czterech złotych gwiazdek", "pięciu złotych gwiazdek"],
+        p: ["", "jednej różowej gwiazdy", "dwóch różowych gwiazd", "trzech różowych gwiazd"],
+    };
+    // obrazek przedmiotu z arkusza (komórka 64 px) albo podgląd klawiatury
     function itemImg(it, size) {
+        if (it.kbd) return kbMini(it, size);
         const e = document.createElement("i");
         e.className = "itm";
         e.style.width = e.style.height = size + "px";
@@ -1789,25 +1830,84 @@
         e.style.backgroundPosition = -it.i * size + "px 0";
         return e;
     }
+    // mała klawiatura: 2 rzędy po 3 klawisze w kolorach motywu
+    function kbMini(T, size) {
+        const e = document.createElement("div");
+        e.className = "kbMini";
+        e.style.width = size + "px";
+        e.style.height = Math.round(size * 0.72) + "px";
+        e.style.fontSize = Math.round(size * 0.2) + "px";
+        ["1", "2", "3", "4", "5", "OK"].forEach((k, i) => {
+            const s = document.createElement("span");
+            s.textContent = k;
+            if (k === "OK") s.className = "kok";
+            else styleKey(s, T, i);
+            e.appendChild(s);
+        });
+        return e;
+    }
+    function styleKey(el, T, i) {
+        el.style.color = (T.dg || RAINBOW)[i % (T.dg || RAINBOW).length];
+        el.style.background = T.kb || "";
+        el.style.borderColor = T.kr || "";
+        el.style.boxShadow = T.kr ? "0 4px 0 " + T.kr : "";
+    }
+    // motyw na klawiaturze w grze (D.kb); cyfry po kolei, OK i ⌫ zawsze takie same
+    function applyKb() {
+        const T = KBS.find((k) => k.id === D.kb && isOwn(k)) || KBS[0];
+        let i = 0;
+        $$(".pad .key").forEach((k) => {
+            if (k.classList.contains("ok") || k.classList.contains("del")) return;
+            if (T.free) k.removeAttribute("style");
+            else styleKey(k, T, i);
+            i++;
+        });
+    }
     function drawWallet() {
+        $(".wal[data-c='b'] b").textContent = D.blue;
         $(".wal[data-c='g'] b").textContent = D.bar;
         $(".wal[data-c='p'] b").textContent = D.pink;
+    }
+    function drawTabs() {
+        const box = $(".shopTabs");
+        box.innerHTML = "";
+        TABS.forEach((t) => {
+            const b = document.createElement("button");
+            b.className = "shopTab" + (t.id === shopTab ? " on" : "");
+            b.setAttribute("aria-label", t.n);
+            if (t.biome) b.appendChild(itemImg(SHOP_ALL.find((it) => it.b === t.biome && it.i === t.biome.icon), 48));
+            else b.appendChild(kbMini(KBS[0], 50));
+            const l = document.createElement("small");
+            l.textContent = t.n;
+            b.appendChild(l);
+            b.onclick = () => {
+                if (shopBusy || shopTab === t.id) return;
+                sfx.key();
+                shopTab = t.id;
+                drawTabs();
+                drawShelf();
+            };
+            box.appendChild(b);
+        });
+    }
+    function shelfItems() {
+        return shopTab === "kb" ? SHOP_ALL.filter((it) => it.kbd) : SHOP_ALL.filter((it) => it.b && it.b.id === shopTab);
     }
     function drawShelf() {
         const box = $(".shopShelf");
         box.innerHTML = "";
-        SHOP[0].items.forEach((_, i) => {
-            const it = SHOP_ALL[i],
-                c = cost(it),
-                own = !!D.own[it.id],
+        shelfItems().forEach((it) => {
+            const c = cost(it),
+                own = isOwn(it),
+                col = costCol(c),
                 card = document.createElement("button");
-            card.className = "shopCard" + (it.pk ? " rare" : "") + (own ? " own" : canBuy(it) ? "" : " dear");
+            card.className = "shopCard" + (c.p ? " rare" : c.b ? " blue" : "") + (own ? " own" : canBuy(it) ? "" : " dear") + (it.kbd && (D.kb || KBS[0].id) === it.id ? " on" : "");
             card.setAttribute("aria-label", it.n);
-            card.appendChild(itemImg(it, 96));
+            card.appendChild(itemImg(it, it.kbd ? 100 : 80));
             const tag = document.createElement("div");
             tag.className = "tag";
             if (own) card.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
-            else for (let k = 0; k < c.g + c.p; k++) tag.appendChild(mkStar(c.p ? "p" : "g", 22));
+            else for (let k = 0; k < c.b + c.g + c.p; k++) tag.appendChild(mkStar(col, 22));
             card.appendChild(tag);
             card.onclick = () => openBuy(it);
             box.appendChild(card);
@@ -1819,6 +1919,7 @@
         $(".start").hidden = true;
         $(".shop").hidden = false;
         $(".buy").hidden = true;
+        drawTabs();
         drawShelf();
     }
     function closeShop() {
@@ -1842,34 +1943,37 @@
         buyIt = it;
         sfx.key();
         const c = cost(it),
-            own = !!D.own[it.id],
+            own = isOwn(it),
             ok = canBuy(it),
-            col = c.p ? "p" : "g",
-            n = c.g + c.p,
-            has = col === "p" ? D.pink : D.bar,
+            col = costCol(c),
+            n = c.b + c.g + c.p,
+            hv = has(col),
             img = $(".buyImg"),
             pr = $(".buyPrice"),
             btn = $(".buyBtn");
         img.innerHTML = "";
-        img.appendChild(itemImg(it, 192));
+        img.appendChild(itemImg(it, it.kbd ? 200 : 192));
         $(".buyName").textContent = it.n;
         pr.innerHTML = "";
         btn.disabled = false;
         btn.className = "buyBtn";
-        if (own) {
+        if (own && it.kbd) {
+            const on = (D.kb || KBS[0].id) === it.id;
+            if (on) btn.classList.add("mine");
+            btn.textContent = on ? "Mam ją!" : "Wybieram!";
+        } else if (own) {
             btn.classList.add("mine");
             btn.textContent = "Masz już!";
         } else {
             // stać: same obrysy, przy zakupie gwiazdki wlatują po kolei; brakuje: tyle pełnych, ile masz
-            for (let k = 0; k < n; k++) pr.appendChild(!ok && k < has ? mkStar(col, 46) : emptyStar());
+            for (let k = 0; k < n; k++) pr.appendChild(!ok && k < hv ? mkStar(col, 46) : emptyStar());
             if (ok) btn.textContent = "Kupuję!";
             else {
                 btn.classList.add("later");
                 btn.textContent = "Zbieram dalej!";
-                const miss = n - has;
-                say(col === "p"
-                    ? "Brakuje ci jeszcze " + GEN_P[miss] + ". Za dziesięć złotych gwiazdek dostaniesz różową. Liczymy dalej!"
-                    : "Brakuje ci jeszcze " + GEN_G[miss] + ". Rozwiązuj zadania, a je zdobędziesz!");
+                const miss = n - hv;
+                say("Brakuje ci jeszcze " + GEN[col][miss] + "." +
+                    (col === "p" ? " Za dziesięć złotych gwiazdek dostaniesz różową. Liczymy dalej!" : col === "b" ? " Niebieskie dostajesz za zadania. Liczymy dalej!" : " Rozwiązuj zadania, a je zdobędziesz!"));
             }
         }
         $(".buy").hidden = false;
@@ -1879,14 +1983,24 @@
         $(".buy").hidden = true;
         buyIt = null;
     }
+    function chooseKb(it) {
+        D.kb = it.id;
+        store();
+        applyKb();
+        sfx.magic();
+        const m = center($(".buyImg"));
+        stars(m.x, m.y, 10, 90);
+        drawShelf();
+        closeBuy();
+    }
     // zakup: gwiazdki lecą z portfela po jednej, potem czary-mary (bez lektora)
     async function doBuy() {
         const it = buyIt;
-        if (!it || shopBusy || D.own[it.id] || !canBuy(it)) return;
+        if (!it || shopBusy || isOwn(it) || !canBuy(it)) return;
         shopBusy = true;
         const c = cost(it),
-            col = c.p ? "p" : "g",
-            n = c.g + c.p,
+            col = costCol(c),
+            n = c.b + c.g + c.p,
             btn = $(".buyBtn"),
             slots = [...document.querySelectorAll(".buyPrice > *")],
             walEl = $(".wal[data-c='" + col + "']");
@@ -1896,6 +2010,7 @@
                 b = center(slots[k]),
                 e = fxStar(col, a.x, a.y, 30 * SC);
             if (col === "p") D.pink--;
+            else if (col === "b") D.blue--;
             else D.bar--;
             drawWallet();
             bump(walEl);
@@ -1907,16 +2022,18 @@
             await wait(160);
         }
         D.own[it.id] = c;
+        if (it.kbd) D.kb = it.id; // nowa klawiatura od razu włączona
         store();
+        applyKb();
         await wait(250);
-        const big = $(".buyImg .itm"),
+        const big = $(".buyImg > *"),
             m = center(big);
         sfx.magic();
         stars(m.x, m.y, 12, 110);
         confetti(m.x, m.y, 24, 0.8);
         big.animate([{ transform: "scale(1) rotate(0)" }, { transform: "scale(1.2) rotate(-8deg)" }, { transform: "scale(1) rotate(0)" }], { duration: 650, easing: "ease-out" });
         btn.className = "buyBtn mine";
-        btn.textContent = "Masz już!";
+        btn.textContent = it.kbd ? "Mam ją!" : "Masz już!";
         await wait(1600);
         shopBusy = false;
         drawShelf();
@@ -1928,7 +2045,8 @@
     $(".buy").onclick = (e) => { if (e.target === $(".buy")) closeBuy(); };
     $(".buyBtn").onclick = () => {
         if (!buyIt) return;
-        if (D.own[buyIt.id] || !canBuy(buyIt)) return closeBuy();
+        if (buyIt.kbd && isOwn(buyIt)) return (D.kb || KBS[0].id) === buyIt.id ? closeBuy() : chooseKb(buyIt);
+        if (isOwn(buyIt) || !canBuy(buyIt)) return closeBuy();
         doBuy();
     };
 
@@ -1941,6 +2059,7 @@
         $$(".cs").forEach((el) => el.appendChild(mkStar(el.dataset.c, el.closest(".counter") ? 36 : 48)));
         $$(".ws").forEach((el) => el.appendChild(mkStar(el.dataset.c, 32)));
         $(".shopBtn").hidden = !cfg.shop;
+        applyKb();
         drawCounter();
         drawCount();
         demoTick();

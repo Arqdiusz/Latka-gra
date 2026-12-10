@@ -9,11 +9,12 @@ const PX = (() => {
     const lum = (c) => { const [r, g, b] = hx(c); return 0.3 * r + 0.59 * g + 0.11 * b; };
 
     // płótno: g[y][x] = kolor albo null; flat — piksele bez automatycznego cieniowania (oczy, kontury wewnętrzne, błyski)
-    function canvas() {
+    function canvas(size) {
+        const N = size || 21;
         const g = Array.from({ length: N }, () => Array(N).fill(null)), flat = new Set();
         const ok = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
         const P = {
-            g, flat,
+            g, flat, N,
             set(x, y, c, keep) { if (ok(x, y)) { g[y][x] = c; if (keep) flat.add(y * N + x); else flat.delete(y * N + x); } return P; },
             clear(x, y) { if (ok(x, y)) g[y][x] = null; return P; },
             pts(list, c, keep) { list.forEach(([x, y]) => (c ? P.set(x, y, c, keep) : P.clear(x, y))); return P; },
@@ -39,12 +40,13 @@ const PX = (() => {
                 });
                 return P;
             },
-            mirror() { for (let y = 0; y < N; y++) for (let x = 0; x < 10; x++) { g[y][20 - x] = g[y][x]; if (flat.has(y * N + x)) flat.add(y * N + 20 - x); else flat.delete(y * N + 20 - x); } return P; },
+            mirror() { for (let y = 0; y < N; y++) for (let x = 0; x < N >> 1; x++) { g[y][N - 1 - x] = g[y][x]; if (flat.has(y * N + x)) flat.add(y * N + N - 1 - x); else flat.delete(y * N + N - 1 - x); } return P; },
         };
         return P;
     }
     // kontur #000 (4 sąsiadów), cień z prawej i na dole, światło z lewej i u góry, błysk
     function finish(P, opt = {}) {
+        const N = P.N || 21;
         // ostrzeżenie: rysunek szerszy/wyższy niż 19 px traci kontur na brzegu
         // wyśrodkuj rysunek w kratce (z miejscem na kontur)
         let x0 = N, y0 = N, x1 = -1, y1 = -1;
@@ -72,6 +74,7 @@ const PX = (() => {
         return out;
     }
     function paint(ctx, grid, x0, y0, s) {
+        const N = grid.length;
         for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x]) { ctx.fillStyle = grid[y][x]; ctx.fillRect(x0 + x * s, y0 + y * s, s, s); }
     }
     return { N, canvas, finish, paint, mix };
