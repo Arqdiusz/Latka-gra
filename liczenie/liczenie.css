@@ -1248,3 +1248,24 @@ html.f-system #app { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(
 }
 .pVoices button small { font-weight: 600; opacity: 0.7; }
 .pVoices button.on { background: #4caf50; border-color: #2f8a3a; color: #fff; }
+
+/* ── v1.24: porządki w UI (nic nie wychodzi poza belki i nie nachodzi na siebie) ── */
+/* start: sklep nie wchodzi na pulsującą obwódkę „Gramy” */
+.start .playBtn { margin-bottom: 200px; }
+.counter span { gap: 6px; }
+.counter .cs { width: 32px; height: 32px; }
+/* sklep: gwiazdki w portfelu w środku pigułek, liczba nie wchodzi na ramię gwiazdki */
+.wal { gap: 6px; padding: 0 10px 0 8px; }
+.wal .ws { width: 26px; height: 26px; }
+/* zakładki: obrazek i podpis mieszczą się w kafelku */
+.shopTab { height: 74px; gap: 3px; overflow: hidden; }
+.shopTab .itm { width: 44px; height: 44px; }
+/* nagłówek rundy: nazwa działania i kropki na środku belki, większy napis przy „+ i −” */
+.bar .rinfo { align-self: stretch; padding: 4px 0 5px; gap: 5px; }
+.opName.mix { font-size: 18px; }
+.opName .op { padding: 2px 7px; }
+/* koniec rundy: „Dalej” nie zasłania podsumowania na niskich ekranach */
+.winCup { margin-top: 44px; }
+.winTxt { font-size: 64px; line-height: 1.1; }
+.winSum { gap: 0; padding: 8px 26px; }
+.winBtns { margin-top: auto; margin-bottom: 40px; padding-top: 16px; }

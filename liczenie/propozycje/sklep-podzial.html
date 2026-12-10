@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sklep — podział na biomy (3 propozycje)</title>
+<style>
+@font-face { font-family: "Baloo 2"; src: url("../../assets/fonts/Baloo2-VF.woff") format("woff"); font-weight: 400 800; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Baloo 2", sans-serif; background: #efe6d2; color: #6a4a2b; padding: 20px; }
+h1 { font-size: 26px; } .lead { margin: 4px 0 18px; max-width: 1240px; font-size: 16px; }
+.row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+.opt { display: flex; flex-direction: column; gap: 8px; }
+.opt h2 { font-size: 22px; } .opt p { font-size: 14px; max-width: 384px; line-height: 1.25; }
+.pair { display: flex; gap: 14px; }
+.ph { width: 384px; height: 700px; border-radius: 30px; overflow: hidden; border: 4px solid #3b2a1a; display: flex; flex-direction: column; position: relative;
+  background: radial-gradient(circle, rgba(255,255,255,.35) 2px, transparent 3px) 0 0 / 34px 34px, linear-gradient(#8fd8ff, #3f9ad8); }
+.bar { flex: none; height: 62px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #fff8ea; border-bottom: 3px solid #d9c9a8; }
+.home, .back { width: 46px; height: 46px; border-radius: 14px; background: #fff; border: 2px solid #d9c9a8; display: grid; place-items: center; font-size: 26px; font-weight: 800; }
+.ttl { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 800; white-space: nowrap; }
+.wallet { display: flex; gap: 5px; margin-left: auto; }
+.wal { display: flex; align-items: center; gap: 4px; height: 38px; padding: 0 9px 0 6px; border-radius: 13px; border: 3px solid #fff; font-size: 21px; font-weight: 800; }
+.wal i { width: 22px; height: 22px; display: block; clip-path: polygon(50% 0,63% 35%,100% 38%,71% 61%,80% 100%,50% 78%,20% 100%,29% 61%,0 38%,37% 35%); }
+.wal.b { background: #e3f1ff; color: #2f6fb8; } .wal.b i { background: #3d8ef0; }
+.wal.g { background: #fff4c2; color: #b06d00; } .wal.g i { background: #ffc21f; }
+.wal.p { background: #ffe6f2; color: #c2306a; } .wal.p i { background: #ff5fa2; }
+.ic { display: block; image-rendering: pixelated; background-repeat: no-repeat; }
+.vec { image-rendering: auto; mix-blend-mode: multiply; clip-path: inset(4%); }
+/* A: mapa biomów */
+.grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 14px 16px; }
+.tile { border-radius: 22px; background: #fff8ea; border: 4px solid #d9c9a8; box-shadow: 0 5px 0 rgba(0,0,0,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative; }
+.tile b { font-size: 19px; line-height: 1; }
+.tile.kb { background: #f3f0ff; border-color: #b8a8ee; } .tile.col { background: #e9f8e6; border-color: #8fd27f; }
+.tile.soon { opacity: .55; }
+.dots { display: flex; gap: 3px; margin-top: 3px; } .dots i { width: 9px; height: 9px; border-radius: 50%; background: #e4d5b4; } .dots i.on { background: #4caf50; }
+.new { position: absolute; right: 8px; top: 6px; background: #ff5fa2; color: #fff; font-size: 12px; font-weight: 800; padding: 0 7px; border-radius: 9px; border: 2px solid #fff; }
+.shelf { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10px; padding: 12px 14px 16px; min-height: 0; }
+.card { border-radius: 22px; background: #fff8ea; border: 4px solid #d9c9a8; box-shadow: 0 5px 0 rgba(0,0,0,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.card.blue { background: #eef6ff; border-color: #9cc6ee; } .card.rare { background: #fff0f7; border-color: #ff9fcb; }
+.tag { display: flex; gap: 2px; height: 22px; align-items: center; }
+.tag i { width: 18px; height: 18px; display: block; clip-path: polygon(50% 0,63% 35%,100% 38%,71% 61%,80% 100%,50% 78%,20% 100%,29% 61%,0 38%,37% 35%); }
+.tag.b i { background: #3d8ef0; } .tag.g i { background: #ffc21f; } .tag.p i { background: #ff5fa2; }
+/* B: przewijany pasek */
+.strip { flex: none; display: flex; gap: 8px; padding: 10px 14px 6px; overflow: hidden; }
+.chipT { flex: none; width: 70px; height: 70px; border-radius: 50%; background: rgba(255,255,255,.55); border: 3px solid rgba(255,255,255,.85); display: grid; place-items: center; }
+.chipT.on { background: #fff8ea; border-color: #ffcf3f; box-shadow: 0 4px 0 #c9861a; }
+.lbl { text-align: center; font-size: 20px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 #2f6fb8; }
+.fade { position: absolute; right: 0; top: 65px; width: 46px; height: 86px; background: linear-gradient(90deg, transparent, rgba(63,154,216,.95)); display: grid; place-items: center; color: #fff; font-size: 30px; font-weight: 800; }
+/* C: dwa piętra */
+.cats { flex: none; display: flex; gap: 8px; padding: 10px 14px 0; }
+.cat { flex: 1; height: 56px; border-radius: 18px; background: rgba(255,255,255,.55); border: 3px solid rgba(255,255,255,.85); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 15px; font-weight: 800; color: #2f5f8f; }
+.cat.on { background: #fff8ea; border-color: #ffcf3f; box-shadow: 0 4px 0 #c9861a; color: #6a4a2b; }
+.bios { flex: none; display: flex; justify-content: space-between; padding: 10px 14px 0; }
+.bio { width: 54px; height: 54px; border-radius: 16px; background: rgba(255,255,255,.55); border: 3px solid rgba(255,255,255,.85); display: grid; place-items: center; }
+.bio.on { background: #fff8ea; border-color: #ffcf3f; box-shadow: 0 3px 0 #c9861a; }
+.note { position: absolute; left: 10px; right: 10px; bottom: 10px; background: rgba(255,255,255,.92); border-radius: 14px; padding: 6px 10px; font-size: 13px; line-height: 1.2; }
+</style>
+</head>
+<body>
+<h1>Sklep: jak go podzielić, gdy dojdą biomy</h1>
+<p class="lead">Dziś są 4 zakładki (Pod wodą, Las, Plaża, Klawiatury) i ledwo mieszczą się na 360 px. W planie jest jeszcze Na wodzie, Powietrze, Boisko i Moja kolekcja, czyli 8 miejsc. Obrazki przyszłych biomów to na razie szkice SVG (bez pixel artu).</p>
+<div class="row">
+  <div class="opt">
+    <h2>A. Mapa biomów (polecam)</h2>
+    <p>Po wejściu do sklepu duże kafle: 6 biomów, Klawiatury i Moja kolekcja. Kropki pod nazwą to ile już kupione z 8. Dotyk = półka z 8 rzeczami, strzałka wraca do mapy. Mieści dowolnie dużo biomów, nic nie jest ukryte, a kropki same uczą liczenia.</p>
+    <div class="pair"><div class="ph" id="A1"></div><div class="ph" id="A2"></div></div>
+  </div>
+  <div class="opt">
+    <h2>B. Przewijany pasek</h2>
+    <p>Jak dziś, ale okrągłe ikonki w pasku przesuwanym palcem, nazwa wybranego biomu pod spodem. Jeden ekran mniej, ale część biomów jest schowana za brzegiem: maluch może ich nie znaleźć.</p>
+    <div class="ph" id="B"></div>
+  </div>
+  <div class="opt">
+    <h2>C. Dwa piętra</h2>
+    <p>Na górze 3 duże przełączniki: Zwierzątka i rzeczy, Klawiatury, Kolekcja. Pod nimi rząd 6 małych ikon biomów (bez napisów). Wszystko widać od razu, ale ikony są małe, a na ekranie jest dużo przycisków.</p>
+    <div class="ph" id="C"></div>
+  </div>
+</div>
+<script>
+const SHEETS = { podwoda: "../assets/sklep/podwoda.png", las: "../assets/sklep/las.png", plaza: "../assets/sklep/plaza.png" };
+const BIO = [
+  { id: "podwoda", n: "Pod wodą", ic: 0, own: 3 },
+  { id: "nawodzie", n: "Na wodzie", row: 1, ic: 0, own: 0, soon: 1 },
+  { id: "las", n: "Las", ic: 3, own: 5 },
+  { id: "plaza", n: "Plaża", ic: 3, own: 1, nw: 1 },
+  { id: "powietrze", n: "Powietrze", row: 4, ic: 1, own: 0, soon: 1 },
+  { id: "boisko", n: "Boisko", row: 5, ic: 0, own: 0, soon: 1 },
+];
+const PRICES = [["b",1],["b",2],["g",1],["g",2],["g",2],["g",3],["p",1],["p",2]];
+function icon(b, i, size) {
+  if (SHEETS[b.id]) return `<i class="ic" style="width:${size}px;height:${size}px;background-image:url(${SHEETS[b.id]});background-size:${size*8}px ${size}px;background-position:${-i*size}px 0"></i>`;
+  return `<i class="ic vec" style="width:${size}px;height:${size}px;background-image:url(svg-arkusz.png);background-size:${size*8}px ${size*6}px;background-position:${-i*size}px ${-b.row*size}px"></i>`;
+}
+const kb = (s) => `<svg width="${s}" height="${s*.72}" viewBox="0 0 100 72"><g font-family="Baloo 2" font-weight="800" font-size="22" text-anchor="middle">${[["1","#e8457a"],["2","#ff8a3d"],["3","#e0a800"],["4","#3aa84a"],["5","#2f8fe0"]].map(([t,c],k)=>`<rect x="${4+(k%3)*33}" y="${4+Math.floor(k/3)*34}" width="28" height="28" rx="4" fill="#fff" stroke="#b99b66" stroke-width="2"/><text x="${18+(k%3)*33}" y="${26+Math.floor(k/3)*34}" fill="${c}">${t}</text>`).join("")}<circle cx="84" cy="52" r="15" fill="#4caf50"/><text x="84" y="59" fill="#fff" font-size="15">OK</text></g></svg>`;
+const album = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100"><rect x="14" y="10" width="72" height="82" rx="8" fill="#4caf50" stroke="#2f8a3a" stroke-width="5"/><rect x="24" y="22" width="52" height="40" rx="5" fill="#fff8ea"/><polygon points="50,28 55,39 67,40 58,48 61,59 50,53 39,59 42,48 33,40 45,39" fill="#ffd23f" stroke="#c97f00" stroke-width="2"/><rect x="28" y="70" width="44" height="8" rx="4" fill="#fff"/></svg>`;
+const wallet = `<div class="wallet"><span class="wal b"><i></i>3</span><span class="wal g"><i></i>5</span><span class="wal p"><i></i>2</span></div>`;
+const dots = (n) => `<div class="dots">${Array.from({length:8},(_,k)=>`<i class="${k<n?"on":""}"></i>`).join("")}</div>`;
+const shelf = (b) => `<div class="shelf">${PRICES.map(([c,n],i)=>`<div class="card ${c==="b"?"blue":c==="p"?"rare":""}">${icon(b,i,76)}<div class="tag ${c}">${"<i></i>".repeat(n)}</div></div>`).join("")}</div>`;
+// A1: mapa
+document.getElementById("A1").innerHTML = `<div class="bar"><div class="home">⌂</div>${wallet}</div><div class="grid">` +
+  BIO.map(b=>`<div class="tile ${b.soon?"":""}">${b.nw?'<span class="new">nowe</span>':""}${icon(b,b.ic,64)}<b>${b.n}</b>${dots(b.own)}</div>`).join("") +
+  `<div class="tile kb">${kb(70)}<b>Klawiatury</b>${dots(2)}</div><div class="tile col">${album(62)}<b>Moja kolekcja</b><small style="font-weight:800">9 rzeczy</small></div></div>`;
+// A2: wnętrze biomu
+document.getElementById("A2").innerHTML = `<div class="bar"><div class="back">‹</div><div class="ttl">${icon(BIO[2],3,40)}Las</div>${wallet}</div>` + shelf(BIO[2]);
+// B: pasek
+const all = [...BIO.map(b=>icon(b,b.ic,50)), kb(52), album(48)];
+document.getElementById("B").innerHTML = `<div class="bar"><div class="home">⌂</div>${wallet}</div><div class="strip">${all.map((h,i)=>`<div class="chipT ${i===2?"on":""}">${h}</div>`).join("")}</div><div class="fade">›</div><div class="lbl">Las</div>` + shelf(BIO[2]).replace('class="shelf"','class="shelf" style="padding-top:4px"');
+// C: dwa piętra
+document.getElementById("C").innerHTML = `<div class="bar"><div class="home">⌂</div>${wallet}</div><div class="cats"><div class="cat on">${icon(BIO[0],0,34)}Zwierzątka</div><div class="cat">${kb(40)}</div><div class="cat">${album(36)}</div></div><div class="bios">${BIO.map((b,i)=>`<div class="bio ${i===2?"on":""}">${icon(b,b.ic,40)}</div>`).join("")}</div>` + shelf(BIO[2]);
+window.READY = 1;
+</script>
+</body>
+</html>

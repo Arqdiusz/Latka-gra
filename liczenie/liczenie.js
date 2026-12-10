@@ -2185,8 +2185,8 @@
             cols = ["#e8457a", "#ff8a3d", "#e0a800", "#3aa84a", "#2f8fe0", "#8a5bd8", "#e8457a", "#ff8a3d"];
         l2.innerHTML = [..."liczenie"].map((ch, i) => '<i style="color:' + cols[i] + ";animation-delay:" + i * 0.12 + 's">' + ch + "</i>").join("");
         $$("[data-icon]").forEach((el) => icon(el.dataset.icon, +el.dataset.size, el));
-        $$(".cs").forEach((el) => el.appendChild(mkStar(el.dataset.c, el.closest(".counter") ? 36 : 48)));
-        $$(".ws").forEach((el) => el.appendChild(mkStar(el.dataset.c, 32)));
+        $$(".cs").forEach((el) => el.appendChild(mkStar(el.dataset.c, el.closest(".counter") ? 32 : 48)));
+        $$(".ws").forEach((el) => el.appendChild(mkStar(el.dataset.c, 26)));
         $(".shopBtn").hidden = !cfg.shop;
         applyKb();
         drawCounter();
