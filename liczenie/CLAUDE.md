@@ -25,7 +25,7 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 4. Commit i push na gałąź `ccr-a613e612-91k7bh`, a potem od razu na `main` (autor testuje pod https://arqdiusz.github.io/Latka-gra/liczenie/). Sprawdź, czy publikacja się udała.
 5. Krótka odpowiedź ze zrzutami.
 
-## Status (v1.14)
+## Status (v1.15)
 - Pliki: `index.html`, `liczenie.css`, `liczenie.js`.
 - Działa: dodawanie, odejmowanie, „czego brakuje”, liczenie stukaniem z głosem, dobór poziomu (zakres liczb), stopniowe zasłanianie, trzy rodzaje gwiazdek, panel rodzica.
 - **„Czego brakuje” (v1.9):** w trybie „Gra dobiera” odblokowuje się po 5 rozwiązanych zadaniach (`D.tasks >= 5`, okienko „Nowość” przy pierwszym takim zadaniu); potem co najmniej jedno w rundzie (ostatnie zadanie, jeśli wcześniej nie było — `G.hadMiss`). „?” przy pierwszej albo drugiej liczbie; z odejmowaniem tylko, gdy odejmowanie jest w grze. Tryby „Tylko +/−” bez zmian.
@@ -39,7 +39,7 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Ekran startowy: licznik gwiazdek wyśrodkowany na dole, kłódka rodzica w lewym górnym rogu (✕ w Łatce jest w prawym). Działanie zmienia się co 3,6 s, „?” w różnych miejscach, po chwili zamienia się w odpowiedź (`demoTick`); licznik gwiazdek: niebieskie `N/5`, złote `N/10`, różowe wszystkie (`drawCounter`). Koniec rundy: duża gwiazda, podsumowanie (różowe, złote — razem z zamianą — i niebieskie z tej rundy, `G.cnt`) i duży przycisk „Dalej” (następna runda), bez domku; `wl-win` jak dotąd.
 - Puchary ukryte: nie są przyznawane ani pokazywane, `D.cups` zostaje w zapisie (reset też go nie kasuje). Reset zeruje poziomy, etapy, postępy i gwiazdki.
 - Na prośbę autora gra jest też kafelkiem w menu Gry Łatki: Łatka otwiera `liczenie/?embed=1` w ramce (`.wlFull`, `wlTryStart` w `js/games-menu.js`). Tryb osadzony (`EMBED`): ✕ na ekranie startowym → `postMessage("wl-close")`, koniec rundy → `postMessage("wl-win")` (nagroda dla pieska). Bez `?embed=1` gra działa jak dotąd.
-- Osobny link: artefakt claude.ai https://claude.ai/artifact/87wNtrEtRfMCydvnjKTS3G (slug `39a7f1ce-470a-454d-b797-a3e9e4afce37`; kopia paczki z grafikami w `assets/`, ścieżki `../assets/` → `assets/`, bez `viewport-fit`, z `claude:search`), stan v1.14 — przy zmianach w grze opublikować go ponownie (`publish_files` ze slug). Upublicznia go autor przyciskiem „Share” na claude.ai.
+- Osobny link: artefakt claude.ai https://claude.ai/artifact/87wNtrEtRfMCydvnjKTS3G (slug `39a7f1ce-470a-454d-b797-a3e9e4afce37`; kopia paczki z grafikami w `assets/`, ścieżki `../assets/` → `assets/`, bez `viewport-fit`, z `claude:search`), stan v1.15 — przy zmianach w grze opublikować go ponownie (`publish_files` ze slug). Upublicznia go autor przyciskiem „Share” na claude.ai.
 - Pełny ekran: `goFull()` przy „Gramy” i „Dalej” na końcu rundy (nie w ramce Łatki — tam włącza go kafelek), wyłączany w panelu rodzica (`cfg.full`).
 - Lektor: liczby 0–20 zawsze słownie (`NUM_PL`, `spoken()` w `say()`); zaklęcia przy znikaniu (`MAGIC`); przed wynikiem czyta działanie (`hintSpeech()`), po wyniku całe działanie i liczbę gwiazdek; koniec rundy po zakończeniu mowy i lotu gwiazdek. Własna kolejka mowy (`speakNow`, jedna wypowiedź naraz, czas zapasowy, `resume()`), bo kolejka Chrome potrafi się zaciąć; „▶ Test głosu” w panelu rodzica.
 - **Ramka (v1.7):** gra w zaokrąglonym okienku z marginesami na kamerę i gesty: góra max(wcięcie, 7% wysokości), dół max(wcięcie, 5%), boki max(wcięcie, 3% szerokości) — `insets()`/`fit()`; wcięcie z `env(safe-area-inset-*)` przez ukryty `probe`, do testów `?safe=GÓRA,DÓŁ`. Tło wokół (`cfg.frame`, `applyFrame()`, klasa `f-*` na `<html>`, panel rodzica „Tło wokół gry”, albo `?ramka=swiat|system|czarne|biale`, zapamiętywane): domyślnie ciemniejszy kolor świata (`body.w-*`), „system” = biały/czarny wg motywu telefonu. `theme-color` dopasowany do tła.
@@ -50,7 +50,7 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - **Sklep — pixel art (uczenie się stylu):** owoce w grze mają piksel rysunku = 3 px arkusza 64 px (siatka ok. 21×21), gruby czarny kontur, jaśniejsza lewa góra z białym błyskiem, ciemniejszy pas z prawej i na dole (motylki są drobniejsze, ok. 1–2 px). Generator: `propozycje/przedmioty.js` (wektorowe szkice 48 przedmiotów, 6 biomów × 8, rzadki na końcu) → `propozycje/pixel-arkusz.html` (siatka 21×21, głosowanie kolorów w blokach, kontur, cień, błysk) → `pixel-arkusz.png` (z podpisami) i `pixel-arkusz-czysty.png` (sama siatka). Zmiany względem `SKLEP.md`: Plaża bez powtórek z Pod wodą (łopatka, zamek z piasku, koło ratunkowe, skrzynia skarbów jako rzadka). Na ekranie ze stylami w `sklep.html` styl A jest jeszcze starą próbą — do podmiany, gdy autor wybierze pixel art.
 
 ## Do zrobienia
-- Sklep: rysować pixel art ręcznie, biom po biomie (kolejność: Las, Plaża, Na wodzie, Powietrze, Boisko); poprawić delfina. Po każdym biomie pokazać autorowi zrzut i zapytać.
+- Sklep: rysować pixel art ręcznie, biom po biomie (kolejność: Las, Plaża, Na wodzie, Powietrze, Boisko). Po każdym biomie pokazać autorowi zrzut i zapytać.
 - Sklep: czekać na uwagi autora do v1.13 (miejsce przycisku, ceny, przebieg zakupu); potem motywy klawiatury i kolejne biomy (każdy: rysunki w `pixel-rys.js`, `SHEETS` w `eksport-sklep.js`, wpisy w `SHOP`). „Moja kolekcja” — Etap 3.
 - Nagroda za różowe gwiazdy — do ustalenia z autorem (nic nie dodawać bez decyzji).
 - Poczekać na uwagi autora o ramce (wielkość marginesów, wybór tła; domyślne tło to kolor świata).
@@ -70,9 +70,9 @@ Autor chce, żebym rozwijał własny „graficzny dryg”: zapamiętuj tu zasady
   4. Oko na kolorowym ciele: czarne 2×2 z 1 białym pikselem błysku (lewa góra). Białe oko ze źrenicą tylko na słupkach (krab). Białe na białym tle wygląda jak dziura.
   5. Cień: jaśniejsza krawędź lewa/górna, ciemniejsza prawa/dolna (+ drugi pas z prawej), 1 biały błysk z jaśniejszym sąsiadem — jak jabłko.
   6. Kolory zawsze pełne `#rrggbb` (skrót `#000` popsuł cienie na czarno — był błąd).
-  7. Rozpoznawalność z cech: konik = cienki ryjek, sylwetka S, ogon-haczyk (czubek na głowie robi z niego kaczkę); krab = dwa szczypce u góry z wcięciem, oczy na słupkach, nóżki 2 px; delfin = dziób, łuk ciała (jeszcze do poprawy).
+  7. Rozpoznawalność z cech: konik = cienki ryjek, sylwetka S, ogon-haczyk (czubek na głowie robi z niego kaczkę); krab = dwa szczypce u góry z wcięciem, oczy na słupkach, nóżki 2 px; delfin = poza w skoku (łuk), okrągłe czoło + krótki dziób stopniem niżej, uśmiech, ogon w poziomie; z boku na prosto z płetwą i widełkami ogona = rekin. Biały błysk blisko głowy udaje drugie oko — dawaj go na plecy/tułów. Oko nie przy samym konturze (czerń się zlewa).
   8. Zawsze sprawdź w wielkości z gry (64 px) i na kolorowym tle.
-- **Stan pixel artu „Pod wodą”:** rybka v1 (9/10), rozgwiazda v1 (8), muszelka v1 (7), krab v9 (wybór autora: oczy na słupkach, szczypce V; v11 bez słupków odrzucony), konik v3 (8) / v5 (7), żółw v3 (łebek już nie ucięty), ośmiornica v1 (8), delfin v1 (7, wygląda trochę jak rekin). Zrzut: `propozycje/pixel-podwoda.png`.
+- **Stan pixel artu „Pod wodą”:** rybka v1 (9/10), rozgwiazda v1 (8), muszelka v1 (7), krab v9 (wybór autora: oczy na słupkach, szczypce V; v11 bez słupków odrzucony), konik v3 (8) / v5 (7), żółw v3 (łebek już nie ucięty), ośmiornica v1 (8), delfin v7 (v1.15: w skoku, łuk ciała, okrągłe czoło, dziób stopniem niżej z uśmiechem, płetwa ogonowa w poziomie; v1 wyglądał jak rekin). Zrzut: `propozycje/pixel-podwoda.png`.
 - **Uwagi autora (dziennik):**
   - v0 (arkusz pikselowy): „całkiem do rzeczy”, ale nie do rozpoznania: rękawice, łopatka, zamek z piasku → przerysowane (rękawice: para dłoni z 4 palcami i kciukiem, mankiet; łopatka: uchwyt, trzonek, szufelka; zamek: 3 wieże z blankami, brama, okienka, flaga). Moje słabe: krab, żółw, konik, jagody, wiewiórka, kosz, bramka, ryba skacząca.
   - Autor woli sam przerabiać na pixel art z moich SVG; ode mnie: czytelne, płaskie szkice na czystym arkuszu (białe tło, kwadratowe komórki, rysunek na środku).
@@ -80,6 +80,7 @@ Autor chce, żebym rozwijał własny „graficzny dryg”: zapamiętuj tu zasady
   - Styl (gruby kontur, cień z prawej, biały błysk) — „wygląda całkiem nieźle”.
   - Krab v8: „szczypce jak serduszko, zrób szczypcowate; oczy bardziej widoczne” → v9 (V) / v10 (C) / v11. Wnioski: dwa zaokrąglone palce równej wysokości = serduszko; szczypce to szpiczaste końce (1 px), rozchylone w V, niesymetryczne. Oczy nie mogą być na tej samej wysokości co szczypce (robi się czarno-biała kratka) — lepiej czarne 2×2 z błyskiem na ciele. Przy lustrze (`map` z 11 znakami) popraw błysk prawego oka, żeby był też z lewej (`shine`).
   - Krab: autor wybrał v9 („oczy na słupkach i szczypce — okej”) i kazał wdrożyć cały biom → v1.13.
+  - „Popraw tego delfinka” (v1 jak rekin) → v2–v7; wybrałem v7 (skok), wdrożony w v1.15 (`podwoda.png?v=2`).
   - Potem: „docelowo Ty masz rysować pixel art — ucz się, sam się sprawdzaj, pokazuj wyniki, pytaj”. SVG kraba, żółwia i konika przerysowane (krab: szczypce z wcięciem, oczy na słupkach; żółw: kopuła z płytkami, łebek na szyi; konik: sylwetka S, ryjek, ogon zawinięty).
 
 ## Sklep — hasło „SKLEP”

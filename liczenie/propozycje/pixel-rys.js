@@ -468,3 +468,127 @@ RYS.push({ id: "krab", n: "Krab V, oczy na pancerzu", v: 11, draw() {
         ".....RRRRRR",
     ], { R: C.red, D: C.redD, W: C.W, K: C.K }), { shine: [[2, 3], [5, 9, C.redL], [4, 9, C.redL], [13, 9, "#ffffff"], [14, 9, "#000000"]] });
 } });
+
+// ── DELFIN v2–v4: po uwadze „wygląda jak rekin” — cechy delfina: okrągłe czoło (melon), krótki dziób,
+//    uśmiech, mały zakrzywiony płetwa grzbietowa, ogon-płetwa w poziomie (dwa płaty), jasny brzuszek ──
+const DELF = { B: "#5aa7e0", L: "#e4f3ff", D: "#3f88c8", M: "#1f4f80", W: C.W, K: C.K, P: "#ff9fb8" };
+const pad21 = (rows) => rows.map((r) => r.padEnd(21, "."));
+RYS.push({ id: "delfin", n: "Delfin", v: 2, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "..........DD.......",
+        ".........DDD.......",
+        "........DDDD.......",
+        "DD.....BBBBBBBB....",
+        "DDD..BBBBBBBBBBBB..",
+        ".DDDBBBBBBBBBBBBBB.",
+        "..DDBBBBBBBBBBwkBB.",
+        "..DDBBBBBBBBBBkkBBB",
+        ".DDD.LLLLLLLLLLLBBBB",
+        "DDD...LLLLLLLLmmmm..",
+        "DD......LLLLLLLL....",
+        ".........DD.........",
+        "..........D.........",
+    ]), DELF), { shine: [[8, 4]] });
+} });
+// v3: delfin w skoku (łuk), głowa w górę po prawej, ogon w dole po lewej
+RYS.push({ id: "delfin", n: "Delfin", v: 3, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "...........BBBB....",
+        ".........BBBBBBB...",
+        "....D..BBBBBBwkBB..",
+        "...DD.BBBBBBBkkBBBB",
+        "..DDDBBBBBBBBLLmmmm",
+        "....BBBBBBBLLLLLL..",
+        "...BBBBBBLLLLLL....",
+        "..BBBBBLLLLL.......",
+        ".BBBBBLLLL.........",
+        ".BBBBLLL...........",
+        "..BBBL.............",
+        "..BBB..............",
+        ".DDDDD.............",
+        "DDD.DDD............",
+        "DD...DD............",
+    ]), DELF), { shine: [[10, 1]] });
+} });
+// v4: jak v2, ale z piłką na dziobie (cyrkowy, od razu „delfin”)
+RYS.push({ id: "delfin", n: "Delfin", v: 4, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "...............RRR.",
+        "..............RYYRR",
+        "..............RRRRR",
+        "...............RRR.",
+        "..........DD....B..",
+        ".........DDD...BB..",
+        "DD.....BBBBBBBBBB..",
+        "DDD..BBBBBBBBBBBB..",
+        ".DDDBBBBBBBBBwkBB..",
+        "..DDBBBBBBBBBkkBB..",
+        ".DDD.LLLLLLLLLLmm..",
+        "DDD...LLLLLLLLL....",
+        "DD......DD.........",
+        ".........D.........",
+    ]), { ...DELF, R: "#ff6b8a", Y: "#ffe066" }), { shine: [[8, 7], [15, 1]] });
+} });
+// v5: skok — jak v3, ale grubsze ciało, okrągłe czoło, dziób stopniem niżej, uśmiech, zakrzywiona płetwa, ogon w poziomie
+RYS.push({ id: "delfin", n: "Delfin", v: 5, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        "..........BBBB.....",
+        "........BBBBBBBB...",
+        "..D....BBBBBBBwkB..",
+        "..DD..BBBBBBBBkkBB.",
+        "...DDBBBBBBBBBBmBBB",
+        "....BBBBBBBBLLLmmm.",
+        "...BBBBBBBLLLLLLL..",
+        "..BBBBBBBLLLLL.....",
+        "..BBBBBBLLDD.......",
+        ".BBBBBBLLL.D.......",
+        ".BBBBBLL...........",
+        ".BBBBBL............",
+        "..BBBB.............",
+        "..BBB..............",
+        "DDDDDDD............",
+        "DDD.DDD............",
+    ]), DELF), { shine: [[9, 1]] });
+} });
+// v6: z boku, „maluszek”: duża okrągła głowa, krótki dziób stopniem niżej, uśmiech, zakrzywiona płetwa
+RYS.push({ id: "delfin", n: "Delfin", v: 6, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        ".......DD..........",
+        "........DD.........",
+        "........DDD........",
+        "........BBBBBBB....",
+        "......BBBBBBBBBB...",
+        "DD..BBBBBBBBBBBBB..",
+        ".DDBBBBBBBBBBwkBB..",
+        "..DBBBBBBBBBBkkBB..",
+        "..DBBBBBBBBBBBmBBBB",
+        ".DDLLLLLLLLLLLLmmm.",
+        "DD..LLLLLLLLLLLLL..",
+        "D.....LLLLLLLLL....",
+        ".........DD........",
+        "..........D........",
+    ]), DELF), { shine: [[10, 4]] });
+} });
+// v7: skok jak v5 — większe okrągłe czoło, oko z dala od konturu, błysk na plecach (nie udaje drugiego oka),
+//     cieńszy trzonek ogona i szeroka płetwa ogonowa w poziomie
+RYS.push({ id: "delfin", n: "Delfin", v: 7, draw() {
+    return PX.finish(PX.canvas().map(pad21([
+        ".........BBBBB.....",
+        ".......BBBBBBBBB...",
+        "..D...BBBBBBBBBBB..",
+        "..DD.BBBBBBBBwkBBB.",
+        "...DDBBBBBBBBkkBBB.",
+        "....BBBBBBBBBBBmBBB",
+        "...BBBBBBBBLLLLmmm.",
+        "..BBBBBBBBLLLLLLL..",
+        "..BBBBBBBLLLLLL....",
+        ".BBBBBBBLLDD.......",
+        ".BBBBBBLLL.D.......",
+        ".BBBBBLL...........",
+        "..BBBBL............",
+        "...BBB.............",
+        "...BB..............",
+        ".DDDDDD............",
+        "DD....DD...........",
+    ]), DELF), { shine: [[3, 9]] });
+} });

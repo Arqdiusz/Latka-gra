@@ -1757,7 +1757,7 @@
     // ── Sklep: gwiazdki z portfela na przedmioty (pixel art, assets/sklep) ──
     const SHOP = [
         {
-            id: "podwoda", n: "Pod wodą", sheet: "assets/sklep/podwoda.png",
+            id: "podwoda", n: "Pod wodą", sheet: "assets/sklep/podwoda.png?v=2",
             // g = cena w złotych (1–5), pk = cena w różowych (droższe)
             items: [
                 { id: "rybka", n: "Rybka", f: 1, g: 1 },
