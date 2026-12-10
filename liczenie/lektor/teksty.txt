@@ -1,0 +1,90 @@
+# Wesołe liczenie: nagrania lektora. Jeden wiersz = jedno nagranie: nazwa pliku | tekst do przeczytania.
+# Pliki: mp3 albo wav, nazwa dokładnie jak w pierwszej kolumnie (np. n07.mp3). Ciszy na początku i końcu nie trzeba wycinać.
+# --- Liczby (liczenie stukaniem, działania, wyniki) ---
+n00 | zero
+n01 | jeden
+n02 | dwa
+n03 | trzy
+n04 | cztery
+n05 | pięć
+n06 | sześć
+n07 | siedem
+n08 | osiem
+n09 | dziewięć
+n10 | dziesięć
+n11 | jedenaście
+n12 | dwanaście
+n13 | trzynaście
+n14 | czternaście
+n15 | piętnaście
+n16 | szesnaście
+n17 | siedemnaście
+n18 | osiemnaście
+n19 | dziewiętnaście
+n20 | dwadzieścia
+# --- Słowa do składania działań („siedem dodać pięć równa się dwanaście”) ---
+dodac | dodać
+odjac | odjąć
+rowna | równa się
+ile | ile
+razem | Razem
+wpisz | Wpisz
+# --- Pytania ---
+q_lewo | Ile jest po lewej?
+q_prawo | Ile jest po prawej?
+q_gora | Ile jest na górze?
+q_dol | Ile jest na dole?
+q_razem | Ile jest razem?
+q_wszystkich | Ile jest wszystkich?
+q_zniknelo | Ile zniknęło?
+q_odlecialo | Ile odleciało?
+q_zostalo | Ile zostało?
+brakuje | Czego brakuje?
+brakuje_pomysl | Czego brakuje? Pomyśl!
+schowaly | Schowały się!
+w_glowie | Policz w głowie.
+chmurka_razem | Część schowała się pod chmurką!
+chmurka_zostalo | Te, które zostały, schowały się pod chmurką!
+# --- Pomoc ---
+policzmy | Policzmy razem!
+prawie | Prawie! Spróbuj jeszcze raz.
+# --- Gwiazdki ---
+gw_nieb1 | Niebieska gwiazdka!
+gw_nieb2 | Dwie niebieskie gwiazdki!
+gw_zlota1 | Złota gwiazdka!
+gw_zlota2 | Dwie złote gwiazdki!
+gw_roz1 | Różowa gwiazda!
+# --- Zaklęcia (gdy coś znika) ---
+cz_hokus | Hokus-pokus!
+cz_czary | Czary-mary!
+cz_hocki | Hocki-klocki!
+cz_abra | Abrakadabra!
+cz_simsala | Simsalabim!
+cz_fiku | Fiku-miku!
+cz_bec | Bęc-myk!
+motylki | Motylki odlatują!
+# --- Start i koniec rundy, nowości ---
+liczymy | Liczymy!
+koniec | Brawo! Wszystko policzone!
+koniec_roz | Masz różową gwiazdę!
+nowosc_odej | Nowość! Odejmowanie. Było pięć, dwa zniknęły, zostały trzy.
+nowosc_brak | Nowość! Czego brakuje? Trzy i ile, żeby było pięć?
+czesc | Cześć! Liczymy razem.
+czesc_zmiana | Cześć! Dziś czytamy na zmianę.
+# --- Sklep („Brakuje ci jeszcze” + ile + zachęta) ---
+sk_brakuje | Brakuje ci jeszcze
+sk_nieb1 | jednej niebieskiej gwiazdki.
+sk_nieb2 | dwóch niebieskich gwiazdek.
+sk_nieb3 | trzech niebieskich gwiazdek.
+sk_nieb4 | czterech niebieskich gwiazdek.
+sk_zlote1 | jednej złotej gwiazdki.
+sk_zlote2 | dwóch złotych gwiazdek.
+sk_zlote3 | trzech złotych gwiazdek.
+sk_zlote4 | czterech złotych gwiazdek.
+sk_zlote5 | pięciu złotych gwiazdek.
+sk_roz1 | jednej różowej gwiazdy.
+sk_roz2 | dwóch różowych gwiazd.
+sk_roz3 | trzech różowych gwiazd.
+sk_za_nieb | Niebieskie dostajesz za zadania. Liczymy dalej!
+sk_za_zlote | Rozwiązuj zadania, a je zdobędziesz!
+sk_za_roz | Za dziesięć złotych gwiazdek dostaniesz różową. Liczymy dalej!
