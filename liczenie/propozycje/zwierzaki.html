@@ -13,12 +13,12 @@ canvas { display: block; image-rendering: pixelated; max-width: 100%; height: au
 <canvas id="cv"></canvas>
 <script src="pixel.js?v=4"></script>
 <script src="pixel-rys.js?v=41"></script>
-<script src="zwierzaki-rys.js?v=3"></script>
+<script src="zwierzaki-rys.js?v=8"></script>
 <script>
 "use strict";
 // ?v=z_kot1,z_pies1 … albo ?g=dom (najnowsze wersje grupy); delfin10 na końcu jako wzór
 const q = new URLSearchParams(location.search);
-const GR = { dom: ["z_kot", "z_piesA", "z_piesB", "z_piesC", "z_krolik", "z_mysz", "z_swinka", "z_krowa", "z_owca", "z_kura"] };
+const GR = { dom: ["z_kot", "z_piesA", "z_piesB", "z_piesC", "z_krolik", "z_mysz", "z_swinka", "z_krowa", "z_owca", "z_kura"], safari: ["z_lew", "z_tygrys", "z_slon", "z_zyrafa", "z_zebra", "z_hipcio", "z_nosorozec", "z_malpka"] };
 let keys;
 if (q.get("v")) keys = q.get("v").split(",");
 else keys = (GR[q.get("g") || "dom"]).map((id) => id + Math.max(...RYS.filter((r) => r.id === id).map((r) => r.v)));
