@@ -3165,3 +3165,392 @@ RYS.push({ id: "krowa", n: "Krówka (wzór autora, oczy niżej)", v: 7, draw() {
     eye2(P, 3, 7); eye2(P, 7, 7);
     return PX.finish(P, {});
 } });
+
+// ── POD WODĄ, odsłona 2 (siatka 29 jak delfin v10: piksel 2 px, oko 3×4 z błyskiem, rumieniec, dwa tony ciała) ──
+const PW = {
+    eye(P, x, y) { P.pts([[x + 1, y], [x + 2, y], [x, y + 1], [x + 2, y + 1], [x, y + 2], [x + 1, y + 2], [x + 2, y + 2], [x, y + 3], [x + 1, y + 3], [x + 2, y + 3]], C.K, 1).set(x + 1, y + 1, C.W, 1); },
+    blush(P, x, y, c) { P.pts([[x, y], [x + 1, y]], c || "#ff9fb8", 1); },
+    // obszar w środku wielokąta (punkty środków pikseli)
+    poly(P, pts, c, test) {
+        for (let y = 0; y < P.N; y++) for (let x = 0; x < P.N; x++) {
+            let inside = false;
+            for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+                const [xi, yi] = pts[i], [xj, yj] = pts[j];
+                if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+            }
+            if (inside && (!test || test(x, y))) P.set(x, y, c);
+        }
+        return P;
+    },
+};
+
+RYS.push({ id: "rybka", n: "Rybka-błazenek (siatka 29)", v: 3, draw() {
+    const P = PX.canvas(29), O = "#ff8a26", F = "#ff9d3d", S = "#ffffff", E = "#3a1a08";
+    PW.poly(P, [[8, 14], [2, 8], [2.6, 14], [2, 20]], F);                // ogon
+    P.ell(13.5, 8.5, 5, 3, F, (x, y) => y <= 9);                          // płetwa na grzbiecie
+    P.ell(13, 19.6, 2.6, 2, F, (x, y) => y >= 19);                        // płetwa brzuszna
+    P.ell(15, 14, 9.2, 6.3, O);                                            // ciało
+    const band = (cx, w) => { for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) { if (!P.g[y][x] || y < 6 || y > 21) continue; const bx = cx - 0.05 * (y - 14) * (y - 14); const d = x - bx; if (d >= -w && d < w) P.set(x, y, S); else if (d >= -w - 1 && d < w + 1 && P.g[y][x] !== S) P.set(x, y, E, 1); } };
+    band(18.2, 1); band(10.5, 1);
+    P.pts([[3, 8], [3, 20], [2, 9], [2, 19]], E, 1);                     // ciemny brzeg ogona
+    PW.eye(P, 20, 11);
+    PW.blush(P, 21, 16);
+    P.pts([[24, 15], [23, 16]], "#a3401a", 1);                            // buzia
+    return PX.finish(P, { shine: [[14, 9]] });
+} });
+
+RYS.push({ id: "rozgwiazda", n: "Rozgwiazda (siatka 29)", v: 3, draw() {
+    const P = PX.canvas(29), R = "#ff7d63", L = "#ffc2a8", cx = 14, cy = 15;
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), a = Math.atan2(dx, -dy);
+        const k = Math.cos((5 * a) / 2), lim = 5.6 + 6.4 * Math.pow(Math.abs(k), 1.6);
+        if (r <= lim) P.set(x, y, R);
+    }
+    // kropki na ramionach
+    for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI) / 5; [7.5, 10.3].forEach((d) => P.set(Math.round(cx + Math.sin(a) * d), Math.round(cy - Math.cos(a) * d), L, 1)); }
+    PW.eye(P, 10, 12); PW.eye(P, 16, 12);
+    PW.blush(P, 9, 17); PW.blush(P, 18, 17);
+    P.pts([[13, 18], [14, 19], [15, 18]], "#a8332a", 1);                  // uśmiech
+    return PX.finish(P, { shine: [[14, 4]] });
+} });
+
+RYS.push({ id: "muszelka", n: "Muszelka-przegrzebek (siatka 29)", v: 3, draw() {
+    const P = PX.canvas(29), A = "#ffb3c4", B = "#ff8fab", D = "#e2668a", hx = 14, hy = 22;
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        const dx = x - hx, dy = hy - y, r = Math.hypot(dx, dy), a = Math.atan2(dx, dy);
+        if (dy < 0 || Math.abs(a) > 1.25) continue;
+        const rib = Math.round(a / 0.25);                                  // 11 żeberek
+        const edge = 15 - 1.2 * Math.abs(Math.cos(((a / 0.25) % 1) * Math.PI)) - 1.4 * Math.pow(Math.abs(a) / 1.25, 3);
+        if (r > edge) continue;
+        const ra = Math.abs(a / 0.25 - rib);
+        P.set(x, y, ra > 0.36 && r > 4 ? B : A);
+    }
+    P.rect(9, 21, 11, 3, A).rect(10, 24, 9, 1, A);                        // „uszka” zawiasu
+    P.pts([[14, 21], [14, 22], [14, 23]], D, 1);
+    P.pts([[10, 22], [18, 22]], D, 1);
+    return PX.finish(P, { shine: [[11, 9], [12, 8]] });
+} });
+
+RYS.push({ id: "krab", n: "Krab (siatka 29)", v: 13, draw() {
+    const P = PX.canvas(29), R = "#e8483e", D = "#b8322a", Lt = "#ff8c78";
+    // nóżki (3 z każdej strony)
+    [[6, 17, 2, 19], [6, 19, 3, 22], [7, 21, 5, 24]].forEach(([a, b, c, d]) => { P.line(a, b, c, d, D); P.line(28 - a, b, 28 - c, d, D); });
+    // ramiona i szczypce
+    P.line(7, 14, 5, 10, R).line(8, 14, 6, 10, R).line(21, 14, 23, 10, R).line(20, 14, 22, 10, R);
+    const claw = (cx, s) => { P.ell(cx, 7, 3.4, 3.4, R); P.pts([[cx + s * 0, 3], [cx + s * 0, 4], [cx + s * 1, 4], [cx + s * 0, 5], [cx + s * 1, 5], [cx + s * 1, 3]].map(([x, y]) => [Math.round(x), y])); };
+    claw(4.5, 1); claw(23.5, -1);
+    // słupki oczu
+    P.pts([[11, 11], [11, 12], [17, 11], [17, 12]], D, 1);
+    P.ell(14, 17, 8.4, 5.2, R);                                            // pancerz
+    PW.eye(P, 10, 8); PW.eye(P, 16, 8);
+    PW.blush(P, 9, 18); PW.blush(P, 18, 18);
+    P.pts([[12, 18], [13, 19], [14, 19], [15, 19], [16, 18]], "#7a1c16", 1);
+    P.pts([[9, 14], [10, 14], [18, 14], [19, 14]], Lt, 1);                // jaśniejsze plamki
+    return PX.finish(P, { shine: [[8, 15], [3, 6]] });
+} });
+
+RYS.push({ id: "konik", n: "Konik morski (siatka 29)", v: 9, draw() {
+    const P = PX.canvas(29), Y = "#ffb52e", L = "#ffe39a", Fn = "#ff8f3a";
+    // płetwa grzbietowa z tyłu
+    PW.poly(P, [[9, 12], [5.5, 13.5], [6, 17], [9.5, 17]], Fn);
+    // ogon: łuk w dół i zawinięcie do przodu
+    const tail = [[12, 21], [12, 22], [11, 23], [11, 24], [12, 25], [13, 26], [14, 26], [15, 26], [16, 25], [16, 24], [15, 23], [14, 23]];
+    tail.forEach(([x, y]) => P.set(x, y, Y)); P.rect(11, 20, 3, 3, Y).set(10, 22, Y).set(10, 23, Y).set(10, 24, Y).set(11, 25, Y).set(12, 26, Y).set(13, 27, Y).set(14, 27, Y).set(15, 27, Y).set(16, 26, Y).set(17, 25, Y).set(17, 24, Y);
+    // brzuch (wypukły do przodu, w prawo)
+    P.ell(12.8, 15.2, 4.2, 5.8, Y);
+    P.rect(10, 8, 5, 4, Y);                                                // szyja
+    P.ell(12.5, 6, 4, 3.6, Y);                                             // łebek
+    P.rect(15, 6, 4, 2, Y); P.rect(19, 5, 2, 4, Y);                       // pyszczek-rurka z lejkiem
+    P.pts([[10, 2], [12, 1], [14, 2], [11, 2], [13, 2]], Fn);              // korona
+    // paski na brzuchu
+    for (let y = 11; y <= 20; y += 2) for (let x = 13; x <= 17; x++) if (P.g[y][x] && P.g[y][x + 1] === null) { P.set(x - 1, y, L, 1); P.set(x - 2, y, L, 1); break; }
+    PW.eye(P, 12, 4);
+    PW.blush(P, 14, 9);
+    return PX.finish(P, { shine: [[10, 4]] });
+} });
+
+RYS.push({ id: "zolw", n: "Żółw morski (siatka 29)", v: 5, draw() {
+    const P = PX.canvas(29), G = "#4fb04f", Gd = "#2f7d34", Gl = "#a5d86b", S = "#8bd06a", Sd = "#5ea844";
+    PW.poly(P, [[17, 17], [23, 21], [24, 23], [20, 22], [15, 19]], S);    // przednia płetwa
+    PW.poly(P, [[5, 17], [2, 21], [5, 21], [8, 18]], S);                  // tylna płetwa
+    P.ell(22.5, 12.5, 3.6, 3.3, S); P.rect(19, 12, 3, 4, S);               // głowa i szyja
+    P.ell(12, 15, 9.5, 7.5, G, (x, y) => y <= 16);                         // skorupa
+    P.rect(3, 16, 19, 2, Gl);                                              // brzeg skorupy
+    // płytki
+    P.pts([[9, 10], [10, 9], [11, 9], [12, 9], [13, 9], [14, 10], [14, 11], [13, 12], [9, 11], [10, 12], [11, 12], [12, 12]], Gd, 1);
+    P.pts([[6, 12], [6, 13], [5, 14], [17, 12], [17, 13], [18, 14], [12, 13], [12, 14], [12, 15]], Gd, 1);
+    PW.eye(P, 22, 10);
+    PW.blush(P, 23, 14);
+    P.pts([[25, 14], [25, 15]], Sd, 1);
+    return PX.finish(P, { shine: [[8, 9]] });
+} });
+
+RYS.push({ id: "osmiornica", n: "Ośmiornica (siatka 29)", v: 3, draw() {
+    const P = PX.canvas(29), M = "#a66be2", Lm = "#d6b3ff";
+    P.ell(14, 10, 8.4, 8.2, M, (x, y) => y <= 14);                        // głowa
+    P.rect(6, 14, 17, 3, M);
+    // 6 macek z zawiniętymi końcami
+    const tent = (x0, s, len) => { for (let i = 0; i < len; i++) { P.set(x0 + Math.round(s * i * 0.3), 17 + i, M); P.set(x0 + 1 + Math.round(s * i * 0.3), 17 + i, M); } const ex = x0 + Math.round(s * (len - 1) * 0.3), ey = 17 + len; P.set(ex + (s > 0 ? 2 : -1), ey - 1, M).set(ex + (s > 0 ? 1 : 0), ey, M).set(ex + (s > 0 ? 2 : -1), ey, M); };
+    tent(6, -1, 6); tent(9, -0.5, 7); tent(12, 0, 6); tent(15, 0, 6); tent(18, 0.5, 7); tent(21, 1, 6);
+    // przyssawki
+    P.pts([[9, 20], [10, 22], [17, 20], [18, 22], [12, 19], [15, 21]], Lm, 1);
+    P.pts([[9, 6], [10, 5]], Lm, 1);                                       // plamki na głowie
+    P.pts([[19, 6], [18, 4]], Lm, 1);
+    PW.eye(P, 9, 9); PW.eye(P, 16, 9);
+    PW.blush(P, 8, 13); PW.blush(P, 19, 13);
+    P.pts([[13, 14], [14, 15], [15, 14]], "#4a1f7a", 1);
+    return PX.finish(P, { shine: [[10, 3]] });
+} });
+PW.half = (rows) => rows.map((r) => { r = r.padEnd(15, "."); return r + r.slice(0, 14).split("").reverse().join(""); });
+
+RYS.push({ id: "rybka", n: "Rybka-błazenek (siatka 29, ogon wachlarz)", v: 4, draw() {
+    const P = PX.canvas(29), O = "#ff8a26", F = "#ff9d3d", S = "#ffffff", E = "#3a1a08";
+    PW.poly(P, [[9, 14], [4, 7.5], [2.5, 9], [4, 14], [2.5, 19], [4, 20.5]], F); // ogon-wachlarz z wcięciem
+    P.ell(14, 8.5, 5, 3, F, (x, y) => y <= 9);
+    P.ell(13, 19.6, 2.6, 2, F, (x, y) => y >= 19);
+    P.ell(15, 14, 9.2, 6.6, O);
+    const band = (cx, w) => { for (let y = 6; y <= 21; y++) for (let x = 0; x < 29; x++) { if (!P.g[y][x]) continue; const bx = cx - 0.05 * (y - 14) * (y - 14); const d = x - bx; if (d >= -w && d < w) P.set(x, y, S); else if (d >= -w - 1 && d < w + 1 && P.g[y][x] !== S) P.set(x, y, E, 1); } };
+    band(18.2, 1); band(11, 1);
+    PW.eye(P, 20, 11);
+    PW.blush(P, 21, 16);
+    P.pts([[24, 15], [23, 16]], "#a3401a", 1);
+    return PX.finish(P, { shine: [[14, 9]] });
+} });
+
+RYS.push({ id: "muszelka", n: "Muszelka-przegrzebek (żeberka liniami)", v: 4, draw() {
+    const P = PX.canvas(29), A = "#ffb8c8", D = "#e86e90", hx = 14, hy = 21.5, per = 0.27;
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        const u = (x - hx) / 11.2, v = (hy - y) / 15, rn = Math.hypot(u, v), a = Math.atan2(u, v);
+        if (v < 0 || Math.abs(a) > 1.22) continue;
+        const f = a / per + 0.5, fr = f - Math.floor(f), off = Math.abs(fr - 0.5);   // off 0.5 = środek żeberka, 0 = granica
+        const lim = 1 - 0.075 * Math.max(0, 1 - off / 0.22);                        // ząbki brzegu między żeberkami
+        if (rn > lim) continue;
+        const line = off < 0.5 / Math.max(1, rn * 13 * per) && rn > 0.28 && rn < lim - 0.06;
+        P.set(x, y, A, 0);
+        if (line) P.set(x, y, D, 1);
+    }
+    P.rect(9, 20, 11, 3, A).rect(10, 23, 9, 1, A);
+    P.pts([[13, 21], [14, 21], [15, 21]], D, 1);
+    return PX.finish(P, { shine: [[10, 10], [11, 9]] });
+} });
+
+RYS.push({ id: "krab", n: "Krab (siatka 29, oczy na pancerzu)", v: 14, draw() {
+    const P = PX.canvas(29).map(PW.half([
+        "",
+        "",
+        "...RR.RR",
+        "..RRR.RRR",
+        "..RRRRRRR",
+        "..RRRRRRR",
+        "...RRRRR",
+        "....RRR",
+        ".....RR",
+        "......RR..RRRRR",
+        ".......RRRRRRRR",
+        "......RRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        "......RRRRRRRRR",
+        ".......RRRRRRRR",
+        ".........RRRRRR",
+    ]), { R: "#e8483e" });
+    const D = "#b8322a";
+    [[5, 14, 2, 17], [6, 17, 3, 20]].forEach(([a, b, c, d]) => { P.line(a, b, c, d, D); P.line(28 - a, b, 28 - c, d, D); });
+    PW.eye(P, 10, 11); PW.eye(P, 16, 11);
+    PW.blush(P, 8, 15); PW.blush(P, 19, 15);
+    P.pts([[12, 16], [13, 17], [14, 17], [15, 17], [16, 16]], "#7a1c16", 1);
+    P.pts([[13, 10], [15, 10], [14, 11]], "#ff8c78", 1);
+    return PX.finish(P, { shine: [[3, 4], [7, 12]] });
+} });
+
+RYS.push({ id: "konik", n: "Konik morski (siatka 29, ogon spirala)", v: 10, draw() {
+    const P = PX.canvas(29), Y = "#ffb52e", L = "#ffe39a", Fn = "#ff8f3a";
+    PW.poly(P, [[9, 12], [5.5, 13.5], [6, 17], [9.5, 17]], Fn);
+    P.ell(12.8, 15.2, 4.2, 5.8, Y);
+    P.rect(11, 20, 3, 2, Y).rect(11, 22, 2, 2, Y).rect(11, 24, 2, 1, Y);
+    P.pts([[12, 25], [13, 25], [13, 26], [14, 26], [15, 26], [16, 25], [16, 24], [15, 23], [14, 23]], Y);
+    P.rect(10, 8, 5, 4, Y);
+    P.ell(12.5, 6, 4, 3.6, Y);
+    P.rect(15, 6, 4, 2, Y); P.rect(19, 5, 2, 4, Y);
+    P.pts([[10, 2], [12, 1], [14, 2], [11, 2], [13, 2]], Fn);
+    for (let y = 11; y <= 20; y += 2) for (let x = 13; x <= 17; x++) if (P.g[y][x] && P.g[y][x + 1] === null) { P.set(x - 1, y, L, 1); P.set(x - 2, y, L, 1); break; }
+    PW.eye(P, 12, 4);
+    PW.blush(P, 14, 9);
+    return PX.finish(P, { shine: [[10, 4]] });
+} });
+
+RYS.push({ id: "zolw", n: "Żółw morski (wyższa skorupa, uśmiech)", v: 6, draw() {
+    const P = PX.canvas(29), G = "#4fb04f", Gd = "#2f7d34", Gl = "#a5d86b", S = "#8bd06a";
+    PW.poly(P, [[16, 16], [22, 20], [23.5, 23], [19, 22], [14, 18.5]], S);
+    PW.poly(P, [[6, 16], [2, 20], [5.5, 20.5], [8.5, 17.5]], S);
+    P.ell(22.5, 11.5, 3.8, 3.4, S); P.rect(19, 11, 3, 5, S);
+    P.ell(12, 16, 9.5, 9, G, (x, y) => y <= 16);
+    P.rect(3, 16, 19, 2, Gl);
+    // płytki: środkowy sześciokąt i dwa boczne
+    P.pts([[10, 9], [11, 9], [12, 9], [13, 9], [9, 10], [14, 10], [9, 11], [14, 11], [9, 12], [14, 12], [10, 13], [11, 13], [12, 13], [13, 13]], Gd, 1);
+    P.pts([[10, 8], [13, 8], [11, 14], [12, 14], [11, 15], [12, 15], [8, 10], [7, 10], [6, 11], [15, 10], [16, 10], [17, 11], [8, 13], [7, 14], [15, 13], [16, 14]], Gd, 1);
+    PW.eye(P, 21, 9);
+    PW.blush(P, 22, 13);
+    P.pts([[24, 13], [25, 12]], "#3f7f2e", 1);
+    return PX.finish(P, { shine: [[7, 9]] });
+} });
+
+RYS.push({ id: "muszelka", n: "Muszelka-przegrzebek (7 żeberek)", v: 5, draw() {
+    const P = PX.canvas(29), A = "#ffb8c8", D = "#e86e90", hx = 14, hy = 21.5, per = 0.34;
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        const u = (x - hx) / 11.2, v = (hy - y) / 15, rn = Math.hypot(u, v), a = Math.atan2(u, v);
+        if (v < 0 || Math.abs(a) > 1.2) continue;
+        const f = a / per + 0.5, fr = f - Math.floor(f), off = Math.abs(fr - 0.5);
+        const lim = 1 - 0.08 * Math.max(0, 1 - off / 0.2);
+        if (rn > lim) continue;
+        P.set(x, y, A);
+        if (off < 0.42 / (rn * 15 * per) && rn > 0.42 && rn < lim - 0.07) P.set(x, y, D, 1);
+    }
+    P.rect(8, 20, 13, 3, A);
+    P.pts([[11, 21], [17, 21]], D, 1);
+    return PX.finish(P, { shine: [[10, 10], [11, 9]] });
+} });
+
+RYS.push({ id: "krab", n: "Krab (szczypce z nacięciem)", v: 15, draw() {
+    const P = PX.canvas(29).map(PW.half([
+        "",
+        "",
+        "...RRR",
+        "..RRRRR",
+        "..RRRRRR",
+        "..RRRRRR",
+        "...RRRRR",
+        "....RRR",
+        ".....RR",
+        "......RR..RRRRR",
+        ".......RRRRRRRR",
+        "......RRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        "......RRRRRRRRR",
+        ".......RRRRRRRR",
+        ".........RRRRRR",
+    ]), { R: "#e8483e" });
+    P.pts([[7, 3], [6, 4], [5, 5], [21, 3], [22, 4], [23, 5]]);          // nacięcie szczypiec
+    const D = "#b8322a";
+    [[[4, 14], [3, 15], [3, 16]], [[5, 16], [4, 17], [4, 18]]].forEach((leg) => leg.forEach(([x, y]) => { P.set(x, y, D).set(x + 1, y, D); P.set(27 - x, y, D).set(28 - x, y, D); }));
+    PW.eye(P, 10, 11); PW.eye(P, 16, 11);
+    PW.blush(P, 8, 15); PW.blush(P, 19, 15);
+    P.pts([[12, 16], [13, 17], [14, 17], [15, 17], [16, 16]], "#7a1c16", 1);
+    P.pts([[13, 10], [15, 10], [14, 11]], "#ff8c78", 1);
+    return PX.finish(P, { shine: [[3, 4], [7, 12]] });
+} });
+
+RYS.push({ id: "muszelka", n: "Muszelka-przegrzebek (żeberka kreską)", v: 6, draw() {
+    const P = PX.canvas(29), A = "#ffb8c8", D = "#e8708f", hx = 14, hy = 21, RX = 11, RY = 15.5, AM = 1.15;
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        const u = (x - hx) / RX, v = (hy - y) / RY;
+        if (v >= 0 && Math.hypot(u, v) <= 1 && Math.abs(Math.atan2(u, v)) <= AM) P.set(x, y, A);
+    }
+    const at = (a, r) => [Math.round(hx + Math.sin(a) * r * RX), Math.round(hy - Math.cos(a) * r * RY)];
+    [-0.82, -0.49, -0.165, 0.165, 0.49, 0.82].forEach((a) => {
+        const [x0, y0] = at(a, 0.4), [x1, y1] = at(a, 0.9); P.line(x0, y0, x1, y1, D, 1);
+        const [ex, ey] = at(a, 1); P.clear(ex, ey);                       // ząbek na brzegu
+    });
+    P.rect(8, 19, 13, 3, A);
+    P.pts([[11, 20], [17, 20]], D, 1);
+    return PX.finish(P, { shine: [[10, 9], [11, 8]] });
+} });
+
+RYS.push({ id: "krab", n: "Krab (szczypce z nacięciem, nóżki)", v: 16, draw() {
+    const P = PX.canvas(29).map(PW.half([
+        "",
+        "",
+        "",
+        "...RRR",
+        "..RRRRR",
+        "..RRRRRR",
+        "..RRRRRR",
+        "...RRRRR",
+        "....RRR",
+        ".....RR...RRRRR",
+        "......RRRRRRRRR",
+        "......RRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        "......RRRRRRRRR",
+        ".......RRRRRRRR",
+        ".........RRRRRR",
+    ]), { R: "#e8483e" });
+    P.pts([[6, 4], [5, 5], [22, 4], [23, 5]]);                            // nacięcie szczypiec
+    const D = "#b8322a";
+    [[4, 13], [3, 14], [2, 15], [4, 16], [3, 17], [2, 18]].forEach(([x, y]) => { P.set(x, y, D); P.set(28 - x, y, D); });
+    PW.eye(P, 10, 11); PW.eye(P, 16, 11);
+    PW.blush(P, 8, 15); PW.blush(P, 19, 15);
+    P.pts([[12, 16], [13, 17], [14, 17], [15, 17], [16, 16]], "#7a1c16", 1);
+    P.pts([[13, 10], [15, 10], [14, 11]], "#ff8c78", 1);
+    return PX.finish(P, { shine: [[3, 5], [7, 12]] });
+} });
+
+RYS.push({ id: "krab", n: "Krab (szczypce otwarte do środka)", v: 17, draw() {
+    const P = PX.canvas(29).map(PW.half([
+        "",
+        "..RRR",
+        ".RRRRR",
+        ".RRR...R",
+        ".RRRR.RR",
+        ".RRRRRRR",
+        "..RRRRRR",
+        "...RRRR",
+        ".....RR",
+        "......RR..RRRRR",
+        ".......RRRRRRRR",
+        "......RRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        "......RRRRRRRRR",
+        ".......RRRRRRRR",
+        ".........RRRRRR",
+    ]), { R: "#e8483e" });
+    const D = "#b8322a";
+    [[4, 13], [3, 14], [2, 15], [4, 16], [3, 17], [2, 18]].forEach(([x, y]) => { P.set(x, y, D); P.set(28 - x, y, D); });
+    PW.eye(P, 10, 11); PW.eye(P, 16, 11);
+    PW.blush(P, 8, 15); PW.blush(P, 19, 15);
+    P.pts([[12, 16], [13, 17], [14, 17], [15, 17], [16, 16]], "#7a1c16", 1);
+    P.pts([[13, 10], [15, 10], [14, 11]], "#ff8c78", 1);
+    return PX.finish(P, { shine: [[3, 3], [7, 12]] });
+} });
+
+RYS.push({ id: "krab", n: "Krab (węższy)", v: 18, draw() {
+    const P = PX.canvas(29).map(PW.half([
+        "",
+        "."+"..RRR",
+        "."+".RRRRR",
+        "."+".RRR...R",
+        "."+".RRRR.RR",
+        "."+".RRRRRRR",
+        "."+"..RRRRRR",
+        "."+"...RRRR",
+        ".....RR",
+        "......RR..RRRRR",
+        ".......RRRRRRRR",
+        "......RRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        ".....RRRRRRRRRR",
+        "......RRRRRRRRR",
+        ".......RRRRRRRR",
+        ".........RRRRRR",
+    ]), { R: "#e8483e" });
+    const D = "#b8322a";
+    [[4, 13], [3, 14], [3, 15], [5, 16], [4, 17], [4, 18]].forEach(([x, y]) => { P.set(x, y, D); P.set(28 - x, y, D); });
+    PW.eye(P, 10, 11); PW.eye(P, 16, 11);
+    PW.blush(P, 8, 15); PW.blush(P, 19, 15);
+    P.pts([[12, 16], [13, 17], [14, 17], [15, 17], [16, 16]], "#7a1c16", 1);
+    P.pts([[13, 10], [15, 10], [14, 11]], "#ff8c78", 1);
+    return PX.finish(P, { shine: [[4, 3], [7, 12]] });
+} });

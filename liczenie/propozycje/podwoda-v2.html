@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pod wodą — przed i po</title>
+<style>
+body { margin: 0; background: #fff8ea; font-family: system-ui, sans-serif; color: #6a4a2b; }
+canvas { display: block; image-rendering: pixelated; max-width: 100%; height: auto; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<script src="pixel.js?v=4"></script>
+<script src="pixel-rys.js?v=40"></script>
+<script>
+"use strict";
+// Biom Pod wodą: obecne rysunki (z gry) i nowe w stylu delfina (siatka 29, piksel 2 px).
+const ITEMS = [["Rybka", "rybka2", "rybka4"], ["Rozgwiazda", "rozgwiazda2", "rozgwiazda3"], ["Muszelka", "muszelka2", "muszelka6"], ["Krab", "krab12", "krab18"],
+    ["Konik morski", "konik8", "konik10"], ["Żółw", "zolw4", "zolw6"], ["Ośmiornica", "osmiornica2", "osmiornica3"], ["Delfin (bez zmian)", "delfin10", "delfin10"]];
+const get = (k) => { const [, id, v] = k.match(/^(\D+)(\d+)$/); return RYS.find((r) => r.id === id && r.v === +v).draw(); };
+const fit = (d) => { const s = Math.floor((d.length > 21 ? 64 : 63) / d.length); return [s, Math.floor((64 - s * d.length) / 2)]; };
+const Z = 3, CW = 64 * Z + 24, LH = 40, W = ITEMS.length * CW + 140, H = 40 + 2 * (64 * Z + LH) + 30 + 2 * 92;
+const cv = document.getElementById("cv"); cv.width = W; cv.height = H;
+const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+g.fillStyle = "#fff8ea"; g.fillRect(0, 0, W, H);
+g.font = "bold 22px system-ui"; g.textBaseline = "middle"; g.textAlign = "center";
+ITEMS.forEach(([n], i) => g.fillText(n, 140 + i * CW + CW / 2, 22));
+g.textAlign = "left";
+[["Przed", 1], ["Po", 2]].forEach(([lab, k], row) => {
+    const y = 44 + row * (64 * Z + LH);
+    g.fillStyle = "#6a4a2b"; g.fillText(lab, 16, y + 32 * Z);
+    ITEMS.forEach((it, i) => {
+        const x = 140 + i * CW + 12, d = get(it[k]), [s, o] = fit(d);
+        g.fillStyle = "#fff"; g.fillRect(x, y, 64 * Z, 64 * Z); g.strokeStyle = "#d9c9a8"; g.strokeRect(x + 0.5, y + 0.5, 64 * Z - 1, 64 * Z - 1);
+        PX.paint(g, d, x + o * Z, y + o * Z, s * Z);
+    });
+});
+// wielkość jak w grze (64 px) na jasnym i na morskim tle
+const y2 = 44 + 2 * (64 * Z + LH) + 10;
+[["#ffffff", "Przed", 1], ["#bfe3f7", "Po", 2], ["#ffffff", "Po", 2]].slice(0, 2).forEach(([bg, lab, k], row) => {
+    const y = y2 + row * 92; g.fillStyle = "#cfe9f8"; g.fillRect(0, y, W, 88);
+    g.fillStyle = "#6a4a2b"; g.fillText(lab + " (1:1)", 16, y + 44);
+    ITEMS.forEach((it, i) => { const d = get(it[k]), [s, o] = fit(d); PX.paint(g, d, 140 + i * CW + CW / 2 - 32 + o, y + 12 + o, s); });
+});
+window.READY = true;
+</script>
+</body>
+</html>
