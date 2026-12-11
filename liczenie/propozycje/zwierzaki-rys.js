@@ -1259,3 +1259,6 @@ RYS.push({ id: "z_jez", n: "Jeżyk A (z boku)", v: 6, draw() {
     ZW.blush(P, 21, 21, 0, "#ff9fb8");
     return PX.finish(P, { shine: [[5, 14]] });
 } });
+
+// wybór autora: jeżyk B (przodem) — jako najnowsza wersja
+RYS.push({ id: "z_jez", n: "Jeżyk", v: 7, draw: RYS.find((r) => r.id === "z_jez" && r.v === 5).draw });
