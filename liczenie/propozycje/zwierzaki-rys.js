@@ -1431,3 +1431,111 @@ RYS.push({ id: "w_pomidor", n: "Pomidor", v: 3, draw() {
     ZW.lay(P, ZW.Poly([[13.4, 9], [14.8, 9], [15.4, 4], [14.2, 4]]), G);
     return PX.finish(P, { shine: [[8, 13], [9, 12], [7, 14]] });
 } });
+
+// ── Warzywa, druga próba (bliżej wzorów: grubsze kształty, czytelne liście i szypułki) ──
+ZW.thick = (P, pts, c, w) => { for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < (w || 2); k++) P.line(pts[i][0], pts[i][1] + k, pts[i + 1][0], pts[i + 1][1] + k, c); return P; };
+
+RYS.push({ id: "w_brokul", n: "Brokuł", v: 10, draw() {
+    const P = PX.canvas(29), St = "#b2cc5a", G = "#3d8f62", Gd = "#24604a";
+    ZW.lay(P, ZW.U(ZW.Poly([[10.5, 17], [17.5, 17], [17, 25.5], [11, 25.5]]), ZW.Poly([[8.5, 15], [11, 15], [13, 20], [11.5, 20.5]]), ZW.Poly([[17, 15], [19.5, 15], [16.5, 20.5], [15, 20]])), St);
+    const head = ZW.U(ZW.E(14, 9, 5.6, 5), ZW.E(8, 11, 4.6, 4.4), ZW.E(20, 11, 4.6, 4.4), ZW.E(4.8, 14.5, 3, 2.8), ZW.E(23.2, 14.5, 3, 2.8), ZW.E(10.5, 15, 4.4, 2.8), ZW.E(17.5, 15, 4.4, 2.8), ZW.E(14, 13, 6, 4));
+    ZW.lay(P, head, G, true);
+    P.pts([[9, 14], [10, 15], [11, 14], [17, 14], [18, 15], [19, 14], [6, 12], [7, 13], [21, 13], [22, 12], [14, 11], [13, 12], [15, 12]], Gd, 1);
+    P.pts([[16, 6], [17, 7], [18, 6], [19, 9], [21, 9], [11, 8], [22, 12]], Gd, 1);
+    return PX.finish(P, { shine: [[11, 6], [10, 7]] });
+} });
+
+RYS.push({ id: "w_papryka", n: "Papryka", v: 10, draw() {
+    const P = PX.canvas(29), R = "#e84a68", Rl = "#ff6f8c", G = "#4caf50";
+    ZW.thick(P, [[14, 7], [14, 4], [16, 2], [18, 2]], G, 2);                                                 // zakrzywiony ogonek
+    ZW.lay(P, ZW.U(ZW.E(8.6, 15.5, 4.8, 9), ZW.E(19.4, 15.5, 4.8, 9), ZW.Poly([[6, 9], [22, 9], [22, 12], [6, 12]])), R, true);
+    ZW.lay(P, ZW.E(14, 16, 4.2, 9.2), Rl, true);
+    ZW.lay(P, ZW.Poly([[10.5, 7], [17.5, 7], [16.5, 9.5], [11.5, 9.5]]), G, true);
+    return PX.finish(P, { shine: [[13, 11], [13, 12], [13, 13]] });
+} });
+
+RYS.push({ id: "w_marchewka", n: "Marchewka", v: 10, draw() {
+    const P = PX.canvas(29), O = "#ff8a3c", Od = "#c9561a", G = "#5cbf4a";
+    ZW.lay(P, ZW.U(ZW.E(11, 5.5, 2.4, 3.6), ZW.E(17, 5.5, 2.4, 3.6)), G);                                   // nać: listki
+    ZW.lay(P, ZW.E(14, 4.5, 2.4, 4), G, true);
+    ZW.lay(P, ZW.U(ZW.E(14, 12.5, 5.6, 3.6), ZW.Poly([[8.5, 12.5], [19.5, 12.5], [15.5, 26], [12.5, 26]])), O, true);
+    P.pts([[10, 13], [11, 13], [16, 15], [17, 15], [11, 18], [12, 18], [15, 21], [16, 21], [13, 24]], Od, 1);
+    return PX.finish(P, { shine: [[11, 11], [10, 12]] });
+} });
+
+RYS.push({ id: "w_cytryna", n: "Cytryna", v: 10, draw() {
+    const P = PX.canvas(29), Y = "#ffc93c", Yd = "#d9961a", In = "#ffe8a0", Wt = "#fffdf4";
+    ZW.lay(P, ZW.U(ZW.E(10, 12, 8, 6.8), ZW.E(2.4, 13.5, 1.6, 1.4), ZW.E(17.2, 10.5, 1.6, 1.4)), Y);
+    P.pts([[6, 10], [8, 13], [5, 15], [10, 9], [11, 15], [7, 17]], Yd, 1);
+    ZW.lay(P, ZW.E(19, 17.5, 8, 8), Y, true);
+    ZW.lay(P, ZW.E(19, 17.5, 6.4, 6.4), Wt, true);
+    ZW.lay(P, ZW.E(19, 17.5, 5.2, 5.2), In);
+    for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3 + 0.3; for (let r = 1.6; r <= 5; r += 0.4) P.set(Math.round(19 + Math.cos(a) * r), Math.round(17.5 + Math.sin(a) * r), Wt, 1); }
+    P.pts([[18, 17], [19, 17], [18, 18], [19, 18]], Wt, 1);
+    return PX.finish(P, { shine: [[6, 8], [7, 7]] });
+} });
+
+RYS.push({ id: "w_pomidor", n: "Pomidor", v: 10, draw() {
+    const P = PX.canvas(29), R = "#ec4a50", G = "#3f9a4c";
+    ZW.lay(P, ZW.E(14, 16.5, 11.4, 9.4), R);
+    // szypułka: gwiazdka z 5 grubych listków
+    ZW.thick(P, [[13, 9], [9, 8], [5, 10]], G, 2);
+    ZW.thick(P, [[15, 9], [19, 8], [23, 10]], G, 2);
+    ZW.thick(P, [[13, 10], [10, 13]], G, 2);
+    ZW.thick(P, [[15, 10], [18, 13]], G, 2);
+    P.rect(12, 8, 5, 3, G);
+    ZW.thick(P, [[14, 8], [14, 4], [15, 3]], G, 2);
+    return PX.finish(P, { shine: [[7, 14], [8, 13], [6, 15]] });
+} });
+
+RYS.push({ id: "w_kukurydza", n: "Kukurydza", v: 10, draw() {
+    const P = PX.canvas(29), Y = "#ffc93c", Yd = "#e09a1c", G = "#6cc04a", Gd = "#3e8a34";
+    ZW.lay(P, ZW.E(14, 11.5, 4.4, 9.2), Y);
+    for (let y = 3; y <= 21; y++) for (let x = 9; x <= 19; x++) if (P.g[y][x] === Y && (y % 2 === 0 ? x % 2 === 0 : false)) P.set(x, y, Yd, 1);
+    ZW.lay(P, ZW.Poly([[14, 26.5], [9.5, 21], [7.5, 14], [4.5, 7.5], [9.5, 11], [12.5, 17], [14, 20]]), G, true);     // liść lewy
+    ZW.lay(P, ZW.Poly([[14, 26.5], [18.5, 21], [20.5, 14], [23.5, 7.5], [18.5, 11], [15.5, 17], [14, 20]]), G, true); // prawy
+    P.line(13, 24, 8, 13, Gd, 1).line(15, 24, 20, 13, Gd, 1);
+    return PX.finish(P, { shine: [[12, 5], [12, 6]] });
+} });
+
+RYS.push({ id: "w_cebula", n: "Cebula", v: 10, draw() {
+    const P = PX.canvas(29), V = "#8f3a8a", Vd = "#6a2468", Pk = "#f6d2ec", Pm = "#c86ab4";
+    const bulb = (cx) => ZW.U(ZW.E(cx, 17, 6.4, 6.8), ZW.Poly([[cx - 3.5, 12], [cx + 3.5, 12], [cx + 0.6, 5], [cx - 0.6, 5]]));
+    ZW.lay(P, bulb(8.5), V);
+    P.pts([[7, 24], [8, 25], [10, 25], [9, 24]], "#d9b88a");
+    P.line(6, 13, 4, 19, Vd, 1).line(11, 13, 13, 19, Vd, 1).line(8, 12, 8, 21, Vd, 1);
+    ZW.lay(P, bulb(20), V, true);
+    ZW.lay(P, ZW.U(ZW.E(20, 17.5, 4.8, 5.2), ZW.Poly([[18, 13], [22, 13], [20, 9]])), Pk, true);
+    ZW.lay(P, ZW.U(ZW.E(20, 18.5, 2.8, 3.2), ZW.Poly([[19, 16], [21, 16], [20, 13]])), Pm, true);
+    ZW.lay(P, ZW.E(20, 19.5, 1, 1.2), Pk, true);
+    return PX.finish(P, { shine: [[5, 14], [6, 13]] });
+} });
+
+RYS.push({ id: "w_kalafior", n: "Kalafior", v: 10, draw() {
+    const P = PX.canvas(29), G = "#3f9a5c", Gd = "#24604a", C = "#fbeed8", Cd = "#d9b88a";
+    ZW.lay(P, ZW.U(ZW.ring(14, 14.5, 9.6, 7, 3.6, -Math.PI / 2), ZW.E(14, 14.5, 9.6, 9.6)), G);
+    [[14, 2, 14, 6], [4, 10, 7, 12], [24, 10, 21, 12], [7, 23, 9, 20], [21, 23, 19, 20]].forEach(([a, b, c, d]) => P.line(a, b, c, d, Gd, 1));
+    const curd = ZW.U(ZW.E(14, 9.5, 4, 3.4), ZW.E(9.6, 13, 3.6, 3.4), ZW.E(18.4, 13, 3.6, 3.4), ZW.E(11, 17.5, 3.6, 3.2), ZW.E(17, 17.5, 3.6, 3.2), ZW.E(14, 14, 4.4, 4.4));
+    ZW.lay(P, curd, C, true);
+    P.pts([[13, 11], [14, 12], [15, 11], [10, 15], [11, 14], [18, 15], [17, 14], [13, 17], [14, 18], [15, 17], [12, 8], [16, 8]], Cd, 1);
+    return PX.finish(P, { shine: [[12, 8], [11, 9]] });
+} });
+
+RYS.push({ id: "w_pomidor", n: "Pomidor", v: 11, draw() {
+    const P = PX.canvas(29), R = "#ec4a50", G = "#3f9a4c";
+    ZW.lay(P, ZW.E(14, 16.5, 11.4, 9.4), R);
+    const cal = ZW.U(ZW.E(14, 9.5, 3.4, 2.4), ZW.Mir(ZW.Poly([[12, 8], [3.5, 8.5], [6, 12], [12.5, 11.5]])), ZW.Mir(ZW.Poly([[12, 10], [8, 15.5], [11.5, 15], [14, 11]])));
+    ZW.lay(P, cal, G, true);
+    ZW.lay(P, ZW.Poly([[13, 8.5], [15, 8.5], [16, 3.5], [14.5, 3]]), G);
+    return PX.finish(P, { shine: [[6, 15], [7, 14], [5, 16]] });
+} });
+
+RYS.push({ id: "w_marchewka", n: "Marchewka", v: 11, draw() {
+    const P = PX.canvas(29), O = "#ff8a3c", Od = "#c9561a", G = "#5cbf4a";
+    ZW.lay(P, ZW.U(ZW.E(9.5, 5, 2, 4), ZW.E(18.5, 5, 2, 4)), G);
+    ZW.lay(P, ZW.E(14, 4, 2.2, 4.4), G, true);
+    ZW.lay(P, ZW.U(ZW.E(14, 12.5, 5.6, 3.6), ZW.Poly([[8.5, 12.5], [19.5, 12.5], [15.5, 26], [12.5, 26]])), O, true);
+    P.pts([[10, 13], [11, 13], [16, 15], [17, 15], [11, 18], [12, 18], [15, 21], [16, 21], [13, 24]], Od, 1);
+    return PX.finish(P, { shine: [[11, 11], [10, 12]] });
+} });
+RYS.push({ id: "w_cytryna", n: "Cytryna", v: 11, draw: RYS.find((r) => r.id === "w_cytryna" && r.v === 1).draw });
