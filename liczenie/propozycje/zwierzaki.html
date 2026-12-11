@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Główki zwierząt — arkusz</title>
+<style>
+body { margin: 0; background: #fff8ea; font-family: system-ui, sans-serif; color: #6a4a2b; }
+canvas { display: block; image-rendering: pixelated; max-width: 100%; height: auto; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<script src="pixel.js?v=4"></script>
+<script src="pixel-rys.js?v=41"></script>
+<script src="zwierzaki-rys.js?v=1"></script>
+<script>
+"use strict";
+// ?v=z_kot1,z_pies1 … albo ?g=dom (najnowsze wersje grupy); delfin10 na końcu jako wzór
+const q = new URLSearchParams(location.search);
+const GR = { dom: ["z_kot", "z_pies", "z_krolik", "z_mysz", "z_swinka", "z_krowa", "z_owca", "z_kura"] };
+let keys;
+if (q.get("v")) keys = q.get("v").split(",");
+else keys = (GR[q.get("g") || "dom"]).map((id) => id + Math.max(...RYS.filter((r) => r.id === id).map((r) => r.v)));
+if (q.get("wzor") !== "0") keys = keys.concat("delfin10");
+const get = (k) => { const [, id, v] = k.match(/^(.+?)(\d+)$/); return RYS.find((r) => r.id === id && r.v === +v); };
+const fit = (d) => { const s = Math.floor((d.length > 21 ? 64 : 63) / d.length); return [s, Math.floor((64 - s * d.length) / 2)]; };
+const Z = 3, CW = 64 * Z + 20, COLS = Math.min(keys.length, +(q.get("cols") || 9)), ROWS = Math.ceil(keys.length / COLS);
+const W = COLS * CW + 20, RH = 64 * Z + 40, H = ROWS * RH + 20 + 2 * 84 + 10;
+const cv = document.getElementById("cv"); cv.width = W; cv.height = H;
+const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+g.fillStyle = "#fff8ea"; g.fillRect(0, 0, W, H);
+g.font = "bold 20px system-ui"; g.textAlign = "center"; g.textBaseline = "middle";
+keys.forEach((k, i) => {
+    const r = get(k), d = r.draw(), [s, o] = fit(d), x = 10 + (i % COLS) * CW + 10, y = 10 + Math.floor(i / COLS) * RH;
+    g.fillStyle = "#fff"; g.fillRect(x, y, 64 * Z, 64 * Z); g.strokeStyle = "#d9c9a8"; g.strokeRect(x + 0.5, y + 0.5, 64 * Z - 1, 64 * Z - 1);
+    PX.paint(g, d, x + o * Z, y + o * Z, s * Z);
+    g.fillStyle = "#6a4a2b"; g.fillText(r.n.replace(/ \(.*/, "") + (k === "delfin10" ? " (wzór)" : ""), x + 32 * Z, y + 64 * Z + 18);
+});
+const y2 = 10 + ROWS * RH;
+["#ffffff", "#bfe3f7"].forEach((bg, row) => {
+    const y = y2 + row * 84; g.fillStyle = bg; g.fillRect(0, y, W, 80);
+    keys.forEach((k, i) => { const d = get(k).draw(), [s, o] = fit(d); PX.paint(g, d, 20 + i * 76 + o, y + 8 + o, s); });
+});
+window.READY = true;
+</script>
+</body>
+</html>
