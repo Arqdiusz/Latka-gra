@@ -13,27 +13,26 @@ def ball(c, cx, cy, r, L='a', B='b', D='c', ring=True):
     for x, y in m:
         d = ((x + 0.5 - cx) + (y + 0.5 - cy)) * 0.7071 / r
         c.set(x, y, D if d > 0.45 else (L if d < -0.5 else B))
-# 1. Truskawka
+# 1. Truskawka (jak emotka, mniejsza)
 c = C(28, 28)
 def hw(y):
-    if y < 4: return 0
-    if y < 12: return 11 * math.sin(math.pi / 2 * (y - 4) / 8) ** 0.7
-    return 11 * max(0, 1 - (y - 12) / 16.5) ** 0.75
-shade_fn(c, lambda x, y: abs(x + 0.5 - 14) <= hw(y + 0.5), 14, 15, 11, 12)
-for row, y in enumerate(range(9, 25, 3)):
-    for k in range(-3, 4):
+    if y < 5: return 0
+    if y < 11: return 8.6 * math.sin(math.pi / 2 * (y - 5) / 6) ** 0.7
+    return 8.6 * max(0, 1 - (y - 11) / 13.5) ** 0.75
+shade_fn(c, lambda x, y: abs(x + 0.5 - 14) <= hw(y + 0.5), 14, 14, 8.6, 10)
+for row, y in enumerate(range(9, 23, 3)):
+    for k in range(-2, 3):
         x = round(14 + k * 3 + (row % 2) * 1.5)
         if c.get(x, y) in ('a', 'b', 'c'): c.set(x, y, 's')
-c.blk('w\nw\n.w', 6, 10)
+c.blk('w\nw\n.w', 8, 9)
 c.blk('''
-.G..GG..G..
-GgGggggGgGg
-.gggGGgggg.
-..ggGGggg..
-...gGGgg...
-....GG.....
-''', 8, 2)
-c.blk('.G\nGG', 13, 0)
+.G.GG.G.
+GgGggGgG
+.ggGGgg.
+..gGGg..
+...GG...
+''', 10, 3)
+c.blk('.G\nGG', 13, 1)
 c.edge('#', ('g', 'G', 'h'), into=('a', 'b', 'c', 's', 'w'))
 save('n_truskawki', c, dict(a='#ff6a6a', b='#f0283c', c='#b0122a', s='#fff0a0', w='#ffd8d8', **GR))
 # 2. Wiśnie
@@ -56,17 +55,17 @@ for y in range(2, 16):
 for x, y in ((9, 7), (9, 8), (14, 9), (14, 10), (19, 7), (19, 8), (11, 12), (17, 12), (6, 5), (22, 5)): c.set(x, y, 'k')
 c.blk('ww', 3, 3)
 save('n_arbuz', c, dict(G='#2a8a3a', l='#d8f0a0', a='#ff7a86', b='#f0283c', k='#2a1a1a', w='#ffffff'))
-# 4. Ananas
-c = C(28, 32)
-for tip, st in (((4, 4), (12, 11)), ((8, 0), (13, 11)), ((14, 0), (14, 11)), ((19, 0), (15, 11)), ((24, 4), (16, 11))):
-    blade(c, st, tip, 1.9, ((st[0] + tip[0]) / 2, (st[1] + tip[1]) / 2 + 1))
-sell(c, 14, 21, 8.2, 10.4)
+# 4. Ananas (jak emotka, mniejszy)
+c = C(28, 30)
+for tip, st in (((7, 6), (12, 12)), ((10, 2), (13, 12)), ((14, 1), (14, 12)), ((18, 2), (15, 12)), ((21, 6), (16, 12))):
+    blade(c, st, tip, 1.6, ((st[0] + tip[0]) / 2, (st[1] + tip[1]) / 2 + 1))
+sell(c, 14, 20, 6.4, 8.4)
 for y in range(c.H):
     for x in range(c.W):
         if c.g[y][x] in ('a', 'b', 'c'):
             if (x + y) % 4 == 0 or (x - y) % 4 == 0: c.g[y][x] = 'd'
             elif (x + y) % 4 == 2 and (x - y) % 4 == 2: c.g[y][x] = 'e'
-c.blk('ww\nw', 9, 14)
+c.blk('ww\nw', 10, 14)
 c.edge('#', ('g', 'G', 'h'), into=('a', 'b', 'c', 'd', 'e', 'w'))
 save('n_ananas', c, dict(a='#ffd84a', b='#f5b81c', c='#d88a0c', d='#c46a08', e='#fff2a0', w='#ffffff', **GR))
 # 5. Borówki
