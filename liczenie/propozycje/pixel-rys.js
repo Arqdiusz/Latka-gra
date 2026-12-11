@@ -5027,3 +5027,122 @@ RYS.push({ id: "bobr", n: "Bóbr wg wzoru Arka", v: 30, draw() {
     P.pts([[6, 16], [6, 17], [21, 16], [21, 17]], Bdd, 1);
     return PX.finish(P, { shine: [[10, 3], [9, 4]] });
 } });
+
+// ── Wzory Arka, partia 2: łabędź, piłka, gwizdek, pachołki, hulajnoga ──
+RYS.push({ id: "labedz", n: "Łabędź wg wzoru Arka (skrzydło z piórami)", v: 30, draw() {
+    const P = PX.canvas(29), W = "#ffffff", Wg = "#e8eef5", Gr = "#a9b6c6", O = "#ff9f2a";
+    // tułów: łódeczka
+    for (let x = 2; x <= 23; x++) { const t = (x - 2) / 21, top = 17 - Math.round(Math.sin(t * Math.PI) * 2), bot = 22 + Math.round(Math.sin(t * Math.PI) * 4); for (let y = top; y <= bot; y++) P.set(x, y, W); }
+    // skrzydło: pióra-wachlarz w lewo-górę
+    [[[16, 17], [3, 8], [1.5, 10], [12, 18.5]], [[16, 18], [2, 12], [1.5, 14.5], [12, 20]], [[16, 19.5], [2.5, 16.5], [3, 18.5], [13, 21.5]]].forEach((pts, i) => PW.poly(P, pts, i === 0 ? Wg : W));
+    PW.poly(P, [[16, 16.5], [5, 6.5], [3, 8], [14, 17.5]], Gr);                  // szary brzeg górnego pióra
+    [[[5, 11], [12, 17]], [[5, 15], [12, 19]], [[6, 18], [13, 20]]].forEach(([[a, b], [c, d]]) => P.line(a, b, c, d, "#c9d4e1", 1));
+    // szyja S i główka
+    for (let y = 4; y <= 18; y++) { const x = 19 + 2.4 * Math.sin((y - 3) / 3.6 + 0.2); P.rect(Math.round(x) - 1, y, 3, 1, W); }
+    P.ell(19.5, 4, 2.8, 2.4, W);
+    PW.poly(P, [[21.5, 3.5], [25, 7], [23.5, 7.5], [21, 5.5]], O); P.pts([[21, 3], [21, 4]], C.K, 1);
+    P.set(19, 3, C.K, 1).set(19, 4, C.K, 1);
+    P.set(20, 6, "#ff9fb8", 1);
+    return PX.finish(P, { shine: [[18, 2]] });
+} });
+RYS.push({ id: "pilkan", n: "Piłka nożna wg wzoru Arka", v: 30, draw() {
+    const P = PX.canvas(29), W = "#ffffff", K = "#262626", L = "#4a4a4a", cx = 14, cy = 14, R = 11.2;
+    P.ell(cx, cy, R, R, W);
+    const pent = (x, y, r, rot) => PW.poly(P, [0, 1, 2, 3, 4].map((i) => [x + Math.sin((i * 2 * Math.PI) / 5 + rot) * r, y - Math.cos((i * 2 * Math.PI) / 5 + rot) * r]), K);
+    const C0 = [15, 15];
+    pent(C0[0], C0[1], 3.2, 0.3);
+    const outer = [];
+    for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI) / 5 + 0.3 + Math.PI / 5; const p = [C0[0] + Math.sin(a) * 9.4, C0[1] - Math.cos(a) * 9.4]; outer.push(p); pent(p[0], p[1], 3.1, 0.3 + Math.PI / 5); }
+    for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI) / 5 + 0.3; P.line(Math.round(C0[0] + Math.sin(a) * 3), Math.round(C0[1] - Math.cos(a) * 3), Math.round(C0[0] + Math.sin(a) * 7.2), Math.round(C0[1] - Math.cos(a) * 7.2), L, 1); }
+    for (let i = 0; i < 5; i++) { const [x, y] = outer[i], a = Math.atan2(x - C0[0], -(y - C0[1])); P.line(Math.round(C0[0] + Math.sin(a - 0.6) * 7.2), Math.round(C0[1] - Math.cos(a - 0.6) * 7.2), Math.round(x - Math.sin(a) * 2.6), Math.round(y + Math.cos(a) * 2.6), L, 1); P.line(Math.round(C0[0] + Math.sin(a + 0.6) * 7.2), Math.round(C0[1] - Math.cos(a + 0.6) * 7.2), Math.round(x - Math.sin(a) * 2.6), Math.round(y + Math.cos(a) * 2.6), L, 1); }
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) if (P.g[y][x] && Math.hypot(x - cx, y - cy) > R) P.clear(x, y);
+    return PX.finish(P, { shine: [[8, 6], [7, 7]] });
+} });
+RYS.push({ id: "gwizdek", n: "Gwizdek wg wzoru Arka", v: 30, draw() {
+    const P = PX.canvas(29), Y = "#f6df98", Yd = "#e5c46a", T = "#3fa7a0", B = "#68b6ef", R = "#ff6b6b";
+    P.ell(14.5, 17, 7.6, 7, Y);                                                  // okrągła komora
+    PW.poly(P, [[12, 10], [25, 10], [27, 13], [27, 17], [21, 17], [14, 13]], Y); // ustnik
+    P.rect(13, 10, 12, 2, T);                                                    // turkusowy pasek
+    P.rect(25, 12, 2, 5, B);                                                     // niebieski koniec
+    P.ell(14.5, 17.5, 3.2, 3.2, R); P.set(13, 16, "#ff9f9f", 1);                // czerwone kółko
+    P.ell(14.5, 21.5, 5, 1.6, Yd, (x, y) => y >= 22);
+    P.rect(5, 11, 2, 15, "#ffffff"); P.rect(4, 11, 4, 3, "#8d9bb0");             // smycz i klamerka
+    P.pts([[13, 6], [13, 7], [17, 4], [17, 5], [21, 6], [21, 7]], "#4a4a4a", 1); // „fiu!”
+    return PX.finish(P, { shine: [[9, 14], [10, 13]] });
+} });
+RYS.push({ id: "pacholki", n: "Pachołki wg wzoru Arka", v: 30, draw() {
+    const P = PX.canvas(29), O = "#ff8a26", R = "#e8483e", S = "#e6f4ff";
+    const cone = (cx, top, h, w, c) => {
+        PW.poly(P, [[cx - 1.2, top], [cx + 1.2, top], [cx + w, top + h], [cx - w, top + h]], c);
+        [0.3, 0.62].forEach((t) => { const yb = top + Math.round(h * t); for (let x = 0; x < 29; x++) for (const y of [yb, yb + 1]) if (P.g[y][x] === c) P.set(x, y, S); });
+        P.rect(Math.round(cx - w - 1.5), top + h, Math.round(2 * w + 3), 2, c);
+    };
+    cone(18, 3, 19, 6, R);                                                       // tylny, czerwony
+    cone(10, 6, 17, 6, O);                                                       // przedni, pomarańczowy
+    return PX.finish(P, { shine: [[9, 8], [17, 5]] });
+} });
+RYS.push({ id: "hulajnoga", n: "Hulajnoga wg wzoru Arka (żółta)", v: 30, draw() {
+    const P = PX.canvas(29), Y = "#ffd23f", Yd = "#e0a800", O = "#ff9f2a", G = "#3a3a3a", Gl = "#9aa7b4";
+    P.rect(9, 3, 3, 21, Y); P.rect(11, 3, 1, 21, Yd);                            // drążek pionowy
+    P.rect(8, 9, 1, 12, O);
+    P.rect(5, 1, 11, 2, Y); P.ell(4.5, 2, 1.5, 1.5, Y); P.ell(16, 2, 1.5, 1.5, Y);   // kierownica
+    P.rect(10, 22, 13, 2, Y); P.rect(10, 22, 13, 1, "#ffe680");                 // deska
+    P.line(22, 22, 25, 19, Y).line(23, 22, 26, 19, Y);                           // tylny błotnik
+    P.ell(10, 24.5, 2.8, 2.8, G); P.ell(10, 24.5, 1.2, 1.2, Gl);                 // kółka
+    P.ell(24, 24.5, 2.8, 2.8, G); P.ell(24, 24.5, 1.2, 1.2, Gl);
+    return PX.finish(P, { shine: [[9, 5]] });
+} });
+RYS.push({ id: "zabka", n: "Żabka wg wzoru Arka v2 (uda po bokach, łapki w środku)", v: 32, draw() {
+    const P = PX.canvas(29), G = "#8fd46a", Gd = "#4e9a3a", Pad = "#3fae78", PadL = "#6fd09a", Pk = "#ff8fa8", Pkd = "#d85a7a";
+    P.ell(14, 22.5, 12.5, 2.8, Pad); P.pts([[5, 22], [6, 21], [7, 21]], PadL, 1);
+    P.ell(5.5, 17.5, 3.6, 3.2, G); P.ell(22.5, 17.5, 3.6, 3.2, G);             // uda po bokach
+    P.ell(5, 20.6, 2.6, 1.2, G); P.ell(23, 20.6, 2.6, 1.2, G);                  // stopy
+    P.ell(14, 17, 6.8, 4.6, G);                                                  // tułów
+    P.ell(14, 9.5, 8.6, 5.4, G);                                                 // główka
+    P.ell(9.5, 5.2, 3.2, 3, G); P.ell(18.5, 5.2, 3.2, 3, G);                    // wypukłości oczu
+    [[8, 16], [8, 17], [8, 18], [9, 19], [20, 16], [20, 17], [20, 18], [19, 19]].forEach(([x, y]) => P.set(x, y, Gd, 1));   // linie ud
+    [[11, 15], [11, 16], [11, 17], [11, 18], [11, 19], [17, 15], [17, 16], [17, 17], [17, 18], [17, 19], [12, 20], [10, 20], [16, 20], [18, 20], [14, 18], [14, 19], [14, 20]].forEach(([x, y]) => P.set(x, y, Gd, 1));   // przednie łapki
+    PW.eye(P, 8, 4); PW.eye(P, 17, 4);
+    for (let x = 9; x <= 19; x++) P.set(x, 10 + Math.round(Math.sin(((x - 9) / 10) * Math.PI) * 1.5), Gd, 1);   // szeroki uśmiech
+    P.rect(13, 12, 3, 3, Pk); P.set(14, 13, Pkd, 1).set(14, 14, Pkd, 1); P.pts([[13, 15], [14, 15], [15, 15]], Pk, 1);
+    PW.blush(P, 6, 9); PW.blush(P, 21, 9);
+    return PX.finish(P, { shine: [[7, 3], [6, 7]] });
+} });
+RYS.push({ id: "bobr", n: "Bóbr wg wzoru Arka v2 (policzki-kępki, owalny pyszczek)", v: 31, draw() {
+    const P = PX.canvas(29), Hl = "#ddae88", Hd = "#c99368", Bd = "#c47a45", Cr = "#fbe8cc", Y = "#f2cf6a", Tl = "#8796ab", N = "#3e4652";
+    P.ell(22.5, 22, 3.4, 4.6, Tl);                                               // ogon
+    P.ell(13.5, 19.5, 7.4, 6.6, Bd);                                             // tułów
+    P.ell(13.5, 20.5, 4.2, 5, Cr);                                               // brzuszek
+    P.ell(9.5, 25.6, 2.8, 1.5, Y); P.ell(17.5, 25.6, 2.8, 1.5, Y);
+    P.ell(6.5, 3.2, 2.4, 2.2, Cr); P.ell(20.5, 3.2, 2.4, 2.2, Cr);              // uszka
+    PW.poly(P, [[7, 7], [4, 12], [6.5, 11.5], [7, 13.5], [9, 11]], Hd); PW.poly(P, [[20, 7], [23, 12], [20.5, 11.5], [20, 13.5], [18, 11]], Hd);   // kępki policzków
+    P.ell(13.5, 8.5, 7.6, 6.4, Hl);                                              // główka
+    for (let y = 2; y <= 15; y++) for (let x = 6; x <= 10; x++) if (P.g[y][x] === Hl && x < 13.5 - Math.sqrt(Math.max(0, 1 - ((y - 8.5) / 6.4) ** 2)) * 7.6 + 2.2) P.set(x, y, Hd);   // cień lewej strony
+    P.ell(13.5, 11.2, 4.2, 2.2, Y);                                              // owalny pyszczek
+    P.ell(13.5, 9.3, 1.6, 1.2, N);                                               // duży nosek
+    P.rect(12, 13, 4, 2, "#ffffff"); P.rect(13, 13, 2, 2, "#ffffff"); P.set(13, 13, "#d9d9d9", 1).set(13, 14, "#d9d9d9", 1);   // dwa ząbki
+    P.ell(11, 18.5, 1.4, 1.7, Y); P.ell(16, 18.5, 1.4, 1.7, Y);                 // łapki
+    PW.eye(P, 8, 5); PW.eye(P, 17, 5);
+    PW.blush(P, 8, 10, "#ff9fb8"); PW.blush(P, 18, 10);
+    return PX.finish(P, { shine: [[15, 3], [16, 3]] });
+} });
+RYS.push({ id: "pilkan", n: "Piłka nożna wg wzoru v2 (mniejsza, spokojniejsze szwy)", v: 31, draw() {
+    const P = PX.canvas(29), W = "#ffffff", K = "#262626", L = "#6a6a6a", cx = 14, cy = 14, R = 10.4;
+    P.ell(cx, cy, R, R, W);
+    const pent = (x, y, r, rot) => PW.poly(P, [0, 1, 2, 3, 4].map((i) => [x + Math.sin((i * 2 * Math.PI) / 5 + rot) * r, y - Math.cos((i * 2 * Math.PI) / 5 + rot) * r]), K);
+    pent(15, 15, 3, 0.3);
+    for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI) / 5 + 0.3 + Math.PI / 5; pent(15 + Math.sin(a) * 9, 15 - Math.cos(a) * 9, 3.2, 0.3 + Math.PI / 5); }
+    for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI) / 5 + 0.3; P.line(Math.round(15 + Math.sin(a) * 3), Math.round(15 - Math.cos(a) * 3), Math.round(15 + Math.sin(a) * 6.2), Math.round(15 - Math.cos(a) * 6.2), L, 1); }
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) if (P.g[y][x] && Math.hypot(x - cx, y - cy) > R) P.clear(x, y);
+    return PX.finish(P, { shine: [[9, 7], [8, 8]] });
+} });
+RYS.push({ id: "hulajnoga", n: "Hulajnoga wg wzoru v2 (mniejsza)", v: 31, draw() {
+    const P = PX.canvas(29), Y = "#ffd23f", Yd = "#e0a800", O = "#ff9f2a", G = "#3a3a3a", Gl = "#9aa7b4";
+    P.rect(9, 5, 2, 18, Y); P.rect(10, 5, 1, 18, Yd); P.rect(8, 10, 1, 10, O);
+    P.rect(6, 3, 8, 2, Y); P.ell(5.5, 4, 1.2, 1.2, G); P.ell(14.5, 4, 1.2, 1.2, G);   // kierownica z gripami
+    P.rect(9, 21, 12, 2, Y); P.rect(9, 21, 12, 1, "#ffe680");
+    P.line(20, 21, 23, 18, Y).line(21, 21, 23, 19, Y);
+    P.ell(10, 23.8, 2.4, 2.4, G); P.ell(10, 23.8, 1, 1, Gl);
+    P.ell(21.5, 23.8, 2.4, 2.4, G); P.ell(21.5, 23.8, 1, 1, Gl);
+    return PX.finish(P, { shine: [[9, 6]] });
+} });
