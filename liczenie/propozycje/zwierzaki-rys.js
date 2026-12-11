@@ -626,3 +626,14 @@ RYS.push({ id: "z_nosorozec", n: "Nosorożec", v: 5, draw() {
     ZW.blush(P, 5, 19, 17, "#ff9fb8");
     return PX.finish(P, { shine: [[8, 10]] });
 } });
+
+// ── Domowe z dużymi bajkowymi oczami (jak pieski i Safari): ten sam rysunek, oko 4×5 zamiast 3×4 ──
+ZW.withBigEyes = (draw) => () => {
+    const old = ZW.eyes;
+    ZW.eyes = (P, x, y, d) => ZW.eyes2(P, x - 1, y - 1, d + 1);
+    try { return draw(); } finally { ZW.eyes = old; }
+};
+[["z_kot", 3], ["z_krolik", 4], ["z_mysz", 1], ["z_swinka", 2], ["z_krowa", 2], ["z_owca", 2], ["z_kura", 3]].forEach(([id, v]) => {
+    const src = RYS.find((r) => r.id === id && r.v === v);
+    RYS.push({ id, n: src.n, v: 10, draw: ZW.withBigEyes(src.draw) });
+});
