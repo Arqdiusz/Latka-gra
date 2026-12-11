@@ -47,3 +47,13 @@ def shade_fn(c, inside, cx, cy, rx, ry, L='a', B='b', D='c', lo=-0.55, hi=0.42, 
             c.g[y][x] = D if d > hi else (L if d < lo else B)
 def sell(c, cx, cy, rx, ry, L='a', B='b', D='c', **k):
     shade_fn(c, lambda x, y: ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1, cx, cy, rx, ry, L, B, D, **k)
+
+def leaf2(c, bx, by, ang, L=8.5, W=2.8, only=None):
+    ca, sa = math.cos(ang), math.sin(ang)
+    for y in range(c.H):
+        for x in range(c.W):
+            dx, dy = x - bx, y - by; u = dx * ca + dy * sa; v = -dx * sa + dy * ca
+            if 0 <= u <= L:
+                w = W * math.sin(math.pi * (u / L) ** 0.8)
+                if abs(v) <= w + 0.15 and (only is None or c.g[y][x] in only):
+                    c.g[y][x] = 'G' if abs(v) < 0.5 and 1.5 < u < L - 1.5 else ('h' if v < 0 else 'g')

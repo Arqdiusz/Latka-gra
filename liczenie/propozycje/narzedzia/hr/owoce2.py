@@ -1,8 +1,19 @@
 import sys, math; sys.path.insert(0, '/tmp/w/hr'); from dsl import *
 OUT = {}
 def save(id_, c, pal): OUT[id_] = (pal, c.txt())
-LEAF = dict(g='#5fd35a', G='#2f9e3e', h='#9be86a')
+LEAF = dict(g='#3fb84a', G='#23893a', h='#7ddc5a')
 def leaf(c, x0, y0, flip=False):
+    t = '''
+.......hhh
+....hhhhhg
+..hhhhhGgg
+.hhhGGgggg
+hGGggggg.
+.gggggg..
+'''
+    if flip: t = '\n'.join(r[::-1] for r in t.strip('\n').split('\n'))
+    c.blk(t, x0, y0); return
+def leaf_old(c, x0, y0, flip=False):
     t = '''
 .....gg
 ...hggg
@@ -30,47 +41,30 @@ c.blk('w\nw\n.w', 9, 13); c.set(11, 7, 'w')
 c.blk('.s\n.s\ns', 12, 0)
 leaf(c, 14, 0)
 save('n_gruszka', c, dict(a='#e9f57a', b='#bfdc3a', c='#8fae1e', w='#ffffff', s='#7a4a22', **LEAF))
-# Banany: 3 banany w kiści
-c = C(28, 26)
-def bez(ch, p0, p1, p2, tmax):
-    pts = []
-    for i in range(161):
-        t = i / 160; x = (1-t)**2*p0[0] + 2*(1-t)*t*p1[0] + t*t*p2[0]; y = (1-t)**2*p0[1] + 2*(1-t)*t*p1[1] + t*t*p2[1]
-        th = 0.9 + (tmax - 0.9) * min(1, t / 0.4)
-        if t > 0.88: th -= (t - 0.88) * 8
-        pts.append((x, y, th))
-    for x, y, th in pts:
-        for yy in range(int(y - th - 1), int(y + th + 2)):
-            for xx in range(int(x - th - 1), int(x + th + 2)):
-                if (xx - x) ** 2 + (yy - y) ** 2 <= th * th:
-                    # góra pasma jasna, dół ciemny
-                    rel = (yy - y) / max(th, 1)
-                    c.set(xx, yy, ch + ('a' if rel < -0.45 else ('c' if rel > 0.4 else 'b')))
-    return pts
-c.g = [[('.') for _ in range(c.W)] for _ in range(c.H)]
-# znaki dwuliterowe → zamieniam po kolei na litery palety
-P = {}
-def bz(tag, *a):
-    bez(tag, *a)
-    for y in range(c.H):
-        for x in range(c.W):
-            v = c.g[y][x]
-            if len(v) == 2: c.g[y][x] = {'a': 'a', 'b': 'b', 'c': 'c'}[v[1]] if True else v
-    return
-bz('A', (2, 8), (11, 11), (21, 3), 2.4)
-c.edge('#', ('a', 'b', 'c'), into=())
-mark1 = [(x, y) for y in range(c.H) for x in range(c.W) if c.g[y][x] != '.']
-bz('B', (2, 14), (12, 18), (21, 4), 2.6)
-mark2 = set((x, y) for y in range(c.H) for x in range(c.W) if c.g[y][x] != '.') - set(mark1)
-for x, y in mark1:
-    if (x, y) not in mark2 and any((x + a, y + b) in mark2 for a, b in ((0, 1), (1, 0), (-1, 0), (0, -1))): c.g[y][x] = '#'
-bz('C', (4, 20), (14, 24), (22, 5), 2.8)
-mark3 = set((x, y) for y in range(c.H) for x in range(c.W) if c.g[y][x] != '.') - set(mark1) - mark2
-for x, y in list(mark1) + list(mark2):
-    if (x, y) not in mark3 and c.g[y][x] != '#' and any((x + a, y + b) in mark3 for a, b in ((0, 1), (1, 0), (-1, 0), (0, -1))): c.g[y][x] = '#'
-for p0 in ((2, 8), (2, 14), (4, 20)): c.set(p0[0], p0[1], 't'); c.set(p0[0] + 1, p0[1], 't')
-c.blk('.tt\nttt\ntt.', 20, 1)
-save('n_banany', c, dict(a='#fff27a', b='#ffd52e', c='#e8a412', t='#6b3f1d'))
+# Banan (jeden, ręcznie)
+c = C(27, 22)
+c.blk('''
+.....................ss
+....................sss
+...................sss.
+..................abbc.
+.................abbbc.
+................abbbbc.
+...............abbbbbc.
+..............abbbbbbc.
+.............abbbbbbc..
+............abbbbbbbc..
+tt.........aabbbbbbcc..
+ttaa.....aabbbbbbbbc...
+.tbbaaaaabbbbbbbbbcc...
+..bbbbbbbbbbbbbbbbc....
+..cbbbbbbbbbbbbbbcc....
+..ccbbbbbbbbbbbbcc.....
+...ccbbbbbbbbbbcc......
+....cccbbbbbbccc.......
+......cccccccc.........
+''', 1, 2)
+save('n_banany', c, dict(a='#fff27a', b='#ffd52e', c='#e8a412', t='#6b3f1d', s='#7a5a22'))
 # Pomarańcza
 c = C(27, 27)
 sell(c, 13, 15, 10.5, 10)
