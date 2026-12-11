@@ -3554,3 +3554,95 @@ RYS.push({ id: "krab", n: "Krab (węższy)", v: 18, draw() {
     P.pts([[13, 10], [15, 10], [14, 11]], "#ff8c78", 1);
     return PX.finish(P, { shine: [[4, 3], [7, 12]] });
 } });
+
+// ── Gwiazdka i żółw: druga runda (uwagi Arka „do dopracowania”) ──
+PW.star = (P, cx, cy, rin, rout, pw, rot, col) => {
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), a = Math.atan2(dx, -dy) - rot;
+        if (r <= rin + (rout - rin) * Math.pow(Math.abs(Math.cos((5 * a) / 2)), pw)) P.set(x, y, col);
+    }
+};
+RYS.push({ id: "rozgwiazda", n: "Rozgwiazda A: smukła, grzbiet ramion", v: 4, draw() {
+    const P = PX.canvas(29), R = "#ff7a5c", L = "#ffb08f", cx = 14, cy = 15;
+    PW.star(P, cx, cy, 4.6, 11.5, 2.4, 0, R);
+    for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI) / 5; for (let d = 5; d <= 9; d += 2) P.set(Math.round(cx + Math.sin(a) * d), Math.round(cy - Math.cos(a) * d), L, 1); }
+    PW.eye(P, 11, 12); PW.eye(P, 15, 12);
+    P.pts([[13, 17], [14, 17], [15, 17]], "#a8332a", 1);
+    return PX.finish(P, { shine: [[14, 5]] });
+} });
+RYS.push({ id: "rozgwiazda", n: "Rozgwiazda B: pucołowata, jasny środek", v: 5, draw() {
+    const P = PX.canvas(29), R = "#ff8a5c", M = "#ffa97a", cx = 14, cy = 15;
+    PW.star(P, cx, cy, 6, 11.5, 1.1, 0, R);
+    PW.star(P, cx, cy, 3.5, 6.5, 1.1, 0, M);
+    PW.eye(P, 10, 12); PW.eye(P, 16, 12);
+    PW.blush(P, 9, 17, "#ff5f7a"); PW.blush(P, 18, 17, "#ff5f7a");
+    P.pts([[13, 17], [14, 18], [15, 17]], "#9a2a20", 1);
+    return PX.finish(P, { shine: [[14, 5], [13, 6]] });
+} });
+RYS.push({ id: "rozgwiazda", n: "Rozgwiazda C: lekko przechylona, macha", v: 6, draw() {
+    const P = PX.canvas(29), R = "#ff7d63", L = "#ffc2a8", cx = 14, cy = 15, rot = 0.16;
+    PW.star(P, cx, cy, 5, 11.6, 1.9, rot, R);
+    for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI) / 5 + rot; P.set(Math.round(cx + Math.sin(a) * 8.5), Math.round(cy - Math.cos(a) * 8.5), L, 1); }
+    PW.eye(P, 11, 12); PW.eye(P, 16, 13);
+    PW.blush(P, 10, 17); PW.blush(P, 18, 18);
+    P.pts([[13, 18], [14, 19], [15, 19], [16, 18]], "#a8332a", 1);
+    return PX.finish(P, { shine: [[18, 5]] });
+} });
+
+RYS.push({ id: "zolw", n: "Żółw A: morski z góry, 4 płetwy", v: 7, draw() {
+    const P = PX.canvas(29), G = "#5cb85c", Gd = "#2f7d34", Gl = "#b5e07a", S = "#8bd06a";
+    PW.poly(P, [[9, 11], [3, 7], [2.5, 10], [8, 14]], S); PW.poly(P, [[19, 11], [25, 7], [25.5, 10], [20, 14]], S);   // przednie płetwy
+    PW.poly(P, [[10, 20], [6, 24], [9, 24.5], [12, 21]], S); PW.poly(P, [[18, 20], [22, 24], [19, 24.5], [16, 21]], S); // tylne
+    P.ell(14, 5, 3, 3, S);                                                     // głowa
+    P.ell(14, 15, 7, 8, Gl);                                                    // brzeg skorupy
+    P.ell(14, 15, 5.6, 6.6, G);
+    P.pts([[12, 12], [13, 11], [14, 11], [15, 11], [16, 12], [16, 13], [16, 14], [15, 15], [14, 15], [13, 15], [12, 14], [12, 13]], Gd, 1);
+    P.pts([[14, 16], [14, 17], [13, 18], [15, 18], [11, 15], [10, 16], [17, 15], [18, 16], [11, 11], [10, 10], [17, 11], [18, 10]], Gd, 1);
+    P.pts([[12, 4], [16, 4]], C.K, 1).pts([[12, 3], [16, 3]], C.W, 1);         // oczka z góry
+    P.pts([[13, 7], [14, 7], [15, 7]], "#3f7f2e", 1);
+    return PX.finish(P, { shine: [[11, 9]] });
+} });
+RYS.push({ id: "zolw", n: "Żółw B: z boku, wysoka kopuła, duża główka", v: 8, draw() {
+    const P = PX.canvas(29), G = "#4fb04f", Gd = "#2f7d34", Gl = "#ffd98a", S = "#8bd06a";
+    P.rect(6, 18, 4, 4, S).rect(15, 18, 4, 4, S);                              // nóżki
+    P.pts([[2, 17], [3, 17], [3, 16]], S);                                      // ogonek
+    P.ell(22, 12, 4.6, 4.2, S); P.rect(18, 14, 3, 4, S);                        // duża główka
+    P.ell(11.5, 17, 8.5, 10, G, (x, y) => y <= 17);                            // kopuła
+    P.rect(3, 17, 18, 2, Gl);                                                   // jasny brzeg
+    P.pts([[9, 10], [10, 9], [11, 9], [12, 9], [13, 9], [14, 10], [14, 11], [14, 12], [13, 13], [12, 13], [11, 13], [10, 13], [9, 12], [9, 11]], Gd, 1);
+    P.pts([[11, 14], [12, 14], [11, 15], [12, 15], [11, 16], [12, 16], [8, 10], [7, 11], [6, 12], [8, 13], [7, 14], [6, 15], [15, 10], [16, 11], [17, 12], [15, 13], [16, 14], [17, 15]], Gd, 1);
+    PW.eye(P, 21, 10);
+    PW.blush(P, 23, 14);
+    P.pts([[24, 14], [25, 14], [26, 13]], "#3f7f2e", 1);
+    return PX.finish(P, { shine: [[7, 10], [8, 9]] });
+} });
+RYS.push({ id: "zolw", n: "Żółw C: morski, płynie w górę", v: 9, draw() {
+    const P = PX.canvas(29), G = "#4fb04f", Gd = "#2f7d34", Gl = "#a5d86b", S = "#8bd06a";
+    PW.poly(P, [[14, 14], [18, 20], [16, 22.5], [12, 17]], S);                    // przednia płetwa w dół
+    PW.poly(P, [[6, 15], [2.5, 19], [5.5, 20], [8.5, 16]], S);                       // tylna
+    P.ell(22, 7.5, 3.6, 3.3, S); P.pts([[18, 9], [19, 9], [19, 10], [18, 10], [17, 10], [17, 11], [18, 11]], S);
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {                   // skorupa przechylona
+        const u = x - 11.5, v = y - 13, a = -0.45, xr = u * Math.cos(a) - v * Math.sin(a), yr = u * Math.sin(a) + v * Math.cos(a);
+        if ((xr / 8.4) ** 2 + (yr / 6.2) ** 2 <= 1 && yr <= 2.2) P.set(x, y, yr > 0.8 ? Gl : G);
+    }
+    P.pts([[10, 9], [11, 8], [12, 8], [13, 9], [13, 10], [12, 11], [11, 11], [10, 10]], Gd, 1);
+    P.pts([[7, 11], [6, 12], [15, 7], [16, 7], [9, 13], [10, 14], [14, 11], [15, 11]], Gd, 1);
+    PW.eye(P, 21, 5);
+    PW.blush(P, 22, 9);
+    P.pts([[24, 9], [25, 8]], "#3f7f2e", 1);
+    return PX.finish(P, { shine: [[8, 9]] });
+} });
+RYS.push({ id: "zolw", n: "Żółw C: kopuła jak B, płetwy morskie", v: 10, draw() {
+    const P = PX.canvas(29), G = "#4fb04f", Gd = "#2f7d34", Gl = "#a5d86b", S = "#8bd06a";
+    PW.poly(P, [[13, 17], [20, 21], [21.5, 24], [16, 23], [11, 19]], S);         // przednia płetwa
+    PW.poly(P, [[6, 17], [1.5, 21], [5, 21.5], [9, 18]], S);                    // tylna płetwa
+    P.ell(22, 12, 4.6, 4.2, S); P.rect(18, 14, 3, 4, S);
+    P.ell(11.5, 17, 8.5, 10, G, (x, y) => y <= 17);
+    P.rect(3, 17, 18, 2, Gl);
+    P.pts([[9, 10], [10, 9], [11, 9], [12, 9], [13, 9], [14, 10], [14, 11], [14, 12], [13, 13], [12, 13], [11, 13], [10, 13], [9, 12], [9, 11]], Gd, 1);
+    P.pts([[11, 14], [12, 14], [11, 15], [12, 15], [11, 16], [12, 16], [8, 10], [7, 11], [6, 12], [8, 13], [7, 14], [6, 15], [15, 10], [16, 11], [17, 12], [15, 13], [16, 14], [17, 15]], Gd, 1);
+    PW.eye(P, 21, 10);
+    PW.blush(P, 23, 14);
+    P.pts([[24, 14], [25, 14], [26, 13]], "#3f7f2e", 1);
+    return PX.finish(P, { shine: [[7, 10], [8, 9]] });
+} });

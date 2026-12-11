@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pod wodą — gwiazdka i żółw, warianty</title>
+<style>
+body { margin: 0; background: #fff8ea; font-family: system-ui, sans-serif; }
+canvas { display: block; image-rendering: pixelated; max-width: 100%; height: auto; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<script src="pixel.js?v=4"></script>
+<script src="pixel-rys.js?v=41"></script>
+<script>
+"use strict";
+const COLS = ["W grze", "Pierwsza próba", "A", "B", "C"];
+const ROWS = [["Rozgwiazda", ["rozgwiazda2", "rozgwiazda3", "rozgwiazda4", "rozgwiazda5", "rozgwiazda6"], ["smukła", "pucołowata", "macha"]],
+    ["Żółw", ["zolw4", "zolw6", "zolw7", "zolw8", "zolw10"], ["z góry", "z boku, nóżki", "z boku, płetwy"]]];
+const get = (k) => { const [, id, v] = k.match(/^(\D+)(\d+)$/); return RYS.find((r) => r.id === id && r.v === +v).draw(); };
+const fit = (d) => { const s = Math.floor((d.length > 21 ? 64 : 63) / d.length); return [s, Math.floor((64 - s * d.length) / 2)]; };
+const Z = 3, CW = 64 * Z + 24, RH = 64 * Z + 110, W = COLS.length * CW + 160, H = 50 + ROWS.length * RH;
+const cv = document.getElementById("cv"); cv.width = W; cv.height = H;
+const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+g.fillStyle = "#fff8ea"; g.fillRect(0, 0, W, H);
+g.textBaseline = "middle"; g.textAlign = "center"; g.fillStyle = "#6a4a2b"; g.font = "bold 24px system-ui";
+COLS.forEach((c, i) => g.fillText(c, 160 + i * CW + CW / 2, 26));
+ROWS.forEach(([name, keys, notes], r) => {
+    const y = 50 + r * RH;
+    g.textAlign = "left"; g.font = "bold 22px system-ui"; g.fillStyle = "#6a4a2b"; g.fillText(name, 14, y + 32 * Z);
+    g.textAlign = "center";
+    keys.forEach((k, i) => {
+        const x = 160 + i * CW + 12, d = get(k), [s, o] = fit(d);
+        g.fillStyle = i >= 2 ? "#fff" : "#f3ece0"; g.fillRect(x, y, 64 * Z, 64 * Z);
+        g.strokeStyle = i >= 2 ? "#c9861a" : "#d9c9a8"; g.lineWidth = i >= 2 ? 3 : 1; g.strokeRect(x + 0.5, y + 0.5, 64 * Z - 1, 64 * Z - 1);
+        PX.paint(g, d, x + o * Z, y + o * Z, s * Z);
+        g.fillStyle = "#cfe9f8"; g.fillRect(x, y + 64 * Z + 8, 64 * Z, 76);
+        PX.paint(g, d, x + 64 * Z / 2 - 32 + o, y + 64 * Z + 14 + o, s);
+        if (i >= 2) { g.fillStyle = "#6a4a2b"; g.font = "18px system-ui"; g.fillText(notes[i - 2], x + 32 * Z, y + 64 * Z + 100); }
+    });
+});
+window.READY = true;
+</script>
+</body>
+</html>
