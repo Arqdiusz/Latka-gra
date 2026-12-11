@@ -15,5 +15,5 @@ for id_, n, f in veg:
 for f, names in sheets.items():
     a, fg = load(U + f)
     for (id_, n), box in zip(names, comps(fg)):
-        out[id_] = dict(n=n, **pixelize(a, fg, box, T, k=6))
+        out[id_] = dict(n=n, **pixelize(a, fg, box, T, k=6, dth=48, kth=0.26))
 print('const WZPIX = ' + json.dumps(out, ensure_ascii=False) + ';')

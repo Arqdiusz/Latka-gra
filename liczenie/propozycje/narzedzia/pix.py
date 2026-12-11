@@ -20,7 +20,7 @@ def comps(fg, merge=12):
         if h * w > 1500: out.append((s[0].start, s[1].start, s[0].stop, s[1].stop))
     return out
 
-def pixelize(a, fg, box, target=24, k=10, kth=0.3):
+def pixelize(a, fg, box, target=24, k=10, kth=0.3, dth=22):
     y0, x0, y1, x1 = box
     A, F = a[y0:y1, x0:x1], fg[y0:y1, x0:x1]
     h, w = F.shape
@@ -32,7 +32,7 @@ def pixelize(a, fg, box, target=24, k=10, kth=0.3):
     q = img.quantize(colors=k, method=Image.Quantize.MEDIANCUT)
     pal = np.array(q.getpalette()[:3 * k]).reshape(-1, 3)
     lum = pal @ [0.3, 0.59, 0.11]
-    darks = [i for i in range(len(pal)) if ((pal[i] - [52, 42, 66]) ** 2).sum() ** 0.5 < 22]
+    darks = [i for i in range(len(pal)) if ((pal[i] - [52, 42, 66]) ** 2).sum() ** 0.5 < dth]
     # przypisz każdy piksel do najbliższego koloru palety
     d = ((A[:, :, None, :] - pal[None, None, :, :]) ** 2).sum(-1)
     idx = d.argmin(-1)
