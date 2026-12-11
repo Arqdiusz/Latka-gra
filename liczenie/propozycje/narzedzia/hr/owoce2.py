@@ -2,6 +2,13 @@ import sys, math; sys.path.insert(0, '/tmp/w/hr'); from dsl import *
 OUT = {}
 def save(id_, c, pal): OUT[id_] = (pal, c.txt())
 LEAF = dict(g='#3fb84a', G='#23893a', h='#7ddc5a')
+LV = {'apple': '\n.......hhhh.\n....hhhhhhhh\n..hhhhhhhGg.\n.hhhGGGGgg..\nhGGGgggggg..\n.ggggggg....\n...ggg......', 'pear': '\n.........h\n.......hhh\n.....hhhhg\n....hhhGg.\n..hhhGgg..\n.hhGggg...\nhGggg.....\n.gg.......', 'orangeL': '\n..hhhh..\n.hhhhhhh\nhhhGGggg\n.gggggg.\n..ggg...', 'lemon': '\n...hhhhhh...\n.hhhhhhhhhh.\nhGGGGGGGGGgg\n.gggggggggg.\n...gggggg...', 'peachL': '\n..hh\n.hhh\n.hhg\nhhGg\nhGg.\nhGg.\nGg..\ng...', 'grape': '\n..hh...hh..\n.hhhh.hhhh.\nhhhhhhhhhhh\nhhhhhGhhhhh\n.hhhGGGhhh.\nhhhhhGggggg\n.ggggGgggg.\n...ggggg...'}
+def lf(c, name, x0, y0, flip=False):
+    t = LV[name].strip('\n')
+    if flip: t = '\n'.join(r[::-1] for r in t.split('\n'))
+    fr = set(ch for r in c.g for ch in r) - set('.#ghGs')
+    c.blk(t, x0, y0)
+    c.edge('#', ('g', 'h', 'G'), into=tuple(fr))
 def leaf(c, x0, y0, flip=False):
     t = '''
 .......hhh
@@ -31,40 +38,20 @@ shade_fn(c, inside, 13, 15, 12.5, 10)
 c.fn(lambda x, y: y == 24 and 11 <= x <= 15, '.')
 c.blk('w\nww\n.w', 6, 9); c.set(8, 8, 'w')
 c.blk('.s\n.s\n.s\ns', 12, 3)
-leaf(c, 14, 1)
-save('n_jablko', c, dict(a='#ff7262', b='#f23b30', c='#c42018', w='#ffffff', s='#7a4a22', **LEAF))
+lf(c, 'apple', 13, 0)
+save('n_jablko', c, dict(a='#ff7262', b='#f23b30', c='#c42018', w='#ffffff', s='#7a4a22', g='#4cc04a', G='#2a8a34', h='#8ee06a'))
 # Gruszka
 c = C(27, 27)
 inside = lambda x, y: ((x - 13) / 8.5) ** 2 + ((y - 18) / 7.5) ** 2 <= 1 or ((x - 13) / 4.6) ** 2 + ((y - 9) / 6) ** 2 <= 1 or (abs(x - 13) <= 5.5 - (14 - y) * 0.0 and 9 <= y <= 14 and abs(x - 13) <= 4 + (y - 9) * 0.6)
 shade_fn(c, inside, 13, 15, 9, 10)
 c.blk('w\nw\n.w', 9, 13); c.set(11, 7, 'w')
 c.blk('.s\n.s\ns', 12, 0)
-leaf(c, 14, 0)
-save('n_gruszka', c, dict(a='#e9f57a', b='#bfdc3a', c='#8fae1e', w='#ffffff', s='#7a4a22', **LEAF))
-# Banan (jeden, ręcznie)
-c = C(27, 22)
-c.blk('''
-.....................ss
-....................sss
-...................sss.
-..................abbc.
-.................abbbc.
-................abbbbc.
-...............abbbbbc.
-..............abbbbbbc.
-.............abbbbbbc..
-............abbbbbbbc..
-tt.........aabbbbbbcc..
-ttaa.....aabbbbbbbbc...
-.tbbaaaaabbbbbbbbbcc...
-..bbbbbbbbbbbbbbbbc....
-..cbbbbbbbbbbbbbbcc....
-..ccbbbbbbbbbbbbcc.....
-...ccbbbbbbbbbbcc......
-....cccbbbbbbccc.......
-......cccccccc.........
-''', 1, 2)
-save('n_banany', c, dict(a='#fff27a', b='#ffd52e', c='#e8a412', t='#6b3f1d', s='#7a5a22'))
+lf(c, 'pear', 13, 0)
+save('n_gruszka', c, dict(a='#e9f57a', b='#bfdc3a', c='#8fae1e', w='#ffffff', s='#7a4a22', g='#3aa848', G='#1f7a32', h='#6fd060'))
+# Banan (łuk)
+exec(open('/tmp/w/hr/ban2.py').read().replace("print('\\n'.join(c.txt()))", ''))
+c = BAN
+save('n_banany', c, dict(a='#fff27a', b='#ffd52e', c='#e8a412', d='#f5c21c', t='#5a3416', e='#8a9a2a', f='#4a3a16'))
 # Pomarańcza
 c = C(27, 27)
 sell(c, 13, 15, 10.5, 10)
@@ -72,8 +59,8 @@ for x, y in ((9, 13), (14, 11), (17, 16), (11, 18), (15, 20), (19, 12), (7, 17))
     if c.get(x, y) == 'b': c.set(x, y, 'd')
 c.blk('ww\nw', 7, 9); c.set(10, 8, 'w')
 c.blk('ss\n.s', 12, 4)
-leaf(c, 14, 0)
-save('n_pomarancza', c, dict(a='#ffc04d', b='#ff9a1f', c='#e8700e', d='#f08414', w='#ffffff', s='#7a4a22', **LEAF))
+lf(c, 'orangeL', 5, 2); lf(c, 'orangeL', 14, 2, True)
+save('n_pomarancza', c, dict(a='#ffc04d', b='#ff9a1f', c='#e8700e', d='#f08414', w='#ffffff', s='#7a4a22', g='#2f9a3e', G='#1c6e2c', h='#5cc860'))
 # Cytryna
 c = C(28, 27)
 an = -0.45; ca, sa = math.cos(an), math.sin(an)
@@ -81,8 +68,8 @@ def rt(x, y): dx, dy = x - 13.5, y - 14; return dx * ca + dy * sa, -dx * sa + dy
 inside = lambda x, y: (rt(x, y)[0] / 11) ** 2 + (rt(x, y)[1] / 8.5) ** 2 <= 1 or (abs(rt(x, y)[1]) <= 1.7 - 0.0 and abs(rt(x, y)[0]) <= 13)
 shade_fn(c, inside, 13.5, 14, 11, 9)
 c.blk('ww\nw', 7, 11); c.set(10, 9, 'w')
-leaf(c, 16, 0)
-save('n_cytryna', c, dict(a='#fff27a', b='#ffd82a', c='#e9b10c', w='#ffffff', **LEAF))
+c.blk('s\ns', 12, 4); lf(c, 'lemon', 12, 1)
+save('n_cytryna', c, dict(a='#fff27a', b='#ffd82a', c='#e9b10c', w='#ffffff', s='#7a4a22', g='#3aa848', G='#1f7a32', h='#7bd86a'))
 # Brzoskwinia
 c = C(27, 27)
 sell(c, 13, 15, 10.5, 10, L='a', B='b', D='c')
@@ -93,11 +80,11 @@ for y in range(6, 19):
     if c.get(x, y) != '.': c.set(x, y, 'k')
 c.blk('ww\nw', 6, 10)
 c.blk('s\ns\ns', 13, 3)
-leaf(c, 14, 0)
-save('n_brzoskwinia', c, dict(a='#ffd08a', b='#ffb05a', c='#f0803c', r='#ff8a6a', R='#ff6a5a', k='#e0603a', w='#ffffff', s='#7a4a22', **LEAF))
+lf(c, 'peachL', 14, 0); lf(c, 'peachL', 9, 0, True)
+save('n_brzoskwinia', c, dict(a='#ffd08a', b='#ffb05a', c='#f0803c', r='#ff8a6a', R='#ff6a5a', k='#e0603a', w='#ffffff', s='#7a4a22', g='#3aa848', G='#1f7a32', h='#7bd86a'))
 # Winogrona
 c = C(27, 28)
-leaf(c, 14, 1)
+lf(c, 'grape', 14, 0)
 c.blk('ss\n.s', 12, 2)
 balls = [(9, 7), (16, 7), (6, 12), (12, 12), (18, 12), (9, 17), (15, 17), (12, 22)]
 for k, (x, y) in enumerate(balls):
@@ -110,7 +97,7 @@ for k, (x, y) in enumerate(balls):
     later = balls[k + 1:]
     for xx, yy in ring:
         if c.get(xx, yy) in ('a', 'b', 'c', 'w', 'g', 'G', 'h'): c.set(xx, yy, '#')
-save('n_winogrono', c, dict(a='#d58cf0', b='#a64fd6', c='#7a2fb0', w='#ffffff', s='#6b8a2a', **LEAF))
+save('n_winogrono', c, dict(a='#d58cf0', b='#a64fd6', c='#7a2fb0', w='#ffffff', s='#6b8a2a', g='#8acb3a', G='#5a9a22', h='#b8e86a'))
 # Kiwi: brązowe z tyłu + połówka
 c = C(28, 27)
 sell(c, 9.5, 11.5, 8, 8.5, L='m', B='n', D='o')
