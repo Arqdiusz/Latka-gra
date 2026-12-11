@@ -1,8 +1,9 @@
 import sys, json
 sys.path.insert(0,'/tmp/w/hr'); from prev import parse
+NAMES={'n_truskawki':'Truskawka','n_wisnie':'Wiśnie','n_arbuz':'Arbuz','n_ananas':'Ananas','n_borowki':'Borówki','n_burak':'Burak','n_dynia':'Dynia','n_grzyby':'Grzyb'}
 items={}
 for f in sys.argv[1:]: items.update(parse(f))
-out={k:dict({'pal':v['pal'],'g':v['g']}, **({'n':'Papryka '+k[-1]} if k.startswith('n_papryka_') else {})) for k,v in items.items()}
+out={k:dict({'pal':v['pal'],'g':v['g']}, **({'n':'Papryka '+k[-1]} if k.startswith('n_papryka_') else ({'n':NAMES[k]} if k in NAMES else {}))) for k,v in items.items()}
 js='''// Owoce i warzywa rysowane ręcznie (siatka 29) według nowych wzorów autora. Generator: narzedzia/hr/*.py (dsl.py). Litery = kolory z pal, "#" = czarna linia, wielka litera = bez cieniowania.
 const HRYS = '''+json.dumps(out,ensure_ascii=False)+''';
 Object.entries(HRYS).forEach(([id, d]) => {
