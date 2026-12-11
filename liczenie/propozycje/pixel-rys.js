@@ -4011,7 +4011,7 @@ RYS.push({ id: "skrzynia", n: "Skrzynia skarbów (złoto wysypuje się)", v: 3, 
 } });
 
 // ── NA WODZIE, odsłona 2 (siatka 29, styl delfina) ──
-RYS.push({ id: "lilia", n: "Lilia wodna (siatka 29)", v: 3, draw() {
+RYS.push({ id: "lilia", n: "Lilia wodna (siatka 29)", v: 20, draw() {
     const P = PX.canvas(29), G = "#4caf50", Gl = "#8bd06a", Pk = "#ff9fc0", Pl = "#ffd0e0", Pd = "#e0708e";
     P.ell(14, 21, 10, 3.6, G); PW.poly(P, [[14, 21], [11, 25.5], [17, 25.5]], null); for (const [x, y] of [[14, 22], [13, 23], [14, 23], [15, 23], [13, 24], [14, 24], [15, 24], [12, 25], [13, 25], [14, 25], [15, 25], [16, 25]]) P.clear(x, y);   // liść z wcięciem
     P.pts([[7, 20], [8, 19], [20, 19], [21, 20]], Gl, 1);
@@ -4319,7 +4319,7 @@ RYS.push({ id: "tecza", n: "Tęcza z chmurkami (siatka 29)", v: 2, draw() {
 } });
 
 // ── ZIMA, odsłona 2 (siatka 29, styl delfina; projekty z v1.30 zachowane) ──
-RYS.push({ id: "platek", n: "Płatek śniegu (siatka 29)", v: 5, draw() {
+RYS.push({ id: "platek", n: "Płatek śniegu (siatka 29)", v: 20, draw() {
     const P = PX.canvas(29), B = "#7cc4f5", Bl = "#d6efff", cx = 14, cy = 14;
     for (let i = 0; i < 6; i++) {
         const a = (i * Math.PI) / 3, ex = cx + Math.cos(a) * 11, ey = cy + Math.sin(a) * 11;
@@ -4518,4 +4518,215 @@ RYS.push({ id: "platek", n: "Płatek śniegu (grube ramiona, gałązki V)", v: 7
     P.ell(cx, cy, 3.2, 3.2, B); P.ell(cx, cy, 1.6, 1.6, Bl);
     for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 + Math.PI / 2; P.set(Math.round(cx + Math.cos(a) * 10.5), Math.round(cy + Math.sin(a) * 10.5), Bl, 1); }
     return PX.finish(P, { shine: [[cx, cy]] });
+} });
+
+// ── WIEŚ, odsłona 2 (siatka 29; świnka, owca, krowa jako główki — wybór Arka z v1.33) ──
+RYS.push({ id: "jajko", n: "Jajko w gniazdku (siatka 29)", v: 3, draw() {
+    const P = PX.canvas(29), E = "#fff4e0", N = "#c98a55", Nd = "#8a5430", Nl = "#e2b071";
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) { const v = (y - 12) / 8.5, rx = 6 * Math.sqrt(Math.max(0, 1 - v * v)) * (v < 0 ? 0.8 + 0.2 * (1 + v) : 1); if (Math.abs(v) <= 1 && Math.abs(x - 14) <= rx) P.set(x, y, E); }
+    P.ell(14, 20.5, 11, 4.6, N, (x, y) => y >= 17);                              // gniazdko
+    P.rect(3, 17, 23, 2, N);
+    for (let y = 17; y <= 24; y++) for (let x = 0; x < 29; x++) if (P.g[y][x] === N) { if ((x * 3 + y * 5) % 7 === 0) P.set(x, y, Nd, 1); else if ((x * 5 + y * 3) % 9 === 0) P.set(x, y, Nl, 1); }
+    P.pts([[2, 17], [26, 17], [4, 16], [24, 16]], N);
+    return PX.finish(P, { shine: [[11, 7], [11, 8]] });
+} });
+RYS.push({ id: "marchewka", n: "Marchewka (siatka 29)", v: 2, draw() {
+    const P = PX.canvas(29), O = "#ff8a26", Od = "#d96a14", G = "#4caf50", Gl = "#7cc95a";
+    PW.poly(P, [[13, 9], [21, 14], [7, 26], [5, 25.5]], O);                     // korzeń po skosie
+    P.ell(17, 11, 4.4, 3.4, O);
+    [[11, 15], [14, 17], [10, 20], [13, 21]].forEach(([x, y]) => P.pts([[x, y], [x + 1, y - 1]], Od, 1));
+    PW.poly(P, [[17, 9], [17, 2], [20, 6]], G); PW.poly(P, [[18.5, 9.5], [24, 2], [23, 7]], Gl); PW.poly(P, [[19.5, 10.5], [27, 7], [23.5, 11]], G);   // nać
+    return PX.finish(P, { shine: [[14, 10]] });
+} });
+RYS.push({ id: "kurczak", n: "Kurczaczek (siatka 29)", v: 2, draw() {
+    const P = PX.canvas(29), Y = "#ffd23f", Yd = "#f0b020", O = "#ff9f2a";
+    P.ell(14, 15, 9.5, 9, Y);
+    P.pts([[13, 5], [14, 4], [15, 5], [14, 5], [12, 4]], Y);                    // czuprynka
+    P.ell(5.5, 16, 2, 3.4, Yd); P.ell(22.5, 16, 2, 3.4, Yd);                    // skrzydełka
+    PW.eye(P, 9, 11); PW.eye(P, 17, 11);
+    P.pts([[13, 15], [14, 15], [15, 15], [14, 16]], O, 1);
+    PW.blush(P, 8, 15); PW.blush(P, 19, 15);
+    P.pts([[11, 24], [12, 25], [10, 25], [17, 24], [18, 25], [16, 25]], O, 1);
+    return PX.finish(P, { shine: [[9, 8], [10, 7]] });
+} });
+RYS.push({ id: "kura", n: "Kura (siatka 29)", v: 2, draw() {
+    const P = PX.canvas(29), W = "#ffffff", Wg = "#e6edf3", R = "#e8483e", O = "#ff9f2a";
+    P.ell(14, 17, 9.5, 8, W);                                                    // tułów
+    P.ell(14, 10, 6, 5.4, W);                                                    // główka
+    P.pts([[11, 4], [12, 3], [13, 4], [14, 3], [15, 4], [16, 3], [17, 4], [12, 5], [14, 5], [16, 5]], R);   // grzebień
+    P.ell(5.5, 18, 2.4, 4, Wg); P.ell(22.5, 18, 2.4, 4, Wg);
+    PW.eye(P, 9, 9); PW.eye(P, 16, 9);
+    P.pts([[13, 13], [14, 13], [15, 13], [14, 14]], O, 1); P.pts([[14, 15], [14, 16]], R, 1);   // dziób, korale
+    PW.blush(P, 8, 13); PW.blush(P, 19, 13);
+    P.pts([[11, 25], [12, 25], [16, 25], [17, 25]], O, 1);
+    return PX.finish(P, { shine: [[9, 6]] });
+} });
+RYS.push({ id: "swinka", n: "Świnka — główka (siatka 29)", v: 20, draw() {
+    const P = PX.canvas(29), Pk = "#ffb0c4", Pd = "#e88aa4", Sn = "#ff94b0";
+    PW.poly(P, [[5, 10], [3.5, 2.5], [11, 6]], Pk); PW.poly(P, [[23, 10], [24.5, 2.5], [17, 6]], Pk);   // uszy
+    P.pts([[5, 5], [5, 6], [6, 6], [23, 5], [23, 6], [22, 6]], Pd, 1);
+    P.ell(14, 14.5, 10, 9, Pk);
+    P.ell(14, 18, 4.6, 3.2, Sn); P.pts([[12, 18], [12, 17], [16, 18], [16, 17]], "#b8506c", 1);   // ryjek z dziurkami
+    PW.eye(P, 8, 10); PW.eye(P, 17, 10);
+    PW.blush(P, 6, 15); PW.blush(P, 21, 15);
+    return PX.finish(P, { shine: [[8, 8]] });
+} });
+RYS.push({ id: "owca", n: "Owieczka — główka (siatka 29)", v: 20, draw() {
+    const P = PX.canvas(29), W = "#ffffff", F = "#f2dcc0", Fd = "#d9b996";
+    [[14, 4], [9, 5], [19, 5], [5.5, 9], [22.5, 9], [4.5, 14], [23.5, 14], [6, 19], [22, 19], [10, 22], [18, 22], [14, 23]].forEach(([x, y]) => P.ell(x, y, 4, 3.6, W));   // wełna
+    P.ell(14, 14, 8, 8, W);
+    P.ell(3, 12, 3, 1.6, Fd); P.ell(25, 12, 3, 1.6, Fd);                        // uszy na boki
+    P.ell(14, 14.5, 6, 6.6, F);                                                  // buzia
+    P.ell(13, 7, 2, 1.6, W); P.ell(16, 7.5, 2, 1.6, W);                          // grzywka
+    PW.eye(P, 9, 12); PW.eye(P, 16, 12);
+    P.pts([[13, 18], [14, 18], [15, 18], [14, 19]], "#8a5a3a", 1);
+    PW.blush(P, 8, 17); PW.blush(P, 19, 17);
+    return PX.finish(P, { shine: [[8, 4], [9, 3]] });
+} });
+RYS.push({ id: "krowa", n: "Krówka — główka (siatka 29)", v: 8, draw() {
+    const P = PX.canvas(29), W = "#ffffff", K = "#3a3a3a", Pk = "#ffb0c4", H = "#ffe6a8";
+    PW.poly(P, [[8, 6], [5.5, 1], [9.5, 4.5]], H); PW.poly(P, [[20, 6], [22.5, 1], [18.5, 4.5]], H);   // rożki
+    P.ell(3.5, 10.5, 3.2, 1.8, W); P.ell(24.5, 10.5, 3.2, 1.8, W); P.ell(3.5, 10.5, 1.8, 0.9, Pk); P.ell(24.5, 10.5, 1.8, 0.9, Pk);   // uszy
+    P.ell(14, 12, 8.4, 7.4, W);                                                  // głowa
+    P.ell(9, 8, 3, 2.6, K); P.ell(20, 14, 2, 1.6, K);                            // łaty
+    P.ell(14, 20, 7.4, 4.4, Pk);                                                 // pyszczek
+    P.pts([[11, 20], [11, 19], [17, 20], [17, 19]], "#b8506c", 1);
+    PW.eye(P, 9, 10); PW.eye(P, 16, 10);
+    PW.blush(P, 7, 15); PW.blush(P, 20, 15);
+    return PX.finish(P, { shine: [[12, 6]] });
+} });
+RYS.push({ id: "traktor", n: "Traktor (siatka 29)", v: 2, draw() {
+    const P = PX.canvas(29), R = "#e8483e", Rd = "#b8322a", G = "#3a3a3a", Gl = "#9aa7b4", Bl = "#9fd6ff";
+    P.rect(4, 3, 10, 2, Rd); P.rect(5, 5, 2, 8, Rd).rect(12, 5, 2, 8, Rd);       // dach i słupki kabiny
+    P.rect(7, 5, 5, 6, Bl);                                                      // szyba
+    P.rect(4, 12, 21, 8, R);                                                     // nadwozie
+    P.rect(19, 7, 2, 5, Gl);                                                     // rura wydechowa
+    P.rect(24, 15, 2, 2, "#ffd23f");                                             // lampka
+    P.ell(8.5, 21, 5.4, 5.4, G); P.ell(8.5, 21, 2.4, 2.4, Gl);                  // duże koło
+    P.ell(21.5, 23, 3.4, 3.4, G); P.ell(21.5, 23, 1.4, 1.4, Gl);                // małe koło
+    return PX.finish(P, { shine: [[5, 13], [8, 6]] });
+} });
+PW.petal = (P, bx, by, ang, dist, rx, ry, col) => {
+    const cx = bx + Math.sin(ang) * dist, cy = by - Math.cos(ang) * dist;
+    for (let y = 0; y < P.N; y++) for (let x = 0; x < P.N; x++) {
+        const dx = x - cx, dy = y - cy, u = dx * Math.cos(ang) + dy * Math.sin(ang), v = -dx * Math.sin(ang) + dy * Math.cos(ang);
+        const w = rx * (v < 0 ? Math.max(0, 1 + v / ry) ** 0.6 : 1);               // zwężenie ku czubkowi
+        if ((u / Math.max(0.01, w)) ** 2 + (v / ry) ** 2 <= 1 || (v < 0 && Math.abs(u) <= w && -v <= ry)) { if ((v / ry) ** 2 + (u / rx) ** 2 <= 1.15) P.set(x, y, col); }
+    }
+};
+RYS.push({ id: "lilia", n: "Lilia wodna (płatki-łódeczki, siatka 29)", v: 21, draw() {
+    const P = PX.canvas(29), G = "#4caf50", Gl = "#8bd06a", Pk = "#ff9fc0", Pl = "#ffd0e0", Pd = "#e57a98";
+    P.ell(14, 21, 10.5, 3.6, G);
+    for (const [x, y] of [[14, 22], [14, 23], [13, 23], [14, 24], [13, 24], [15, 24]]) P.clear(x, y);
+    P.pts([[6, 21], [7, 22], [21, 22], [22, 21]], Gl, 1);
+    const bx = 14, by = 19;
+    [-1.25, 1.25].forEach((a) => PW.petal(P, bx, by, a, 4.6, 2.2, 4.6, Pd));
+    [-0.75, 0.75].forEach((a) => PW.petal(P, bx, by, a, 5.4, 2.4, 5.4, Pk));
+    [-0.3, 0.3].forEach((a) => PW.petal(P, bx, by, a, 6, 2.3, 5.8, Pk));
+    PW.petal(P, bx, by, 0, 5.2, 2.3, 5.6, Pl);
+    P.ell(14, 18.5, 2.6, 1.3, PLZ.yel);
+    [[-0.75, 5.4], [0.75, 5.4]].forEach(([a, d]) => P.set(Math.round(bx + Math.sin(a) * (d - 1)), Math.round(by - Math.cos(a) * (d - 1)), Pl, 1));
+    return PX.finish(P, { shine: [[13, 9]] });
+} });
+RYS.push({ id: "lilia", n: "Lilia wodna (płatki z obwódką)", v: 22, draw() {
+    const P = PX.canvas(29), G = "#4caf50", Gl = "#8bd06a", Pk = "#ff9fc0", Pl = "#ffd6e4", Pd = "#e57a98", E = "#b8486c";
+    P.ell(14, 21.5, 10.5, 3.4, G);
+    for (const [x, y] of [[14, 22], [14, 23], [13, 23], [14, 24], [13, 24], [15, 24]]) P.clear(x, y);
+    P.pts([[6, 21], [7, 22], [21, 22], [22, 21]], Gl, 1);
+    const bx = 14, by = 19.5, pet = (a, d, rx, ry, c) => { PW.petal(P, bx, by, a, d, rx + 0.9, ry + 0.9, E); PW.petal(P, bx, by, a, d, rx, ry, c); };
+    pet(-1.3, 4.4, 1.9, 4.2, Pd); pet(1.3, 4.4, 1.9, 4.2, Pd);
+    pet(-0.78, 5.2, 2, 5, Pk); pet(0.78, 5.2, 2, 5, Pk);
+    pet(-0.32, 5.8, 2, 5.6, Pk); pet(0.32, 5.8, 2, 5.6, Pk);
+    pet(0, 5.4, 2, 5.6, Pl);
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) if (P.g[y][x] === E) P.flat.add(y * 29 + x);
+    P.ell(14, 19, 2.4, 1.2, PLZ.yel);
+    return PX.finish(P, { shine: [[13, 9]] });
+} });
+
+// ── BOISKO, odsłona 2 (siatka 29) ──
+RYS.push({ id: "pilkan", n: "Piłka nożna (siatka 29)", v: 20, draw() {
+    const P = PX.canvas(29), W = "#ffffff", K = "#2a2a2a", cx = 14, cy = 14;
+    P.ell(cx, cy, 10.4, 10.4, W);
+    const pent = (x, y, r) => PW.poly(P, [0, 1, 2, 3, 4].map((i) => [x + Math.sin((i * 2 * Math.PI) / 5) * r, y - Math.cos((i * 2 * Math.PI) / 5) * r]), K);
+    pent(14, 14, 3.4);
+    for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI) / 5 + Math.PI / 5; pent(14 + Math.sin(a) * 9.6, 14 - Math.cos(a) * 9.6, 2.6); }
+    for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI) / 5; P.line(Math.round(14 + Math.sin(a) * 3.4), Math.round(14 - Math.cos(a) * 3.4), Math.round(14 + Math.sin(a) * 7), Math.round(14 - Math.cos(a) * 7), "#9aa7b4", 1); }
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) if (P.g[y][x] && Math.hypot(x - cx, y - cy) > 10.4) P.clear(x, y);
+    return PX.finish(P, { shine: [[9, 8], [8, 9]] });
+} });
+RYS.push({ id: "gwizdek", n: "Gwizdek (siatka 29)", v: 20, draw() {
+    const P = PX.canvas(29), S = "#c9d3df", Sl = "#eef3f8", R = "#e8483e";
+    P.ell(12, 17, 7, 6, S);                                                      // okrągła komora
+    P.rect(12, 11, 14, 6, S);                                                    // ustnik
+    P.rect(12, 11, 14, 1, Sl);
+    P.ell(12, 17, 2.4, 2.4, "#5f6b7c"); P.rect(16, 13, 3, 2, "#5f6b7c");        // otworki
+    for (let a = 0; a < 6.3; a += 0.1) P.set(Math.round(6 + Math.cos(a) * 3.4), Math.round(8 + Math.sin(a) * 3.4), R);   // czerwony sznurek-kółko
+    return PX.finish(P, { shine: [[8, 14], [14, 12]] });
+} });
+RYS.push({ id: "skakanka", n: "Skakanka (siatka 29)", v: 20, draw() {
+    const P = PX.canvas(29), Wd = "#e8b77e", Wl = "#f6d6a8", Bl = "#2f8fe0", Pk = "#ff5f8f";
+    for (let a = 0.05; a <= Math.PI - 0.05; a += 0.03) { const x = 14 + Math.cos(a) * 9.5, y = 10 + Math.sin(a) * 13; P.set(Math.round(x), Math.round(y), Pk); P.set(Math.round(x + 0.6), Math.round(y), Pk); }   // pętla sznurka
+    const handle = (x) => { P.rect(x, 2, 3, 2, Bl); P.rect(x, 4, 3, 7, Wd); P.rect(x, 4, 1, 7, Wl); };
+    handle(3); handle(22);
+    return PX.finish(P, { shine: [] });
+} });
+RYS.push({ id: "kosz", n: "Piłka do kosza (siatka 29)", v: 20, draw() {
+    const P = PX.canvas(29), O = "#f0872f", L = "#6b3410", cx = 14, cy = 14;
+    P.ell(cx, cy, 10.4, 10.4, O);
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        if (!P.g[y][x]) continue;
+        const dx = x - cx, dy = y - cy;
+        if (Math.abs(dx) < 0.6 || Math.abs(dy) < 0.6) P.set(x, y, L, 1);
+        if (Math.abs(Math.hypot(dx + 15, dy) - 11) < 0.6 || Math.abs(Math.hypot(dx - 15, dy) - 11) < 0.6) P.set(x, y, L, 1);
+    }
+    return PX.finish(P, { shine: [[9, 7], [8, 8]] });
+} });
+RYS.push({ id: "hulajnoga", n: "Hulajnoga (siatka 29)", v: 20, draw() {
+    const P = PX.canvas(29), B = "#2f8fe0", Bl = "#7cc4f5", G = "#3a3a3a";
+    P.rect(4, 19, 17, 2, B); P.rect(4, 19, 17, 1, Bl);                          // deska
+    P.line(20, 20, 23, 6, B).line(21, 20, 24, 6, B);                             // kierownica-drążek
+    P.rect(19, 4, 9, 2, G);                                                      // rączki
+    P.ell(6.5, 23, 2.6, 2.6, G); P.ell(22.5, 23, 2.6, 2.6, G);                  // kółka
+    P.set(6, 23, "#9aa7b4", 1).set(22, 23, "#9aa7b4", 1);
+    return PX.finish(P, { shine: [[5, 19]] });
+} });
+RYS.push({ id: "rower", n: "Rowerek (siatka 29)", v: 20, draw() {
+    const P = PX.canvas(29), R = "#e8483e", G = "#3a3a3a", Gl = "#9aa7b4";
+    const wheel = (cx) => { for (let a = 0; a < 6.3; a += 0.05) { P.set(Math.round(cx + Math.cos(a) * 5), Math.round(19 + Math.sin(a) * 5), G); P.set(Math.round(cx + Math.cos(a) * 4.3), Math.round(19 + Math.sin(a) * 4.3), G); } P.set(cx, 19, Gl, 1); };
+    wheel(6); wheel(22);
+    P.line(6, 19, 12, 19, R).line(12, 19, 19, 11, R).line(10, 11, 19, 11, R).line(6, 19, 10, 11, R).line(10, 11, 12, 19, R).line(19, 11, 22, 19, R);   // rama
+    P.line(6, 18, 12, 18, R).line(12, 18, 19, 10, R).line(10, 10, 19, 10, R);
+    P.rect(7, 8, 5, 2, G);                                                       // siodełko
+    P.line(19, 10, 18, 6, Gl).rect(16, 5, 5, 2, G);                              // kierownica
+    return PX.finish(P, { shine: [] });
+} });
+RYS.push({ id: "medal", n: "Medal (siatka 29)", v: 20, draw() {
+    const P = PX.canvas(29), Gd = "#ffcf3f", Gk = "#c9861a", R = "#e8483e", B = "#2f8fe0";
+    PW.poly(P, [[6, 1], [10, 1], [15, 12], [12, 13]], R); PW.poly(P, [[22, 1], [18, 1], [13, 12], [16, 13]], B);   // wstążki
+    P.ell(14, 19, 7.2, 7.2, Gd); P.ell(14, 19, 5, 5, "#ffe066");                 // medal
+    const st = [[14, 15], [13, 17], [14, 17], [15, 17], [11, 18], [12, 18], [13, 18], [14, 18], [15, 18], [16, 18], [17, 18], [12, 19], [13, 19], [14, 19], [15, 19], [16, 19], [13, 20], [14, 20], [15, 20], [12, 21], [13, 21], [15, 21], [16, 21], [14, 16]];
+    P.pts(st, Gk, 1);
+    return PX.finish(P, { shine: [[9, 15], [10, 14]] });
+} });
+RYS.push({ id: "puchar", n: "Puchar (siatka 29)", v: 20, draw() {
+    const P = PX.canvas(29), Gd = "#ffcf3f", Gk = "#c9861a", Wd = "#8a5430";
+    for (let a = 0; a < 6.3; a += 0.06) { P.set(Math.round(5 + Math.cos(a) * 3.2), Math.round(9 + Math.sin(a) * 3.6), Gd); P.set(Math.round(23 + Math.cos(a) * 3.2), Math.round(9 + Math.sin(a) * 3.6), Gd); }   // ucha
+    P.ell(14, 5, 8.5, 9, Gd, (x, y) => y >= 4);                                  // czasza
+    P.rect(5, 3, 19, 2, "#ffe066");
+    P.rect(12, 14, 5, 4, Gd); P.rect(10, 18, 9, 2, Gd);                         // nóżka
+    P.rect(7, 20, 15, 5, Wd); P.rect(10, 22, 9, 1, Gk);                         // podstawka z tabliczką
+    P.pts([[14, 6], [13, 8], [14, 8], [15, 8], [14, 7], [12, 8], [16, 8], [13, 9], [14, 9], [15, 9], [13, 10], [15, 10]], Gk, 1);
+    return PX.finish(P, { shine: [[8, 6], [8, 7]] });
+} });
+RYS.push({ id: "skakanka", n: "Skakanka (okrągła pętla, grube rączki)", v: 21, draw() {
+    const P = PX.canvas(29), Wd = "#e8b77e", Wl = "#f6d6a8", Bl = "#2f8fe0", Pk = "#ff5f8f";
+    for (let a = 0; a < 2 * Math.PI; a += 0.02) {
+        const x = 14 + Math.cos(a) * 10.5, y = 17 + Math.sin(a) * 8.5;
+        if (y < 12.5 && Math.abs(x - 14) < 8) continue;                           // przerwa u góry między rączkami
+        if (y < 11) continue;
+        P.set(Math.round(x), Math.round(y), Pk); P.set(Math.round(x + 0.5), Math.round(y + 0.5), Pk);
+    }
+    const handle = (x) => { P.rect(x, 1, 4, 2, Bl); P.rect(x, 3, 4, 9, Wd); P.rect(x, 3, 1, 9, Wl); P.rect(x + 1, 12, 2, 1, Bl); };
+    handle(4); handle(21);
+    return PX.finish(P, { shine: [] });
 } });
