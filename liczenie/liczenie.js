@@ -746,6 +746,13 @@
         if (top > 10 || t.miss || (t.op === "-" && t.A >= 6 && t.B >= 4) || t.stage === 1) return { b: 0, g: 2 };
         return { b: 0, g: 1 };
     }
+    // v1.38 (prośba autora): w rundzie nagroda rośnie — początek jak w starsFor, środek niebieska + złota,
+    // ostatnie zadanie same złote (niebieskie zamienione na złote). Przy 5 zadaniach: 1–2 / 3–4 / 5.
+    function roundStars(base, i, total) {
+        if (i >= total - 1) return { b: 0, g: base.g + base.b };
+        if (i >= Math.floor(total * 0.4)) return { b: Math.max(base.b, 1), g: Math.max(base.g, 1) };
+        return base;
+    }
 
     // ── Skalowanie ekranu ───────────────────────────────────────────
     const app = $("#app");
@@ -1670,7 +1677,7 @@
         const praise = pick(["Brawo!", "Super!", "Świetnie!", "Ekstra!", "Mistrz!", "Wspaniale!"]);
         hint(praise, false);
         // gwiazdki lecą do paska
-        const n = starsFor(t, G.helped || G.mist >= 2);
+        const n = roundStars(starsFor(t, G.helped || G.mist >= 2), G.i, G.total);
         G.got[G.i] = n;
         // v1.36 (autor: czytanie całego działania trwało za długo): tylko pochwała i gwiazdki;
         // pochwała z nagrań tylko, gdy jest nagrana — bez mieszania z głosem telefonu
@@ -2426,9 +2433,19 @@
             b.onclick = () => step(i - pg);
             nums.appendChild(b);
         }
-        nav.append(arr(-1), nums, arr(1));
+        // v1.38 (prośba autora): strona biomu = tylko jego rzeczy i duży przycisk „Powrót” do kafelków (bez strzałek)
+        if (kind === "things") {
+            nav.className = "pgNav pgBack";
+            const bk = document.createElement("button");
+            bk.className = "backBig";
+            bk.setAttribute("aria-label", "Powrót");
+            bk.innerHTML = '<svg viewBox="0 0 40 40"><path d="M27 6 L9 20 L27 34 Z" fill="#fff" stroke="#c9861a" stroke-width="3" stroke-linejoin="round"/></svg><span>Powrót</span>';
+            bk.onclick = () => go("bios");
+            nav.appendChild(bk);
+        } else nav.append(arr(-1), nums, arr(1));
         v.append(head, sh, nav);
         fillShelf(sh);
+        if (kind === "things") return;
         // przesunięcie palcem też zmienia stronę
         let x0 = null;
         sh.onpointerdown = (e) => (x0 = e.clientX);
@@ -2682,5 +2699,5 @@
     applyFrame();
     fit();
     // do testów
-    window.WL = { get G() { return G; }, get D() { return D; }, cfg, CL, clipPlan, clipLen, say, pickTask, LV, startRound, goHome, starsFor, VIS, begin: (t) => beginTask(t), SHOP, openShop };
+    window.WL = { get G() { return G; }, get D() { return D; }, cfg, CL, clipPlan, clipLen, say, pickTask, LV, startRound, goHome, starsFor, roundStars, VIS, begin: (t) => beginTask(t), SHOP, openShop };
 })();
