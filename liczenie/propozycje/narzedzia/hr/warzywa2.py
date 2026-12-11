@@ -45,10 +45,11 @@ c.blk('ss\n.ss', 25, 5)
 save('n_ogorek', c, dict(a='#7fd858', b='#36a23a', c='#1f7028', e='#5cc44a', k='#1a5a22', s='#6a8a2a'))
 # Papryka wg wzoru: jaśniejszy płat z przodu, boki ciemniejsze, ogonek + duży liść
 c = C(28, 29)
-sh = lambda x, y, cx, rx: ((x - cx) / rx) ** 2 + ((y - 17) / 10) ** 2 <= 1
+W = lambda y: 1 - 0.2 * math.exp(-((y - 18) / 3.5) ** 2)
+sh = lambda x, y, cx, rx: ((x - 14 - (cx - 14) * W(y)) / (rx * W(y))) ** 2 + ((y - 17) / 10) ** 2 <= 1
 for cx, rx, (L, B, D) in ((9.5, 5.4, ('b', 'b', 'c')), (18.5, 5.4, ('b', 'c', 'c'))):
     shade_fn(c, lambda x, y: sh(x, y, cx, rx), cx, 17, rx, 10, L, B, D)
-shade_fn(c, lambda x, y: ((x - 14) / 4.8) ** 2 + ((y - 17.3) / 10.3) ** 2 <= 1, 14, 17.3, 4.8, 10.3, 'm', 'n', 'o')
+shade_fn(c, lambda x, y: ((x - 14) / (4.8 * W(y))) ** 2 + ((y - 17.3) / 10.3) ** 2 <= 1, 14, 17.3, 4.8, 10.3, 'm', 'n', 'o')
 c.edge('#', ('m', 'n', 'o'), into=('b', 'c'))
 c.fn(lambda x, y: y < 8 and abs(x - 14) < 2, '.') if False else None
 c.blk('ww\nww\nw\nw\nw', 11, 11)
@@ -89,10 +90,10 @@ for y in range(c.H):
         if v > 3 and ch == 'b': ch = 'c'
         c.set(x, y, ch)
 # jasny liść z prawej-dołu
-tube(c, bezpts((8, 25), (18, 23.5), (24, 18), 30), lambda t: 0.5 + 3.2 * math.sin(math.pi * min(1, t * 1.0)) ** 0.7, L='k', B='j', D='i')
+tube(c, bezpts((8, 25), (18, 23.5), (24, 18), 30), lambda t: 0.4 + 2.4 * math.sin(math.pi * min(1, t * 1.0)) ** 0.7, L='k', B='j', D='i')
 c.edge('#', ('i', 'j', 'k'), into=('a', 'b', 'c', 'd'))
 # duży liść z przodu: od dołu-lewo do ostrego czubka u góry
-tube(c, bezpts((13, 2), (3, 12), (8, 25), 50), lambda t: 0.4 + 5.2 * t ** 0.75 * (1 if t < 0.85 else 1 - (t - 0.85) * 3), L='h', B='g', D='G')
+tube(c, bezpts((12, 4), (4, 13), (8, 25), 50), lambda t: 0.4 + 3.9 * t ** 0.75 * (1 if t < 0.85 else 1 - (t - 0.85) * 3), L='h', B='g', D='G')
 c.edge('#', ('g', 'h', 'G'), into=('a', 'b', 'c', 'd', 'i', 'j', 'k'))
 c.blk('ss\nss', 3, 26)
 save('n_kukurydza', c, dict(a='#fff2a0', b='#ffc83a', c='#f0a010', d='#c97a08', i='#a8d84a', j='#d4f080', k='#efffb0', s='#3a8a2a', **GR))
