@@ -1690,3 +1690,140 @@ RYS.push({ id: "o_grejpfrut", n: "Grejpfrut", v: 1, draw() {
     P.pts([[14, 13], [14, 14], [13, 13], [15, 14]], Wt, 1);
     return PX.finish(P, { shine: [[6, 18], [7, 20]] });
 } });
+
+// ═══ Ręczne poprawki (uwagi autora): cytryna, cebula, kalafior, smoczy owoc, truskawka, banan — kształty wg wzorów, żywe kolory ═══
+RYS.push({ id: "w_cytryna", n: "Cytryna", v: 30, draw() {
+    const P = PX.canvas(29), Y = "#ffb22e", Yd = "#e0861a", R = "#ffc93c", Wt = "#fffbe8", F = "#ffe066";
+    ZW.lay(P, ZW.U(ZW.E(10.5, 12.5, 8.4, 7), ZW.Poly([[3, 10], [0.6, 13.5], [3.4, 16]]), ZW.Poly([[17, 8], [19.6, 6.5], [18.6, 10]])), Y);
+    P.pts([[6, 10], [8, 13], [5, 15], [10, 9], [11, 15], [8, 17]], Yd, 1);
+    ZW.lay(P, ZW.E(19.5, 17.5, 8.4, 8.4), R, true);                                                       // połówka: skórka
+    ZW.lay(P, ZW.E(19.5, 17.5, 6.9, 6.9), Wt);                                                             // białe podbicie
+    ZW.lay(P, ZW.E(19.5, 17.5, 6, 6), F);                                                                   // miąższ
+    for (let k = 0; k < 7; k++) { const a = (k * 2 * Math.PI) / 7 - Math.PI / 2; for (let r = 1.2; r <= 6.2; r += 0.35) P.set(Math.round(19.5 + Math.cos(a) * r), Math.round(17.5 + Math.sin(a) * r), Wt, 1); }
+    P.pts([[19, 17], [20, 17], [19, 18], [20, 18]], Wt, 1);
+    return PX.finish(P, { shine: [[6, 8], [7, 7]] });
+} });
+
+RYS.push({ id: "w_cebula", n: "Cebula", v: 30, draw() {
+    const P = PX.canvas(29), V = "#a8359a", Vd = "#7a1f72", Pk = "#ffc3e6", Pm = "#e57ccc", Wt = "#ffffff", Rt = "#e0c08a";
+    const bulb = (cx, rx, ry, cy, top) => ZW.U(ZW.E(cx, cy, rx, ry), ZW.Poly([[cx - rx * 0.55, cy - ry * 0.7], [cx + rx * 0.55, cy - ry * 0.7], [cx + 0.6, top], [cx - 0.6, top]]));
+    ZW.lay(P, bulb(8.5, 6.6, 7, 17, 4.5), V);                                                               // cała
+    for (const d of [-3.6, 0, 3.6]) for (let y = 11; y <= 23; y++) { const t = (y - 17) / 7.4; if (Math.abs(t) < 1) P.set(Math.round(8.5 + d * Math.sqrt(1 - t * t)), y, Vd, 1); }
+    P.pts([[7, 24], [8, 25], [9, 25], [10, 24]], Rt);
+    ZW.lay(P, bulb(20, 6.6, 7, 17, 4.5), V, true);                                                          // przekrojona
+    ZW.lay(P, bulb(20, 5.2, 5.6, 17.6, 7.5), Pk, true);
+    ZW.lay(P, bulb(20, 3.4, 3.8, 18.4, 11), Pm, true);
+    ZW.lay(P, bulb(20, 1.8, 2.2, 19, 14.5), Pk, true);
+    P.pts([[20, 19], [20, 18]], Wt, 1);
+    return PX.finish(P, { shine: [[5, 14], [6, 13]] });
+} });
+
+RYS.push({ id: "w_kalafior", n: "Kalafior", v: 30, draw() {
+    const P = PX.canvas(29), G = "#2f9a5a", Gl = "#5cc878", C = "#fff2e2", Cd = "#e8c49a";
+    // liście dookoła (6), żyłki jaśniejsze
+    const L = [[14, 4.5], [5, 9.5], [23, 9.5], [4.5, 19.5], [23.5, 19.5], [14, 24.5]];
+    L.forEach(([x, y]) => ZW.lay(P, ZW.E(x, y, 4.2, 4.2), G, true));
+    L.forEach(([x, y]) => { const dx = Math.sign(14 - x), dy = Math.sign(14.5 - y); for (let k = -2; k <= 1; k++) P.set(Math.round(x - dx * k), Math.round(y - dy * k), Gl, 1); });
+    const curd = ZW.U(ZW.E(14, 9, 4.4, 3.8), ZW.E(9.4, 12.5, 4, 3.8), ZW.E(18.6, 12.5, 4, 3.8), ZW.E(9.8, 17.5, 4, 3.6), ZW.E(18.2, 17.5, 4, 3.6), ZW.E(14, 20, 4.4, 3.4), ZW.E(14, 14.5, 5, 5));
+    ZW.lay(P, curd, C, true);
+    // kędziorki „c”
+    [[12, 9], [16, 9], [9, 13], [17, 13], [13, 15], [10, 18], [17, 18], [13, 20]].forEach(([x, y]) => P.pts([[x, y], [x + 1, y - 1], [x + 1, y + 1]], Cd, 1));
+    return PX.finish(P, { shine: [[11, 7], [12, 6]] });
+} });
+
+RYS.push({ id: "o_smoczy", n: "Smoczy owoc", v: 30, draw() {
+    const P = PX.canvas(29), Pk = "#ff3f7a", G = "#5cc84a", Gd = "#2e9a40";
+    // listki na czubku
+    ZW.lay(P, ZW.U(ZW.Poly([[14, 1], [12.5, 7], [15.5, 7]]), ZW.Poly([[9.5, 3], [12.5, 8], [10.5, 8.5]]), ZW.Poly([[18.5, 3], [15.5, 8], [17.5, 8.5]])), G);
+    // łuski wystające po bokach (zielone końcówki zakręcone do góry)
+    const flaps = [[7, 11, -1], [6, 17, -1], [8, 23, -1], [21, 11, 1], [22, 17, 1], [20, 23, 1]];
+    flaps.forEach(([x, y, s]) => ZW.lay(P, ZW.Poly([[x - s * 1, y + 2], [x + s * 5, y - 3], [x + s * 4.5, y - 0.5], [x + s * 1.5, y + 2.5]]), G, true));
+    ZW.lay(P, ZW.E(14, 16.5, 7.6, 9.2), Pk, true);
+    // łuski na owocu
+    [[10, 11, -1], [18, 11, 1], [12, 16, -1], [16, 16, 1], [10, 21, -1], [18, 21, 1], [14, 21, 1]].forEach(([x, y, s]) => P.pts([[x, y], [x, y + 1], [x + s, y - 1], [x + s * 2, y - 1]], G, 1).set(x, y + 1, Gd, 1));
+    return PX.finish(P, { shine: [[10, 13], [10, 14]] });
+} });
+
+RYS.push({ id: "o_truskawka", n: "Truskawka", v: 30, draw() {
+    const P = PX.canvas(29), R = "#ff3f5f", S = "#fff3b0", G = "#4cc070";
+    ZW.lay(P, ZW.U(ZW.E(10.5, 13, 5.8, 5), ZW.E(17.5, 13, 5.8, 5), ZW.Poly([[4.8, 14], [23.2, 14], [19.5, 21], [14, 26.5], [8.5, 21]])), R);
+    // pestki w rzędach
+    [[9, 14], [13, 13], [17, 13], [20, 15], [11, 17], [15, 17], [7, 16], [19, 19], [13, 21], [16, 21], [10, 20], [14, 24]].forEach(([x, y]) => P.set(x, y, S, 1));
+    // szypułka: gwiazdka z listków
+    ZW.lay(P, ZW.U(ZW.E(14, 9, 3, 1.8), ZW.Mir(ZW.Poly([[12.5, 8.5], [6.5, 8], [9, 11], [12.5, 10]])), ZW.Mir(ZW.Poly([[13, 9.5], [10, 13], [12.5, 12.5], [14, 10]]))), G, true);
+    ZW.thick(P, [[14, 8], [14, 4], [15, 3]], G, 2);
+    return PX.finish(P, { shine: [[8, 11], [7, 12]] });
+} });
+
+RYS.push({ id: "o_banan", n: "Banan", v: 30, draw() {
+    const P = PX.canvas(29), Y = "#ffd23f", Yd = "#e8a820", Br = "#7a4a28", G = "#a8b840";
+    // półksiężyc: z lewego dołu w prawo do góry
+    const outer = ZW.E(13, 9.5, 13, 13.2), inner = ZW.E(12, 5, 12.2, 13.6);
+    ZW.lay(P, (x, y) => outer(x, y) && !inner(x, y) && y >= 6 && x >= 2, Y);
+    // grzbiet banana (linia jaśniejsza/ciemniejsza w środku)
+    for (let x = 6; x <= 22; x++) for (let y = 27; y >= 0; y--) if (P.g[y] && P.g[y][x] === Y) { const yy = y - 2; if (P.g[yy] && P.g[yy][x] === Y && P.g[yy - 1] && P.g[yy - 1][x] === Y) P.set(x, yy, Yd, 1); break; }
+    // ogonek u góry z prawej
+    ZW.lay(P, ZW.Poly([[23, 9], [25.5, 8], [25, 2.5], [23.5, 2.5]]), G);
+    P.pts([[24, 2], [25, 2], [24, 3], [25, 3]], Br, 1);
+    // ciemna końcówka na dole z lewej
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 5; x++) if (P.g[y][x] === Y) P.set(x, y, Br, 1);
+    return PX.finish(P, { shine: [[12, 19], [13, 20]] });
+} });
+
+RYS.push({ id: "w_cytryna", n: "Cytryna", v: 31, draw() {
+    const P = PX.canvas(29), Y = "#ffb22e", Yd = "#e0861a", R = "#ffc93c", Wt = "#ffffff", F = "#ffd84a";
+    ZW.lay(P, ZW.U(ZW.E(10.5, 12.5, 8.4, 7), ZW.Poly([[3, 10], [0.6, 13.5], [3.4, 16]]), ZW.Poly([[17, 8], [19.6, 6.5], [18.6, 10]])), Y);
+    P.pts([[6, 10], [8, 13], [5, 15], [10, 9], [11, 15], [8, 17]], Yd, 1);
+    ZW.lay(P, ZW.E(19.5, 17.5, 8.4, 8.4), R, true);
+    ZW.lay(P, ZW.E(19.5, 17.5, 6.9, 6.9), Wt);
+    ZW.lay(P, ZW.E(19.5, 17.5, 6, 6), F);
+    for (let k = 0; k < 7; k++) { const a = (k * 2 * Math.PI) / 7 - Math.PI / 2; for (let r = 1.2; r <= 6.2; r += 0.35) P.set(Math.round(19.5 + Math.cos(a) * r), Math.round(17.5 + Math.sin(a) * r), Wt, 1); }
+    P.pts([[19, 17], [20, 17], [19, 18], [20, 18]], Wt, 1);
+    return PX.finish(P, { shine: [[6, 8], [7, 7]] });
+} });
+
+RYS.push({ id: "w_cebula", n: "Cebula", v: 31, draw() {
+    const P = PX.canvas(29), V = "#a8359a", Vd = "#7a1f72", Pk = "#ffc3e6", Pm = "#e57ccc", Wt = "#ffffff", Rt = "#e0c08a";
+    const bulb = (cx, rx, ry, cy, top) => ZW.U(ZW.E(cx, cy, rx, ry), ZW.Poly([[cx - rx * 0.5, cy - ry * 0.75], [cx + rx * 0.5, cy - ry * 0.75], [cx + 0.6, top], [cx - 0.6, top]]));
+    ZW.lay(P, bulb(8.5, 6.6, 7, 17, 4.5), V);
+    for (const d of [-3.6, 0, 3.6]) for (let y = 11; y <= 23; y++) { const t = (y - 17) / 7.4; if (Math.abs(t) < 1) P.set(Math.round(8.5 + d * Math.sqrt(1 - t * t)), y, Vd, 1); }
+    P.pts([[7, 24], [8, 25], [9, 25], [10, 24]], Rt);
+    ZW.lay(P, bulb(20, 6.6, 7, 17, 4.5), V, true);
+    ZW.lay(P, ZW.U(ZW.E(20, 17.8, 5, 5.2), ZW.Poly([[18.5, 13.5], [21.5, 13.5], [20, 10]])), Pk, true);     // jasna warstwa
+    ZW.lay(P, ZW.U(ZW.E(20, 18.6, 3, 3.2), ZW.Poly([[19.2, 16], [20.8, 16], [20, 13.5]])), Pm);             // różowa warstwa (bez linii — miękko)
+    ZW.lay(P, ZW.E(20, 19.2, 1.3, 1.5), Wt);                                                                   // środek
+    return PX.finish(P, { shine: [[5, 14], [6, 13]] });
+} });
+
+RYS.push({ id: "w_kalafior", n: "Kalafior", v: 31, draw() {
+    const P = PX.canvas(29), G = "#2f9a5a", Gl = "#5cc878", C = "#fff2e2", Cd = "#e8c49a";
+    const L = Array.from({ length: 7 }, (_, k) => { const a = -Math.PI / 2 + (k * 2 * Math.PI) / 7; return [14 + Math.cos(a) * 8.6, 14.5 + Math.sin(a) * 8.6]; });
+    L.forEach(([x, y]) => ZW.lay(P, ZW.E(x, y, 4.6, 4.6), G, true));
+    L.forEach(([x, y]) => { const dx = (14 - x) / 8.6, dy = (14.5 - y) / 8.6; for (let k = 1; k <= 3; k++) P.set(Math.round(x - dx * k), Math.round(y - dy * k), Gl, 1); });
+    const curd = ZW.U(ZW.E(14, 9.5, 4.4, 3.8), ZW.E(9.4, 12.8, 4, 3.8), ZW.E(18.6, 12.8, 4, 3.8), ZW.E(9.8, 17.5, 4, 3.6), ZW.E(18.2, 17.5, 4, 3.6), ZW.E(14, 20, 4.4, 3.4), ZW.E(14, 14.5, 5, 5));
+    ZW.lay(P, curd, C, true);
+    [[12, 10], [16, 10], [9, 13], [17, 13], [13, 15], [10, 18], [17, 18], [13, 20]].forEach(([x, y]) => P.pts([[x, y], [x + 1, y - 1], [x + 1, y + 1]], Cd, 1));
+    return PX.finish(P, { shine: [[11, 8], [12, 7]] });
+} });
+
+RYS.push({ id: "o_smoczy", n: "Smoczy owoc", v: 31, draw() {
+    const P = PX.canvas(29), Pk = "#ff3f7a", G = "#5cc84a";
+    ZW.lay(P, ZW.U(ZW.Poly([[14, 0.5], [12, 7], [16, 7]]), ZW.Poly([[9, 2.5], [12.5, 8], [10, 8.5]]), ZW.Poly([[19, 2.5], [15.5, 8], [18, 8.5]])), G);
+    ZW.lay(P, ZW.E(14, 16.5, 7.4, 9), Pk);
+    // grube łuski: różowa podstawa + zielony zawinięty czubek, po bokach i na owocu
+    const flap = (x, y, s) => { ZW.lay(P, ZW.Poly([[x, y + 2.5], [x + s * 3.5, y - 1], [x + s * 5, y - 2.5], [x + s * 4.5, y + 0.5], [x + s * 1.5, y + 3.5]]), Pk, true); ZW.lay(P, ZW.Poly([[x + s * 3, y - 0.5], [x + s * 5.2, y - 3], [x + s * 4.8, y + 0.8]]), G); };
+    flap(9, 11, -1); flap(8.5, 18, -1); flap(19, 11, 1); flap(19.5, 18, 1);
+    [[11, 9], [17, 9], [13, 14], [10, 19], [17, 19], [13, 23]].forEach(([x, y], k) => { const s = k % 2 ? 1 : -1; P.pts([[x, y], [x + s, y - 1]], G, 1).pts([[x, y + 1], [x - s, y + 1]], "#d02a5a", 1); });
+    return PX.finish(P, { shine: [[10, 13], [10, 14]] });
+} });
+
+RYS.push({ id: "o_banan", n: "Banan", v: 31, draw() {
+    const P = PX.canvas(29), Y = "#ffd23f", Yd = "#e8a820", Br = "#7a4a28", G = "#a8b840";
+    const outer = ZW.E(13.5, 8, 12.5, 15.5), inner = ZW.E(9.5, 2, 13, 16);
+    ZW.lay(P, (x, y) => outer(x, y) && !inner(x, y) && x >= 2 && x <= 24, Y);
+    for (let x = 5; x <= 22; x++) for (let y = 27; y >= 0; y--) if (P.g[y] && P.g[y][x] === Y) { const yy = y - 2; if (P.g[yy] && P.g[yy][x] === Y && P.g[yy - 1] && P.g[yy - 1][x] === Y) P.set(x, yy, Yd, 1); break; }
+    ZW.lay(P, ZW.Poly([[22, 6], [24.5, 6], [25, 1], [23, 1]]), G);
+    P.pts([[23, 1], [24, 1], [23, 2], [24, 2]], Br, 1);
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 5; x++) if (P.g[y][x] === Y) P.set(x, y, Br, 1);
+    return PX.finish(P, { shine: [[11, 19], [12, 20]] });
+} });
