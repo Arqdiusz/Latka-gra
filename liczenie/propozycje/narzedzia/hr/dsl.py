@@ -37,3 +37,13 @@ def slice_(c, cx, cy, r, rind, ring, seg, n=6, rot=0):
         a = rot + k * 2 * math.pi / n
         c.line(round(cx), round(cy), round(cx + math.cos(a) * (r - 1.5)), round(cy + math.sin(a) * (r - 1.5)), ring, only=(seg,))
     c.set(round(cx), round(cy), ring)
+
+def shade_fn(c, inside, cx, cy, rx, ry, L='a', B='b', D='c', lo=-0.55, hi=0.42, only=None):
+    for y in range(c.H):
+        for x in range(c.W):
+            if not inside(x, y) or (only is not None and c.g[y][x] not in only): continue
+            u, v = (x - cx) / rx, (y - cy) / ry
+            d = (u + v) * 0.7071
+            c.g[y][x] = D if d > hi else (L if d < lo else B)
+def sell(c, cx, cy, rx, ry, L='a', B='b', D='c', **k):
+    shade_fn(c, lambda x, y: ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1, cx, cy, rx, ry, L, B, D, **k)
