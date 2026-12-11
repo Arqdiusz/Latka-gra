@@ -1262,3 +1262,66 @@ RYS.push({ id: "z_jez", n: "Jeżyk A (z boku)", v: 6, draw() {
 
 // wybór autora: jeżyk B (przodem) — jako najnowsza wersja
 RYS.push({ id: "z_jez", n: "Jeżyk", v: 7, draw: RYS.find((r) => r.id === "z_jez" && r.v === 5).draw });
+
+// ── poprawki: panda (oczy w białej obwódce na łatach) i lama (prostszy pyszczek) ──
+ZW.ringEye = (P, x, y, c) => {
+    for (let j = -1; j <= 5; j++) for (let i = -1; i <= 4; i++) { const dx = (i - 1.5) / 2.9, dy = (j - 2) / 3.4; if (dx * dx + dy * dy <= 1) P.set(x + i, y + j, c || ZW.W, 1); }
+    ZW.bigEye(P, x, y);
+};
+RYS.push({ id: "z_panda", n: "Panda", v: 3, draw() {
+    const P = PX.canvas(29), Wt = "#fbf9f4", K = "#3a3a48";
+    ZW.lay(P, ZW.Mir(ZW.E(6, 6.5, 3.4, 3.4)), K);
+    ZW.lay(P, ZW.E(14, 15, 10.2, 8.8), Wt, true);
+    ZW.lay(P, ZW.Mir(ZW.Poly([[6, 16.5], [7.5, 10.5], [12.5, 9.5], [13.2, 13.5], [10, 18.5]])), K);
+    ZW.ringEye(P, 8, 11); ZW.ringEye(P, 17, 11);
+    ZW.blush(P, 5, 19, 17, "#ff9fb8");
+    P.pts([[13, 17], [14, 17], [15, 17], [14, 18]], "#2a2226", 1);
+    P.pts([[14, 19], [13, 20], [15, 20], [12, 19], [16, 19]], "#2a2226", 1);
+    return PX.finish(P, { shine: [[9, 8], [10, 7]] });
+} });
+
+RYS.push({ id: "z_lama", n: "Lama", v: 3, draw() {
+    const P = PX.canvas(29), C = "#f6e7cc", Wl = "#ffffff", B = "#8a6040", M = "#ecd6b0";
+    ZW.lay(P, ZW.Mir(ZW.Poly([[7, 10], [6.5, 3], [8, 1.5], [10, 3.5], [10.5, 9]])), C);
+    ZW.lay(P, ZW.Mir(ZW.Poly([[7.8, 8], [7.6, 4], [9.2, 5], [9.4, 8]])), "#f5b8c8", true);
+    ZW.lay(P, ZW.U(ZW.E(14, 13, 6.8, 6), ZW.E(14, 19.5, 5.6, 5.6)), C, true);
+    ZW.lay(P, ZW.U(ZW.E(11.5, 7.6, 2.6, 2.4), ZW.E(14, 6.6, 2.8, 2.6), ZW.E(16.5, 7.6, 2.6, 2.4)), Wl, true); // wełniana grzywka
+    ZW.lay(P, ZW.E(14, 21.5, 4, 3), M);                                                                       // pyszczek, bez linii
+    P.pts([[12, 20], [16, 20]], B, 1);                                                                         // dziurki
+    P.pts([[13, 22], [14, 23], [15, 22]], B, 1);                                                               // uśmiech
+    ZW.eyes2(P, 8, 12, 9);
+    ZW.blush(P, 8, 18, 11, "#ff9fb8");
+    return PX.finish(P, { shine: [[10, 12]] });
+} });
+
+ZW.ringEye2 = (P, x, y) => {
+    const e = [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [1, 2], [2, 2], [3, 2], [0, 3], [1, 3], [2, 3], [3, 3], [1, 4], [2, 4]];
+    const S = new Set(e.map(([a, b]) => a + "," + b));
+    e.forEach(([a, b]) => [[a - 1, b], [a + 1, b], [a, b - 1], [a, b + 1]].forEach(([i, j]) => { if (!S.has(i + "," + j)) P.set(x + i, y + j, ZW.W, 1); }));
+    ZW.bigEye(P, x, y);
+};
+RYS.push({ id: "z_panda", n: "Panda", v: 4, draw() {
+    const P = PX.canvas(29), Wt = "#fbf9f4", K = "#3a3a48";
+    ZW.lay(P, ZW.Mir(ZW.E(6, 6.5, 3.4, 3.4)), K);
+    ZW.lay(P, ZW.E(14, 15, 10.2, 8.8), Wt, true);
+    ZW.lay(P, ZW.Mir(ZW.Poly([[5.5, 17], [6.5, 11], [10, 9], [13.4, 10.5], [13.4, 15], [9.5, 19]])), K);   // większe łaty
+    ZW.ringEye2(P, 8, 11); ZW.ringEye2(P, 17, 11);
+    ZW.blush(P, 5, 19, 17, "#ff9fb8");
+    P.pts([[13, 17], [14, 17], [15, 17], [14, 18]], "#2a2226", 1);
+    P.pts([[14, 19], [13, 20], [15, 20], [12, 19], [16, 19]], "#2a2226", 1);
+    return PX.finish(P, { shine: [[9, 8], [10, 7]] });
+} });
+
+RYS.push({ id: "z_lama", n: "Lama", v: 4, draw() {
+    const P = PX.canvas(29), C = "#f6e7cc", Wl = "#ffffff", B = "#8a6040", M = "#ecd6b0";
+    ZW.lay(P, ZW.Mir(ZW.Poly([[7, 10], [6.5, 3], [8, 1.5], [10, 3.5], [10.5, 9]])), C);
+    ZW.lay(P, ZW.Mir(ZW.Poly([[7.8, 8], [7.6, 4], [9.2, 5], [9.4, 8]])), "#f5b8c8", true);
+    ZW.lay(P, ZW.U(ZW.E(14, 13, 7.2, 6), ZW.E(14, 19.5, 5.8, 5.6)), C, true);
+    ZW.lay(P, ZW.U(ZW.E(11.5, 7.6, 2.6, 2.4), ZW.E(14, 6.6, 2.8, 2.6), ZW.E(16.5, 7.6, 2.6, 2.4)), Wl);
+    ZW.lay(P, ZW.E(14, 21.5, 4, 3), M);
+    P.pts([[12, 20], [16, 20]], B, 1);
+    P.pts([[13, 22], [14, 23], [15, 22]], B, 1);
+    ZW.eyes2(P, 9, 12, 7);
+    ZW.blush(P, 8, 18, 11, "#ff9fb8");
+    return PX.finish(P, { shine: [[10, 11]] });
+} });
