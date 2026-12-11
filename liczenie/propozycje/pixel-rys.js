@@ -4960,3 +4960,70 @@ RYS.push({ id: "hulajnoga", n: "Hulajnoga B: wyższa kierownica, większe kółk
     P.ell(6, 23, 3, 3, G); P.ell(22, 23, 3, 3, G); P.ell(6, 23, 1.2, 1.2, Gl); P.ell(22, 23, 1.2, 1.2, Gl);
     return PX.finish(P, { shine: [[5, 19]] });
 } });
+
+// ── Żabka wg wzoru Arka (żabka na liściu, z języczkiem) ──
+RYS.push({ id: "zabka", n: "Żabka na liściu (wzór Arka)", v: 30, draw() {
+    const P = PX.canvas(29), G = "#8fd46a", Gd = "#4e9a3a", Pad = "#3fae78", PadL = "#6fd09a", Pk = "#ff8fa8", Pkd = "#d85a7a";
+    P.ell(14, 21.5, 12, 2.8, Pad);                                               // liść
+    P.pts([[5, 21], [6, 20], [7, 20]], PadL, 1);
+    P.ell(5.5, 16, 3.4, 3, G); P.ell(22.5, 16, 3.4, 3, G);                       // przednie łapki na boki
+    P.ell(14, 17, 6.6, 4.6, G);                                                  // tułów
+    P.ell(8.5, 20, 3, 1.6, G); P.ell(19.5, 20, 3, 1.6, G);                       // tylne łapki
+    P.ell(14, 9.5, 8.2, 4.6, G);                                                 // szeroka główka
+    P.ell(10.5, 6, 3, 2.8, G); P.ell(17.5, 6, 3, 2.8, G);                       // wypukłości oczu
+    // wewnętrzne kontury jak na wzorze: łapki od tułowia
+    [[8, 15], [8, 16], [8, 17], [9, 18], [20, 15], [20, 16], [20, 17], [19, 18], [11, 19], [11, 20], [17, 19], [17, 20], [14, 20], [14, 19]].forEach(([x, y]) => P.set(x, y, Gd, 1));
+    PW.eye(P, 9, 5); PW.eye(P, 16, 5);
+    for (let x = 10; x <= 18; x++) P.set(x, 11 + (x > 10 && x < 18 ? 1 : 0), Gd, 1);   // uśmiech
+    P.rect(13, 12, 3, 3, Pk); P.set(14, 13, Pkd, 1).set(14, 14, Pkd, 1);          // języczek z kreską
+    PW.blush(P, 7, 10, "#ff9fb8"); PW.blush(P, 20, 10);
+    return PX.finish(P, { shine: [[8, 5], [7, 7]] });
+} });
+RYS.push({ id: "zabka", n: "Żabka na liściu (wzór Arka, łapki skośnie)", v: 31, draw() {
+    const P = PX.canvas(29), G = "#8fd46a", Gd = "#4e9a3a", Pad = "#3fae78", PadL = "#6fd09a", Pk = "#ff8fa8", Pkd = "#d85a7a";
+    P.ell(14, 22, 12, 2.8, Pad);
+    P.pts([[5, 21], [6, 21], [7, 20]], PadL, 1);
+    PW.poly(P, [[9, 12], [3.5, 15], [3, 18.5], [6, 19], [9.5, 16.5]], G); PW.poly(P, [[19, 12], [24.5, 15], [25, 18.5], [22, 19], [18.5, 16.5]], G);   // łapki skośnie w dół
+    P.ell(14, 17, 6, 4.6, G);
+    P.ell(8.6, 20.2, 2.8, 1.4, G); P.ell(19.4, 20.2, 2.8, 1.4, G);
+    P.ell(14, 10, 8.6, 4.8, G);
+    P.ell(10, 6.2, 3.4, 3.2, G); P.ell(18, 6.2, 3.4, 3.2, G);
+    [[9, 16], [9, 17], [9, 18], [19, 16], [19, 17], [19, 18], [12, 19], [12, 20], [16, 19], [16, 20], [14, 20]].forEach(([x, y]) => P.set(x, y, Gd, 1));
+    PW.eye(P, 9, 5); PW.eye(P, 17, 5);
+    for (let x = 10; x <= 18; x++) P.set(x, 11 + (x > 10 && x < 18 ? 1 : 0), Gd, 1);
+    P.rect(13, 12, 3, 3, Pk); P.set(14, 13, Pkd, 1).set(14, 14, Pkd, 1);
+    PW.blush(P, 7, 10); PW.blush(P, 20, 10);
+    return PX.finish(P, { shine: [[8, 4], [7, 7]] });
+} });
+RYS.push({ id: "kaczka", n: "Kaczuszka wg wzoru Arka", v: 30, draw() {
+    const P = PX.canvas(29), Y = "#ffd23f", Yl = "#ffe680", O = "#ffa52a", B = "#ff8f2a", Bd = "#d96a10";
+    PW.poly(P, [[3, 13], [8, 15], [14, 15], [19, 12], [24, 15], [25, 21], [21, 25], [10, 25.5], [4, 23], [2, 18]], Y);   // tułów z ogonkiem w lewo-górę
+    P.ell(16.5, 8.5, 6.4, 6.2, Y);                                               // główka
+    P.rect(13, 12, 7, 4, Y);                                                     // szyja
+    PW.poly(P, [[22, 7], [26.5, 4.5], [27, 7.5], [25.5, 8.5], [27, 10], [23, 11]], B);   // dziób otwarty w górę
+    P.pts([[24, 8], [25, 8]], Bd, 1);
+    PW.poly(P, [[6, 19], [12, 16.5], [18, 16], [21, 19], [19, 23], [12, 23.5], [6, 22]], O);   // skrzydło-plama
+    P.pts([[9, 18], [10, 17], [14, 16]], "#ffc85a", 1);
+    PW.eye(P, 18, 6);
+    PW.blush(P, 19, 11);
+    return PX.finish(P, { shine: [[13, 4], [12, 5], [4, 16]] });
+} });
+RYS.push({ id: "bobr", n: "Bóbr wg wzoru Arka", v: 30, draw() {
+    const P = PX.canvas(29), Hd = "#d9a07a", Bd = "#c47a45", Bdd = "#a86434", Cr = "#fbe8cc", Y = "#f2cf6a", Tl = "#8796ab";
+    P.ell(22, 21.5, 3.2, 4.6, Tl);                                               // ogon szaro-niebieski
+    P.ell(13.5, 18.5, 7.6, 7.2, Bd);                                             // tułów
+    P.ell(13.5, 19, 4, 5.2, Cr);                                                 // brzuszek
+    P.ell(9.5, 25.2, 2.6, 1.6, Y); P.ell(17.5, 25.2, 2.6, 1.6, Y);               // stópki
+    P.ell(7.5, 3.5, 2.2, 2, Cr); P.ell(19.5, 3.5, 2.2, 2, Cr);                   // uszka
+    PW.poly(P, [[6, 6], [3.5, 11.5], [5.5, 12], [7, 10]], Bd); PW.poly(P, [[21, 6], [23.5, 11.5], [21.5, 12], [20, 10]], Bd);   // puszyste policzki
+    P.ell(13.5, 8, 7.4, 6.2, Hd);                                                // główka
+    P.ell(10, 8, 1, 1, Hd);
+    P.ell(13.5, 10.8, 3.8, 1.9, Y);                                              // pyszczek
+    P.pts([[12, 9], [13, 9], [14, 9], [15, 9], [13, 10], [14, 10]], "#3e4652", 1);   // nosek
+    P.rect(12, 12, 4, 2, "#ffffff"); P.set(13, 12, "#e2e2e2", 1).set(14, 12, "#e2e2e2", 1).set(13, 13, "#cfcfcf", 1).set(14, 13, "#cfcfcf", 1);   // ząbki
+    P.ell(11.2, 17.5, 1.3, 1.6, Y); P.ell(15.8, 17.5, 1.3, 1.6, Y);             // łapki przy brzuszku
+    PW.eye(P, 8, 5); PW.eye(P, 17, 5);
+    PW.blush(P, 7, 10); PW.blush(P, 19, 10);
+    P.pts([[6, 16], [6, 17], [21, 16], [21, 17]], Bdd, 1);
+    return PX.finish(P, { shine: [[10, 3], [9, 4]] });
+} });
