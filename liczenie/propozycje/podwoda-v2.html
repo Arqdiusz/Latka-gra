@@ -24,7 +24,7 @@ const Z = 3, CW = 64 * Z + 24, LH = 40, W = ITEMS.length * CW + 140, H = 40 + 2 
 const cv = document.getElementById("cv"); cv.width = W; cv.height = H;
 const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
 g.fillStyle = "#fff8ea"; g.fillRect(0, 0, W, H);
-g.font = "bold 22px system-ui"; g.textBaseline = "middle"; g.textAlign = "center";
+g.font = "bold 22px system-ui"; g.textBaseline = "middle"; g.textAlign = "center"; g.fillStyle = "#6a4a2b";
 ITEMS.forEach(([n], i) => g.fillText(n, 140 + i * CW + CW / 2, 22));
 g.textAlign = "left";
 [["Przed", 1], ["Po", 2]].forEach(([lab, k], row) => {

@@ -3668,3 +3668,230 @@ RYS.push({ id: "rozgwiazda", n: "Rozgwiazda C3: przechylona, szpiczaste ramiona"
     P.pts([[13, 18], [14, 19], [15, 19], [16, 18]], "#a8332a", 1);
     return PX.finish(P, { shine: [[17, 5]] });
 } });
+
+// ── LAS, odsłona 2 (siatka 29, styl delfina) ──
+RYS.push({ id: "jagody", n: "Jagody (siatka 29)", v: 3, draw() {
+    const P = PX.canvas(29), B = "#4a5fd0", Bd = "#2c3a8f", G = "#4caf50";
+    PW.poly(P, [[14, 9], [8, 4], [4, 5], [7, 9]], G); PW.poly(P, [[14, 9], [20, 3], [24, 4], [21, 8]], "#6cc04a");  // listki
+    P.line(14, 9, 14, 11, "#6b4a2b", 1);
+    P.ell(9, 18, 5, 5, B); P.ell(19.5, 18, 5, 5, B); P.ell(14.2, 13.6, 4.6, 4.6, B);
+    const crown = (x, y) => P.pts([[x, y], [x - 1, y - 1], [x + 1, y - 1], [x, y - 1]], Bd, 1);
+    crown(14, 11); crown(9, 16); crown(20, 16);
+    return PX.finish(P, { shine: [[6, 16], [7, 15], [12, 12], [17, 16]] });
+} });
+RYS.push({ id: "grzyb", n: "Muchomorek (siatka 29)", v: 3, draw() {
+    const P = PX.canvas(29), R = "#e8483e", S = "#fff1d6";
+    P.ell(14, 19.5, 4.6, 5.5, S, (x, y) => y >= 14);                         // nóżka
+    P.ell(14, 12, 11, 8, R, (x, y) => y <= 12); P.rect(3, 12, 23, 2, R);       // kapelusz
+    P.rect(5, 14, 19, 1, "#f2d7b8");                                            // blaszki
+    [[9, 7], [10, 7], [9, 8], [10, 8], [16, 6], [17, 6], [17, 5], [16, 5], [20, 10], [21, 10], [6, 11], [13, 10], [14, 10]].forEach(([x, y]) => P.set(x, y, "#ffffff", 1));
+    PW.eye(P, 10, 16); PW.eye(P, 16, 16);
+    PW.blush(P, 9, 21); PW.blush(P, 18, 21);
+    P.pts([[13, 21], [14, 22], [15, 21]], "#a0522d", 1);
+    return PX.finish(P, { shine: [[7, 8]] });
+} });
+RYS.push({ id: "szyszka", n: "Szyszka (siatka 29)", v: 5, draw() {
+    const P = PX.canvas(29), Br = "#a0612f", Lt = "#d39556", Dk = "#6b3d1c";
+    P.ell(14, 15, 7, 10, Br);
+    for (let row = 0; row < 7; row++) {                                          // łuski: łuki przesunięte co rząd
+        const y = 7 + row * 3, off = row % 2 ? 2 : 0;
+        for (let x = 6 + off; x <= 22; x += 4) { if (!P.g[y] || !P.g[y][x]) continue; P.set(x, y, Lt, 1).set(x + 1, y, Lt, 1); if (P.g[y + 1][x - 1]) P.set(x - 1, y + 1, Dk, 1); if (P.g[y + 1][x + 2]) P.set(x + 2, y + 1, Dk, 1); }
+    }
+    P.rect(13, 3, 2, 3, "#6b4a2b");                                              // ogonek
+    return PX.finish(P, { shine: [[10, 8]] });
+} });
+RYS.push({ id: "jez", n: "Jeżyk z boku (siatka 29)", v: 4, draw() {
+    const P = PX.canvas(29), Sp = "#7a4a26", Sl = "#a8703e", F = "#f2cf9b";
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {                   // kolce: ząbkowany grzbiet
+        const dx = x - 12, dy = y - 15, a = Math.atan2(dy, dx), r = Math.hypot(dx / 9.5, dy / 8);
+        if (y <= 19 && r <= 1 + 0.16 * Math.max(0, Math.cos(a * 9))) P.set(x, y, Sp);
+    }
+    for (let y = 9; y <= 18; y += 3) for (let x = 5; x <= 17; x += 4) if (P.g[y][x + (y % 2)]) P.set(x + (y % 2), y, Sl, 1).set(x + (y % 2) + 1, y - 1, Sl, 1);
+    P.ell(20.5, 15.5, 5, 4.4, F); PW.poly(P, [[23, 13], [27.5, 16], [23, 18.5]], F);  // pyszczek
+    P.pts([[27, 15], [27, 16], [26, 15], [26, 16]], C.K, 1);                   // nosek
+    P.rect(4, 19, 21, 2, F, ); P.rect(7, 21, 3, 2, "#c9a06a").rect(17, 21, 3, 2, "#c9a06a");
+    PW.eye(P, 19, 12);
+    PW.blush(P, 19, 17);
+    return PX.finish(P, { shine: [[7, 8]] });
+} });
+RYS.push({ id: "jagody", n: "Jagody (rozdzielone)", v: 4, draw() {
+    const P = PX.canvas(29), B = "#4a5fd0", Bd = "#26306f", G = "#4caf50";
+    PW.poly(P, [[14, 9], [8, 4], [4, 5], [7, 9]], G); PW.poly(P, [[14, 9], [20, 3], [24, 4], [21, 8]], "#6cc04a");
+    P.line(14, 8, 14, 10, "#6b4a2b", 1);
+    const berry = (cx, cy, r) => { P.ell(cx, cy, r + 1, r + 1, Bd); P.ell(cx, cy, r, r, B); P.pts([[Math.round(cx), Math.round(cy - r + 1)], [Math.round(cx) - 1, Math.round(cy - r + 1)], [Math.round(cx) + 1, Math.round(cy - r + 1)], [Math.round(cx), Math.round(cy - r + 2)]], Bd, 1); };
+    berry(14.2, 13.6, 4.2); berry(8.8, 19, 4.4); berry(19.6, 19, 4.4);
+    return PX.finish(P, { shine: [[6, 17], [7, 16], [12, 12], [17, 17]] });
+} });
+RYS.push({ id: "grzyb", n: "Muchomorek (szersza nóżka)", v: 4, draw() {
+    const P = PX.canvas(29), R = "#e8483e", S = "#fff1d6";
+    P.rect(9, 14, 11, 8, S); P.ell(14, 21, 5.5, 3, S);
+    P.ell(14, 12, 11, 8, R, (x, y) => y <= 12); P.rect(3, 12, 23, 2, R);
+    P.rect(6, 14, 17, 1, "#e9c9a2");
+    [[9, 7], [10, 7], [9, 8], [10, 8], [16, 6], [17, 6], [17, 5], [16, 5], [20, 10], [21, 10], [6, 11], [13, 10], [14, 10]].forEach(([x, y]) => P.set(x, y, "#ffffff", 1));
+    PW.eye(P, 10, 16); PW.eye(P, 16, 16);
+    PW.blush(P, 9, 20, "#ff9fb8"); PW.blush(P, 18, 20);
+    P.pts([[13, 20], [14, 21], [15, 20]], "#a0522d", 1);
+    return PX.finish(P, { shine: [[7, 8]] });
+} });
+RYS.push({ id: "szyszka", n: "Szyszka (łuski w kratkę ukośną)", v: 6, draw() {
+    const P = PX.canvas(29), Br = "#b0703a", Lt = "#dca066", Dk = "#6b3d1c";
+    P.ell(14, 15.5, 6.6, 9.8, Br);
+    for (let y = 7; y < 26; y++) for (let x = 0; x < 29; x++) {
+        if (!P.g[y][x]) continue;
+        const a = (x + y) % 4, b = (x - y + 40) % 4;
+        if (a === 0 || b === 0) P.set(x, y, Dk, 1); else if (a === 2 && b === 2) P.set(x, y, Lt, 1);
+    }
+    P.rect(13, 3, 2, 3, "#6b4a2b");
+    return PX.finish(P, { shine: [[10, 9]] });
+} });
+RYS.push({ id: "jez", n: "Jeżyk z boku (wyraźne kolce)", v: 5, draw() {
+    const P = PX.canvas(29), Sp = "#7a4a26", Sl = "#a8703e", F = "#f2cf9b";
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        const dx = x - 12, dy = y - 15.5, a = Math.atan2(dy, dx), r = Math.hypot(dx / 9, dy / 7.5);
+        const tri = 1 - Math.abs((((a + Math.PI) / (Math.PI / 6)) % 1) - 0.5) * 2;   // ząbki co 30°
+        if (y <= 19 && r <= 1 + (dy < 1 ? 0.3 * tri : 0)) P.set(x, y, Sp);
+    }
+    for (let y = 10; y <= 18; y += 3) for (let x = 6; x <= 16; x += 4) { const xx = x + (y % 2) * 2; if (P.g[y][xx]) P.set(xx, y, Sl, 1).set(xx + 1, y - 1, Sl, 1); }
+    P.ell(20.5, 15.5, 4.6, 4.2, F); PW.poly(P, [[23, 13], [27.5, 16], [23, 18.5]], F);
+    P.pts([[27, 15], [27, 16], [26, 15], [26, 16]], C.K, 1);
+    P.rect(5, 19, 19, 2, F); P.rect(7, 21, 3, 2, "#c9a06a").rect(17, 21, 3, 2, "#c9a06a");
+    PW.eye(P, 20, 12);
+    PW.blush(P, 20, 17);
+    return PX.finish(P, { shine: [[6, 10]] });
+} });
+RYS.push({ id: "szyszka", n: "Szyszka (duże łuski)", v: 7, draw() {
+    const P = PX.canvas(29), Br = "#b0703a", Lt = "#e0a66a", Dk = "#6b3d1c";
+    P.ell(14, 15.5, 6.6, 9.8, Br);
+    for (let y = 7; y < 26; y++) for (let x = 0; x < 29; x++) {
+        if (!P.g[y][x]) continue;
+        const a = ((x + y) % 6 + 6) % 6, b = ((x - y) % 6 + 6) % 6;
+        if (a === 0 || b === 0) P.set(x, y, Dk, 1); else if ((a === 3 && b === 2) || (a === 2 && b === 3) || (a === 3 && b === 3)) P.set(x, y, Lt, 1);
+    }
+    P.rect(13, 3, 2, 3, "#6b4a2b");
+    return PX.finish(P, { shine: [[10, 9]] });
+} });
+RYS.push({ id: "jez", n: "Jeżyk z boku (kolce trójkątami)", v: 6, draw() {
+    const P = PX.canvas(29), Sp = "#7a4a26", Sl = "#a8703e", F = "#f2cf9b";
+    P.ell(12, 15.5, 8.6, 7, Sp, (x, y) => y <= 19);
+    for (let i = 0; i <= 7; i++) {                                               // kolce po łuku grzbietu
+        const a = Math.PI * (1.02 + i * 0.125), bx = 12 + Math.cos(a) * 8.6, by = 15.5 + Math.sin(a) * 7;
+        const tx = 12 + Math.cos(a - 0.12) * 12, ty = 15.5 + Math.sin(a - 0.12) * 10;
+        PW.poly(P, [[bx + Math.sin(a) * 2, by - Math.cos(a) * 2], [tx, ty], [bx - Math.sin(a) * 2, by + Math.cos(a) * 2]], Sp);
+    }
+    for (let y = 10; y <= 18; y += 3) for (let x = 6; x <= 16; x += 4) { const xx = x + (y % 2) * 2; if (P.g[y][xx]) P.set(xx, y, Sl, 1).set(xx + 1, y - 1, Sl, 1); }
+    P.ell(20.5, 15.5, 4.6, 4.2, F); PW.poly(P, [[23, 13], [27.5, 16], [23, 18.5]], F);
+    P.pts([[27, 15], [27, 16], [26, 15], [26, 16]], C.K, 1);
+    P.rect(5, 19, 19, 2, F); P.rect(7, 21, 3, 2, "#c9a06a").rect(17, 21, 3, 2, "#c9a06a");
+    PW.eye(P, 20, 12);
+    PW.blush(P, 20, 17);
+    return PX.finish(P, { shine: [[6, 12]] });
+} });
+
+RYS.push({ id: "jez", n: "Jeżyk z boku (większa buzia)", v: 7, draw() {
+    const P = PX.canvas(29), Sp = "#7a4a26", Sl = "#a8703e", F = "#f2cf9b";
+    P.ell(12, 15.5, 8.6, 7, Sp, (x, y) => y <= 19);
+    for (let i = 0; i <= 7; i++) {                                               // kolce po łuku grzbietu
+        const a = Math.PI * (1.02 + i * 0.125), bx = 12 + Math.cos(a) * 8.6, by = 15.5 + Math.sin(a) * 7;
+        const tx = 12 + Math.cos(a - 0.12) * 12, ty = 15.5 + Math.sin(a - 0.12) * 10;
+        PW.poly(P, [[bx + Math.sin(a) * 2, by - Math.cos(a) * 2], [tx, ty], [bx - Math.sin(a) * 2, by + Math.cos(a) * 2]], Sp);
+    }
+    for (let y = 10; y <= 18; y += 3) for (let x = 6; x <= 16; x += 4) { const xx = x + (y % 2) * 2; if (P.g[y][xx]) P.set(xx, y, Sl, 1).set(xx + 1, y - 1, Sl, 1); }
+    P.ell(20.5, 15, 5.2, 4.8, F); PW.poly(P, [[23, 12.5], [27.5, 16], [23, 18.5]], F);
+    P.pts([[27, 15], [27, 16], [26, 15], [26, 16]], C.K, 1);
+    P.rect(5, 19, 19, 2, F); P.rect(7, 21, 3, 2, "#c9a06a").rect(17, 21, 3, 2, "#c9a06a");
+    PW.eye(P, 21, 12);
+    PW.blush(P, 21, 17);
+    return PX.finish(P, { shine: [[6, 12]] });
+} });
+RYS.push({ id: "wiewiorka", n: "Wiewiórka z żołędziem (siatka 29)", v: 7, draw() {
+    const P = PX.canvas(29), O = "#d0702c", T = "#b85e22", L = "#f6cf98";
+    P.ell(8, 12, 5.2, 8.5, T); P.ell(11, 4.5, 3.6, 2.6, T);                     // ogon
+    for (let y = 6; y <= 18; y += 3) P.set(7, y, "#e08a45", 1).set(8, y + 1, "#e08a45", 1);
+    P.ell(16, 19, 5, 5.6, O);                                                    // tułów
+    P.ell(17, 20, 2.6, 3.8, L);                                                  // brzuszek
+    P.ell(18.5, 10.5, 5, 4.6, O);                                                // główka
+    PW.poly(P, [[15.5, 7], [16, 2.5], [18.5, 6.5]], O);                          // uszko
+    P.pts([[16, 5], [16, 4]], "#8a3f16", 1);
+    P.ell(21, 12.5, 2.6, 1.8, L);                                                // pyszczek
+    P.rect(13, 24, 4, 2, O).rect(18, 24, 4, 2, O);
+    P.ell(21.5, 18.5, 2, 2.2, "#a8703e"); P.rect(19, 16, 5, 1, "#6b4a2b").set(21, 15, "#6b4a2b", 1); // żołądź
+    P.pts([[23, 11], [23, 12]], C.K, 1);
+    PW.eye(P, 18, 8);
+    PW.blush(P, 19, 13);
+    return PX.finish(P, { shine: [[5, 7], [16, 8]] });
+} });
+RYS.push({ id: "sowa", n: "Sówka przodem (siatka 29)", v: 4, draw() {
+    const P = PX.canvas(29), Br = "#9b6236", Cr = "#f6e2bd", Wd = "#7a4a28", Or = "#f5a23a";
+    P.ell(14, 15, 9, 9.6, Br);
+    PW.poly(P, [[5.5, 8], [6, 2.5], [10.5, 6]], Br); PW.poly(P, [[22.5, 8], [22, 2.5], [17.5, 6]], Br);  // pióra-uszy
+    P.ell(14, 19.5, 5.6, 4.8, Cr);                                               // brzuszek
+    [[12, 17], [16, 17], [14, 19], [11, 21], [17, 21], [14, 22]].forEach(([x, y]) => P.pts([[x, y], [x - 1, y - 1], [x + 1, y - 1]], "#d9b98a", 1));
+    P.ell(4.8, 17, 2.4, 5, Wd); P.ell(23.2, 17, 2.4, 5, Wd);                   // skrzydełka
+    P.ell(10.2, 10.5, 3.8, 3.6, Cr); P.ell(17.8, 10.5, 3.8, 3.6, Cr);           // tarcze oczu
+    PW.eye(P, 9, 9); PW.eye(P, 17, 9);
+    P.pts([[13, 13], [14, 13], [15, 13], [14, 14]], Or, 1);                    // dziobek
+    P.pts([[11, 25], [12, 25], [16, 25], [17, 25]], Or, 1);
+    PW.blush(P, 7, 13); PW.blush(P, 20, 13);
+    return PX.finish(P, { shine: [[8, 7]] });
+} });
+RYS.push({ id: "lis", n: "Lisek siedzi przodem (siatka 29)", v: 6, draw() {
+    const P = PX.canvas(29), O = "#f0802a", W = "#fff6ea", D = "#5a3418";
+    P.ell(21.5, 21, 4.4, 3.2, O); P.ell(25, 19, 1.8, 2, W);                     // ogon z białym końcem
+    P.ell(13.5, 20, 5.2, 5.4, O); P.ell(13.5, 20.5, 2.6, 3.6, W);               // tułów, pierś
+    P.rect(9, 24, 3, 2, D).rect(15, 24, 3, 2, D);                               // łapki
+    PW.poly(P, [[6.5, 8], [5.5, 1.5], [11, 5.5]], O); PW.poly(P, [[20.5, 8], [21.5, 1.5], [16, 5.5]], O); // uszy
+    P.pts([[6, 4], [6, 5], [7, 5], [21, 4], [21, 5], [20, 5]], D, 1);
+    P.ell(13.5, 10, 7.6, 5.4, O);                                                // główka
+    P.ell(10, 13, 3.4, 2.2, W); P.ell(17, 13, 3.4, 2.2, W); P.ell(13.5, 13.5, 2.6, 2.2, W);   // policzki i pyszczek
+    P.pts([[13, 12], [14, 12], [13, 13], [14, 13]], C.K, 1);                   // nosek
+    PW.eye(P, 8, 8); PW.eye(P, 16, 8);
+    PW.blush(P, 7, 12, "#ff9fb8"); PW.blush(P, 19, 12);
+    return PX.finish(P, { shine: [[9, 6]] });
+} });
+RYS.push({ id: "sarna", n: "Sarenka z boku (siatka 29)", v: 5, draw() {
+    const P = PX.canvas(29), B = "#c98a55", Cr = "#f6e2bd", H = "#5a3418";
+    [[6, 0], [9, 1], [15, 1], [18, 0]].forEach(([x, k]) => { P.rect(x, 17, 2, 8, k ? "#b87a48" : B); P.rect(x, 25, 2, 1, H); });   // nóżki
+    P.ell(12, 15, 7.4, 4.3, B);                                                  // tułów
+    P.ell(12, 17.5, 5, 1.6, Cr);                                                 // brzuszek
+    P.pts([[4, 11], [4, 12], [5, 11]], Cr);                                     // ogonek
+    P.rect(17, 8, 4, 7, B);                                                      // szyja
+    P.ell(21.5, 7.5, 3.8, 3.2, B); PW.poly(P, [[23, 6], [27, 8], [26.5, 10.5], [22, 10]], B); // główka z pyszczkiem
+    P.ell(18, 3.5, 1.6, 2.6, B); P.set(18, 3, "#f3a7b5", 1).set(18, 4, "#f3a7b5", 1);       // ucho
+    P.set(26, 8, C.K, 1).set(27, 8, C.K, 1);                                    // nosek
+    [[9, 12], [12, 11], [15, 12], [7, 14], [11, 14], [14, 14]].forEach(([x, y]) => P.set(x, y, Cr, 1));  // białe plamki
+    PW.eye(P, 21, 5);
+    PW.blush(P, 22, 10);
+    return PX.finish(P, { shine: [[7, 12]] });
+} });
+RYS.push({ id: "wiewiorka", n: "Wiewiórka (jaśniejszy ogon, duży żołądź)", v: 8, draw() {
+    const P = PX.canvas(29), O = "#c8622a", T = "#e8944c", Ts = "#c97a3a", L = "#f6cf98";
+    P.ell(8, 12, 5.2, 8.5, T); P.ell(11, 4.5, 3.6, 2.6, T);
+    for (let y = 5; y <= 19; y++) { const x = Math.round(8 + 2.2 * Math.sin((y - 5) / 4)); if (P.g[y][x]) P.set(x, y, Ts, 1); }
+    P.ell(16, 19, 5.4, 5.8, "#7a3a14"); P.ell(16, 19, 5, 5.4, O);             // tułów (ciemna szczelina od ogona)
+    P.ell(17, 20, 2.6, 3.8, L);
+    P.ell(18.5, 10.5, 5.4, 5, "#7a3a14"); P.ell(18.5, 10.5, 5, 4.6, O);
+    PW.poly(P, [[15.5, 7], [16, 2.5], [18.5, 6.5]], O);
+    P.pts([[16, 5], [16, 4]], "#8a3f16", 1);
+    P.ell(21, 12.5, 2.6, 1.8, L);
+    P.rect(13, 24, 4, 2, O).rect(18, 24, 4, 2, O);
+    P.ell(21.5, 19, 2.4, 2.6, "#e2b071"); P.ell(21.5, 16.8, 3, 1.4, "#6b4a2b"); P.set(21, 14, "#6b4a2b", 1).set(21, 15, "#6b4a2b", 1);
+    P.pts([[23, 11], [23, 12]], C.K, 1);
+    PW.eye(P, 18, 8);
+    PW.blush(P, 19, 13);
+    return PX.finish(P, { shine: [[5, 7], [16, 8], [20, 18]] });
+} });
+RYS.push({ id: "sarna", n: "Sarenka z boku (dwa uszka, cieńsza szyja)", v: 6, draw() {
+    const P = PX.canvas(29), B = "#c98a55", Bd = "#ad7040", Cr = "#f6e2bd", H = "#5a3418";
+    [[7, Bd], [9, B], [16, Bd], [18, B]].forEach(([x, c]) => { P.rect(x, 17, 2, 8, c); P.rect(x, 25, 2, 1, H); });
+    P.ell(12.5, 15, 7.4, 4.3, B);
+    P.ell(12.5, 17.5, 5, 1.6, Cr);
+    P.pts([[5, 11], [5, 12], [4, 11]], Cr);
+    P.rect(18, 8, 3, 7, B);
+    P.ell(21.5, 7.5, 3.8, 3.2, B); PW.poly(P, [[23, 6], [27, 8], [26.5, 10.5], [22, 10]], B);
+    P.ell(18.2, 3.5, 1.5, 2.6, B); P.ell(15.8, 4.5, 1.5, 2.4, Bd); P.set(18, 3, "#f3a7b5", 1).set(18, 4, "#f3a7b5", 1);
+    P.set(26, 8, C.K, 1).set(27, 8, C.K, 1);
+    [[9, 12], [12, 11], [15, 12], [8, 14], [11, 14], [14, 14]].forEach(([x, y]) => P.set(x, y, Cr, 1));
+    PW.eye(P, 21, 5);
+    PW.blush(P, 22, 10);
+    return PX.finish(P, { shine: [[8, 12]] });
+} });
