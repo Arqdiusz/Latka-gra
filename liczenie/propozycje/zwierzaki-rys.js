@@ -316,3 +316,62 @@ RYS.push({ id: "z_krolik", n: "Króliczek", v: 4, draw() {
     P.pts([[14, 22], [13, 23], [15, 23], [12, 22], [16, 22]], D, 1);         // buzia „w”
     return PX.finish(P, { shine: [[8, 14]] });
 } });
+
+// ── Piesek bajkowy: duże oczy 4×5 z dwoma błyskami, miękkie uszy-łezki, nosek z błyskiem, języczek ──
+ZW.bigEye = (P, x, y) => {
+    P.pts([[x + 1, y], [x + 2, y], [x, y + 1], [x + 1, y + 1], [x + 2, y + 1], [x + 3, y + 1], [x, y + 2], [x + 1, y + 2], [x + 2, y + 2], [x + 3, y + 2],
+        [x, y + 3], [x + 1, y + 3], [x + 2, y + 3], [x + 3, y + 3], [x + 1, y + 4], [x + 2, y + 4]], ZW.K, 1);
+    P.set(x + 1, y + 1, ZW.W, 1).set(x + 2, y + 1, ZW.W, 1).set(x + 1, y + 2, ZW.W, 1).set(x + 2, y + 3, "#9aa0b8", 1);
+};
+ZW.puppy = (o) => {
+    const P = PX.canvas(29), T = "#fbf1df", Kn = "#2a2226";
+    if (o.tuft) ZW.lay(P, ZW.U(ZW.E(13, 5.5, 1.6, 2.2), ZW.E(15.2, 5, 1.4, 2.4)), o.head);         // czupryna
+    ZW.lay(P, ZW.U(ZW.E(14, 14.5, 9.6, 8.6), ZW.E(14, 18, 8.4, 6)), o.head, !!o.tuft);           // głowa
+    if (o.patch) ZW.lay(P, ZW.And(ZW.E(14, 14.5, 9.6, 8.6), ZW.E(o.patch[0], o.patch[1], 3.6, 3.4)), o.patchC);
+    ZW.lay(P, ZW.U(ZW.E(11.6, 20, 3.8, 2.8), ZW.E(16.4, 20, 3.8, 2.8)), T, true);              // pyszczek
+    // uszy-łezki, przed głową, lekko na zewnątrz
+    const ear = (x, y) => ZW.U(ZW.E(x, y, 3.3, 5.6), ZW.E(x + (x < 14 ? -0.6 : 0.6), y + 3.2, 3, 3));
+    ZW.lay(P, ZW.U(ear(5.2, 11.5), ear(22.8, 11.5)), o.ear, true);
+    if (o.bow) { ZW.lay(P, ZW.U(ZW.E(21, 5.5, 1.8, 1.6), ZW.E(25, 5.5, 1.8, 1.6)), o.bow, true); P.set(23, 5, ZW.K, 1).set(23, 6, ZW.K, 1).set(22, 5, o.bow, 1); }
+    ZW.bigEye(P, 8, 12); ZW.bigEye(P, 16, 12);
+    ZW.blush(P, 7, 18, 13, "#ff9fb8");
+    P.pts([[12, 17], [13, 17], [14, 17], [15, 17], [16, 17], [12, 18], [13, 18], [14, 18], [15, 18], [16, 18], [13, 19], [14, 19], [15, 19]], Kn, 1).set(13, 17, "#8a8490", 1);
+    P.pts([[14, 20], [13, 21], [12, 21], [15, 21], [16, 21]], Kn, 1);
+    if (o.tongue) P.pts([[13, 22], [14, 22], [15, 22], [13, 23], [14, 23], [15, 23]], "#ef8fa0", 1).set(14, 23, "#d96f86", 1);
+    return PX.finish(P, { shine: o.shine || [[10, 8]] });
+};
+RYS.push({ id: "z_pies", n: "Piesek A (jamniczek z łatką)", v: 4, draw() {
+    return ZW.puppy({ head: "#e3a96b", ear: "#8a5530", patch: [18, 13.5], patchC: "#b9773f", tongue: true });
+} });
+RYS.push({ id: "z_pies", n: "Piesek B (biały szczeniaczek)", v: 5, draw() {
+    return ZW.puppy({ head: "#fbf7f0", ear: "#c98a55", patch: [10, 13.5], patchC: "#e2b07a", tongue: true, tuft: true });
+} });
+RYS.push({ id: "z_pies", n: "Piesek C (z kokardką)", v: 6, draw() {
+    return ZW.puppy({ head: "#f2c27e", ear: "#c98040", bow: "#ff7fa6", tongue: true });
+} });
+
+ZW.puppy2 = (o) => {
+    const P = PX.canvas(29), T = "#fbf1df", Kn = "#2a2226", Pk = "#ef8fa0";
+    if (o.tuft) ZW.lay(P, ZW.U(ZW.E(13, 4.5, 1.6, 2.2), ZW.E(15.2, 4, 1.4, 2.4)), o.head);
+    ZW.lay(P, ZW.U(ZW.E(14, 13, 10, 8.6), ZW.E(14, 17, 9, 6.4)), o.head, !!o.tuft);
+    if (o.patch) ZW.lay(P, ZW.And(ZW.E(14, 13, 10, 8.6), ZW.E(o.patch[0], o.patch[1], 4, 3.6)), o.patchC);
+    ZW.lay(P, ZW.E(14, 19.5, 5.4, 3.9), T);                                                       // pyszczek bez linii, miękko
+    const ear = (x) => ZW.U(ZW.E(x, 11.5, 3.2, 5.4), ZW.E(x + (x < 14 ? -0.7 : 0.7), 15.5, 3.1, 3.4));
+    ZW.lay(P, ZW.U(ear(5.2), ear(22.8)), o.ear, true);
+    if (o.bow) { ZW.lay(P, ZW.U(ZW.E(20.5, 4.5, 1.9, 1.7), ZW.E(24.5, 4.5, 1.9, 1.7)), o.bow, true); P.set(22, 4, ZW.K, 1).set(22, 5, ZW.K, 1).set(23, 4, o.bow, 1).set(23, 5, o.bow, 1); }
+    ZW.bigEye(P, 8, 10); ZW.bigEye(P, 17, 10);
+    ZW.blush(P, 7, 16, 13, "#ff9fb8");
+    P.pts([[13, 16], [14, 16], [15, 16], [12, 17], [13, 17], [14, 17], [15, 17], [16, 17], [13, 18], [14, 18], [15, 18]], Kn, 1).set(13, 16, "#8a8490", 1);
+    P.pts([[14, 19], [14, 20], [13, 21], [12, 20], [15, 21], [16, 20]], Kn, 1);
+    if (o.tongue) P.pts([[14, 21], [13, 22], [14, 22], [15, 22], [14, 23]], Pk, 1).pts([[12, 22], [16, 22], [13, 23], [15, 23], [14, 24]], Kn, 1).set(14, 22, "#d96f86", 1);
+    return PX.finish(P, { shine: o.shine || [[10, 6], [11, 5]] });
+};
+RYS.push({ id: "z_pies", n: "Piesek A (jamniczek z łatką)", v: 7, draw() {
+    return ZW.puppy2({ head: "#e3a96b", ear: "#8a5530", patch: [18.5, 11.5], patchC: "#a8663a", tongue: true });
+} });
+RYS.push({ id: "z_pies", n: "Piesek B (biały szczeniaczek)", v: 8, draw() {
+    return ZW.puppy2({ head: "#fbf7f0", ear: "#c98a55", patch: [9.5, 11.5], patchC: "#e9bd8a", tongue: true, tuft: true, shine: [] });
+} });
+RYS.push({ id: "z_pies", n: "Piesek C (z kokardką)", v: 9, draw() {
+    return ZW.puppy2({ head: "#f2c27e", ear: "#c98040", bow: "#ff7fa6", tongue: true });
+} });
