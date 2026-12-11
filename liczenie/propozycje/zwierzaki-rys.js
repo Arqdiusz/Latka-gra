@@ -375,3 +375,9 @@ RYS.push({ id: "z_pies", n: "Piesek B (biały szczeniaczek)", v: 8, draw() {
 RYS.push({ id: "z_pies", n: "Piesek C (z kokardką)", v: 9, draw() {
     return ZW.puppy2({ head: "#f2c27e", ear: "#c98040", bow: "#ff7fa6", tongue: true });
 } });
+
+// ── trzy pieski jako osobne zwierzęta zestawu (wybór autora: wszystkie trzy) ──
+[["z_piesA", 7, "Piesek A (jamniczek)"], ["z_piesB", 8, "Piesek B (szczeniaczek)"], ["z_piesC", 9, "Piesek C (z kokardką)"]].forEach(([id, v, n]) => {
+    const src = RYS.find((r) => r.id === "z_pies" && r.v === v);
+    RYS.push({ id, n, v: 1, draw: src.draw });
+});
