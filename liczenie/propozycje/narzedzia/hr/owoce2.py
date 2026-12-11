@@ -46,7 +46,6 @@ inside = lambda x, y: ((x - 13) / 8.5) ** 2 + ((y - 18) / 7.5) ** 2 <= 1 or ((x 
 shade_fn(c, inside, 13, 15, 9, 10)
 c.blk('w\nw\n.w', 9, 13); c.set(11, 7, 'w')
 c.blk('.s\n.s\ns', 12, 0)
-lf(c, 'pear', 13, 0)
 save('n_gruszka', c, dict(a='#e9f57a', b='#bfdc3a', c='#8fae1e', w='#ffffff', s='#7a4a22', g='#3aa848', G='#1f7a32', h='#6fd060'))
 # Banan (łuk)
 exec(open('/tmp/w/hr/ban2.py').read().replace("print('\\n'.join(c.txt()))", ''))
@@ -68,7 +67,7 @@ def rt(x, y): dx, dy = x - 13.5, y - 14; return dx * ca + dy * sa, -dx * sa + dy
 inside = lambda x, y: (rt(x, y)[0] / 11) ** 2 + (rt(x, y)[1] / 8.5) ** 2 <= 1 or (abs(rt(x, y)[1]) <= 1.7 - 0.0 and abs(rt(x, y)[0]) <= 13)
 shade_fn(c, inside, 13.5, 14, 11, 9)
 c.blk('ww\nw', 7, 11); c.set(10, 9, 'w')
-c.blk('s\ns', 12, 4); lf(c, 'lemon', 12, 1)
+
 save('n_cytryna', c, dict(a='#fff27a', b='#ffd82a', c='#e9b10c', w='#ffffff', s='#7a4a22', g='#3aa848', G='#1f7a32', h='#7bd86a'))
 # Brzoskwinia
 c = C(27, 27)

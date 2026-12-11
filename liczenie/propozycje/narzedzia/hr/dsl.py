@@ -57,3 +57,25 @@ def leaf2(c, bx, by, ang, L=8.5, W=2.8, only=None):
                 w = W * math.sin(math.pi * (u / L) ** 0.8)
                 if abs(v) <= w + 0.15 and (only is None or c.g[y][x] in only):
                     c.g[y][x] = 'G' if abs(v) < 0.5 and 1.5 < u < L - 1.5 else ('h' if v < 0 else 'g')
+
+def body(c, p0, p1, wf, L='a', B='b', D='c', only=None, lo=-0.45, hi=0.45):
+    # bryła wzdłuż osi p0→p1, wf(t) = pół-szerokość, t∈[0,1]; światło z lewej-góry
+    ax, ay = p1[0] - p0[0], p1[1] - p0[1]; ln = math.hypot(ax, ay); ux, uy = ax / ln, ay / ln
+    nx, ny = -uy, ux
+    if nx + ny > 0: nx, ny = -nx, -ny  # normalna w stronę światła (lewo-góra)
+    for y in range(c.H):
+        for x in range(c.W):
+            dx, dy = x - p0[0], y - p0[1]; t = (dx * ux + dy * uy) / ln; v = dx * nx + dy * ny
+            if t < 0 or t > 1: continue
+            w = wf(t)
+            if w <= 0 or abs(v) > w: continue
+            if only is not None and c.g[y][x] not in only: continue
+            q = v / w
+            c.g[y][x] = L if q > 0.5 else (D if q < -0.45 else B)
+def thick(c, x0, y0, x1, y1, ch, r=0.8):
+    n = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n; y = y0 + (y1 - y0) * i / n
+        for yy in range(int(y - r - 1), int(y + r + 2)):
+            for xx in range(int(x - r - 1), int(x + r + 2)):
+                if (xx - x) ** 2 + (yy - y) ** 2 <= r * r: c.set(xx, yy, ch)
