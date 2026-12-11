@@ -3646,3 +3646,25 @@ RYS.push({ id: "zolw", n: "Żółw C: kopuła jak B, płetwy morskie", v: 10, dr
     P.pts([[24, 14], [25, 14], [26, 13]], "#3f7f2e", 1);
     return PX.finish(P, { shine: [[7, 10], [8, 9]] });
 } });
+RYS.push({ id: "rozgwiazda", n: "Rozgwiazda C2: przechylona, ostrzejsze ramiona", v: 7, draw() {
+    const P = PX.canvas(29), R = "#ff7d63", L = "#ffc2a8", cx = 14, cy = 15, rot = 0.16;
+    PW.star(P, cx, cy, 4.8, 12, 2.7, rot, R);
+    for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI) / 5 + rot; P.set(Math.round(cx + Math.sin(a) * 8), Math.round(cy - Math.cos(a) * 8), L, 1); }
+    PW.eye(P, 11, 12); PW.eye(P, 16, 13);
+    PW.blush(P, 10, 17); PW.blush(P, 18, 18);
+    P.pts([[13, 18], [14, 19], [15, 19], [16, 18]], "#a8332a", 1);
+    return PX.finish(P, { shine: [[17, 5]] });
+} });
+RYS.push({ id: "rozgwiazda", n: "Rozgwiazda C3: przechylona, szpiczaste ramiona", v: 8, draw() {
+    const P = PX.canvas(29), R = "#ff7d63", L = "#ffc2a8", cx = 14, cy = 15, rot = 0.16, per = (2 * Math.PI) / 5;
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), a = Math.atan2(dx, -dy) - rot;
+        const d = Math.abs(((a / per) % 1 + 1.5) % 1 - 0.5) * 2;           // 0 = oś ramienia, 1 = między ramionami
+        if (r <= 5.2 + 7 * Math.pow(Math.max(0, 1 - d), 1.35)) P.set(x, y, R);
+    }
+    for (let i = 0; i < 5; i++) { const a = i * per + rot; P.set(Math.round(cx + Math.sin(a) * 8), Math.round(cy - Math.cos(a) * 8), L, 1); }
+    PW.eye(P, 11, 12); PW.eye(P, 16, 13);
+    PW.blush(P, 10, 17); PW.blush(P, 18, 18);
+    P.pts([[13, 18], [14, 19], [15, 19], [16, 18]], "#a8332a", 1);
+    return PX.finish(P, { shine: [[17, 5]] });
+} });

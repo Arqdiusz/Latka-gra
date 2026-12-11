@@ -2079,7 +2079,7 @@
     // ceny: nb = niebieskie (1–4), g = złote (1–5), pk = różowe (droższe); portfel = licznik (D.blue, D.bar, D.pink)
     const SHOP = [
         {
-            id: "podwoda", n: "Pod wodą", sheet: "assets/sklep/podwoda.png?v=4", icon: 0,
+            id: "podwoda", n: "Pod wodą", sheet: "assets/sklep/podwoda.png?v=5", icon: 0,
             items: [
                 { id: "rybka", n: "Rybka", nb: 1 },
                 { id: "rozgwiazda", n: "Rozgwiazda", nb: 2 },

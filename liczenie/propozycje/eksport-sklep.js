@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path"), zlib = require("zlib");
 const dir = __dirname;
 eval(fs.readFileSync(path.join(dir, "pixel.js"), "utf8") + fs.readFileSync(path.join(dir, "pixel-rys.js"), "utf8") + ";global.RYS=RYS;global.PX=PX;");
 const SHEETS = {
-    podwoda: ["rybka2", "rozgwiazda2", "muszelka2", "krab12", "konik8", "zolw4", "osmiornica2", "delfin10"],
+    podwoda: ["rybka4", "rozgwiazda8", "muszelka6", "krab18", "konik10", "zolw10", "osmiornica3", "delfin10"],
     las: ["jagody2", "grzyb2", "szyszka4", "jez3", "wiewiorka6", "sowa3", "lis5", "sarna4"],
     plaza: ["pilka5", "lopatka8", "wiaderko2", "lody2", "parasol1", "zamek2", "kolo1", "skrzynia1"],
     nawodzie: ["lilia2", "kaczka1", "zabka1", "wazka2", "zaglowka1", "bobr2", "labedz1", "statek1"],
