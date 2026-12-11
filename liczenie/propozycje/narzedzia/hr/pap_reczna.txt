@@ -1,0 +1,24 @@
+== n_papryka
+pal a=#ff7a66 b=#f2302a c=#c41a16 m=#ff9a88 n=#ff5a4a o=#e0342a w=#ffe0d8 g=#3fb84a G=#23893a h=#7ddc5a
+..........GG..........
+.........GG...........
+.........Gg...........
+....abb.gGgg.bbcc.....
+..aabbbb#ggg#bbbccc...
+.aabbbb#mnnno#bbbbcc..
+.abbbb#mmnnnno#bbbbc..
+aabbbb#mwnnnno#bbbbcc.
+aabbbb#mwnnnno#bbbbcc.
+aabbbb#mwnnnno#bbbbcc.
+.abbbb#mwnnnno#bbbbc..
+.abbb#mmnnnnnoo#bbbc..
+.abbb#mnnnnnnno#bbbc..
+.abbb#mnnnnnnno#bbbc..
+aabbb#mnnnnnnno#bbbcc.
+aabbb#mnnnnnnno#bbbcc.
+aabbb#mnnnnnnno#bbbcc.
+aabbbb#mnnnnno#bbbbcc.
+.abbbb#mnnnnno#bbbbc..
+.aabbb#mnnnnno#bbbcc..
+..abbb.#nnnnn#.bbcc...
+...bb...nnnn....cc....
