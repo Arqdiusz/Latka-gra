@@ -4013,10 +4013,10 @@ RYS.push({ id: "skrzynia", n: "Skrzynia skarbów (złoto wysypuje się)", v: 3, 
 // ── NA WODZIE, odsłona 2 (siatka 29, styl delfina) ──
 RYS.push({ id: "lilia", n: "Lilia wodna (siatka 29)", v: 3, draw() {
     const P = PX.canvas(29), G = "#4caf50", Gl = "#8bd06a", Pk = "#ff9fc0", Pl = "#ffd0e0", Pd = "#e0708e";
-    P.ell(14, 21, 11.5, 4, G); PW.poly(P, [[14, 21], [11, 25.5], [17, 25.5]], null); for (const [x, y] of [[14, 22], [13, 23], [14, 23], [15, 23], [13, 24], [14, 24], [15, 24], [12, 25], [13, 25], [14, 25], [15, 25], [16, 25]]) P.clear(x, y);   // liść z wcięciem
-    P.pts([[6, 20], [7, 19], [21, 19], [22, 20]], Gl, 1);
+    P.ell(14, 21, 10, 3.6, G); PW.poly(P, [[14, 21], [11, 25.5], [17, 25.5]], null); for (const [x, y] of [[14, 22], [13, 23], [14, 23], [15, 23], [13, 24], [14, 24], [15, 24], [12, 25], [13, 25], [14, 25], [15, 25], [16, 25]]) P.clear(x, y);   // liść z wcięciem
+    P.pts([[7, 20], [8, 19], [20, 19], [21, 20]], Gl, 1);
     const petal = (pts, c) => PW.poly(P, pts, c);
-    petal([[14, 20], [3, 15], [9, 20]], Pd); petal([[14, 20], [25, 15], [19, 20]], Pd);          // boczne, ciemniejsze
+    petal([[14, 20], [5, 15], [9, 20]], Pd); petal([[14, 20], [23, 15], [19, 20]], Pd);          // boczne, ciemniejsze
     petal([[14, 20], [6, 9], [12, 19]], Pk); petal([[14, 20], [22, 9], [16, 19]], Pk);
     petal([[14, 20], [10, 11], [9, 4.5], [13, 14]], Pk); petal([[14, 20], [18, 11], [19, 4.5], [15, 14]], Pk);
     petal([[11.5, 19], [14, 3], [16.5, 19]], Pl);                                // środkowy, jasny
@@ -4054,10 +4054,10 @@ RYS.push({ id: "wazka", n: "Ważka (siatka 29)", v: 3, draw() {
     P.pts([[4, 9], [6, 9], [8, 9], [20, 9], [22, 9], [24, 9], [5, 14], [7, 14], [21, 14], [23, 14]], Wd, 1);
     P.rect(13, 8, 3, 9, B); P.rect(13, 17, 3, 10, B);                           // tułów i ogon
     for (let y = 18; y <= 26; y += 2) P.rect(13, y, 3, 1, Bd);
-    P.ell(14, 5, 3.6, 3, B);                                                     // główka
-    P.ell(11.5, 4.5, 1.6, 1.8, "#000"); P.ell(16.5, 4.5, 1.6, 1.8, "#000");
-    P.set(11, 4, C.W, 1).set(16, 4, C.W, 1);
-    P.set(14, 7, "#ff9fb8", 1);
+    P.ell(14, 6, 5.6, 4.4, B);                                                   // główka
+    PW.eye(P, 10, 4); PW.eye(P, 16, 4);
+    PW.blush(P, 9, 8); PW.blush(P, 18, 8);
+    P.pts([[13, 8], [14, 9], [15, 8]], Bd, 1);
     return PX.finish(P, { shine: [[3, 8], [15, 9]] });
 } });
 RYS.push({ id: "zaglowka", n: "Żaglówka (siatka 29)", v: 2, draw() {
