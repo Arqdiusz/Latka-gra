@@ -637,3 +637,182 @@ ZW.withBigEyes = (draw) => () => {
     const src = RYS.find((r) => r.id === id && r.v === v);
     RYS.push({ id, n: src.n, v: 10, draw: ZW.withBigEyes(src.draw) });
 });
+
+// ═══ GRUPA 3: LAS ═══
+RYS.push({ id: "z_lis", n: "Lisek", v: 1, draw() {
+    const P = PX.canvas(29), O = "#f08a30", Wt = "#fbf3e6", D = "#5a3420";
+    ZW.lay(P, ZW.Mir(ZW.Poly([[4, 12], [5.5, 1.5], [12, 8]])), O);
+    ZW.lay(P, ZW.Mir(ZW.Poly([[6, 10], [6.6, 4.5], [10, 8]])), D, true);
+    const head = ZW.U(ZW.E(14, 13, 10.4, 6.6), ZW.Poly([[3.8, 14], [24.2, 14], [17, 22], [14, 23.5], [11, 22]]));
+    ZW.lay(P, head, O, true);
+    ZW.lay(P, ZW.And(head, ZW.Mir(ZW.Poly([[2, 15], [9, 14.5], [13, 18], [14, 24], [10, 22]]))), Wt, true); // białe policzki
+    ZW.eyes2(P, 8, 10, 9);
+    ZW.blush(P, 7, 16, 13, "#ff9f8a");
+    P.pts([[13, 20], [14, 20], [15, 20], [13, 21], [14, 21], [15, 21], [14, 22]], "#2a2226", 1).set(13, 20, "#7a7a7a", 1);
+    return PX.finish(P, { shine: [[10, 8]] });
+} });
+
+RYS.push({ id: "z_jelen", n: "Jelonek", v: 1, draw() {
+    const P = PX.canvas(29), B = "#c98a55", L = "#f3d7b4", A = "#e9cfa0";
+    // poroże
+    const ant = (s) => { const X = (x) => (s < 0 ? 28 - x : x); P.line(X(10), 8, X(7), 2, A).line(X(9), 8, X(6), 2, A).line(X(8), 5, X(4), 4, A).line(X(8), 6, X(4), 5, A).line(X(7), 3, X(9), 1, A); };
+    ant(1); ant(-1);
+    ZW.lay(P, ZW.Mir(ZW.E(4.8, 11.5, 3.4, 1.8)), B);
+    ZW.lay(P, ZW.Mir(ZW.E(5, 11.5, 1.8, 0.9)), "#f5b8c8", true);
+    ZW.lay(P, ZW.U(ZW.E(14, 13, 7.2, 6), ZW.E(14, 19, 5.6, 6)), B, true);
+    ZW.lay(P, ZW.E(14, 21.5, 4.4, 3.2), L, true);
+    P.pts([[13, 8], [15, 8], [14, 9]], L, 1);                                                      // jasna plamka na czole
+    P.pts([[13, 20], [14, 20], [15, 20], [14, 21]], "#2a2226", 1);
+    ZW.eyes2(P, 9, 12, 7);
+    ZW.blush(P, 8, 18, 11, "#ff9fb8");
+    return PX.finish(P, { shine: [[10, 10]] });
+} });
+
+RYS.push({ id: "z_dzik", n: "Dzik", v: 1, draw() {
+    const P = PX.canvas(29), B = "#8f6e5e", Bd = "#5e463c", Sn = "#d6a894";
+    ZW.lay(P, ZW.Mir(ZW.Poly([[5, 11], [5, 3], [11, 7.5]])), B);
+    ZW.lay(P, ZW.Mir(ZW.Poly([[6.4, 9.5], [6.5, 5.5], [9.5, 7.6]])), Bd, true);
+    ZW.lay(P, ZW.U(ZW.E(14, 13.5, 9.6, 8), ZW.Poly([[13, 5], [14, 2.5], [15, 5]]), ZW.Poly([[11, 6], [11.5, 3.5], [13, 6]]), ZW.Poly([[15, 6], [16.5, 3.5], [17, 6]])), B, true);
+    ZW.lay(P, ZW.E(14, 19.5, 5.6, 4), Sn, true);                                                  // ryj
+    P.pts([[12, 19], [12, 20], [16, 19], [16, 20]], "#7a4a3a", 1);
+    ZW.lay(P, ZW.Mir(ZW.Poly([[8, 19], [9.5, 19], [8.5, 14.5]])), "#fbf7f0", true);               // kły
+    ZW.eyes2(P, 8, 10, 9);
+    ZW.blush(P, 5, 15, 17, "#ff9fb8");
+    return PX.finish(P, { shine: [[9, 8]] });
+} });
+
+RYS.push({ id: "z_sowa", n: "Sówka", v: 1, draw() {
+    const P = PX.canvas(29), B = "#a8683a", Fc = "#f3d7b4", Y = "#ffc93c";
+    ZW.lay(P, ZW.U(ZW.E(14, 15, 10.4, 9.6), ZW.Mir(ZW.Poly([[4.5, 10], [5, 2.5], [10.5, 7]]))), B); // głowa z pióropuszami
+    ZW.lay(P, ZW.Mir(ZW.E(10, 14, 4.4, 4.4)), Fc, true);                                           // jasne tarcze wokół oczu
+    ZW.eyes2(P, 8, 12, 8);
+    ZW.lay(P, ZW.Poly([[12, 17], [16, 17], [14, 21]]), Y, true);                                  // dziób
+    P.pts(ZW.mirPts([[9, 21], [10, 22], [11, 21], [8, 23]]), "#7a4a28", 1);                       // piórka
+    P.pts([[14, 23], [13, 24], [15, 24]], "#7a4a28", 1);
+    return PX.finish(P, { shine: [[6, 9]] });
+} });
+
+RYS.push({ id: "z_szop", n: "Szop", v: 1, draw() {
+    const P = PX.canvas(29), G = "#a8a8b8", Wt = "#f4f2f6", M = "#4a4a58";
+    ZW.lay(P, ZW.Mir(ZW.E(6.5, 6.5, 3, 3)), G);
+    ZW.lay(P, ZW.Mir(ZW.E(6.7, 6.8, 1.5, 1.5)), Wt, true);
+    const head = ZW.U(ZW.E(14, 13.5, 10.2, 7.6), ZW.Poly([[4, 15], [24, 15], [17, 22], [14, 23.5], [11, 22]]));
+    ZW.lay(P, head, G, true);
+    ZW.lay(P, ZW.And(head, ZW.U(ZW.E(14, 9, 5, 2.6), ZW.E(14, 19.5, 4.6, 4.2))), Wt, true);      // białe czoło i pyszczek
+    ZW.lay(P, ZW.And(head, ZW.Mir(ZW.Poly([[3.5, 12], [12.5, 11.5], [13.5, 15], [10, 17.5], [5, 17]]))), M, true); // maska
+    P.pts([[14, 6], [14, 7], [14, 8], [14, 9]], "#8a8a9c", 1);
+    ZW.eyes2(P, 8, 11, 9);
+    P.pts([[13, 19], [14, 19], [15, 19], [14, 20]], "#2a2226", 1);
+    P.pts([[14, 21], [13, 22], [15, 22]], "#2a2226", 1);
+    return PX.finish(P, { shine: [[10, 7]] });
+} });
+
+RYS.push({ id: "z_bobr", n: "Bóbr", v: 1, draw() {
+    const P = PX.canvas(29), B = "#a8683a", T = "#e9bd8a", Br = "#5a3420";
+    ZW.lay(P, ZW.Mir(ZW.E(6.5, 7.5, 2.2, 2.2)), B);
+    ZW.lay(P, ZW.Mir(ZW.E(6.6, 7.6, 1, 1)), Br, true);
+    ZW.lay(P, ZW.E(14, 14.5, 9.8, 9), B, true);
+    ZW.lay(P, ZW.U(ZW.E(11.6, 18.5, 3.6, 2.8), ZW.E(16.4, 18.5, 3.6, 2.8)), T, true);
+    P.pts([[13, 16], [14, 16], [15, 16], [13, 17], [14, 17], [15, 17]], Br, 1).set(13, 16, "#8a6a5a", 1);
+    ZW.lay(P, ZW.Poly([[11.5, 20.5], [16.5, 20.5], [16.5, 25], [11.5, 25]]), "#fbf7f0", true);      // wielkie ząbki
+    P.pts([[14, 21], [14, 22], [14, 23]], ZW.K, 1);
+    ZW.eyes2(P, 8, 10, 9);
+    ZW.blush(P, 6, 16, 16, "#ff9fb8");
+    return PX.finish(P, { shine: [[9, 8]] });
+} });
+
+RYS.push({ id: "z_mis", n: "Niedźwiadek", v: 1, draw() {
+    const P = PX.canvas(29), B = "#9a6038", T = "#e3b27c", Br = "#3a2418";
+    ZW.lay(P, ZW.Mir(ZW.E(6, 6.5, 3.4, 3.4)), B);
+    ZW.lay(P, ZW.Mir(ZW.E(6.2, 6.8, 1.7, 1.7)), T, true);
+    ZW.lay(P, ZW.E(14, 15, 10, 8.8), B, true);
+    ZW.lay(P, ZW.E(14, 19.5, 5, 3.6), T, true);
+    P.pts([[13, 17], [14, 17], [15, 17], [12, 18], [13, 18], [14, 18], [15, 18], [16, 18], [14, 19]], Br, 1).set(13, 17, "#7a6a64", 1);
+    P.pts([[14, 20], [13, 21], [15, 21]], Br, 1);
+    ZW.eyes2(P, 8, 12, 9);
+    ZW.blush(P, 6, 18, 16, "#ff9fb8");
+    return PX.finish(P, { shine: [[9, 9]] });
+} });
+
+RYS.push({ id: "z_jez", n: "Jeżyk", v: 1, draw() {
+    const P = PX.canvas(29), S = "#8a5a36", Fc = "#f6dcb0";
+    // kolce: ząbkowany wieniec
+    const spikes = (x, y) => { const dx = x - 14, dy = y - 14, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); return r <= 9.6 + 2.6 * Math.max(0, Math.cos(a * 9)) && y <= 22; };
+    ZW.lay(P, spikes, S);
+    const face = ZW.U(ZW.E(14, 15.5, 7, 6), ZW.Poly([[8, 17], [20, 17], [15.5, 23], [14, 24.5], [12.5, 23]]));
+    ZW.lay(P, face, Fc, true);
+    P.pts([[13, 22], [14, 22], [15, 22], [13, 23], [14, 23], [15, 23]], "#2a2226", 1).set(13, 22, "#7a7a7a", 1);
+    ZW.eyes2(P, 9, 13, 7);
+    ZW.blush(P, 8, 19, 11, "#ff9fb8");
+    return PX.finish(P, { shine: [[9, 6]] });
+} });
+
+RYS.push({ id: "z_dzik", n: "Dzik", v: 2, draw() {
+    const P = PX.canvas(29), B = "#8f6e5e", Bd = "#4e3a32", Sn = "#d6a894", Wt = "#fbf7f0";
+    ZW.lay(P, ZW.Mir(ZW.Poly([[5, 11], [5, 3], [11, 7.5]])), B);
+    ZW.lay(P, ZW.Mir(ZW.Poly([[6.4, 9.5], [6.5, 5.5], [9.5, 7.6]])), Bd, true);
+    ZW.lay(P, ZW.E(14, 13.5, 9.6, 8), B, true);
+    ZW.lay(P, ZW.U(ZW.E(14, 5.5, 2.6, 2.4), ZW.E(12, 6.5, 1.6, 2), ZW.E(16, 6.5, 1.6, 2)), Bd);     // szczecina
+    ZW.lay(P, ZW.E(14, 19.5, 5.6, 4), Sn, true);
+    P.pts([[12, 19], [12, 20], [16, 19], [16, 20]], "#7a4a3a", 1);
+    ZW.lay(P, ZW.Mir(ZW.Poly([[6, 21.5], [9, 21.5], [7.5, 15]])), Wt, true);                     // kły
+    ZW.eyes2(P, 8, 10, 9);
+    ZW.blush(P, 5, 15, 17, "#ff9fb8");
+    return PX.finish(P, { shine: [[9, 8]] });
+} });
+
+RYS.push({ id: "z_sowa", n: "Sówka", v: 2, draw() {
+    const P = PX.canvas(29), B = "#a8683a", Fc = "#f3d7b4", Y = "#ffc93c";
+    ZW.lay(P, ZW.U(ZW.E(14, 15, 10.4, 9.6), ZW.Mir(ZW.Poly([[4.5, 10], [5, 2.5], [10.5, 7]]))), B);
+    ZW.lay(P, ZW.Mir(ZW.E(10, 14, 4.4, 4.4)), Fc);                                                 // tarcze bez linii
+    ZW.eyes2(P, 8, 12, 8);
+    ZW.lay(P, ZW.Poly([[11.5, 16.5], [16.5, 16.5], [14, 21.5]]), Y, true);
+    P.pts(ZW.mirPts([[9, 21], [10, 22], [11, 21], [8, 23]]), "#7a4a28", 1);
+    P.pts([[14, 23], [13, 24], [15, 24]], "#7a4a28", 1);
+    return PX.finish(P, { shine: [[6, 9]] });
+} });
+
+RYS.push({ id: "z_szop", n: "Szop", v: 2, draw() {
+    const P = PX.canvas(29), G = "#a8a8b8", Wt = "#f4f2f6", M = "#55556a";
+    ZW.lay(P, ZW.Mir(ZW.E(6.5, 6.5, 3, 3)), G);
+    ZW.lay(P, ZW.Mir(ZW.E(6.7, 6.8, 1.5, 1.5)), Wt, true);
+    const head = ZW.U(ZW.E(14, 13.5, 10.2, 7.6), ZW.Poly([[4, 15], [24, 15], [17, 22], [14, 23.5], [11, 22]]));
+    ZW.lay(P, head, G, true);
+    ZW.lay(P, ZW.And(head, ZW.E(14, 20, 5.6, 4)), Wt);                                             // biały pyszczek
+    ZW.lay(P, ZW.And(head, ZW.Mir(ZW.Poly([[3.5, 12.5], [13, 11.5], [13, 14], [10.5, 17], [5.5, 17.5]]))), M); // maska
+    P.pts([[14, 7], [14, 8], [14, 9], [14, 10]], "#8a8a9c", 1);
+    ZW.eyes2(P, 7, 12, 11);
+    ZW.lay(P, ZW.Mir(ZW.E(9, 10, 2, 0.8)), Wt);                                                   // białe brwi
+    P.pts([[13, 18], [14, 18], [15, 18], [14, 19]], "#2a2226", 1);
+    P.pts([[14, 20], [13, 21], [15, 21]], "#2a2226", 1);
+    return PX.finish(P, { shine: [[10, 7]] });
+} });
+
+RYS.push({ id: "z_bobr", n: "Bóbr", v: 2, draw() {
+    const P = PX.canvas(29), B = "#a8683a", T = "#e9bd8a", Br = "#5a3420";
+    ZW.lay(P, ZW.Mir(ZW.E(6.5, 7.5, 2.2, 2.2)), B);
+    ZW.lay(P, ZW.Mir(ZW.E(6.6, 7.6, 1, 1)), Br, true);
+    ZW.lay(P, ZW.E(14, 14, 9.8, 9), B, true);
+    ZW.lay(P, ZW.U(ZW.E(11.6, 18, 3.6, 2.8), ZW.E(16.4, 18, 3.6, 2.8)), T, true);
+    P.pts([[13, 15], [14, 15], [15, 15], [13, 16], [14, 16], [15, 16]], Br, 1).set(13, 15, "#8a6a5a", 1);
+    ZW.lay(P, ZW.Poly([[10.5, 20], [17.5, 20], [17.5, 24], [10.5, 24]]), "#fbf7f0", true);
+    P.pts([[14, 21], [14, 22], [14, 23]], ZW.K, 1);
+    ZW.eyes2(P, 8, 9, 9);
+    ZW.blush(P, 6, 15, 16, "#ff9fb8");
+    return PX.finish(P, { shine: [[9, 7]] });
+} });
+
+RYS.push({ id: "z_dzik", n: "Dzik", v: 3, draw() {
+    const P = PX.canvas(29), B = "#8f6e5e", Bd = "#4e3a32", Sn = "#d6a894", Wt = "#fbf7f0";
+    ZW.lay(P, ZW.Mir(ZW.Poly([[5, 11], [5, 3], [11, 7.5]])), B);
+    ZW.lay(P, ZW.Mir(ZW.Poly([[6.4, 9.5], [6.5, 5.5], [9.5, 7.6]])), Bd, true);
+    ZW.lay(P, ZW.E(14, 13.5, 9.6, 8), B, true);
+    ZW.lay(P, ZW.U(ZW.E(14, 5.5, 2.6, 2.4), ZW.E(12, 6.5, 1.6, 2), ZW.E(16, 6.5, 1.6, 2)), Bd);     // szczecina
+    ZW.lay(P, ZW.E(14, 19.5, 5.6, 4), Sn, true);
+    P.pts([[12, 19], [12, 20], [16, 19], [16, 20]], "#7a4a3a", 1);
+    P.pts(ZW.mirPts([[7, 15], [7, 16], [8, 16], [7, 17], [8, 17], [8, 18], [9, 18], [9, 19]]), Wt, 1);   // kły zakrzywione w górę
+    P.pts(ZW.mirPts([[6, 15], [6, 16], [6, 17], [7, 18], [8, 19], [7, 14], [8, 15], [9, 17], [10, 18], [10, 19], [9, 20]]), ZW.K, 1);
+    ZW.eyes2(P, 8, 10, 9);
+    ZW.blush(P, 5, 15, 17, "#ff9fb8");
+    return PX.finish(P, { shine: [[9, 8]] });
+} });
