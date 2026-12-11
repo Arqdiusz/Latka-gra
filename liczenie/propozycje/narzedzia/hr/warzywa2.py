@@ -3,19 +3,20 @@ exec(open('/tmp/w/hr/warzywa1.py').read().split('with open(')[0])  # cebula, zie
 KEEP = {k: OUT[k] for k in ('n_ziemniak', 'n_cebula')}
 OUT = {}
 GR = dict(g='#3fb84a', G='#23893a', h='#7ddc5a')
-# Marchewka: krótsza i grubsza, nać z 3 liści
-c = C(28, 29)
-P0, P1 = (19, 9), (6, 26)
-body(c, P0, P1, lambda t: 0.6 + 6.4 * (1 - t) ** 0.85 * min(1, 0.75 + t * 6))
-ux, uy = (P1[0] - P0[0]) / 21.4, (P1[1] - P0[1]) / 21.4
-for t, side in ((0.22, 1), (0.38, -1), (0.55, 1), (0.7, -1)):
-    px, py = P0[0] + (P1[0] - P0[0]) * t, P0[1] + (P1[1] - P0[1]) * t; r = 0.6 + 6.4 * (1 - t) ** 0.85
-    for k in range(max(2, int(r * 0.6))):
-        x = round(px + side * (r - k) * 0.79); y = round(py + side * (r - k) * 0.6)
-        if c.get(x, y) in ('a', 'b', 'c'): c.set(x, y, 'd')
-blade(c, (21, 8), (15, 0), 1.6, (16, 5)); blade(c, (21, 8), (23, 0), 1.6, (21, 3)); blade(c, (21, 8), (27, 5), 1.5, (25, 5))
+# Marchewka: równo po skosie 45°, zaokrąglony wierzch, 3 liście
+c = C(29, 29)
+P0, P1 = (19, 10), (3, 26)
+body(c, P0, P1, lambda t: 0.5 + 5.6 * (1 - t), lo=-0.45, hi=0.45)
+c.ell(19, 10, 5.6, 5.6, 'b', only=('.',))
+shade_fn(c, lambda x, y: ((x - 19) / 5.8) ** 2 + ((y - 10) / 5.8) ** 2 <= 1, 14, 15, 7, 7, only=('a', 'b', 'c'))
+for (x, y) in ((13, 13), (14, 14), (9, 19), (10, 20), (16, 16), (17, 17), (7, 23)):
+    pass
+for k, (sx, sy, n) in enumerate(((14, 11, 3), (17, 15, 2), (10, 16, 3), (13, 20, 2), (7, 21, 2))):
+    for i in range(n):
+        if c.get(sx + i, sy + i) in ('a', 'b', 'c'): c.set(sx + i, sy + i, 'd')
+blade(c, (21, 8), (27, 1), 1.7, (25, 5)); blade(c, (21, 8), (18, 0), 1.5, (18, 4)); blade(c, (21, 8), (28, 9), 1.5, (25, 9))
 c.edge('#', ('g', 'h', 'G'), into=('a', 'b', 'c', 'd'))
-save('n_marchewka', c, dict(a='#ffb04a', b='#ff7f1a', c='#e05a0a', d='#c94e0a', **GR))
+save('n_marchewka', c, dict(a='#ffb04a', b='#ff7f1a', c='#e05a0a', d='#d0560c', **GR))
 # Pomidor: spłaszczony, gwiazdka szypułki
 c = C(28, 27)
 ins = lambda x, y: ((x - 13.5) / 12) ** 2 + ((y - 15.5) / 9.5) ** 2 <= 1 and not (abs(x - 13.5) < 1.5 and y < 7)
@@ -38,26 +39,33 @@ for t, q in ((0.2, 0.5), (0.3, -0.3), (0.42, 0.55), (0.5, -0.2), (0.6, 0.45), (0
     if c.get(x, y) in ('a', 'b', 'c', 'e'): c.set(x, y, 'k')
 c.blk('ss\n.ss', 25, 5)
 save('n_ogorek', c, dict(a='#7fd858', b='#36a23a', c='#1f7028', e='#5cc44a', k='#1a5a22', s='#6a8a2a'))
-# Papryka: ramiona u góry, 3 płaty u dołu, gruby ogonek
-c = C(28, 29)
-ins = lambda x, y: (any(((x - cx) / 4.6) ** 2 + ((y - 17.5) / 10) ** 2 <= 1 for cx in (10, 14, 18)) or ((x - 14) / 8.8) ** 2 + ((y - 12) / 5.5) ** 2 <= 1) and not (abs(x - 14) <= 1.5 and y < 8)
-shade_fn(c, ins, 14, 16, 11, 11)
-for x0, s in ((12, -1), (16, 1)):
-    for y in range(10, 26):
-        x = x0 + (round(s * (y - 10) * 0.08) if y > 18 else 0)
-        if c.get(x, y) in ('a', 'b'): c.set(x, y, 'c')
-c.fn(lambda x, y: (y >= 25 and x in (12, 16)) or (y >= 26 and x in (11, 12, 16, 17)), '.')
-c.blk('w\nw\nw\nw', 5, 12); c.set(6, 10, 'w')
+# Papryka (ręcznie)
+c = C(22, 27)
 c.blk('''
-.....GG
-....GG.
-....G..
-.ggggggg.
-ggggGgggg
-.ggg.ggg.
-''', 9, 2)
+.........GG.........
+.........G..........
+.......ggGgg........
+...abbggggggbbbc....
+..aabbbbggbbbbbcc...
+.aawbbbbcbbbbbbbcc..
+.awbbbbbcbbbbbbbbc..
+aawbbbbbcbbbbbcbbcc.
+aawbbbbcbbbbbbcbbcc.
+aawbbbbcbbbbbbcbbbc.
+aawbbbbcbbbbbbcbbbc.
+aawbbbbcbbbbbbcbbbc.
+aawbbbbcbbbbbbcbbbc.
+aabbbbbcbbbbbbcbbcc.
+aabbbbbcbbbbbbcbbcc.
+.abbbbbcbbbbbbcbbc..
+.abbbbbcbbbbbbcbbc..
+.abbbbbbcbbbbcbbcc..
+..abbbbbcbbbbcbcc...
+..abbbbb.bbbb.ccc...
+...abbb...bb...c....
+''', 1, 2)
 c.edge('#', ('g', 'G'), into=('a', 'b', 'c', 'w'))
-save('n_papryka', c, dict(a='#ff6e5a', b='#f2302a', c='#c41a16', w='#ffffff', **GR))
+save('n_papryka', c, dict(a='#ff6e5a', b='#f2302a', c='#c41a16', w='#ffb0a0', **GR))
 # Brokuł: guzowata korona + gruby jasny trzon z odnogami
 c = C(28, 28)
 tube(c, bezpts((14, 14), (14, 20), (14, 26), 20), lambda t: 2.8 + 1.0 * t, L='l', B='m', D='n')
@@ -71,16 +79,23 @@ for x, y in bumps:
         c.set(xx, yy, 'c' if d > 0.5 else ('a' if d < -0.4 else 'b'))
 for x, y in ((8, 4), (12, 3), (17, 4), (5, 8), (21, 8), (9, 9), (13, 8), (17, 9), (4, 13), (22, 13), (8, 14), (13, 14), (18, 14)): c.set(x, y, 'w')
 save('n_brokul', c, dict(a='#5cc85a', b='#2a9a3c', c='#17652a', w='#9ef08a', l='#e4f6b0', m='#b4e070', n='#7cb848'))
-# Kukurydza: prosta kolba z ziarnami, dwa liście u dołu
-c = C(26, 29)
-ins = lambda x, y: ((x - 13) / 6.2) ** 2 + ((y - 14) / 13) ** 2 <= 1
-shade_fn(c, ins, 13, 14, 7, 13)
+# Kukurydza: ziarenka w cegiełkę, liście przy kolbie
+c = C(26, 30)
+cx, cy = 12.5, 12.5
+ins = lambda x, y: ((x - cx) / 5.8) ** 2 + ((y - cy) / 12) ** 2 <= 1
 for y in range(c.H):
     for x in range(c.W):
-        if c.g[y][x] in ('a', 'b', 'c') and ((y - 1) % 3 == 0 or (x - 13) % 3 == 1): c.g[y][x] = {'a': 'b', 'b': 'd', 'c': 'e'}[c.g[y][x]]
-blade(c, (13, 28), (3, 12), 3.2, (4, 24)); blade(c, (13, 28), (23, 12), 3.2, (22, 24))
+        if not ins(x, y): continue
+        row = (y + 1) // 3; lx = (x + (row % 2)) % 3; ly = (y + 1) % 3
+        if lx == 2 or ly == 2: ch = 'd'
+        elif lx == 0 and ly == 0: ch = 'a'
+        else: ch = 'b'
+        if x > cx + 2.5 and ch != 'd': ch = 'c' if ch == 'b' else 'b'
+        if x > cx + 2.5 and ch == 'd': ch = 'e'
+        c.set(x, y, ch)
+blade(c, (12, 29), (3, 14), 2.1, (5, 26)); blade(c, (13, 29), (22, 14), 2.1, (20, 26))
 c.edge('#', ('g', 'h', 'G'), into=('a', 'b', 'c', 'd', 'e'))
-save('n_kukurydza', c, dict(a='#fff48a', b='#ffd42a', c='#f0a810', d='#e8a812', e='#c88208', **GR))
+save('n_kukurydza', c, dict(a='#fff6a0', b='#ffd42a', c='#f0a810', d='#e09a10', e='#b87a08', **GR))
 OUT.update(KEEP)
 with open('/tmp/w/hr/warzywa.txt', 'w') as f:
     for id_, (pal, rows) in OUT.items():
