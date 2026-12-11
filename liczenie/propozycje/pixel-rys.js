@@ -4345,7 +4345,7 @@ RYS.push({ id: "kakao", n: "Kubek kakao (siatka 29)", v: 2, draw() {
     P.rect(5, 10, 16, 15, R); P.ell(13, 24, 8, 2, R);                            // kubek
     P.ell(13, 10, 8, 2, Br); P.ell(11, 9.5, 2.4, 1, W);                          // kakao i pianka
     [[8, 14], [12, 16], [17, 14], [9, 20], [15, 20], [18, 18]].forEach(([x, y]) => P.set(x, y, W, 1));
-    [[10, 2], [10, 4], [11, 3], [16, 3], [16, 5], [15, 4]].forEach(([x, y]) => P.set(x, y, "#dfe9f2", 1));   // para
+    [[10, 1], [11, 2], [10, 3], [11, 4], [10, 5], [15, 2], [16, 3], [15, 4], [16, 5], [15, 6]].forEach(([x, y]) => P.set(x, y, "#dfe9f2"));   // para
     return PX.finish(P, { shine: [[7, 12], [7, 13]] });
 } });
 RYS.push({ id: "balwanek", n: "Bałwanek (siatka 29)", v: 4, draw() {
@@ -4366,7 +4366,8 @@ RYS.push({ id: "sanki", n: "Sanki (siatka 29)", v: 4, draw() {
     P.pts([[5, 13], [10, 13], [15, 13], [20, 13]], "#a8703e", 1);
     [5, 11, 18].forEach((x) => P.rect(x, 15, 2, 4, R));                          // nóżki
     P.rect(2, 19, 21, 2, R);                                                     // płoza
-    for (let a = -1.6; a <= 1.7; a += 0.08) P.set(Math.round(23 + Math.cos(a) * 3.5), Math.round(16 + Math.sin(a) * 3.5), R).set(Math.round(23 + Math.cos(a) * 3), Math.round(16 + Math.sin(a) * 3), R);   // zawinięcie
+    for (let a = -1.9; a <= 1.75; a += 0.05) P.set(Math.round(22 + Math.cos(a) * 5.4), Math.round(14.6 + Math.sin(a) * 5.4), R).set(Math.round(22 + Math.cos(a) * 4.6), Math.round(14.6 + Math.sin(a) * 4.6), R);   // zawinięcie
+    P.rect(19, 9, 2, 2, R);
     return PX.finish(P, { shine: [[4, 12]] });
 } });
 RYS.push({ id: "pingwin", n: "Pingwinek (siatka 29)", v: 2, draw() {
@@ -4495,4 +4496,26 @@ RYS.push({ id: "szyszka", n: "Szyszka B3: łuski jak rybie łuski", v: 11, draw(
     }
     P.rect(13, 2, 2, 3, "#6b4a2b");
     return PX.finish(P, { shine: [[11, 7]] });
+} });
+RYS.push({ id: "platek", n: "Płatek śniegu (cienkie ramiona z gałązkami)", v: 6, draw() {
+    const P = PX.canvas(29), B = "#7cc4f5", Bl = "#d6efff", cx = 14, cy = 14;
+    for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 + Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a);
+        for (let t = 0; t <= 11; t += 0.25) P.set(Math.round(cx + ux * t), Math.round(cy + uy * t), B);
+        [[5, 3.4], [8.2, 2.4]].forEach(([d, L]) => [0.85, -0.85].forEach((s) => { for (let t = 0; t <= L; t += 0.25) P.set(Math.round(cx + ux * d + Math.cos(a + s) * t), Math.round(cy + uy * d + Math.sin(a + s) * t), B); }));
+    }
+    P.ell(cx, cy, 2.2, 2.2, Bl); P.set(cx, cy, "#ffffff", 1);
+    return PX.finish(P, { shine: [] });
+} });
+RYS.push({ id: "platek", n: "Płatek śniegu (grube ramiona, gałązki V)", v: 7, draw() {
+    const P = PX.canvas(29), B = "#86c9f6", Bd = "#4f9fe0", Bl = "#d6efff", cx = 14, cy = 14;
+    const dot = (x, y, c) => { P.set(Math.round(x), Math.round(y), c); P.set(Math.round(x + 0.5), Math.round(y), c); P.set(Math.round(x), Math.round(y + 0.5), c); };
+    for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 + Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a);
+        for (let t = 0; t <= 11.5; t += 0.2) dot(cx + ux * t, cy + uy * t, B);
+        [0.9, -0.9].forEach((s) => { for (let t = 0; t <= 3.6; t += 0.2) dot(cx + ux * 6.5 + Math.cos(a + s) * t, cy + uy * 6.5 + Math.sin(a + s) * t, B); });
+    }
+    P.ell(cx, cy, 3.2, 3.2, B); P.ell(cx, cy, 1.6, 1.6, Bl);
+    for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 + Math.PI / 2; P.set(Math.round(cx + Math.cos(a) * 10.5), Math.round(cy + Math.sin(a) * 10.5), Bl, 1); }
+    return PX.finish(P, { shine: [[cx, cy]] });
 } });
