@@ -3895,3 +3895,117 @@ RYS.push({ id: "sarna", n: "Sarenka z boku (dwa uszka, cieńsza szyja)", v: 6, d
     PW.blush(P, 22, 10);
     return PX.finish(P, { shine: [[8, 12]] });
 } });
+
+// ── PLAŻA, odsłona 2 (siatka 29, styl delfina) ──
+RYS.push({ id: "pilka", n: "Piłka plażowa (siatka 29)", v: 6, draw() {
+    const P = PX.canvas(29), cx = 14, cy = 14, r = 10, t = -0.6;
+    const cols = [C.W, PLZ.red, PLZ.yel, PLZ.blue, C.W, PLZ.red, PLZ.yel, PLZ.blue];
+    P.ell(cx, cy, r + 0.3, r + 0.3, C.W);
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        if (!P.g[y][x]) continue;
+        const u = (x - cx) / (r + 0.5), v = (y - cy) / (r + 0.5), z = Math.sqrt(Math.max(0, 1 - u * u - v * v));
+        const yy = v * Math.cos(t) + z * Math.sin(t), zz = -v * Math.sin(t) + z * Math.cos(t);
+        if (yy > 0.84) { P.set(x, y, C.W); continue; }
+        const lon = Math.atan2(u, zz) + Math.PI + 0.62;
+        P.set(x, y, cols[Math.floor(lon / (Math.PI / 4)) % 8]);
+    }
+    return PX.finish(P, { shine: [[8, 8], [9, 7], [8, 9]] });
+} });
+RYS.push({ id: "lopatka", n: "Łopatka (siatka 29)", v: 10, draw() {
+    const P = PX.canvas(29), O = "#ff7a2a", Od = "#d95a14";
+    P.rect(9, 3, 11, 10, O); P.ell(14, 12, 5.5, 3.5, O, (x, y) => y >= 12);   // szufelka z zaokrąglonym dołem
+    P.rect(10, 3, 9, 1, "#ff9d5c");
+    P.rect(11, 6, 7, 7, Od);                                                     // wnętrze (wgłębienie)
+    P.rect(13, 16, 3, 7, O);                                                     // trzonek
+    P.ell(14, 24.5, 3, 2.5, O); P.set(14, 24, null).clear(14, 24).clear(14, 25);  // kółko z dziurką
+    return PX.finish(P, { shine: [[10, 4], [10, 5]] });
+} });
+RYS.push({ id: "wiaderko", n: "Wiaderko (siatka 29)", v: 3, draw() {
+    const P = PX.canvas(29), R = "#e8483e", Rl = "#ff7a6a", G = "#9aa7b4";
+    for (let x = 6; x <= 22; x++) { const y = Math.round(9 - 5 * Math.sin(((x - 6) / 16) * Math.PI)); P.set(x, y, G, 1); }   // pałąk
+    PW.poly(P, [[5, 9], [23, 9], [20.5, 24], [7.5, 24]], R);                 // kubełek
+    P.rect(4, 9, 21, 3, Rl);                                                     // rant
+    P.pts([[14, 14], [13, 16], [14, 16], [15, 16], [11, 17], [12, 17], [13, 17], [14, 17], [15, 17], [16, 17], [17, 17], [12, 18], [13, 18], [14, 18], [15, 18], [16, 18], [13, 19], [14, 19], [15, 19], [12, 20], [13, 20], [15, 20], [16, 20], [14, 15], [13, 15], [15, 15]], PLZ.yel, 1);
+    return PX.finish(P, { shine: [[7, 13], [7, 14]] });
+} });
+RYS.push({ id: "lody", n: "Lody w rożku (siatka 29)", v: 3, draw() {
+    const P = PX.canvas(29), Pk = "#ff8fb1", Mt = "#8fe3c0", Cn = "#e3a857", Cd = "#b9782f";
+    PW.poly(P, [[7.5, 14], [21.5, 14], [14.5, 27]], Cn);                       // rożek
+    for (let y = 15; y < 27; y++) for (let x = 0; x < 29; x++) if (P.g[y][x] === Cn && ((x + y) % 4 === 0 || (x - y + 40) % 4 === 0)) P.set(x, y, Cd, 1);
+    P.ell(14.5, 12.5, 7.4, 3.6, Mt);                                             // dolna gałka (miętowa)
+    [[8, 15], [11, 16], [17, 16], [20, 15]].forEach(([x, y]) => P.set(x, y, Mt));
+    P.ell(14.5, 7.5, 5.6, 4.4, Pk);                                              // górna gałka (truskawkowa)
+    [[10, 11], [13, 12], [16, 12], [19, 11]].forEach(([x, y]) => P.set(x, y, Pk));
+    P.ell(15.5, 2.5, 1.6, 1.6, "#e8483e"); P.set(17, 1, "#4caf50", 1);          // wisienka
+    [[11, 7], [17, 6], [14, 9], [10, 13], [18, 13], [14, 14]].forEach(([x, y], i) => P.set(x, y, ["#fff2a0", "#7ad0ff", "#ffffff"][i % 3], 1)); // posypka
+    return PX.finish(P, { shine: [[11, 5], [9, 11]] });
+} });
+RYS.push({ id: "parasol", n: "Parasol (siatka 29)", v: 2, draw() {
+    const P = PX.canvas(29), R = "#e8483e", W = "#fff6ea";
+    P.ell(14, 12, 12, 8, R, (x, y) => y <= 12);
+    for (let y = 4; y <= 12; y++) for (let x = 0; x < 29; x++) if (P.g[y][x] && Math.floor(((Math.atan2(x - 14, 12 - y) + 1.6) / 3.2) * 6) % 2) P.set(x, y, W);   // pasy
+    for (let x = 2; x <= 26; x++) if (Math.floor((x - 2) / 4) % 2 === 1) P.clear(x, 12);   // falbanka
+    P.rect(14, 13, 1, 10, "#7a4a28");                                            // kij
+    P.ell(14, 25, 8, 2, PLZ.sand, (x, y) => y <= 25);                            // kopczyk piasku
+    P.set(14, 3, "#7a4a28", 1);
+    return PX.finish(P, { shine: [[6, 8]] });
+} });
+RYS.push({ id: "zamek", n: "Zamek z piasku (siatka 29)", v: 3, draw() {
+    const P = PX.canvas(29), S = PLZ.sand, Sd = "#c9984a";
+    P.rect(4, 15, 21, 9, S);                                                     // mury
+    P.rect(4, 10, 5, 5, S).rect(20, 10, 5, 5, S).rect(11, 7, 7, 8, S);          // wieże
+    [4, 6, 8, 20, 22, 24].forEach((x) => P.set(x, 9, S)); [11, 13, 15, 17].forEach((x) => P.set(x, 6, S));   // blanki
+    [5, 9, 13, 17, 21, 24].forEach((x) => P.set(x, 14, S)); P.rect(4, 14, 21, 1, S);
+    P.rect(13, 18, 3, 6, "#7a4a28"); P.ell(14, 18, 1.5, 1.5, "#7a4a28");        // brama
+    P.pts([[6, 12], [22, 12], [14, 10], [14, 11]], Sd, 1);                     // okienka
+    P.rect(14, 1, 1, 5, "#7a4a28"); P.rect(15, 1, 4, 3, "#e8483e");             // chorągiewka
+    P.pts([[6, 19], [9, 21], [19, 20], [22, 18], [10, 17]], "#e0b56a", 1);      // ziarenka
+    return PX.finish(P, { shine: [[5, 11], [12, 8]] });
+} });
+RYS.push({ id: "kolo", n: "Koło ratunkowe (siatka 29)", v: 2, draw() {
+    const P = PX.canvas(29), R = "#e8483e", W = "#fff6ea";
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        const d = Math.hypot(x - 14, y - 14);
+        if (d <= 10.6 && d >= 5) P.set(x, y, Math.floor(((Math.atan2(y - 14, x - 14) + Math.PI + 0.39) / (Math.PI / 2))) % 2 ? W : R);
+    }
+    [[14, 3], [25, 14], [14, 25], [3, 14]].forEach(([x, y]) => P.set(x, y, "#c9a06a", 1));   // linka
+    return PX.finish(P, { shine: [[8, 7], [7, 8]] });
+} });
+RYS.push({ id: "skrzynia", n: "Skrzynia skarbów (siatka 29)", v: 2, draw() {
+    const P = PX.canvas(29), Wd = "#a0643a", Wl = "#c98a55", Gd = PLZ.gold, Gk = "#c9861a";
+    P.rect(4, 15, 21, 10, Wd);                                                   // skrzynia
+    P.ell(14.5, 13, 10.5, 5, Wl, (x, y) => y <= 13); P.rect(4, 13, 21, 2, Wl);    // wieko
+    for (let x = 6; x <= 22; x += 2) P.set(x, 9 - (x % 4 === 2 ? 1 : 0), Gd);    // złoto spod wieka
+    P.rect(4, 15, 21, 1, "#6b3d1c");                                             // szczelina
+    P.rect(4, 8, 2, 17, Gk).rect(23, 8, 2, 17, Gk);                              // okucia
+    P.rect(12, 14, 5, 5, Gd); P.set(14, 16, "#5a3418", 1).set(14, 17, "#5a3418", 1);   // zamek
+    P.pts([[7, 20], [10, 21], [19, 19], [21, 22]], "#8a5430", 1);               // słoje
+    return PX.finish(P, { shine: [[8, 11], [12, 14]] });
+} });
+RYS.push({ id: "parasol", n: "Parasol (pasy, falbanka)", v: 3, draw() {
+    const P = PX.canvas(29), R = "#e8483e", W = "#fff6ea";
+    for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+        const dx = x - 14, dy = 13 - y;
+        if (dy < 0 || (dx / 12.5) ** 2 + (dy / 9) ** 2 > 1) continue;
+        const edge = 13 - 1.6 * Math.abs(Math.sin((Math.PI * (x - 1.5)) / 5));      // falbanka: łuki w górę między szprychami
+        if (y > edge) continue;
+        const a = Math.atan2(dx, dy * 1.4);
+        P.set(x, y, Math.floor((a + Math.PI) / (Math.PI / 5)) % 2 ? W : R);
+    }
+    P.rect(14, 12, 1, 12, "#7a4a28"); P.set(14, 3, "#7a4a28", 1);
+    P.ell(14, 25, 6.5, 1.8, PLZ.sand, (x, y) => y <= 25);
+    return PX.finish(P, { shine: [[7, 8]] });
+} });
+RYS.push({ id: "skrzynia", n: "Skrzynia skarbów (złoto wysypuje się)", v: 3, draw() {
+    const P = PX.canvas(29), Wd = "#a0643a", Wl = "#c98a55", Gd = PLZ.gold, Gk = "#c9861a";
+    P.ell(14.5, 11, 9, 5.5, Gd, (x, y) => y <= 11);                             // kopczyk złota
+    [[8, 9], [11, 7], [15, 6], [19, 8], [21, 10], [13, 9]].forEach(([x, y]) => P.set(x, y, "#fff2a0", 1));
+    [[9, 10], [12, 8], [17, 8], [20, 9], [15, 9], [10, 7]].forEach(([x, y]) => P.set(x, y, Gk, 1));
+    P.rect(4, 11, 21, 4, Wl);                                                    // wieko (uchylone)
+    P.rect(4, 15, 21, 10, Wd);
+    P.rect(4, 15, 21, 1, "#6b3d1c");
+    P.rect(6, 11, 2, 14, Gk).rect(21, 11, 2, 14, Gk);                           // okucia
+    P.rect(12, 14, 5, 5, Gd); P.set(14, 16, "#5a3418", 1).set(14, 17, "#5a3418", 1);
+    P.pts([[9, 20], [10, 22], [18, 19], [19, 22]], "#8a5430", 1);
+    return PX.finish(P, { shine: [[9, 8], [5, 12]] });
+} });
