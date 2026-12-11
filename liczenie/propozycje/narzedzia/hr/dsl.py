@@ -79,3 +79,29 @@ def thick(c, x0, y0, x1, y1, ch, r=0.8):
         for yy in range(int(y - r - 1), int(y + r + 2)):
             for xx in range(int(x - r - 1), int(x + r + 2)):
                 if (xx - x) ** 2 + (yy - y) ** 2 <= r * r: c.set(xx, yy, ch)
+
+def tube(c, pts, rf, L='a', B='b', D='c', only=None, stripe=None):
+    # bryła wzdłuż łamanej pts (gęsto próbkowanej); rf(t) promień; światło z lewej-góry
+    n = len(pts)
+    for y in range(c.H):
+        for x in range(c.W):
+            best = None
+            for i, (px, py) in enumerate(pts):
+                d = (x - px) ** 2 + (y - py) ** 2
+                if best is None or d < best[0]: best = (d, i)
+            d, i = best; t = i / (n - 1); r = rf(t)
+            if d > r * r or r <= 0: continue
+            if only is not None and c.g[y][x] not in only: continue
+            i0, i1 = max(0, i - 1), min(n - 1, i + 1)
+            tx, ty = pts[i1][0] - pts[i0][0], pts[i1][1] - pts[i0][1]; tl = math.hypot(tx, ty) or 1
+            nx, ny = -ty / tl, tx / tl
+            if nx + ny > 0: nx, ny = -nx, -ny
+            q = ((x - pts[i][0]) * nx + (y - pts[i][1]) * ny) / r
+            ch = L if q > 0.5 else (D if q < -0.45 else B)
+            if stripe and stripe(q, t): ch = stripe(q, t)
+            c.g[y][x] = ch
+def bezpts(p0, p1, p2, n=80):
+    return [((1-t)**2*p0[0] + 2*(1-t)*t*p1[0] + t*t*p2[0], (1-t)**2*p0[1] + 2*(1-t)*t*p1[1] + t*t*p2[1]) for t in [i / n for i in range(n + 1)]]
+def blade(c, p0, p1, w, ctrl=None):
+    pts = bezpts(p0, ctrl or ((p0[0]+p1[0])/2, (p0[1]+p1[1])/2), p1, 30)
+    tube(c, pts, lambda t: 0.4 + w * math.sin(math.pi * min(1, t * 1.1)) ** 0.7, L='h', B='g', D='G')
