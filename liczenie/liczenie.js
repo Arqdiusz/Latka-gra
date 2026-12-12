@@ -1759,6 +1759,12 @@
         sfx.key();
         startRound();
     };
+    // v1.45 (prośba autora): przycisk sklepu po zakończeniu rundy
+    $(".winShop").onclick = () => {
+        sfx.key();
+        goHome();
+        openShop();
+    };
     $(".homeBtn").onclick = () => {
         if (G && G.t) D.tot.home++;
         store();
@@ -2860,6 +2866,7 @@
         $$(".cs").forEach((el) => el.appendChild(mkStar(el.dataset.c, el.closest(".counter") ? 32 : 48)));
         $$(".ws").forEach((el) => el.appendChild(mkStar(el.dataset.c, 26)));
         $(".shopBtn").hidden = !cfg.shop;
+        $(".winShop").hidden = !cfg.shop;
         applyKb();
         drawCounter();
         drawCount();

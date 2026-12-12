@@ -1,11 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.44** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.45** (`liczenie/index.html`).
 Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
-- Gra: **v1.44** (v1.44: lista zestawów w sklepie ma strony po 9 kafelków z dużymi strzałkami i numerami zamiast przewijania) (v1.43: lektor w sklepie mówi o prezentach — 4 nowe klipy `sk_prez_*` w `lektor/teksty.txt`, do czasu nagrań czyta telefon) (v1.42: kupienie odkrywa prezenty — na stronie zestawu prezenty trzęsą się i otwierają, nowe rzeczy wyskakują z gwiazdkami i trafiają na listę) (v1.41: wszystkie 17 zestawów od razu widać, pierwsza rzecz każdego jest darmowa, stare biomy nie wracają na plansze; zagadka uśpiona, `?zestawy=zagadka` ją włącza) (nowy sklep: 17 zestawów ikon, odkrywanie rzeczy, zagadka, 14 klawiatur), stan z 2026-12-12.
+- Gra: **v1.45** (v1.45: różowy przycisk sklepu obok „Dalej” na ekranie końca rundy) (v1.44: lista zestawów w sklepie ma strony po 9 kafelków z dużymi strzałkami i numerami zamiast przewijania) (v1.43: lektor w sklepie mówi o prezentach — 4 nowe klipy `sk_prez_*` w `lektor/teksty.txt`, do czasu nagrań czyta telefon) (v1.42: kupienie odkrywa prezenty — na stronie zestawu prezenty trzęsą się i otwierają, nowe rzeczy wyskakują z gwiazdkami i trafiają na listę) (v1.41: wszystkie 17 zestawów od razu widać, pierwsza rzecz każdego jest darmowa, stare biomy nie wracają na plansze; zagadka uśpiona, `?zestawy=zagadka` ją włącza) (nowy sklep: 17 zestawów ikon, odkrywanie rzeczy, zagadka, 14 klawiatur), stan z 2026-12-12.
 - Osobna gra w katalogu `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
 - Artefakt claude.ai (osobny link) jest w stanie v1.23 i wymaga ponownej publikacji.
 
