@@ -5,7 +5,7 @@ Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sk
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
-- Gra: **v1.51** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
+- Gra: **v1.53** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
 - Artefakt claude.ai (osobny link) jest w stanie v1.23 i wymaga ponownej publikacji.
 - **Historia od v1.39:**
   - v1.39 Pod wodą przerysowane w stylu delfina (siatka 29).
@@ -19,6 +19,8 @@ Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
   - v1.47–1.49 systemowe „Cofnij” cofa o kartę (kupno → strona zestawu → lista → start sklepu → ekran główny; gra/koniec rundy → ekran główny), na ekranie głównym pyta „Zamknąć grę?” Nie/Tak (w Łatce „Tak” = `wl-close`); numer wersji w `<title>`.
   - v1.50 pełny ekran wraca przy każdym stuknięciu po wyjściu z niego; sklep z ekranu głównego znów otwiera sklep.
   - v1.51 raty: „Odkładam!” zostawia gwiazdki na rzeczy (`D.part[id]`), „Kupuję!” dopłaca resztę (pełna gwiazdka = odłożona, pusty kontur = brakuje).
+  - v1.52 animacja odkładania: gwiazdka leci z portfela na miejsce raty.
+  - v1.53 cena jako gwiazdki w kolorze waluty: brakujące przygaszone, odłożone świecą.
 
 ## Co jest w grze
 - **Zadania:** dodawanie, odejmowanie, „czego brakuje”; poziom dobiera gra (zakres do 10 lub 20), bez powtórek w rundzie, runda 5 zadań.
@@ -71,7 +73,7 @@ Pixel art na siatce 29 w stylu delfina (gruby kontur, duże oczy 4×5, rumieńce
 
 ### Do domknięcia (sprawdzone w kodzie 2026-12-12)
 - **Nagrania lektora (Arek, ElevenLabs):** 4 klipy `sk_prez_kup`, `sk_prez_jedna`, `sk_prez_otw`, `sk_prez_pozn` (lista na dole; teksty już są w `lektor/teksty.txt`, plików w `lektor/pani/` brak — czyta telefon). Brak też nagrań „pana” (`lektor/pan/`, dopisać `"pan"` w `CLIP_SETS`). Nowe zdanie w grze = nowy wiersz w `teksty.txt` i nowe nagranie.
-- **Niesprawdzone na prawdziwym telefonie:** „Cofnij” (v1.47–49), pełny ekran (v1.46/1.50, iPhone Safari go nie ma), ekran końca rundy z przyciskiem sklepu (v1.45), raty (v1.51), prezenty z animacją (v1.42). Testy tylko w Playwright.
+- **Niesprawdzone na prawdziwym telefonie:** „Cofnij” (v1.47–49), pełny ekran (v1.46/1.50, iPhone Safari go nie ma), ekran końca rundy z przyciskiem sklepu (v1.45), raty (v1.51–1.53), prezenty z animacją (v1.42). Testy tylko w Playwright.
 - **Ukryte stare 64 rzeczy** (8 biomów: kod `b.old`, grafiki i zakupy zostają): nie pojawiają się w sklepie ani na planszach. Decyzja Arka: zostawić ukryte czy zrobić kategorię „Różne”, żeby część wróciła (np. te, które mają kupione).
 - **Brak dedykowanych teł:** Instrumenty i Owoce biorą karty Boisko/Wieś; nowe karty tylko dla Kosmos, Safari, Słodycze.
 - **Klawiatura Muzyczna** (`kb-muzyka`, efekt `note`) nie gra różnych dźwięków klawiszy.
