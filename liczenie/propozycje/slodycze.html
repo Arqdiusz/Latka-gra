@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Słodycze — arkusz (wzór nad wynikiem)</title>
+<style>
+body { margin: 0; background: #fff8ea; font-family: system-ui, sans-serif; color: #6a4a2b; }
+canvas { display: block; image-rendering: pixelated; max-width: 100%; height: auto; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<script src="pixel.js?v=4"></script>
+<script src="pixel-rys.js?v=41"></script>
+<script src="slodycze-rys.js?v=1"></script>
+<script>
+"use strict";
+// Wzory autora (pasek 12 × 128 px, slodycze-wzory.png) nad rysunkami; na dole wielkość z gry (64 px) na białym i niebieskim.
+const IDS = ["s_rozek", "s_patyk", "s_arbuz", "s_puchar", "s_piernik", "s_ciastko", "s_cukierek", "s_czekolada", "s_lizak", "s_makaronik", "s_galaretka", "s_precel"];
+const img = new Image();
+img.onload = () => {
+    const Z = 6, CW = 29 * Z + 16, COLS = +(new URLSearchParams(location.search).get("cols") || 6), ROWS = Math.ceil(IDS.length / COLS);
+    const RH = 128 + 29 * Z + 50, W = COLS * CW + 20, H = ROWS * RH + 20 + 2 * 84;
+    const cv = document.getElementById("cv"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+    g.fillStyle = "#fff8ea"; g.fillRect(0, 0, W, H);
+    g.font = "bold 20px system-ui"; g.textAlign = "center"; g.textBaseline = "middle";
+    IDS.forEach((id, i) => {
+        const r = RYS.find((q) => q.id === id), d = r.draw(), x = 10 + (i % COLS) * CW + 8, y = 10 + Math.floor(i / COLS) * RH;
+        g.fillStyle = "#fff"; g.fillRect(x, y, 29 * Z, 128 + 29 * Z + 8);
+        g.strokeStyle = "#d9c9a8"; g.strokeRect(x + 0.5, y + 0.5, 29 * Z - 1, 128 + 29 * Z + 7);
+        g.imageSmoothingEnabled = true; g.drawImage(img, i * 128, 0, 128, 128, x + (29 * Z - 128) / 2, y, 128, 128); g.imageSmoothingEnabled = false;
+        PX.paint(g, d, x, y + 128 + 4, Z);
+        g.fillStyle = "#6a4a2b"; g.fillText(r.n, x + 29 * Z / 2, y + 128 + 29 * Z + 28);
+    });
+    const y2 = 10 + ROWS * RH;
+    ["#ffffff", "#bfe3f7"].forEach((bg, row) => {
+        const y = y2 + row * 84; g.fillStyle = bg; g.fillRect(0, y, W, 80);
+        IDS.forEach((id, i) => PX.paint(g, RYS.find((q) => q.id === id).draw(), 20 + i * 76, y + 8, 2));
+    });
+    window.READY = true;
+};
+img.src = "slodycze-wzory.png?v=1";
+</script>
+</body>
+</html>

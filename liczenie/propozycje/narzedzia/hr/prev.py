@@ -17,10 +17,11 @@ def mix(h,o,t):
     return '#%02x%02x%02x'%tuple(round(x+(y-x)*t) for x,y in zip(a,b))
 def render(it,N=29):
     g=it['g']; H=len(g); W=max(len(r) for r in g)
-    G=[[None]*N for _ in range(N)]; flat=set()
+    G=[[None]*N for _ in range(N)]; flat=set(); LINES=set()
     oy=(N-H)//2; ox=(N-W)//2
     for y,r in enumerate(g):
         for x,c in enumerate(r):
+            if c=='%': LINES.add((oy+y,ox+x)); continue
             if c=='.' or c==' ': continue
             col='#000000' if c=='#' else it['pal'][c]
             G[oy+y][ox+x]=col
@@ -38,6 +39,7 @@ def render(it,N=29):
     for y in range(N):
         for x in range(N):
             if not G[y][x] and any([at(x-1,y),at(x+1,y),at(x,y-1),at(x,y+1)]): out[y][x]='#000000'
+    for (y,x) in LINES: out[y][x]='#000000'
     return out
 if __name__=='__main__':
     items=parse(sys.argv[1]); ids=sys.argv[2].split(','); S=6
