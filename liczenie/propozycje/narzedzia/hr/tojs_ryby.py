@@ -1,6 +1,6 @@
 import sys, json
 sys.path.insert(0,'/tmp/w/hr'); from prev import parse
-N={'r_klaun':'Rybka klaun','r_zabnica':'Żabnica','r_konik':'Konik morski','r_rybka':'Rybka','r_muszla':'Muszelka','r_krewetka':'Krewetka','r_rozgwiazda':'Rozgwiazda','r_orka':'Orka'}
+N={'r_klaun':'Rybka klaun','r_ziel':'Rybka zielona','r_konik':'Konik morski','r_rybka':'Rybka żółta','r_muszla':'Muszelka','r_krewetka':'Krewetka','r_rozgwiazda':'Rozgwiazda','r_orka':'Orka'}
 it=parse(sys.argv[1]); out={k:{'n':N[k],'pal':it[k]['pal'],'g':it[k]['g']} for k in N}
 js='''// Rybki i morskie stworki rysowane ręcznie (siatka 29) według wzorów autora. Generator: narzedzia/hr/ryby.py → tojs_ryby.py.
 // Litery = kolory z pal, "#" = czarna linia, "%" = cienka czarna kreska bez konturu (czułki, kolce), wielka litera = bez cieniowania.
