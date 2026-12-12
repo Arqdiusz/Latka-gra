@@ -1,5 +1,5 @@
 import sys, math
-sys.path.insert(0,'/tmp/w/hr')
+sys.path.insert(0,'/tmp/w/hr'); sys.path.insert(0,__import__('os').path.dirname(__file__))
 from dsl import C
 OUT=[]
 def emit(id_, pal, rows):
@@ -154,21 +154,36 @@ spans(c,{14:(8,11),16:(8,11)},'#'); c.set(8,15,'#')
 for y,x in [(17,9),(18,8),(19,7),(20,7),(21,7),(22,8)]: c.set(x,y,'#')
 emit('t_dino','d=#5cc85a o=#ff9a2a W=#ffffff',c.txt())
 
-# --- samolot
+# --- samolot (ukośnie, dziób w górę i w prawo, jak emotka)
 c=C(27,27)
-for y in range(0,10):
-    a=10-(y)//3; b=12+(y)//4
-    spans(c,{y:(a,b)},'y'); spans(c,{25-y:(a,b)},'y')
-for y,(a,b) in {6:(21,22),7:(20,22),8:(20,23),9:(19,23)}.items():
-    spans(c,{y:(a,b)},'y'); spans(c,{25-y:(a,b)},'y')
-Bd={10:(5,20),11:(4,22),12:(3,24),13:(3,24),14:(4,22),15:(5,20)}
-spans(c,Bd,'r')
-for y in (9,16):
+R2=math.sqrt(2)
+def uv(x,y):
+    X,Y=x+.5-13.5,y+.5-13.5
+    return (X-Y)/R2/1.14,(X+Y)/R2/1.14
+def fus(u,v):
+    if u<-10.5 or u>9: return False
+    w=3.3 if u>-3 else 3.3-(-3-u)*0.22
+    if u>5.5: w=min(w,math.sqrt(max(0,3.3**2*(1-((u-5.5)/3.6)**2))))
+    return abs(v)<=w
+def wing(u,v):
+    t=min(abs(v)/11.5,1)
+    return abs(v)<=11.5 and (-3.2+1.6*t)<=u<=(3.8-1.4*t)
+def tail(u,v):
+    t=min(abs(v)/6.2,1)
+    return abs(v)<=6.2 and (-11+1.2*t)<=u<=(-7-1.5*t)
+def prop(u,v):
+    if not (9.4<=u<=11.6): return False
+    a=abs(v); return 1.2<=a<=7 and abs(u-10.5)<=1.1*math.sqrt(max(0,1-((a-4.1)/2.9)**2))+0.05
+for y in range(27):
     for x in range(27):
-        if c.get(x,y)=='y': c.set(x,y,'#')
-spans(c,{11:(8,11),14:(8,11)},'#'); spans(c,{12:(7,7),13:(7,7)},'#'); spans(c,{12:(12,12),13:(12,12)},'#')
-spans(c,{12:(8,11),13:(8,11)},'c')
-spans(c,{11:(1,2),12:(1,2),13:(1,2),14:(1,2)},'k')
-for y in list(range(3,10))+list(range(16,23)): spans(c,{y:(0,1)},'b')
+        u,v=uv(x,y)
+        if wing(u,v) or tail(u,v): c.set(x,y,'y')
+        if fus(u,v): c.set(x,y,'r')
+        if 0.5<=u<=5 and abs(v)<=1.6: c.set(x,y,'c')
+        if prop(u,v) and not fus(u,v): c.set(x,y,'b')
+        if 8.2<=u<=10.6 and abs(v)<=1.4: c.set(x,y,'k')
+# czarna linia tam, gdzie skrzydło styka się z kadłubem
+pts=[(x,y) for y in range(27) for x in range(27) if c.get(x,y)=='y' and any(c.get(x+a,y+b) in 'rc' for a,b in ((1,0),(-1,0),(0,1),(0,-1)))]
+for x,y in pts: c.set(x,y,'#')
 emit('t_samolot','r=#e8473d y=#ffd23f c=#86c9f6 k=#6a4a2b b=#3b84d0',c.txt())
-open('/tmp/w/zab.txt','w').write('\n'.join(OUT)+'\n')
+open('/home/user/Latka-gra/liczenie/propozycje/narzedzia/hr/zabawki.txt','w').write('\n'.join(OUT)+'\n')
