@@ -79,12 +79,12 @@ Scena każdego biomu, na której stoją kupione przedmioty (dziecko dotyka i prz
 - Dalsze rzeczy do wydawania: tła świata, ramki, dźwięki klawiszy.
 - Puchary za pełny biom (pasuje do wcześniejszego pomysłu na puchary).
 
-## NOWE OBRAZKI — plan cen i odkrywania (v2 wg koncepcji autora, 2026-12-12, czeka na akceptację, nic w grze)
+## NOWE OBRAZKI — plan cen i odkrywania (v2 wg koncepcji autora, 2026-12-12; wdrożyć po zatwierdzeniu obrazków przez autora)
 - **Zestawy zostają** (jak biomy): każdy zestaw obrazków (domowe, safari, rybki, ptaki, owoce, słodycze, kosmos…) = osobny kafelek i własna strona. Nie jedna wielka lista.
-- **Odkrywanie (wersja A, polecana):** w zestawie widać 4 miejsca, na start 1 rzecz do kupienia i 3 prezenty. Każdy zakup odsłania kolejny prezent. Gdy z 4 widocznych kupione są 3, dochodzą 2 nowe prezenty (zasada „zostaje 1 niekupiona → +2”). Reszta zestawu czeka niewidoczna. (Wersja B: 4 do kupienia od razu, start sklepu pokazuje po 1 z zestawu — do wyboru autora.)
+- **Odkrywanie (wybór autora: wersja B):** w zestawie od razu 4 rzeczy do kupienia, reszta to prezenty (znaki zapytania). Gdy z widocznych zostaje 1 niekupiona (np. 3 z 4 kupione), odkrywają się 2 kolejne. Na starcie sklepu (kafelki zestawów) widać po 1 rzeczy z każdego zestawu.
 - **Ceny 1–3 gwiazdki, rosną w kolejności odkrywania** (zestaw 8): 1 nieb., 2 nieb., 1 zł., 2 zł. | 2 zł., 3 zł. | 1 róż., 2 róż. Zestawy 10–12: dodatkowo 2 zł., 3 zł. przed różowymi, ewentualnie 3. różowa.
 - **Zarobek** (symulacja na kodzie v1.39, 5 zadań): ok. 7,5 złotej na rundę (młodsze 8 nieb. + 6 zł., starsze 3 nieb. + 7 zł.).
-- **Przykład:** pierwsze 4 rzeczy zestawu ≈ 3,6 złotej (pół rundy), następne 2 = 5 złotych (ok. 1 rundy), 2 różowe = 30 złotych (ok. 4 rund). Cały zestaw ≈ 39 złotych ≈ 5 rund. Start: 15 zestawów × 1 rzecz za 1 nieb. = 15 nieb. ≈ 2 rundy, więc w pierwszych dniach dziecko często coś odkrywa, potem różowe hamują. 15 zestawów ≈ 590 złotych ≈ 80 rund ≈ 4 tygodnie przy 3 rundach dziennie (ok. 7 tygodni przy 4 dniach w tygodniu).
+- **Przykład:** pierwsze 4 rzeczy zestawu ≈ 3,6 złotej (pół rundy), następne 2 = 5 złotych (ok. 1 rundy), 2 różowe = 30 złotych (ok. 4 rund). Cały zestaw ≈ 39 złotych ≈ 5 rund. Pierwsze czwórki we wszystkich 15 zestawach ≈ 54 złote ≈ 7 rund (pierwsze 2–3 dni), potem różowe hamują. 15 zestawów ≈ 590 złotych ≈ 80 rund ≈ 4 tygodnie przy 3 rundach dziennie (ok. 7 tygodni przy 4 dniach w tygodniu).
 - Raty niepotrzebne. Rodzic: „Tańsze” jest, można dodać „Droższe” (różowe 1–3).
 - Tła: zestawy pasujące do starych biomów biorą ich karty (rybki → Pod wodą, ptaki → Powietrze, domowe → Wieś, zimowe → Zima, las → Las); Safari, Kosmos, Słodycze, Instrumenty, Owoce/warzywa — nowe karty.
 - Klawiatury zostają; 6 kolejnych zaakceptowanych przez autora: `propozycje/klawiatury-2.html` (Kwiatkowa, Arbuzowa, Miodowa, Lodowa, Muzyczna, Dinozaurowa).
