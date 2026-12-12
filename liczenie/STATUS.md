@@ -5,6 +5,7 @@ Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.65** (`liczenie/index.htm
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.66 (2026-12-12): nowy zestaw „Zima” (12 ikon zimowych od autora, id `zn_*`, karta tła „zima”, strona 12 rzeczy). Zimowe skarby i pupile bez zmian.
 - Gra: **v1.64** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
 - Artefakt claude.ai (osobny link) jest w stanie v1.23 i wymaga ponownej publikacji.
 - **Historia od v1.39:**
