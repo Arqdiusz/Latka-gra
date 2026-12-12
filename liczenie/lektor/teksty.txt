@@ -118,3 +118,32 @@ sk_zach_zlote | Rozwiązuj zadania, a je zdobędziesz!
 przyklad_dzialanie | Siedem dodać pięć równa się dwanaście.
 test_tempo | Jeden, dwa, trzy, cztery, pięć.
 test_pochwala | Super!
+# --- v1.56: warianty (losowane, żeby się nie nudziło). Brakuje gwiazdek: „<wstęp> <ile gwiazdek>.” + zachęta albo wymiana ---
+sk_brak_w1 | Potrzebujesz jeszcze
+sk_brak_w2 | Do tej rzeczy brakuje
+sk_brak_w3 | Jeszcze trochę! Brakuje
+sk_wym1 | Możesz wymienić złotą gwiazdkę na niebieskie!
+sk_wym2 | Masz złotą gwiazdkę? Wymień ją na niebieskie!
+sk_wym3 | Stuknij strzałkę, a złota zamieni się w niebieskie.
+sk_zach_roz2 | Różową dostaniesz za dziesięć złotych gwiazdek. Zbieramy dalej!
+sk_zach_roz3 | Złote zbieraj w zadaniach, a będzie różowa. Do dzieła!
+sk_zach_nieb2 | Rozwiąż jeszcze kilka zadań, a niebieskich będzie więcej!
+sk_zach_nieb3 | Za każde zadanie wpadnie niebieska gwiazdka. Do dzieła!
+sk_zach_zlote2 | Zdobywaj złote w zadaniach. Dasz radę!
+sk_zach_zlote3 | Jeszcze kilka zadań i będą złote gwiazdki!
+sk_prez_kup2 | Kupuj dalej, a prezenty się otworzą!
+sk_prez_kup3 | Prezenty czekają. Kup kilka rzeczy, a się otworzą!
+sk_prez_jedna2 | Już prawie! Jedna rzecz i prezenty się otworzą!
+sk_prez_jedna3 | Został ci jeden krok do prezentów!
+sk_prez_otw2 | Prezenty otwarte! Zobacz, co w nich jest!
+sk_prez_otw3 | Ale niespodzianki! Prezenty się otworzyły!
+sk_prez_pozn2 | Ten prezent jeszcze czeka. Otworzy się później!
+sk_prez_pozn3 | Cierpliwości, ten prezent otworzy się później!
+liczymy2 | Do liczenia!
+liczymy3 | Zaczynamy liczyć!
+liczymy4 | Gotowi? Liczymy!
+koniec2 | Wszystko policzone. Świetna robota!
+koniec3 | Hura! Zadania skończone!
+koniec4 | Super! Policzyłeś wszystko!
+p_takjest | Tak jest!
+p_doskonale | Doskonale!

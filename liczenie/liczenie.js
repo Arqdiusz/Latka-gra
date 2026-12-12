@@ -312,6 +312,34 @@
             next();
         }
     }
+    // v1.56: losowy wariant tekstu lektora, bez dwóch takich samych z rzędu dla tej samej listy
+    const _vlast = new Map();
+    function vary(list) {
+        if (list.length < 2) return list[0];
+        let t;
+        do t = pick(list);
+        while (t === _vlast.get(list));
+        _vlast.set(list, t);
+        return t;
+    }
+    const V_BRAK = (g) => [
+        "Brakuje ci jeszcze " + g + ".",
+        "Potrzebujesz jeszcze " + g + ".",
+        "Do tej rzeczy brakuje " + g + ".",
+        "Jeszcze trochę! Brakuje " + g + ".",
+    ];
+    const V_ZACH = {
+        p: ["Za dziesięć złotych gwiazdek dostaniesz różową. Liczymy dalej!", "Różową dostaniesz za dziesięć złotych gwiazdek. Zbieramy dalej!", "Złote zbieraj w zadaniach, a będzie różowa. Do dzieła!"],
+        b: ["Niebieskie dostajesz za zadania. Liczymy dalej!", "Rozwiąż jeszcze kilka zadań, a niebieskich będzie więcej!", "Za każde zadanie wpadnie niebieska gwiazdka. Do dzieła!"],
+        g: ["Rozwiązuj zadania, a je zdobędziesz!", "Zdobywaj złote w zadaniach. Dasz radę!", "Jeszcze kilka zadań i będą złote gwiazdki!"],
+    };
+    const V_WYMIANA = ["Możesz wymienić złotą gwiazdkę na niebieskie!", "Masz złotą gwiazdkę? Wymień ją na niebieskie!", "Stuknij strzałkę, a złota zamieni się w niebieskie."];
+    const V_PREZ_KUP = ["Kup te rzeczy, a prezenty się otworzą!", "Kupuj dalej, a prezenty się otworzą!", "Prezenty czekają. Kup kilka rzeczy, a się otworzą!"];
+    const V_PREZ_JEDNA = ["Kup jeszcze jedną rzecz, a prezenty się otworzą!", "Już prawie! Jedna rzecz i prezenty się otworzą!", "Został ci jeden krok do prezentów!"];
+    const V_PREZ_OTW = ["Hura, prezenty się otworzyły!", "Prezenty otwarte! Zobacz, co w nich jest!", "Ale niespodzianki! Prezenty się otworzyły!"];
+    const V_PREZ_POZN = ["Ten prezent otworzy się później!", "Ten prezent jeszcze czeka. Otworzy się później!", "Cierpliwości, ten prezent otworzy się później!"];
+    const V_LICZYMY = ["Liczymy!", "Do liczenia!", "Zaczynamy liczyć!", "Gotowi? Liczymy!"];
+    const V_KONIEC = ["Brawo! Wszystko policzone!", "Wszystko policzone. Świetna robota!", "Hura! Zadania skończone!", "Super! Policzyłeś wszystko!"];
     function say(text, cut = true, fast = false) {
         if (!cfg.voice) return;
         if (clipSay(text, cut, fast)) return; // v1.32: nagrany lektor
@@ -1687,7 +1715,7 @@
         const eq = center($(".eq"));
         confetti(eq.x, eq.y, 40);
         setTimeout(() => sfx.win(), 150);
-        const praise = pick(["Brawo!", "Super!", "Świetnie!", "Ekstra!", "Mistrz!", "Wspaniale!"]);
+        const praise = pick(["Brawo!", "Super!", "Świetnie!", "Ekstra!", "Mistrz!", "Wspaniale!", "Tak jest!", "Doskonale!"]);
         hint(praise, false);
         // gwiazdki lecą do paska
         const n = roundStars(starsFor(t, G.helped || G.mist >= 2), G.i, G.total);
@@ -1748,7 +1776,7 @@
         wc.innerHTML = "";
         wc.appendChild(cnt.p ? pinkStar(130) : cnt.g ? goldStar(130) : blueStar(130));
         sfx.win();
-        say("Brawo! Wszystko policzone!" + (cnt.p ? " Masz różową gwiazdę!" : ""), false);
+        say(vary(V_KONIEC) + (cnt.p ? " Masz różową gwiazdę!" : ""), false);
         const burst = () => {
             if ($(".win").hidden) return;
             confetti(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * 0.45, 30, 1.2);
@@ -2525,7 +2553,7 @@
         const vc = visCount(b);
         if (vc >= b.items.length) return;
         const left = b.items.slice(0, vc).filter((x) => !D.own[x.id]).length;
-        say(left <= 2 ? "Kup jeszcze jedną rzecz, a prezenty się otworzą!" : "Kup te rzeczy, a prezenty się otworzą!");
+        say(vary(left <= 2 ? V_PREZ_JEDNA : V_PREZ_KUP));
     }
     // prezent (pudełko z kokardą) jako SVG
     function giftSvg(size) {
@@ -2618,7 +2646,7 @@
                 g.innerHTML = giftSvg(64) + '<span class="giftQ">?</span>';
                 g.onclick = () => {
                     sfx.key();
-                    say("Ten prezent otworzy się później!");
+                    say(vary(V_PREZ_POZN));
                     g.animate([{ rotate: "0deg" }, { rotate: "-8deg" }, { rotate: "8deg" }, { rotate: "0deg" }], { duration: 380 });
                 };
                 return box.appendChild(g);
@@ -2735,13 +2763,12 @@
                 btn.classList.add("later");
                 btn.textContent = "Odkładam!";
                 const miss = n - pd - hv;
-                say("Brakuje ci jeszcze " + GEN[col][miss] + "."); // te same nagrane zdania co dotąd (sk_brak…)
+                say(vary(V_BRAK(GEN[col][miss])) + (col === "b" && !$(".buyXchg").hidden ? " " + vary(V_WYMIANA) : ""));
             } else {
                 btn.classList.add("later");
                 btn.textContent = "Zbieram dalej!";
                 const miss = n - pd;
-                say("Brakuje ci jeszcze " + GEN[col][miss] + "." +
-                    (col === "p" ? " Za dziesięć złotych gwiazdek dostaniesz różową. Liczymy dalej!" : col === "b" ? " Niebieskie dostajesz za zadania. Liczymy dalej!" : " Rozwiązuj zadania, a je zdobędziesz!"));
+                say(vary(V_BRAK(GEN[col][miss])) + " " + (col === "b" && !$(".buyXchg").hidden ? vary(V_WYMIANA) : vary(V_ZACH[col])));
             }
         }
         $(".buy").hidden = false;
@@ -2953,7 +2980,7 @@
             const gifts = cards.slice(vc0, vc1);
             await wait(250);
             sfx.magic();
-            say("Hura, prezenty się otworzyły!");
+            say(vary(V_PREZ_OTW));
             await Promise.all(gifts.map((g) => g.animate([{ rotate: "0deg", scale: 1 }, { rotate: "-10deg", scale: 1.08 }, { rotate: "10deg", scale: 1.08 }, { rotate: "-10deg", scale: 1.15 }, { rotate: "0deg", scale: 0.2, opacity: 0 }], { duration: 800, easing: "ease-in-out", fill: "forwards" }).finished));
             shopBusy = false;
             drawShelf();
@@ -3036,7 +3063,7 @@
         goFull();
         sfx.good();
         // pierwsze stuknięcie odblokowuje dźwięk i mowę w przeglądarce
-        say("Liczymy!");
+        say(vary(V_LICZYMY));
         startRound();
     };
 

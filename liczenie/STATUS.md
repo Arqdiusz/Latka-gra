@@ -1,6 +1,6 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.55** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.56** (`liczenie/index.html`).
 Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
@@ -21,6 +21,8 @@ Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
   - v1.51 raty: „Odkładam!” zostawia gwiazdki na rzeczy (`D.part[id]`), „Kupuję!” dopłaca resztę (pełna gwiazdka = odłożona, pusty kontur = brakuje).
   - v1.52 animacja odkładania: gwiazdka leci z portfela na miejsce raty.
   - v1.53 cena jako gwiazdki w kolorze waluty: brakujące przygaszone, odłożone świecą.
+  - v1.55 lektor tylko głos urządzenia (`CLIPS_ENABLED=false`), teksty w `lektor/teksty.txt`.
+  - v1.56 lektor: gdy brakuje niebieskich, wspomina o wymianie ze złotej; warianty tekstów losowane (`vary`, bez powtórki z rzędu): brakujące gwiazdki, zachęty, prezenty, start i koniec rundy, pochwały.
 
 ## Co jest w grze
 - **Zadania:** dodawanie, odejmowanie, „czego brakuje”; poziom dobiera gra (zakres do 10 lub 20), bez powtórek w rundzie, runda 5 zadań.
