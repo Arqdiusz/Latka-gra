@@ -1,11 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
 Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.56** (`liczenie/index.html`).
-Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
+**Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
-- Gra: **v1.53** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
+- Gra: **v1.56** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
 - Artefakt claude.ai (osobny link) jest w stanie v1.23 i wymaga ponownej publikacji.
 - **Historia od v1.39:**
   - v1.39 Pod wodą przerysowane w stylu delfina (siatka 29).

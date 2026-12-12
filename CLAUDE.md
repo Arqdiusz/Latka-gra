@@ -13,7 +13,7 @@
 - `js/minigame-*.js`: mini gry (osobne IIFE). `minigame-feed.js`: karmienie, `minigame-water.js`: picie.
 - `assets/`: grafiki (WebP, a PNG 1:1 w `sprites/feed`, `sprites/drink`). `source/`: źródła PNG i skrypty poprawek klatek. `data/`: konfiguracja i animacje.
 - `proto/`: prototypy mechanik (`miska`, `woda`, `menu`), zmiany w nich nie podbijają wersji. `archive/`: stare pliki.
-- `liczenie/`: **osobna gra „Wesołe liczenie”** (nauka + i −, własny `index.html`, `liczenie.js`, `liczenie.css`, wersja `v1.N` w `<title>` i `?v=N`; zmiany w niej nie podbijają wersji Łatki). Zapis `localStorage["wesole-liczenie-v1"]`, w testach `window.WL`.
+- `liczenie/`: (pracując tu, zacznij od `liczenie/START.md`) **osobna gra „Wesołe liczenie”** (nauka + i −, własny `index.html`, `liczenie.js`, `liczenie.css`, wersja `v1.N` w `<title>` i `?v=N`; zmiany w niej nie podbijają wersji Łatki). Zapis `localStorage["wesole-liczenie-v1"]`, w testach `window.WL`.
 - `docs/REGULY.md`: zasady i **dziennik zmian** (sekcje §N, ostatnia §105). `docs/AUDYT.md`: audyt.
 
 ## Zasady
