@@ -113,7 +113,7 @@
     // D.own[id].at = numer zadania przy zakupie, .n = ile razy już było na planszy.
     // Nowy przedmiot (n = 0) trafia na najbliższą planszę; potem waga maleje o połowę co 8 zadań (min. 1).
     function ownItems() {
-        return SHOP_ALL.filter((it) => !it.kbd && D.own[it.id]);
+        return SHOP_ALL.filter((it) => !it.kbd && !it.b.old && D.own[it.id]); // stare biomy (64 rzeczy) nie wracają na plansze
     }
     function ownWeight(it) {
         const o = D.own[it.id],
@@ -590,6 +590,11 @@
     const fakeWallet = location.search.match(/[?&]portfel=(\d+),(\d+)(?:,(\d+))?/);
     if (fakeWallet) fakeWallet[3] !== undefined ? ((D.blue = Math.min(+fakeWallet[1], 4)), (D.bar = Math.min(+fakeWallet[2], 9)), (D.pink = +fakeWallet[3])) : ((D.bar = Math.min(+fakeWallet[1], 9)), (D.pink = +fakeWallet[2]));
     if (!Array.isArray(D.sets)) D.sets = [];
+    // v1.40a: pierwsza rzecz każdego nowego zestawu jest od razu dziecka (za darmo), reszta do kupienia
+    function grantFree() {
+        for (const b of NEWSETS) if (!D.own[b.items[0].id]) D.own[b.items[0].id] = { b: 0, g: 0, p: 0, at: D.tasks, n: 0, free: 1 };
+        store();
+    }
     const cfg = D.cfg;
     vPick = cfg.vpick || "";
     voices();
@@ -2054,7 +2059,7 @@
             applyKb();
             syncVis();
             D.own = {};
-            store();
+            grantFree();
             renderParent();
         };
         const rb = $(".pReset");
@@ -2219,7 +2224,8 @@
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
-    const UNLOCK_ALL = /[?&]zestawy=wszystkie/.test(location.search);
+    const UNLOCK_ALL = !/[?&]zestawy=zagadka/.test(location.search); // v1.40a (prośba autora): wszystkie zestawy od razu; zagadka (`?zestawy=zagadka`) uśpiona
+    grantFree();
     // motywy klawiatury (kb: tło klawisza, kr: ramka, dg: kolory cyfr po kolei); tęczowa za darmo
     const KBS = [
         { id: "kb-tecza", n: "Tęczowa", free: 1 },
