@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.72** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.73** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.73 (2026-12-12): zestaw „Owoce” z 8 do 12 ikon (arkusz pixel art autora z buźkami, `propozycje/narzedzia/owoce-arkusz-pixel.py` → `assets/sklep/z_owoce.png`, 768×64, 1:1; skrypt usuwa też zamknięte białe obszary). Stare id i ceny bez zmian (FROZEN), nowe na końcu: n_truskawka, n_wisienki, n_arbuzik, n_ananasek (inne id niż w „Z ogrodu”, bo tam są n_truskawki/n_wisnie/n_arbuz/n_ananas — owoce się powtarzają w dwóch zestawach). Stare rysunki 8 owoców zastąpione nowymi.
 - v1.72 (2026-12-12): zestaw „Małe stworki” z 8 do 12 ikon (arkusz pixel art autora, 3x4, `propozycje/narzedzia/stworki-arkusz-pixel.py` → `assets/sklep/z_stworki.png`, 768×64, 1:1). Stare 8 zachowuje id i ceny (wpisane do `FROZEN`), nowe dołożone na końcu: Konik polny (pk 1), Pająk (pk 2), Świetlik (pk 2), Mrówka (pk 3). Sprawdzone 12 ikon na kolorowym tle (x4).
 - v1.71 (2026-12-12): poprawka plaży (zgłoszenie autora): wiaderko i koło ratunkowe miały białe, zamknięte obszary (uchwyt wiaderka, płytka wokół koła i jego dziura). Usunięte skryptem `plaza-arkusz-pixel.py` (tak samo jak latawiec i balon w v1.69, ale tylko w tych miejscach), białe pasy pierścienia koła zostają. Sprawdzone wszystkie 16 ikon plaży na kolorowym tle.
 - v1.70 (2026-12-12): **przywrócone dawne ceny** (prośba autora: rzeczy, które dziecko już widziało, nie drożeją). Po rozszerzeniu zestawów Warzywa (v1.68) i Leśne zwierzątka (v1.65) z 8 do 12 ikon pozycje 6–7 przeszły z tabeli 8 (różowe) na tabelę 12 (złote). Przywrócone: Cebula pk1, Ziemniak pk2 (Warzywa), Dzik pk1, Lis pk2 (Leśne). Mechanizm: `FROZEN` w `liczenie.js`. Sprawdzono, że pozostałe rzeczy wszystkich zestawów mają cenę jak przy pierwszym pokazaniu (skrypt porównujący historię `SETS`/`PRICE` z git). Zasada zapisana w `SKLEP.md` (ZASADA CEN) i `CLAUDE.md`. Wyjątek do opisania: zestawy Na mieście, Smakołyki (v1.61, podział z 16) i W powietrzu (v1.67) miały ceny zmienione przed dzisiejszym rozszerzeniem lub nigdy niewidziane przez dziecko, nie cofano ich.
