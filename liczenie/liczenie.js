@@ -2262,7 +2262,6 @@
         ["stworki", "Małe stworki", "las", [["z_biedronka","Biedronka"],["z_motylek","Motylek"],["z_pszczola","Pszczółka"],["z_slimak","Ślimaczek"],["z_zuczek","Żuczek"],["z_wazka","Ważka"],["z_gasienica","Gąsieniczka"],["z_nietoperz","Nietoperek"]]],
         ["skarby", "Zimowe skarby", "zima", [["z_choinka","Choinka"],["z_bombka","Bombka"],["z_prezent","Prezent"],["z_balwan","Bałwanek"],["z_laska","Cukrowa laska"],["z_skarpety","Skarpety"],["z_dzwonki","Dzwonki"],["z_lampki","Lampki"],["z_sniezynka","Śnieżynka"],["z_sweter","Sweter"],["z_ostrokrzew","Ostrokrzew"],["z_wieniec","Wieniec"]]],
         ["ogrod", "Z ogrodu", "wies", [["n_truskawki","Truskawka"],["n_arbuz","Arbuz"],["n_wisnie","Wiśnie"],["n_borowki","Borówki"],["n_ananas","Ananas"],["n_dynia","Dynia"],["n_grzyby","Grzyb"],["n_burak","Burak"]]],
-        ["boisko", "Boisko", "boisko", [["bo_pilka","Piłka"],["bo_pacholek","Pachołek"],["bo_getry","Getry"],["bo_koszulka","Koszulka"],["bo_korek","Korki z piłką"],["bo_rekawica","Rękawica bramkarska"],["bo_bramka","Bramka"],["bo_megafon","Megafon"],["bo_reka","Ręka kibica"],["bo_stoper","Stoper"],["bo_medal","Medal"],["bo_puchar","Puchar"]]],
     ];
     const PRICE = {
         8: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
