@@ -2905,7 +2905,8 @@
     }
     // v1.46 (prośba autora): pierwsze stuknięcie w cokolwiek (sklep, kłódka, „Gramy”) włącza pełny ekran — przeglądarka wymaga gestu;
     // tam, gdzie pełny ekran nie istnieje (iPhone Safari), nic się nie dzieje i gra działa dalej. Raz na wejście, ✕ ze świata pełnego ekranu nie wraca sam.
-    document.addEventListener("pointerdown", () => goFull(), { capture: true });
+    // na „click”, nie „pointerdown”: zmiana rozmiaru przy wejściu w pełny ekran przesuwała układ pod palcem i stuknięcie trafiało w inny przycisk (np. sklep → gra)
+    document.addEventListener("click", () => goFull(), { capture: true });
     $(".playBtn").onclick = () => {
         goFull();
         sfx.good();
