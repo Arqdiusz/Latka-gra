@@ -2761,6 +2761,7 @@
             stars(b.x, b.y, 4, 26);
             await wait(160);
         }
+        const vc0 = it.kbd ? 0 : visCount(it.b);
         D.own[it.id] = Object.assign(c, { at: D.tasks, n: 0 }); // at, n — częściej na planszach (mixOwn)
         if (it.kbd) D.kb = it.id; // nowa klawiatura od razu włączona
         store();
@@ -2775,6 +2776,27 @@
         btn.className = "buyBtn mine";
         btn.textContent = it.kbd ? "Mam ją!" : "Masz już!";
         await wait(1600);
+        const vc1 = it.kbd ? 0 : visCount(it.b);
+        if (vc1 > vc0 && shopView === "things") {
+            // v1.41: kupienie odkrywa prezenty — zamknij okienko, prezenty się trzęsą, otwierają z gwiazdkami i rzecz wyskakuje na swoje miejsce
+            shopBusy = false;
+            closeBuy();
+            shopBusy = true;
+            const cards = [...document.querySelectorAll(".shopShelf .shopCard")];
+            const gifts = cards.slice(vc0, vc1);
+            await wait(250);
+            sfx.magic();
+            await Promise.all(gifts.map((g) => g.animate([{ rotate: "0deg", scale: 1 }, { rotate: "-10deg", scale: 1.08 }, { rotate: "10deg", scale: 1.08 }, { rotate: "-10deg", scale: 1.15 }, { rotate: "0deg", scale: 0.2, opacity: 0 }], { duration: 800, easing: "ease-in-out", fill: "forwards" }).finished));
+            shopBusy = false;
+            drawShelf();
+            const fresh = [...document.querySelectorAll(".shopShelf .shopCard")].slice(vc0, vc1);
+            fresh.forEach((c) => {
+                const m = center(c);
+                stars(m.x, m.y, 8, 70);
+                c.animate([{ scale: 0.1, translate: "0 30px" }, { scale: 1.25, translate: "0 -14px", offset: 0.6 }, { scale: 1, translate: "0 0" }], { duration: 650, easing: "ease-out" });
+            });
+            return;
+        }
         shopBusy = false;
         drawShelf();
         closeBuy();
