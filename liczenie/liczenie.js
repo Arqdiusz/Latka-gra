@@ -2275,6 +2275,8 @@
         ["letnie", "Letnie skarby", "plaza", [["klapki","Klapki"],["okulary","Okulary przeciwsłoneczne"],["krem","Krem z filtrem"],["palma","Palma"],["krab","Krab"],["deska","Deska surfingowa"],["muszla","Muszla"],["kokos","Kokos z parasolką"]]],
         // Zima (v1.66): 12 ikon zimowych od autora (gładka grafika, siatka 3x4) — propozycje/narzedzia/zima-arkusz-gladki.py -> assets/sklep/z_zimanowe.png
         ["zimanowe", "Zima", "zima", [["zn_platek","Płatek śniegu"],["zn_rekawiczka","Rękawiczka"],["zn_kakao","Kubek kakao"],["zn_balwan","Bałwanek"],["zn_sanki","Sanki"],["zn_pingwin","Pingwinek"],["zn_foka","Foczka"],["zn_misp","Miś polarny"],["zn_lyzwa","Łyżwa"],["zn_czapka","Czapka z pomponem"],["zn_choinka","Choinka"],["zn_kula","Śnieżna kula"]]],
+        // W powietrzu (v1.67): 12 ikon od autora (pixel art, siatka 3x4) — propozycje/narzedzia/powietrze-arkusz-pixel.py -> assets/sklep/z_wpowietrzu.png; id dawnych rzeczy zostają
+        ["wpowietrzu", "W powietrzu", "powietrze", [["chmurka","Chmurka"],["biedronka","Biedronka"],["motylek","Motylek"],["ptaszek","Ptaszek"],["balon","Balon"],["latawiec","Latawiec"],["helikopter","Helikopter"],["tecza","Tęcza"],["sloneczko","Słoneczko"],["ksiezyc","Księżyc"],["samolot","Samolot"],["samolocik","Samolocik"]]],
     ];
     const PRICE = {
         8: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],

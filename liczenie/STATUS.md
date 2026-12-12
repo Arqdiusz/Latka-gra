@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.65** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.67** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.67 (2026-12-12): zestaw **W powietrzu** (12 ikon od autora: chmurka, biedronka, motylek, ptaszek, balon, latawiec, helikopter, tęcza, słoneczko, księżyc, samolot, samolocik; arkusz `assets/sklep/z_wpowietrzu.png` robi `propozycje/narzedzia/powietrze-arkusz-pixel.py`, NEAREST). W nowym sklepie wcześniej nie było zestawu „W powietrzu” (stara biom „Powietrze” była schowana). Id dawnych 8 rzeczy zostają, więc zakupy dziecka zostają. Zmienione ceny: tęcza g3 (była pk2), samolot pk2 (był pk1). Nowe: helikopter g2, słoneczko pk1, księżyc pk2, samolocik pk3.
 - v1.66 (2026-12-12): nowy zestaw „Zima” (12 ikon zimowych od autora, id `zn_*`, karta tła „zima”, strona 12 rzeczy). Zimowe skarby i pupile bez zmian.
 - Gra: **v1.64** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
 - Artefakt claude.ai (osobny link) jest w stanie v1.23 i wymaga ponownej publikacji.
