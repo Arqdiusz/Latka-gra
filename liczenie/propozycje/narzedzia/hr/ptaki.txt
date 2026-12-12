@@ -48,32 +48,59 @@ n#NNNNNNeeeeeeee
 NNNNNNNNeeeeeee
 NNNNNNNNNeeeeee
 == p_pingwin
-pal n=#34447a N=#232f58 w=#f4f8ff S=#b8c8e0 y=#ffcf2a Y=#ffe680 W=#ffffff
-............nnnnn
-..........nnnnnnnn
-.........nnnnnnnnnn
-........nnnnnnnW#nn
-........nnnnnnn##nnYYYYY
-........nnnnnnnnnnnyyyyyyy
-.......nnnnnnnnnnnnyyyy
-.......nnnnnnnnnnnn
-......nnnnnnnnnnnn
-......nnnnnnnnnnnn
-.....nnnnnnnnnnnnn
-.....nnnnnnnnnnnnn
-....nnnnn#######nn
-....nnn##wwwwwwwnnn
-...nnn#wwwwwwwwwwwn
-...nn#wwwwwwwwwwwwww
-..nnn#wwwwwwwwwwwwww
-..nn##wwwwwwwwwwwwww
-..n#N#wwwwwwwwwwSwww
-.n#NNN#wwwwwwwwwSwww
-.n#NNNN#wwwwwwwwSwwww
-n#NNNNN#wwwwwwwwSwwww
-n#NNNNNN#wwwwwwwwwwww
-#NNNNNNN#wwwwwwwwwwwn
-NNNNNNNN#wwwwwwwwwwwn
+pal n=#34447a N=#232f58 w=#f4f8ff S=#c4d2e8 y=#ffb22a Y=#ffd23f p=#ff9ab0 W=#ffffff
+...........nnnnn
+.........nnnnnnnnn
+........nnnnnnnnnnn
+.......nnnnnnnnnnnnn
+.......nnnnnnnnW#nnn
+......nnnnnnnnn##nnnYYYY
+......nnnnnnnnn##nnnyyyyyyy
+......nnnnnnnnnnnnnnyyy
+.....nnnnnnnnnnnnnnn
+.....nnnnnnnnnnnnnn
+....nnnnnnnnnnnnnn
+....nnnnnnnnnnnnn#w
+...nnnnnnnnnnnn##ww
+...nnnnnnnnnn##wwwww
+...nnnnnnnn##wwwwwww
+..nnnnnnn##wwwwwwwwww
+..nnnnnn#wwwwwwwwwwww
+..nn#NN#wwwwwwwwwwwww
+.nn#NNN#wwwwwwwwSwwww
+.n#NNNNN#wwwwwwwSwwwww
+.n#NNNNN#wwwwwwwSwwwww
+n#NNNNNN#wwwwwwwwwwwww
+n#NNNNNN#wwwwwwwwwwwww
+#NNNNNNN#wwwwwwwwwwwww
+NNNNNNNN#wwwwwwwwwwwww
+== p_pingwinB
+pal n=#34447a N=#232f58 w=#f4f8ff S=#c4d2e8 y=#ffb22a Y=#ffd23f p=#ff9ab0 W=#ffffff
+...........nnnnn
+.........nnnnnnnnn
+........nnnnnnnnnnn
+.......nnnnnnnnnnnnn
+.......nnnnnnnnW#nnn
+......nnnnnnnnn##nnnYYYY
+......nnnnnnnnn##nnnyyyyyyy
+......nnnnnnnnnnnnnnyyy
+.....nnnnnnnnnnnppnn
+.....nnnnnnnnnnnnnn
+....nnnnnnnnnnnnnn
+....nnnnnnnnnnnnn#w
+...nnnnnnnnnnnn##ww
+...nnnnnnnnnn##wwwww
+...nnnnnnnn##wwwwwww
+..nnnnnnn##wwwwwwwwww
+..nnnnnn#wwwwwwwwwwww
+..nn#NN#wwwwwwwwwwwww
+.nn#NNN#wwwwwwwwSwwww
+.n#NNNNN#wwwwwwwSwwwww
+.n#NNNNN#wwwwwwwSwwwww
+n#NNNNNN#wwwwwwwwwwwww
+n#NNNNNN#wwwwwwwwwwwww
+#NNNNNNN#wwwwwwwwwwwww
+NNNNNNNN#wwwwwwwwwwwww
 == p_ara
 pal r=#ff4a3c g=#7cd24a b=#4aa8ff w=#ffffff y=#ffcf2a k=#3a3f55 W=#ffffff
 ..............rrrr#yyy
