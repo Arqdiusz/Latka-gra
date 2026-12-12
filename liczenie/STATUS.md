@@ -1,11 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.61** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.62** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
-- Gra: **v1.61** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
+- Gra: **v1.62** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
 - Artefakt claude.ai (osobny link) jest w stanie v1.23 i wymaga ponownej publikacji.
 - **Historia od v1.39:**
   - v1.39 Pod wodą przerysowane w stylu delfina (siatka 29).
@@ -26,6 +26,7 @@ Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
   - v1.59 **Boisko wraca** — tym razem z gładkich (wektorowych) ikon autora, nie z pixel artu: 12 ikon, arkusz `assets/sklep/z_boisko.png` robi `propozycje/narzedzia/boisko-arkusz-gladki.py` (wycięcie komórek, zalanie tła od brzegu, zdjęcie białej poświaty przy konturze w 3 przebiegach, skala LANCZOS do 58 px w komórce 64, kolejność komórek = kolejność cen). Źródło: `propozycje/narzedzia/boisko-ikony-autor.png`. `eksport-zestawy.js` tego zestawu **nie** generuje.
   - v1.60 nowy zestaw **Pyszności** (fast food): 16 gładkich ikon autora (napój, rogalik, frytki, pączek, precel, babeczka, hot dog, pizza, kanapka, udko, sushi, pierożki, burrito, hot dog w bułce, kebab, burger), arkusz `assets/sklep/z_fastfood.png` robi `propozycje/narzedzia/fastfood-arkusz-gladki.py` (ten sam sposób co Boisko: zalanie tła od brzegu, 3 przebiegi zdejmujące białą poświatę przy konturze, LANCZOS do 58 px w komórce 64). Źródło: `propozycje/narzedzia/fastfood-ikony-autor.png`. Dodana tabela cen `PRICE[16]`; kropki na kafelku zestawu w 8 kolumnach dla 16 rzeczy. `eksport-zestawy.js` tego zestawu **nie** generuje.
   - v1.61 zestaw Pyszności rozbity na prośbę autora na dwa po 8: **Na mieście** (napój, frytki, hot dog, pizza, kanapka, hot dog w bułce, kebab, burger) i **Smakołyki** (rogalik, precel, pączek, babeczka, pierożki, sushi, udko, burrito). Arkusze `z_fastfood.png` i `z_wypieki.png` robi ten sam skrypt z numerem zestawu w 3. argumencie. Ceny wg `PRICE[8]` (tabela `PRICE[16]` usunięta). Id rzeczy (`ff_*`) bez zmian, więc zakupy dziecka zostają.
+  - v1.62 zestaw **Domowe zwierzątka** przerysowany z arkusza gładkich główek autora (16 główek 4×4, plik JPEG): kotek, piesek, króliczek, świnka, myszka, kurka, krówka, owieczka, szczeniaczek, piesek z kokardką — te same id, więc zakupy dziecka zostają — plus dwie nowe rzeczy **Konik** i **Kaczuszka** (`z_konik`, `z_kaczuszka`, ceny wg `PRICE[12]`). Arkusz `assets/sklep/z_domowe.png` robi `propozycje/narzedzia/domowe-arkusz-gladki.py` (siatka 4×4, zalanie tła od brzegu, 4 przebiegi zdejmujące jasne i szare smugi JPEG przy konturze, LANCZOS do 58 px w komórce 64). W arkuszu zostają niewykorzystane: koza, osiołek, kotka z kokardką, kogut. Ścieżki arkuszy mają `?v=2`.
   - v1.56 lektor: gdy brakuje niebieskich, wspomina o wymianie ze złotej; warianty tekstów losowane (`vary`, bez powtórki z rzędu): brakujące gwiazdki, zachęty, prezenty, start i koniec rundy, pochwały.
 
 ## Co jest w grze
