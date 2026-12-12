@@ -1,6 +1,6 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.64** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.65** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
@@ -29,6 +29,7 @@ Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
   - v1.62 zestaw **Domowe zwierzątka** przerysowany z arkusza gładkich główek autora (16 główek 4×4, plik JPEG): kotek, piesek, króliczek, świnka, myszka, kurka, krówka, owieczka, szczeniaczek, piesek z kokardką — te same id, więc zakupy dziecka zostają — plus dwie nowe rzeczy **Konik** i **Kaczuszka** (`z_konik`, `z_kaczuszka`, ceny wg `PRICE[12]`). Arkusz `assets/sklep/z_domowe.png` robi `propozycje/narzedzia/domowe-arkusz-gladki.py` (siatka 4×4, zalanie tła od brzegu, 4 przebiegi zdejmujące jasne i szare smugi JPEG przy konturze, LANCZOS do 58 px w komórce 64). W arkuszu zostają niewykorzystane: koza, osiołek, kotka z kokardką, kogut. Ścieżki arkuszy mają `?v=2`.
   - v1.63 zestaw **Rybki** odświeżony arkuszem pixel artu autora (8 ikon w siatce 4×4, PNG z przezroczystym tłem): rybka, rybka klaun, zielona rybka, konik morski, przegrzebek, krewetka, rozgwiazda, orka — te same id (`r_*`), więc zakupy dziecka zostają. Arkusz `assets/sklep/z_rybki.png` robi `propozycje/narzedzia/rybki-arkusz-gladki.py` (kadr komórki, przycięcie do rysunku, skala NEAREST do 58 px w komórce 64 — bez wygładzania, żeby piksele zostały ostre). Źródło: `propozycje/narzedzia/rybki-ikony-autor.png`. Ścieżki arkuszy mają `?v=3`.
   - v1.64 plaża z arkusza pixel artu autora (16 ikon w siatce 4×4, JPEG): zestaw **Plaża** (piłka, łopatka, wiaderko, lody, parasol, zamek, koło, skrzynia; te same id) i nowy **Letnie skarby** (klapki, okulary, krem z filtrem, palma, krab, deska surfingowa, muszla, kokos z parasolką). Arkusze `assets/sklep/z_plazaset.png` i `z_letnie.png` robi `propozycje/narzedzia/plaza-arkusz-pixel.py <plik> <wyjście> <1|2>` (skala NEAREST, bez wygładzania). Źródło: `propozycje/narzedzia/plaza-ikony-autor.jpg`. Stary biom Plaża (schowany) zostaje w kodzie. Ścieżki arkuszy `?v=4`.
+  - v1.65 zestaw **Leśne zwierzątka** odświeżony arkuszem pixel artu autora (12 główek w siatce 3×4, JPEG, na jednej stronie): 8 dawnych id (`z_jez`, `z_mis`, `z_szop`, `z_sowa`, `z_bobr`, `z_jelen`, `z_dzik`, `z_lis`) zostaje, dołożone 4 nowe: `z_wiewiorka`, `z_borsuk`, `z_wilk`, `z_pregowiec`. Ceny wg `PRICE[12]` (dawne 8 rzeczy dostało ceny 12-elementowej tabeli, kupione zostają). Arkusz `assets/sklep/z_las.png?v=5` robi `propozycje/narzedzia/las-arkusz-gladki.py` (siatka 3×4, NEAREST, LANCZOS do 58 px). Źródło: `propozycje/narzedzia/las-ikony-autor.jpg`. Wszystkie arkusze `z_*` w `SETS` mają `?v=5`.
   - v1.56 lektor: gdy brakuje niebieskich, wspomina o wymianie ze złotej; warianty tekstów losowane (`vary`, bez powtórki z rzędu): brakujące gwiazdki, zachęty, prezenty, start i koniec rundy, pochwały.
 
 ## Co jest w grze

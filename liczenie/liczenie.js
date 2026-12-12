@@ -2257,7 +2257,7 @@
         ["warzywa", "Warzywa", "wies", [["n_marchewka","Marchewka"],["n_pomidor","Pomidor"],["n_ogorek","Ogórek"],["n_kukurydza","Kukurydza"],["n_papryka","Papryka"],["n_brokul","Brokuł"],["n_cebula","Cebula"],["n_ziemniak","Ziemniak"]]],
         ["kosmos", "Kosmos", "kosmos", [["k_rakieta","Rakieta"],["k_ksiezyc","Księżyc"],["k_slonce","Słońce"],["k_gwiazda","Spadająca gwiazda"],["k_saturn","Saturn"],["k_kosmita","Kosmita"],["k_ufo","UFO"],["k_teleskop","Teleskop"]]],
         ["zimapupile", "Zimowe pupile", "zima", [["zm_zajac","Zajączek"],["zm_mis","Miś"],["zm_pingwin","Pingwinek"],["zm_jez","Jeżyk"],["zm_lis","Liska"],["zm_sowa","Sówka"],["zm_jelen","Jelonek"],["zm_los","Łoś"]]],
-        ["las", "Leśne zwierzątka", "las", [["z_jez","Jeżyk"],["z_mis","Niedźwiadek"],["z_szop","Szop"],["z_sowa","Sówka"],["z_bobr","Bóbr"],["z_jelen","Jelonek"],["z_dzik","Dzik"],["z_lis","Lisek"]]],
+        ["las", "Leśne zwierzątka", "las", [["z_jez","Jeżyk"],["z_mis","Niedźwiadek"],["z_szop","Szop"],["z_sowa","Sówka"],["z_bobr","Bóbr"],["z_jelen","Jelonek"],["z_dzik","Dzik"],["z_lis","Lisek"],["z_wiewiorka","Wiewiórka"],["z_borsuk","Borsuk"],["z_wilk","Wilczek"],["z_pregowiec","Pręgowiec"]]],
         ["instrumenty", "Instrumenty", "boisko", [["i_gitara","Gitara"],["i_trabka","Trąbka"],["i_pianino","Fortepian"],["i_akordeon","Akordeon"],["i_saksofon","Saksofon"],["i_rog","Róg"],["i_harfa","Harfa"],["i_elektryczna","Gitara elektryczna"]]],
         ["daleko", "Dalekie kraje", "las", [["z_panda","Panda"],["z_koala","Koala"],["z_papuga","Papużka"],["z_kangur","Kangur"],["z_tukan","Tukan"],["z_leniwiec","Leniwiec"],["z_lama","Lama"],["z_krokodyl","Krokodylek"]]],
         ["woda", "Woda i lód", "nawodzie", [["z_pingwin","Pingwinek"],["z_foka","Foczka"],["z_kaczka","Kaczuszka"],["z_zabka","Żabka"],["z_wydra","Wydra"],["z_mors","Mors"],["z_meduza","Meduza"],["z_wieloryb","Wieloryb"]]],
@@ -2279,7 +2279,7 @@
         10: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
         12: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }, { pk: 2 }, { pk: 3 }],
     };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=4", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...PRICE[its.length][i] })) }));
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=5", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...PRICE[its.length][i] })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
