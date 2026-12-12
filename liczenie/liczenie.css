@@ -1428,3 +1428,12 @@ body.k-slodycze { background: #ffc0d8; }
 .gst.dim { opacity: 0.5; filter: saturate(0.75) brightness(1.05); }
 .gst.lit { filter: drop-shadow(0 0 5px rgba(255, 220, 90, 0.95)); }
 .shopCard .tag .gst.lit { filter: drop-shadow(0 0 3px rgba(255, 220, 90, 0.95)); }
+
+/* v1.54: wymiana złotej gwiazdki na niebieskie w okienku zakupu */
+.buyXchg { width: 100%; height: 68px; margin: -2px 0 12px; border-radius: 26px; background: #e3f4ff; border: 4px solid #4a90c8; box-shadow: 0 5px 0 #4a90c8; display: flex; align-items: center; justify-content: center; gap: 4px; animation: xchgPulse 1.6s ease-in-out infinite; }
+.buyXchg[hidden] { display: none; }
+.buyXchg:active { translate: 0 3px; box-shadow: 0 2px 0 #4a90c8; }
+.buyXchg .gst { width: 38px; height: 38px; }
+.buyXchg .arr { font-size: 34px; font-weight: 800; color: #4a90c8; margin: 0 6px; line-height: 1; }
+.buyXchg[disabled] { animation: none; opacity: 0.85; }
+@keyframes xchgPulse { 50% { scale: 1.04; } }

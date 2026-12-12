@@ -2702,6 +2702,7 @@
             pr = $(".buyPrice"),
             btn = $(".buyBtn");
         img.innerHTML = "";
+        showXchg(it);
         img.appendChild(itemImg(it, it.kbd ? 200 : 128));
         if (it.fx) img.querySelectorAll(".kbMini span:not(.kok)").forEach((k) => (k.onpointerdown = () => keyFx(k, it.fx)));
         $(".buyName").textContent = it.n;
@@ -2741,6 +2742,57 @@
             }
         }
         $(".buy").hidden = false;
+    }
+    // v1.54 (prośba autora): brakuje niebieskich → 1 złota gwiazdka = 3 niebieskie (XCHG_B; portfel niebieskich mieści najwyżej 4, bo 5 zamieniłoby się z powrotem na złotą)
+    const XCHG_B = 3;
+    const xchgGet = () => Math.min(XCHG_B, BLUE_N - 1 - D.blue);
+    function showXchg(it) {
+        const xb = $(".buyXchg"), c = cost(it);
+        const on = !isOwn(it) && costCol(c) === "b" && !canBuy(it) && D.bar >= 1 && xchgGet() > 0;
+        xb.hidden = !on;
+        xb.disabled = false;
+        xb.innerHTML = "";
+        if (!on) return;
+        xb.appendChild(mkStar("g", 38));
+        const ar = document.createElement("span");
+        ar.className = "arr";
+        ar.textContent = "➜";
+        xb.appendChild(ar);
+        for (let k = 0; k < xchgGet(); k++) xb.appendChild(mkStar("b", 38));
+    }
+    // wymiana: złota z portfela wpada w przycisk, z niego wylatują niebieskie do portfela (jak lot raty)
+    async function exchange() {
+        const it = buyIt, xb = $(".buyXchg");
+        if (!it || shopBusy || D.bar < 1) return;
+        const give = xchgGet();
+        if (give <= 0) return;
+        shopBusy = true;
+        xb.disabled = true;
+        $(".buyBtn").disabled = true;
+        const gEl = $(".wal[data-c='g']"), bEl = $(".wal[data-c='b']"), mid = center(xb);
+        const a = center(gEl.querySelector(".ws")), e = fxStar("g", a.x, a.y, 30 * SC);
+        D.bar--;
+        drawWallet();
+        bump(gEl);
+        sfx.tick(9);
+        await moveStar(e, a, mid, 30 * SC, 60 * SC, 520, 50 * SC);
+        e.remove();
+        sfx.magic();
+        stars(mid.x, mid.y, 8, 60);
+        for (let k = 0; k < give; k++) {
+            const t = center(bEl.querySelector(".ws")), f = fxStar("b", mid.x, mid.y, 40 * SC);
+            sfx.tick(5 + k * 3);
+            await moveStar(f, mid, t, 40 * SC, 30 * SC, 480, 70 * SC);
+            f.remove();
+            D.blue++;
+            drawWallet();
+            bump(bEl);
+            await wait(120);
+        }
+        store();
+        await wait(350);
+        shopBusy = false;
+        openBuy(it); // odświeża okienko: teraz zwykle „Kupuję!”
     }
     // zagadka: sylwetka rzeczy z następnego zestawu — dziecko wskazuje tę samą, kolorową; pomyłka nic nie kosztuje
     function openRiddle() {
@@ -2794,6 +2846,7 @@
     }
     function closeBuy() {
         $(".buyPrice").classList.remove("riddle");
+        $(".buyXchg").hidden = true;
         $(".buyBtn").hidden = false;
         if (shopBusy) return;
         $(".buy").hidden = true;
@@ -2917,6 +2970,7 @@
     $(".shopHome").onclick = () => (shopView === "home" ? closeShop() : go(shopView === "things" ? "bios" : "home"));
     $(".buyX").onclick = closeBuy;
     $(".buy").onclick = (e) => { if (e.target === $(".buy")) closeBuy(); };
+    $(".buyXchg").onclick = exchange;
     $(".buyBtn").onclick = () => {
         if (!buyIt) return;
         if (buyIt.kbd && isOwn(buyIt)) return (D.kb || KBS[0].id) === buyIt.id ? closeBuy() : chooseKb(buyIt);

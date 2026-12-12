@@ -100,3 +100,5 @@ Po każdej większej zmianie (nowa wersja gry, zaakceptowany lub wdrożony zesta
 - `sk_prez_jedna` — Kup jeszcze jedną rzecz, a prezenty się otworzą!
 - `sk_prez_otw` — Hura, prezenty się otworzyły!
 - `sk_prez_pozn` — Ten prezent otworzy się później!
+
+- **v1.54:** wymiana złotej gwiazdki na 3 niebieskie w okienku zakupu (patrz `liczenie/CLAUDE.md`, Status).
