@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.67** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.68** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.68 (2026-12-12): zestaw **Warzywa** odświeżony arkuszem pixel artu autora (12 ikon w siatce 3x4, JPEG): 8 dawnych id (`n_marchewka` … `n_ziemniak`) zostaje, dołożone 4 nowe: Bakłażan (`n_bakazan`), Rzodkiewka (`n_rzodkiewka`), Dynia (`w_dynia`, bo `n_dynia` jest w zestawie Z ogrodu), Groszek (`n_groszek`). Arkusz `assets/sklep/z_warzywa.png` robi `propozycje/narzedzia/warzywa-arkusz-pixel.py` (NEAREST). Źródło: `propozycje/narzedzia/warzywa-ikony-autor.jpg`. Ceny wg `PRICE[12]`: dawne rzeczy dostały ceny 12-elementowej tabeli (cebula g2, ziemniak g3). Wpis w `eksport-zestawy.js` wyłączony, żeby nie nadpisał arkusza.
 - v1.67 (2026-12-12): zestaw **W powietrzu** (12 ikon od autora: chmurka, biedronka, motylek, ptaszek, balon, latawiec, helikopter, tęcza, słoneczko, księżyc, samolot, samolocik; arkusz `assets/sklep/z_wpowietrzu.png` robi `propozycje/narzedzia/powietrze-arkusz-pixel.py`, NEAREST). W nowym sklepie wcześniej nie było zestawu „W powietrzu” (stara biom „Powietrze” była schowana). Id dawnych 8 rzeczy zostają, więc zakupy dziecka zostają. Zmienione ceny: tęcza g3 (była pk2), samolot pk2 (był pk1). Nowe: helikopter g2, słoneczko pk1, księżyc pk2, samolocik pk3.
 - v1.66 (2026-12-12): nowy zestaw „Zima” (12 ikon zimowych od autora, id `zn_*`, karta tła „zima”, strona 12 rzeczy). Zimowe skarby i pupile bez zmian.
 - Gra: **v1.64** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
