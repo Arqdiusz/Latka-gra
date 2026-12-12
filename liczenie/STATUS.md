@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.70** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.71** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.71 (2026-12-12): poprawka plaży (zgłoszenie autora): wiaderko i koło ratunkowe miały białe, zamknięte obszary (uchwyt wiaderka, płytka wokół koła i jego dziura). Usunięte skryptem `plaza-arkusz-pixel.py` (tak samo jak latawiec i balon w v1.69, ale tylko w tych miejscach), białe pasy pierścienia koła zostają. Sprawdzone wszystkie 16 ikon plaży na kolorowym tle.
 - v1.70 (2026-12-12): **przywrócone dawne ceny** (prośba autora: rzeczy, które dziecko już widziało, nie drożeją). Po rozszerzeniu zestawów Warzywa (v1.68) i Leśne zwierzątka (v1.65) z 8 do 12 ikon pozycje 6–7 przeszły z tabeli 8 (różowe) na tabelę 12 (złote). Przywrócone: Cebula pk1, Ziemniak pk2 (Warzywa), Dzik pk1, Lis pk2 (Leśne). Mechanizm: `FROZEN` w `liczenie.js`. Sprawdzono, że pozostałe rzeczy wszystkich zestawów mają cenę jak przy pierwszym pokazaniu (skrypt porównujący historię `SETS`/`PRICE` z git). Zasada zapisana w `SKLEP.md` (ZASADA CEN) i `CLAUDE.md`. Wyjątek do opisania: zestawy Na mieście, Smakołyki (v1.61, podział z 16) i W powietrzu (v1.67) miały ceny zmienione przed dzisiejszym rozszerzeniem lub nigdy niewidziane przez dziecko, nie cofano ich.
 - v1.69 (2026-12-12): poprawka arkusza W powietrzu: latawiec i balon mają wyczyszczoną białą przestrzeń między linkami (skrypt czyści całą jasną bielę tylko w tych dwóch ikonach). Sprawdzono wizualnie wszystkie arkusze wdrożone dziś: bez białych zamkniętych obszarów.
 - v1.68 (2026-12-12): zestaw **Warzywa** odświeżony arkuszem pixel artu autora (12 ikon w siatce 3x4, JPEG): 8 dawnych id (`n_marchewka` … `n_ziemniak`) zostaje, dołożone 4 nowe: Bakłażan (`n_bakazan`), Rzodkiewka (`n_rzodkiewka`), Dynia (`w_dynia`, bo `n_dynia` jest w zestawie Z ogrodu), Groszek (`n_groszek`). Arkusz `assets/sklep/z_warzywa.png` robi `propozycje/narzedzia/warzywa-arkusz-pixel.py` (NEAREST). Źródło: `propozycje/narzedzia/warzywa-ikony-autor.jpg`. Ceny wg `PRICE[12]`: dawne rzeczy dostały ceny 12-elementowej tabeli (cebula g2, ziemniak g3). Wpis w `eksport-zestawy.js` wyłączony, żeby nie nadpisał arkusza.

@@ -57,6 +57,18 @@ for r in range(ROWS):
             for x in range(CELL_OUT):
                 r_, g_, b_, a_ = cp[x, y]
                 if 0 < a_ < 150 and min(r_, g_, b_) > 196: cp[x, y] = (0, 0, 0, 0)
+        # zamknięte białe obszary (zalewanie od brzegu ich nie łapie), v1.70: wiaderko (uchwyt), koło (płytka i dziura).
+        # Białe pasy pierścienia koła zostają.
+        idx = r * COLS + c
+        if idx in (2, 6):
+            cp = cell.load()
+            for y in range(CELL_OUT):
+                for x in range(CELL_OUT):
+                    rr, gg, bb, aa = cp[x, y]
+                    if aa < 24 or min(rr, gg, bb) <= 215: continue
+                    d = ((x - 31.5) ** 2 + (y - 31.5) ** 2) ** 0.5
+                    if idx == 2 and y <= 22: cp[x, y] = (0, 0, 0, 0)          # uchwyt wiaderka
+                    if idx == 6 and (d > 26 or d < 13): cp[x, y] = (0, 0, 0, 0)  # płytka wokół i dziura koła
         cells.append(cell)
 # 1: dawny zestaw Plaża (piłka, łopatka, wiaderko, lody, parasol, zamek, koło, skrzynia)
 # 2: nowy zestaw Letnie skarby (klapki, okulary, krem, palma, krab, deska, muszla, kokos)
