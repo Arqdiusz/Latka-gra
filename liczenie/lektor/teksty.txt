@@ -100,3 +100,21 @@ sk_prez_kup | Kup te rzeczy, a prezenty się otworzą!
 sk_prez_jedna | Kup jeszcze jedną rzecz, a prezenty się otworzą!
 sk_prez_otw | Hura, prezenty się otworzyły!
 sk_prez_pozn | Ten prezent otworzy się później!
+# --- Napisy w grze, które na razie czyta tylko głos urządzenia albo wcale (v1.55; do ewentualnego nagrania) ---
+# Raty i wymiana gwiazdek w sklepie
+sk_kupuje | Kupuję!
+sk_odkladam | Odkładam!
+sk_zbieram | Zbieram dalej!
+sk_wymiana | Wymień złotą gwiazdkę na trzy niebieskie.
+# Pytanie przy systemowym „Cofnij” na ekranie głównym
+zamknac | Zamknąć grę?
+zamknac_nie | Nie
+zamknac_tak | Tak
+# Zdania z sekcji sklepu składane z nagrań (pełne brzmienie, jak czyta telefon)
+sk_zach_roz | Za dziesięć złotych gwiazdek dostaniesz różową. Liczymy dalej!
+sk_zach_nieb | Niebieskie dostajesz za zadania. Liczymy dalej!
+sk_zach_zlote | Rozwiązuj zadania, a je zdobędziesz!
+# Przykładowe zdania działań (czytane słowami): „siedem dodać pięć równa się dwanaście.”
+przyklad_dzialanie | Siedem dodać pięć równa się dwanaście.
+test_tempo | Jeden, dwa, trzy, cztery, pięć.
+test_pochwala | Super!

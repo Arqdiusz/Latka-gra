@@ -1,6 +1,6 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.53** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.55** (`liczenie/index.html`).
 Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
@@ -26,7 +26,7 @@ Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 - **Zadania:** dodawanie, odejmowanie, „czego brakuje”; poziom dobiera gra (zakres do 10 lub 20), bez powtórek w rundzie, runda 5 zadań.
 - **Liczenie palcem** na głos, stopniowe zasłanianie owoców (chmurka), pomoc po pomyłkach, bez kar.
 - **Gwiazdki:** niebieskie (5 = złota), złote (10 = różowa), różowe; w rundzie rosną (v1.38: początek niebieskie, środek mieszane, koniec złote); +2 złote za rundę; licznik-żetony w grze.
-- **Lektor:** nagrane głosy (zestaw „pani”, 80 nagrań z ElevenLabs, sklejane w zdania), awaryjnie głos telefonu; tempo, „Test głosu”, wybór po dobrym wyniku. Brak nagrań „pana”.
+- **Lektor (od v1.55): tylko głos urządzenia (speechSynthesis).** Nagrane mp3 wyłączone stałą `CLIPS_ENABLED = false` w `liczenie.js` (pliki `lektor/pani/` i cały kod zostają; `true` przywraca nagrany lektor i przełącznik w panelu rodzica). Wszystkie teksty lektora do ewentualnego nagrania: `lektor/teksty.txt` (nazwa | tekst). Tempo i „Test głosu” działają jak dotąd.
 - **Sklep:** 17 zestawów, prezenty, raty, 14 klawiatur — patrz sekcja „Sklep”.
 - **Kupione rzeczy pojawiają się na planszach** (v1.22; od v1.41 tylko z nowych zestawów, rzeczy ze starych biomów już nie), a tło planszy to karta zestawu (pole `card`, 3 tła).
 - **Panel rodzica** (kłódka): działania, poziom, zakres, głos, tempo, tło wokół gry, sklep (pokaż/ukryj, ceny „Tańsze”, zwrot zakupów), postępy, reset.

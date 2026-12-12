@@ -356,6 +356,9 @@
     // „7 dodać 5. Ile jest razem?” → n07 + dodac + n05 + q_razem, i gra je jeden po drugim
     // przez Web Audio (bez czekania). Gdy czegoś brakuje — całe zdanie czyta głos telefonu.
     // Zestawy: "pani" (jest), "pan" (dopisać tutaj, gdy będą nagrania) — „na zmianę” bierze pana.
+    // PRZEŁĄCZNIK: false = cały lektor idzie głosem urządzenia (speechSynthesis); true = wraca nagrany (pliki i kod zostają).
+    const CLIPS_ENABLED = false;
+    const lekOn = () => CLIPS_ENABLED && cfg.lek !== "telefon";
     const CLIP_SETS = ["pani"],
         CLIP_RATE = { slow: 0.94, norm: 1, fast: 1.1 },
         CLIP_V = 14,
@@ -375,7 +378,7 @@
         if (navigator.audioSession) navigator.audioSession.type = "playback";
     } catch (e) {}
     const clipSet = () => (cfg.vmix && vTurn && CLIP_SETS.includes("pan") ? "pan" : "pani");
-    const clipOn = () => cfg.lek !== "telefon" && CL.phr.size > 0;
+    const clipOn = () => lekOn() && CL.phr.size > 0;
     async function clipLoad(set) {
         if (CL.buf[set]) return;
         CL.buf[set] = {};
@@ -401,7 +404,7 @@
         await Promise.all([one(), one(), one(), one()]);
     }
     function clipStart() {
-        if (CL.started || cfg.lek === "telefon") return;
+        if (CL.started || !lekOn()) return;
         CL.started = true;
         fetch("lektor/teksty.txt?v=" + CLIP_V)
             .then((r) => (r.ok ? r.text() : ""))
@@ -1954,9 +1957,9 @@
             '<div class="pSec">Ustawienia</div>' +
             seg("Zadań w rundzie", "tasks", [[3, "3"], [5, "5"], [8, "8"], [10, "10"]]) +
             seg("Czytanie na głos", "voice", [[true, "Tak"], [false, "Nie"]], window.speechSynthesis ? (plVoice ? "Głos: " + plVoice.name : "Brak polskiego głosu w tym urządzeniu — może czytać obcym akcentem.") : "To urządzenie nie umie czytać na głos.") +
-            seg("Lektor", "lek", [["nagrany", "Nagrany"], ["telefon", "Głos telefonu"]], "„Nagrany”: prawdziwe nagrania pani, gra czyta od razu. Czego nie ma w nagraniach, przeczyta głos telefonu.") +
+            (CLIPS_ENABLED ? seg("Lektor", "lek", [["nagrany", "Nagrany"], ["telefon", "Głos telefonu"]], "„Nagrany”: prawdziwe nagrania pani, gra czyta od razu. Czego nie ma w nagraniach, przeczyta głos telefonu.") : "") +
             '<button type="button" class="pTest">▶ Test głosu</button><p class="pNote pVT"></p>' +
-            (cfg.lek === "telefon" && plVoices.length > 1
+            (!lekOn() && plVoices.length > 1
                 ? '<div class="pOpt"><b>Głos lektora</b><div class="pVoices">' +
                   '<button type="button" data-u="" class="' + (vPick ? "" : "on") + '">▶ Sam wybierz <small>(' + (plVoices[0] ? vLabel(plVoices[0]) : "") + ")</small></button>" +
                   plVoices.map((v, i) => '<button type="button" data-i="' + i + '" class="' + (vPick === v.voiceURI ? "on" : "") + '">▶ ' + vLabel(v) + "</button>").join("") +
@@ -1964,7 +1967,7 @@
                 : "") +
             seg("Po dobrym wyniku", "po", [["krotko", "Sama pochwała"], ["dzialanie", "Całe działanie, szybko"]], "„Całe działanie”: lektor szybko powtarza np. „7 dodać 5 równa się 12”. O gwiazdkach mówi tylko przy różowej.") +
             seg("Tempo lektora", "vrate", [["slow", "Wolniej"], ["norm", "Zwykle"], ["fast", "Szybciej"]]) +
-            seg("Głosy", "vmix", [[false, "Jeden głos"], [true, "Na zmianę: pani i pan"]], cfg.lek !== "telefon" && !CLIP_SETS.includes("pan") ? "Nagrań pana jeszcze nie ma — nagrany lektor czyta głosem pani." : "Głos zmienia się przy każdym zadaniu. Gdy telefon nie ma męskiego polskiego głosu, ten sam głos czyta niżej.") +
+            seg("Głosy", "vmix", [[false, "Jeden głos"], [true, "Na zmianę: pani i pan"]], lekOn() && !CLIP_SETS.includes("pan") ? "Nagrań pana jeszcze nie ma — nagrany lektor czyta głosem pani." : "Głos zmienia się przy każdym zadaniu. Gdy telefon nie ma męskiego polskiego głosu, ten sam głos czyta niżej.") +
             seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
             seg("Tło wokół gry", "frame", Object.entries(FRAMES), "Pas na górze i na dole zostawia miejsce na kamerę i gesty telefonu.") +
             seg("Pełny ekran po „Gramy”", "full", [[true, "Tak"], [false, "Nie"]], "Na iPhonie przeglądarki nie pozwalają stronom na pełny ekran — tam warto dodać grę do ekranu początkowego.") +
@@ -1992,7 +1995,7 @@
                         renderParent();
                         if (key === "sound" && cfg.sound) sfx.good();
                         if (key === "frame") applyFrame();
-                        if (key === "lek" && cfg.lek !== "telefon") clipStart();
+                        if (key === "lek" && lekOn()) clipStart();
                         if ((key === "voice" && cfg.voice) || key === "lek") say("Cześć! Liczymy razem.");
                         if (key === "vrate") say("Jeden, dwa, trzy, cztery, pięć.");
                         if (key === "po") cfg.po === "dzialanie" ? say("7 dodać 5 równa się 12.", true, true) : say("Super!");
@@ -2020,7 +2023,7 @@
         );
         // Test głosu: czyta zdanie i pokazuje, co odpowiedziało urządzenie
         $(".pTest").onclick = () => {
-            if (cfg.lek !== "telefon" && cfg.voice) {
+            if (lekOn() && cfg.voice) {
                 const ok = clipSay("Cześć! Liczymy razem.", true);
                 $(".pVT").textContent = "Nagrany lektor: " + CL.got + " z " + CL.want + " nagrań" + (CL.err ? ", błędy: " + CL.err : "") + (ok ? " · czyta ✓" : " · nagrania jeszcze się wczytują albo ich brak — czyta głos telefonu");
                 if (ok) return;
