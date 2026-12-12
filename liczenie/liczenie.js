@@ -2269,13 +2269,17 @@
         // Fast food (v1.60, od v1.61 dwa zestawy po 8) — arkusze robi propozycje/narzedzia/fastfood-arkusz-gladki.py
         ["fastfood", "Na mieście", "slodycze", [["ff_napoj","Napój"],["ff_frytki","Frytki"],["ff_hotdog","Hot dog"],["ff_pizza","Pizza"],["ff_kanapka","Kanapka"],["ff_bulka","Hot dog w bułce"],["ff_kebab","Kebab"],["ff_burger","Burger"]]],
         ["wypieki", "Smakołyki", "slodycze", [["ff_rogalik","Rogalik"],["ff_precel","Precel"],["ff_paczek","Pączek"],["ff_babeczka","Babeczka"],["ff_pierozki","Pierożki"],["ff_sushi","Sushi"],["ff_udko","Udko"],["ff_burrito","Burrito"]]],
+        // Plaża (v1.64): arkusz pixel art autora, pierwsze 8 ikon z sheetu 4x4 — generuje propozycje/narzedzia/plaza-arkusz-pixel.py 1
+        ["plazaset", "Plaża", "plaza", [["pilka","Piłka plażowa"],["lopatka","Łopatka"],["wiaderko","Wiaderko"],["lody","Lody"],["parasol","Parasol"],["zamek","Zamek z piasku"],["kolo","Koło ratunkowe"],["skrzynia","Skrzynia skarbów"]]],
+        // Letnie skarby (v1.64): druga połowa arkusza plażowego autora — propozycje/narzedzia/plaza-arkusz-pixel.py 2
+        ["letnie", "Letnie skarby", "plaza", [["klapki","Klapki"],["okulary","Okulary przeciwsłoneczne"],["krem","Krem z filtrem"],["palma","Palma"],["krab","Krab"],["deska","Deska surfingowa"],["muszla","Muszla"],["kokos","Kokos z parasolką"]]],
     ];
     const PRICE = {
         8: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
         10: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
         12: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }, { pk: 2 }, { pk: 3 }],
     };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=3", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...PRICE[its.length][i] })) }));
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=4", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...PRICE[its.length][i] })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
