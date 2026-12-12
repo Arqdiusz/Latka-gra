@@ -138,7 +138,7 @@ function wlTryStart() {
         } catch (e) {}
     }
     const box = $(".wlFull");
-    box.innerHTML = '<iframe src="liczenie/?embed=1&v=50" title="Wesołe liczenie"></iframe>';
+    box.innerHTML = '<iframe src="liczenie/?embed=1&v=51" title="Wesołe liczenie"></iframe>';
     box.hidden = false;
     startQueue([
         {

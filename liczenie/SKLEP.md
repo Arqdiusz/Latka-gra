@@ -93,3 +93,6 @@ Scena każdego biomu, na której stoją kupione przedmioty (dziecko dotyka i prz
 
 ## WDROŻONE w v1.40 (2026-12-12)
 Plan wersji B działa w grze: 17 zestawów, 4 rzeczy od razu, prezenty „?”, ceny rosnące 1–3, stare 64 rzeczy schowane, 6 nowych klawiatur. Dodatkowo: nowe zestawy odblokowuje zagadka (po 6 kupionych rzeczach z zestawu, 1 zestaw dziennie). Start: Domowe, Rybki, Słodycze, Owoce. Szczegóły: `STATUS.md`.
+
+## Raty (v1.51)
+Gdy dziecko nie ma dość gwiazdek, „Odkładam!” przenosi to, co ma, na kartę rzeczy (odejmowane od portfela, zapis `D.part[id]`). Na karcie i w okienku: pełna gwiazdka = odłożona, pusty kontur = brakuje. „Kupuję!” dopłaca resztę. Lektor mówi „Brakuje ci jeszcze …” (istniejące klipy). Rodzic: „Oddaj gwiazdki i wyzeruj zakupy” zwraca też raty.

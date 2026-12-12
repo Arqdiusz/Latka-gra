@@ -1,6 +1,6 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.50** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.51** (`liczenie/index.html`).
 Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
@@ -54,7 +54,7 @@ Pixel art na siatce 29 w stylu delfina (gruby kontur, duże oczy 4×5, rumieńce
 - **Ceny 1–3 gwiazdki:** w biomie 2 rzeczy za niebieskie (1–2), 4 za złote (1/2/2/3), 2 za różowe (1–2). Rodzic: „Tańsze”.
 - Klawiatury: Tęczowa (darmowa), Morska, Leśna, Piaskowa, Niebo, Boisko, Cukierkowa, Złota; część z efektami klawiszy. Pozostałe 6 czeka na wdrożenie.
 - Portfel = licznik gwiazdek (niebieskie, złote 0–9, różowe); zakup to liczenie gwiazdek na głos.
-- **Plan nowego sklepu (wersja B, `SKLEP.md`):** zestaw = kafelek; od razu 4 rzeczy do kupienia, reszta to prezenty; gdy z widocznych zostaje 1 niekupiona, odkrywają się 2 kolejne; start sklepu pokazuje po 1 rzeczy z zestawu. Ceny zestawu 8: 1 nieb., 2 nieb., 1 zł., 2 zł. | 2 zł., 3 zł. | 1 róż., 2 róż. Zarobek ok. 7,5 złotej na rundę, zestaw ≈ 5 rund, 15 zestawów ≈ 4–7 tygodni. Raty niepotrzebne.
+- **Plan nowego sklepu (wersja B, `SKLEP.md`):** zestaw = kafelek; od razu 4 rzeczy do kupienia, reszta to prezenty; gdy z widocznych zostaje 1 niekupiona, odkrywają się 2 kolejne; start sklepu pokazuje po 1 rzeczy z zestawu. Ceny zestawu 8: 1 nieb., 2 nieb., 1 zł., 2 zł. | 2 zł., 3 zł. | 1 róż., 2 róż. Zarobek ok. 7,5 złotej na rundę, zestaw ≈ 5 rund, 15 zestawów ≈ 4–7 tygodni. Raty (v1.51) zrobione.
 
 ## Do zrobienia / plan
 - Zaakceptować Ptaki i Instrumenty, dokończyć Domowe i pozostałe zestawy zwierząt.

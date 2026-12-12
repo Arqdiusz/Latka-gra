@@ -548,6 +548,7 @@
         kb: "kb-tecza", // motyw klawiatury
         own: {}, // kupione przedmioty: id → zapłacone { g, p }
         wv: 2, // wersja sklepu (2 = wydaje się z licznika)
+        part: {}, // v1.51: raty — id rzeczy → ile gwiazdek już odłożone
         sets: [], // v1.40: odblokowane nowe zestawy (poza startowymi)
         setDay: "", // dzień ostatniego odblokowania zestawu (jeden na dzień)
     });
@@ -590,6 +591,7 @@
     const fakeWallet = location.search.match(/[?&]portfel=(\d+),(\d+)(?:,(\d+))?/);
     if (fakeWallet) fakeWallet[3] !== undefined ? ((D.blue = Math.min(+fakeWallet[1], 4)), (D.bar = Math.min(+fakeWallet[2], 9)), (D.pink = +fakeWallet[3])) : ((D.bar = Math.min(+fakeWallet[1], 9)), (D.pink = +fakeWallet[2]));
     if (!Array.isArray(D.sets)) D.sets = [];
+    if (!D.part) D.part = {};
     // v1.40a: pierwsza rzecz każdego nowego zestawu jest od razu dziecka (za darmo), reszta do kupienia
     function grantFree() {
         for (const b of NEWSETS) if (!D.own[b.items[0].id]) D.own[b.items[0].id] = { b: 0, g: 0, p: 0, at: D.tasks, n: 0, free: 1 };
@@ -2059,6 +2061,15 @@
                 D.bar += D.own[k].g || 0;
                 D.pink += D.own[k].p || 0;
             }
+            for (const id in D.part) {
+                const x = SHOP_ALL.find((y) => y.id === id);
+                if (!x) continue;
+                const col = costCol(cost(x));
+                if (col === "p") D.pink += D.part[id];
+                else if (col === "b") D.blue += D.part[id];
+                else D.bar += D.part[id];
+            }
+            D.part = {};
             while (D.blue >= BLUE_N) (D.blue -= BLUE_N), D.bar++;
             while (D.bar >= 10) (D.bar -= 10), D.pink++;
             D.kb = "kb-tecza";
@@ -2264,7 +2275,10 @@
     const costCol = (c) => (c.p ? "p" : c.b ? "b" : "g");
     const has = (col) => (col === "p" ? D.pink : col === "b" ? D.blue : D.bar);
     const isOwn = (it) => !!(it.free || D.own[it.id]);
-    const canBuy = (it) => { const c = cost(it); return D.blue >= c.b && D.bar >= c.g && D.pink >= c.p; };
+    // v1.51 (prośba autora): raty — dziecko odkłada tyle gwiazdek, ile ma; odłożone to pełne gwiazdki na karcie, brakujące to puste kontury
+    const nOf = (c) => c.b + c.g + c.p;
+    const paidOf = (it) => Math.min(D.part[it.id] || 0, nOf(cost(it)));
+    const canBuy = (it) => { const c = cost(it); return has(costCol(c)) >= nOf(c) - paidOf(it); };
     // ── v1.40: zestawy (strony), odkrywanie rzeczy i odblokowywanie kolejnych zestawów ──
     const setOpen = (b) => UNLOCK_ALL || START_SETS.includes(b.id) || D.sets.includes(b.id);
     const SETLIST = () => NEWSETS.filter(setOpen);
@@ -2621,7 +2635,13 @@
             else if (own) card.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
             const tag = document.createElement("div");
             tag.className = "tag";
-            if (!own) for (let k = 0; k < c.b + c.g + c.p; k++) tag.appendChild(mkStar(col, 22));
+            if (!own) {
+                const pd = paidOf(it);
+                for (let k = 0; k < nOf(c); k++) {
+                    if (k < pd) tag.appendChild(mkStar(col, 22));
+                    else { const e = emptyStar(); e.style.width = e.style.height = "22px"; tag.appendChild(e); }
+                }
+            }
             card.appendChild(tag);
             card.onclick = () => openBuy(it);
             box.appendChild(card);
@@ -2698,12 +2718,19 @@
             btn.textContent = "Masz już!";
         } else {
             // stać: same obrysy, przy zakupie gwiazdki wlatują po kolei; brakuje: tyle pełnych, ile masz
-            for (let k = 0; k < n; k++) pr.appendChild(!ok && k < hv ? mkStar(col, 46) : emptyStar());
+            // wypełnione = już odłożone na tę rzecz, puste kontury = jeszcze brakuje (nigdy „to, co masz w portfelu”)
+            const pd = paidOf(it);
+            for (let k = 0; k < n; k++) pr.appendChild(k < pd ? mkStar(col, 46) : emptyStar());
             if (ok) btn.textContent = "Kupuję!";
-            else {
+            else if (hv > 0) {
+                btn.classList.add("later");
+                btn.textContent = "Odkładam!";
+                const miss = n - pd - hv;
+                say("Brakuje ci jeszcze " + GEN[col][miss] + "."); // te same nagrane zdania co dotąd (sk_brak…)
+            } else {
                 btn.classList.add("later");
                 btn.textContent = "Zbieram dalej!";
-                const miss = n - hv;
+                const miss = n - pd;
                 say("Brakuje ci jeszcze " + GEN[col][miss] + "." +
                     (col === "p" ? " Za dziesięć złotych gwiazdek dostaniesz różową. Liczymy dalej!" : col === "b" ? " Niebieskie dostajesz za zadania. Liczymy dalej!" : " Rozwiązuj zadania, a je zdobędziesz!"));
             }
@@ -2777,6 +2804,37 @@
         drawShelf();
         closeBuy();
     }
+    // rata: gwiazdki z portfela lecą na kartę rzeczy i zostają tam „odłożone” (odjęte od salda)
+    async function deposit() {
+        const it = buyIt;
+        if (!it || shopBusy || isOwn(it) || canBuy(it)) return;
+        const c = cost(it), col = costCol(c), n = nOf(c), pd = paidOf(it), put = Math.min(has(col), n - pd);
+        if (put <= 0) return;
+        shopBusy = true;
+        const btn = $(".buyBtn"), slots = [...document.querySelectorAll(".buyPrice > *")], walEl = $(".wal[data-c='" + col + "']");
+        btn.disabled = true;
+        for (let k = pd; k < pd + put; k++) {
+            const a = center(walEl.querySelector(".ws")), b = center(slots[k]), e = fxStar(col, a.x, a.y, 30 * SC);
+            if (col === "p") D.pink--;
+            else if (col === "b") D.blue--;
+            else D.bar--;
+            D.part[it.id] = (D.part[it.id] || 0) + 1;
+            drawWallet();
+            bump(walEl);
+            sfx.tick(5 + k * 2);
+            await moveStar(e, a, b, 30 * SC, 46 * SC, 520, 60 * SC);
+            e.remove();
+            slots[k].replaceWith(mkStar(col, 46));
+            stars(b.x, b.y, 4, 26);
+            await wait(160);
+        }
+        store();
+        sfx.good();
+        await wait(900);
+        shopBusy = false;
+        drawShelf();
+        closeBuy();
+    }
     // zakup: gwiazdki lecą z portfela po jednej, potem czary-mary (bez lektora)
     async function doBuy() {
         const it = buyIt;
@@ -2789,7 +2847,7 @@
             slots = [...document.querySelectorAll(".buyPrice > *")],
             walEl = $(".wal[data-c='" + col + "']");
         btn.disabled = true;
-        for (let k = 0; k < n; k++) {
+        for (let k = paidOf(it); k < n; k++) {
             const a = center(walEl.querySelector(".ws")),
                 b = center(slots[k]),
                 e = fxStar(col, a.x, a.y, 30 * SC);
@@ -2806,6 +2864,7 @@
             await wait(160);
         }
         const vc0 = it.kbd ? 0 : visCount(it.b);
+        delete D.part[it.id];
         D.own[it.id] = Object.assign(c, { at: D.tasks, n: 0 }); // at, n — częściej na planszach (mixOwn)
         if (it.kbd) D.kb = it.id; // nowa klawiatura od razu włączona
         store();
@@ -2853,7 +2912,8 @@
     $(".buyBtn").onclick = () => {
         if (!buyIt) return;
         if (buyIt.kbd && isOwn(buyIt)) return (D.kb || KBS[0].id) === buyIt.id ? closeBuy() : chooseKb(buyIt);
-        if (isOwn(buyIt) || !canBuy(buyIt)) return closeBuy();
+        if (isOwn(buyIt)) return closeBuy();
+        if (!canBuy(buyIt)) return has(costCol(cost(buyIt))) > 0 ? deposit() : closeBuy();
         doBuy();
     };
 
