@@ -77,7 +77,7 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Sklep v1.25: czekać na uwagi autora (wielkość przedmiotów, efekty klawiszy, czy Morska/Leśna też mają mieć efekt). Kolejne biomy dodają się same jako nowe strony.
 - Sklep v1.26: czekać na uwagi autora do nowych biomów, poprawionych rysunków i 18 kart tła (najsłabsze: bóbr, samolot).
 - Sklep: czekać na uwagi autora do v1.13 (miejsce przycisku, ceny, przebieg zakupu); potem motywy klawiatury i kolejne biomy (każdy: rysunki w `pixel-rys.js`, `SHEETS` w `eksport-sklep.js`, wpisy w `SHOP`). „Moja kolekcja” — Etap 3.
-- **Nowe obrazki w sklepie (2026-12-12):** plan cen, tempa i odsłaniania stron na końcu `SKLEP.md` — czeka na akceptację autora (on jeszcze przegląda obrazki). Stary sklep zostaje do tego czasu. 6 kolejnych klawiatur: `propozycje/klawiatury-2.html` — czeka na ocenę.
+- **Nowe obrazki w sklepie (2026-12-12):** plan cen, tempa i odsłaniania stron na końcu `SKLEP.md` — czeka na akceptację autora (on jeszcze przegląda obrazki). Stary sklep zostaje do tego czasu. 6 kolejnych klawiatur: `propozycje/klawiatury-2.html` — autor: „Klawiatury okej”.
 - Czeka na decyzję autora: kupowanie „na raty” (dziecko zostawia część gwiazdek na przedmiocie, dopłaca po kolejnych rundach; karta z częściowo pełnymi ramkami).
 - Nagroda za różowe gwiazdy — do ustalenia z autorem (nic nie dodawać bez decyzji).
 - Poczekać na uwagi autora o ramce (wielkość marginesów, wybór tła; domyślne tło to kolor świata).
