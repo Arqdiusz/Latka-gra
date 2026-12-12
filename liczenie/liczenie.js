@@ -2903,6 +2903,9 @@
                 p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("portrait").catch(() => {})).catch(() => {});
         } catch (e) {}
     }
+    // v1.46 (prośba autora): pierwsze stuknięcie w cokolwiek (sklep, kłódka, „Gramy”) włącza pełny ekran — przeglądarka wymaga gestu;
+    // tam, gdzie pełny ekran nie istnieje (iPhone Safari), nic się nie dzieje i gra działa dalej. Raz na wejście, ✕ ze świata pełnego ekranu nie wraca sam.
+    document.addEventListener("pointerdown", () => goFull(), { once: true, capture: true });
     $(".playBtn").onclick = () => {
         goFull();
         sfx.good();
