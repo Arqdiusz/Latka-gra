@@ -1,6 +1,6 @@
 # SKLEP W GRZE „WESOŁE LICZENIE” — plan dla Claude Code
 
-**Bieżący etap: 1 zrobiony (v1.16: portfel = licznik, zakupy za niebieskie/złote/różowe, klawiatury), Etap 2 zrobiony: wszystkie 6 biomów (Na wodzie, Powietrze, Boisko w v1.26) + karty biomów (3 tła na biom, tło planszy wg biomu kupionej rzeczy). Lista przedmiotów w v1.26 trochę inna niż niżej (Na wodzie: bóbr zamiast ryby skaczącej; Boisko: skakanka, piłka do kosza, medal zamiast rękawic, bramki, kosza).** Domyślne odpowiedzi na stronie: układ C (kafle), styl B (pucołowate), ceny 2/4/6 + „Tańszy sklep” w panelu, migracja portfela tak, niebieskie nie do wydawania, „Ukryj sklep” i „Wyzeruj zakupy” w panelu. Po każdym etapie zaktualizuj tę linijkę i „Status” w `liczenie/CLAUDE.md`.
+**Stan na v1.51: nowy sklep (17 zestawów, prezenty, raty) działa — patrz sekcje „WDROŻONE” i „Raty” na dole oraz `STATUS.md`; poniższy opis Etapów 0–2 jest historyczny.** Dawny stan: 1 zrobiony (v1.16: portfel = licznik, zakupy za niebieskie/złote/różowe, klawiatury), Etap 2 zrobiony: wszystkie 6 biomów (Na wodzie, Powietrze, Boisko w v1.26) + karty biomów (3 tła na biom, tło planszy wg biomu kupionej rzeczy). Lista przedmiotów w v1.26 trochę inna niż niżej (Na wodzie: bóbr zamiast ryby skaczącej; Boisko: skakanka, piłka do kosza, medal zamiast rękawic, bramki, kosza).** Domyślne odpowiedzi na stronie: układ C (kafle), styl B (pucołowate), ceny 2/4/6 + „Tańszy sklep” w panelu, migracja portfela tak, niebieskie nie do wydawania, „Ukryj sklep” i „Wyzeruj zakupy” w panelu. Po każdym etapie zaktualizuj tę linijkę i „Status” w `liczenie/CLAUDE.md`.
 Uruchomienie: autor pisze hasło **„SKLEP”** (albo „SKLEP, etap N”). Wtedy wykonaj bieżący etap z tego pliku i zatrzymaj się do decyzji autora.
 
 ## Cel
@@ -86,7 +86,7 @@ Scena każdego biomu, na której stoją kupione przedmioty (dziecko dotyka i prz
 - **Zarobek** (symulacja na kodzie v1.39, 5 zadań): ok. 7,5 złotej na rundę (młodsze 8 nieb. + 6 zł., starsze 3 nieb. + 7 zł.).
 - **Przykład:** pierwsze 4 rzeczy zestawu ≈ 3,6 złotej (pół rundy), następne 2 = 5 złotych (ok. 1 rundy), 2 różowe = 30 złotych (ok. 4 rund). Cały zestaw ≈ 39 złotych ≈ 5 rund. Pierwsze czwórki we wszystkich 15 zestawach ≈ 54 złote ≈ 7 rund (pierwsze 2–3 dni), potem różowe hamują. 15 zestawów ≈ 590 złotych ≈ 80 rund ≈ 4 tygodnie przy 3 rundach dziennie (ok. 7 tygodni przy 4 dniach w tygodniu).
 - **Stare 64 rzeczy (decyzja autora): na razie chowamy** — przy wdrożeniu nowych obrazków znikają ze sklepu, kod, grafiki i zapis zakupów zostają (bez usuwania).
-- Raty niepotrzebne. Rodzic: „Tańsze” jest, można dodać „Droższe” (różowe 1–3).
+- Raty (plan: niepotrzebne; Arek zmienił zdanie, zrobione w v1.51). Rodzic: „Tańsze” jest, można dodać „Droższe” (różowe 1–3).
 - Tła: zestawy pasujące do starych biomów biorą ich karty (rybki → Pod wodą, ptaki → Powietrze, domowe → Wieś, zimowe → Zima, las → Las); Safari, Kosmos, Słodycze, Instrumenty, Owoce/warzywa — nowe karty.
 - Klawiatury zostają; 6 kolejnych zaakceptowanych przez autora: `propozycje/klawiatury-2.html` (Kwiatkowa, Arbuzowa, Miodowa, Lodowa, Muzyczna, Dinozaurowa).
 
