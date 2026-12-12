@@ -1,11 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.58** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.59** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
-- Gra: **v1.58** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
+- Gra: **v1.59** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
 - Artefakt claude.ai (osobny link) jest w stanie v1.23 i wymaga ponownej publikacji.
 - **Historia od v1.39:**
   - v1.39 Pod wodą przerysowane w stylu delfina (siatka 29).
@@ -23,6 +23,7 @@ Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
   - v1.53 cena jako gwiazdki w kolorze waluty: brakujące przygaszone, odłożone świecą.
   - v1.55 lektor tylko głos urządzenia (`CLIPS_ENABLED=false`), teksty w `lektor/teksty.txt`.
   - v1.57/v1.58 zestaw **Boisko** (12 ikon z arkusza autora) wszedł do sklepu i **został z niego wycofany na prośbę autora** (nie spodobał się). W repo zostają: rysunki `propozycje/boisko2-rys.js` (z arkusza) i `propozycje/boisko-rys.js` (moje własne), arkusz `assets/sklep/z_boisko.png` i skrypt `propozycje/narzedzia/boisko-z-arkusza.py` (PNG z arkusza → siatka 29: kadr, usunięcie tła, kwantyzacja, czarny kontur). Żeby wrócić: dopisać wiersz `["boisko", "Boisko", "boisko", […]]` do `SETS` w `liczenie.js` i do `eksport-zestawy.js`.
+  - v1.59 **Boisko wraca** — tym razem z gładkich (wektorowych) ikon autora, nie z pixel artu: 12 ikon, arkusz `assets/sklep/z_boisko.png` robi `propozycje/narzedzia/boisko-arkusz-gladki.py` (wycięcie komórek, zalanie tła od brzegu, zdjęcie białej poświaty przy konturze w 3 przebiegach, skala LANCZOS do 58 px w komórce 64, kolejność komórek = kolejność cen). Źródło: `propozycje/narzedzia/boisko-ikony-autor.png`. `eksport-zestawy.js` tego zestawu **nie** generuje.
   - v1.56 lektor: gdy brakuje niebieskich, wspomina o wymianie ze złotej; warianty tekstów losowane (`vary`, bez powtórki z rzędu): brakujące gwiazdki, zachęty, prezenty, start i koniec rundy, pochwały.
 
 ## Co jest w grze
@@ -30,14 +31,14 @@ Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 - **Liczenie palcem** na głos, stopniowe zasłanianie owoców (chmurka), pomoc po pomyłkach, bez kar.
 - **Gwiazdki:** niebieskie (5 = złota), złote (10 = różowa), różowe; w rundzie rosną (v1.38: początek niebieskie, środek mieszane, koniec złote); +2 złote za rundę; licznik-żetony w grze.
 - **Lektor (od v1.55): tylko głos urządzenia (speechSynthesis).** Nagrane mp3 wyłączone stałą `CLIPS_ENABLED = false` w `liczenie.js` (pliki `lektor/pani/` i cały kod zostają; `true` przywraca nagrany lektor i przełącznik w panelu rodzica). Wszystkie teksty lektora do ewentualnego nagrania: `lektor/teksty.txt` (nazwa | tekst). Tempo i „Test głosu” działają jak dotąd.
-- **Sklep:** 17 zestawów, prezenty, raty, 14 klawiatur — patrz sekcja „Sklep”.
+- **Sklep:** 18 zestawów, prezenty, raty, 14 klawiatur — patrz sekcja „Sklep”.
 - **Kupione rzeczy pojawiają się na planszach** (v1.22; od v1.41 tylko z nowych zestawów, rzeczy ze starych biomów już nie), a tło planszy to karta zestawu (pole `card`, 3 tła).
 - **Panel rodzica** (kłódka): działania, poziom, zakres, głos, tempo, tło wokół gry, sklep (pokaż/ukryj, ceny „Tańsze”, zwrot zakupów), postępy, reset.
 - **Ramka** z marginesami na kamerę i gesty, pełny ekran, tryb osadzony w Łatce (nagroda `wl-win`).
 - Puchary są ukryte (zapis zostaje).
 
 ## Zestawy obrazków
-Pixel art na siatce 29 w stylu delfina (gruby kontur, duże oczy 4×5, rumieńce). Arkusze podglądu: `propozycje/zwierzaki.html?g=<grupa>` i osobne strony. **Od v1.40 wszystkie zestawy z tabeli są w grze** (17 zestawów, 146 ikon; arkusze `assets/sklep/z_<id>.png` z `propozycje/eksport-zestawy.js`). Zestawy: Domowe, Rybki, Słodycze, Owoce, Safari, Ptaki, Zabawki, Warzywa, Kosmos, Zimowe pupile, Leśne, Instrumenty, Dalekie kraje, Woda i lód, Małe stworki, Zimowe skarby, Z ogrodu.
+Pixel art na siatce 29 w stylu delfina (gruby kontur, duże oczy 4×5, rumieńce). Arkusze podglądu: `propozycje/zwierzaki.html?g=<grupa>` i osobne strony. **Od v1.40 wszystkie zestawy z tabeli są w grze** (17 zestawów, 146 ikon; arkusze `assets/sklep/z_<id>.png` z `propozycje/eksport-zestawy.js`). Zestawy: Domowe, Rybki, Słodycze, Owoce, Safari, Ptaki, Zabawki, Warzywa, Kosmos, Zimowe pupile, Leśne, Instrumenty, Dalekie kraje, Woda i lód, Małe stworki, Zimowe skarby, Z ogrodu, Boisko (gładkie ikony autora).
 
 | Zestaw | Uwagi | Stan |
 |---|---|---|
