@@ -1408,3 +1408,5 @@ body.k-slodycze { background: #ffc0d8; }
 .pad .key { position: relative; }
 .bioGrid { grid-auto-rows: 136px; align-content: start; }
 .kbMini.t-lody span:not(.kok), .kbMini.t-arbuz span:not(.kok), .kbMini.t-dino span:not(.kok) { color: #fff !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.bioGrid { overflow: visible; flex: 1; grid-template-rows: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.bioNav { flex: none; margin-top: auto; padding-top: 6px; }

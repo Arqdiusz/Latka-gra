@@ -2248,7 +2248,8 @@
     const SHOP_ALL = SHOP.flatMap((b) => b.items.map((it, i) => ({ ...it, i, b }))).concat(KBS.map((k) => ({ ...k, kbd: 1 })));
     // sklep (v1.25, pomysł autora): najpierw dwa duże przyciski, potem strony (biom = strona, klawiatury po 4) ze strzałkami i numerami
     const KB_PER = 4;
-    let shopView = "home",
+    let bioPg = 0,
+        shopView = "home",
         shopPage = { things: 0, kbs: 0 },
         shopResetArmed = false,
         shopBusy = false;
@@ -2430,7 +2431,11 @@
         const g = document.createElement("div");
         const list = SETLIST();
         g.className = "bioGrid" + (list.length > 9 ? " many" : "");
+        // v1.43 (prośba autora): strony po 9 kafelków, duże strzałki i numery zamiast przewijania
+        const PER = 9, npg = Math.max(1, Math.ceil(list.length / PER));
+        bioPg = Math.min(bioPg, npg - 1);
         list.forEach((b, pg) => {
+            if (Math.floor(pg / PER) !== bioPg) return;
             const its = SHOP_ALL.filter((it) => it.b === b),
                 got = its.filter(isOwn).length,
                 t = document.createElement("button");
@@ -2467,6 +2472,30 @@
             g.appendChild(t);
         }
         v.appendChild(g);
+        if (npg > 1) {
+            const nav = document.createElement("nav");
+            nav.className = "pgNav bioNav";
+            const arr = (d) => {
+                const b = document.createElement("button");
+                b.className = "pgArr";
+                b.disabled = d < 0 ? bioPg === 0 : bioPg === npg - 1;
+                b.setAttribute("aria-label", d < 0 ? "Poprzednia strona" : "Następna strona");
+                b.innerHTML = '<svg viewBox="0 0 40 40"><path d="' + (d > 0 ? "M13 6 L31 20 L13 34 Z" : "M27 6 L9 20 L27 34 Z") + '" fill="#fff" stroke="#c9861a" stroke-width="3" stroke-linejoin="round"/></svg>';
+                b.onclick = () => { if (shopBusy) return; sfx.key(); bioPg += d; drawShop(d); };
+                return b;
+            };
+            const nums = document.createElement("div");
+            nums.className = "pgNums";
+            for (let i = 0; i < npg; i++) {
+                const b = document.createElement("button");
+                b.className = "pgNum" + (i === bioPg ? " on" : "");
+                b.textContent = i + 1;
+                b.onclick = () => { if (shopBusy || i === bioPg) return; sfx.key(); const d = i - bioPg; bioPg = i; drawShop(d); };
+                nums.appendChild(b);
+            }
+            nav.append(arr(-1), nums, arr(1));
+            v.appendChild(nav);
+        }
     }
     // v1.42: lektor w sklepie mówi, kiedy otworzą się prezenty „?” (klipy sk_prez_* w lektor/teksty.txt)
     function giftHint(b) {
