@@ -16,6 +16,12 @@ for r in range(ROWS):
     for c in range(COLS):
         t = im.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)).convert("RGBA")
         px = t.load(); w, h = t.size
+        # latawiec (5) i balon (4): białe przerwy między linkami są zamknięte, więc zalewanie od brzegu ich nie łapie;
+        # w tych dwóch ikonach nie ma białych elementów, więc czyścimy całą jasną bielę
+        if r * COLS + c in (4, 5):
+            for y in range(h):
+                for x in range(w):
+                    if px[x, y][3] >= 24 and min(px[x, y][:3]) > 225: px[x, y] = (0, 0, 0, 0)
         light = lambda p: p[3] < 24 or (p[0] > 232 and p[1] > 232 and p[2] > 232)
         seen = [[False] * w for _ in range(h)]
         q = deque()
