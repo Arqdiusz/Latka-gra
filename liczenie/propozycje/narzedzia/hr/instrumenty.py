@@ -323,6 +323,131 @@ for y in range(29):
         if c.g[y][x] == '.' and c.get(x - 1, y) not in '.' and c.get(x + 1, y) not in '.' and c.get(x, y - 1) not in '.': c.g[y][x] = 'b'
 save('i_harfa', c, dict(a='#e8a868', b='#c07838', c='#8a5228', d='#2f6fb8', w='#ffffff', R='#ff4a4a', O='#ff9a2a', Y='#ffd23f', G='#4caf50', B='#3fa8f0', V='#a65ee8'))
 
+# ---------- v2: gitary (instrumenty-gitary.py + ręczne poprawki) i saksofon z pochyloną czarą, gotowe siatki ----------
+V2 = {
+"i_gitara": {
+"pal": {
+"a": "#ffd88a",
+"b": "#ffa533",
+"c": "#e0781a",
+"n": "#8a5228",
+"m": "#6a3a1a",
+"H": "#4a2a12",
+"r": "#e0781a",
+"h": "#6a3a1a",
+"k": "#fff0c8",
+"w": "#ffffff"
+},
+"g": [
+"......................mmm",
+"....................#.nmm",
+"...................#.nknm#",
+"....................nkn.#",
+"...................nkn",
+"..................nkn",
+".................nkn",
+"..........aaaaa.nkn",
+".........aaabbbnkn",
+"........aabbbbnkn",
+"........aabbbnknbc",
+"....aaaaabbHHknbbc",
+"..aaabbbbbHHHHbbcc",
+".aaabbbbbbHHHHbbcc",
+"aaabbbbbbbkHHbbcc",
+"aabwbbbbbkbbbbccc",
+"abwbbbbbkbbbbcc",
+"abbbbbbkbbbbbc",
+"abhhbbkbbbbbcc",
+"abbhhbbbbbbbcc",
+".bbbhhbbbbbbcc",
+".abbbhhbbbbcc",
+"..bbbbhbbbccc",
+"...cbbbbcccc",
+".....ccccc"
+]
+},
+"i_elektryczna": {
+"pal": {
+"a": "#e0b8ff",
+"b": "#a65ee8",
+"c": "#7432b8",
+"n": "#ffe2a8",
+"m": "#7432b8",
+"W": "#ffffff",
+"Y": "#ffd23f",
+"k": "#fff0c8",
+"N": "#fff8e0"
+},
+"g": [
+"......................mmm",
+".....................mmmm",
+"....................nmmmm",
+"...................nnnmm",
+"..................nNn",
+".........aa......nNn",
+"........aaaa....nNn",
+".......aabbc...nNn",
+"......aaabcc..nNn",
+"......aabccc.nNn",
+".....aabbcc.nNn",
+"....aabbbc.nNn",
+"..aaaabbbbnNn",
+".aaabbbbbnNn",
+"aabbbb#bnnn",
+"aabbbbb#knnbbaaa",
+"abbb#bbk#bbbbbabc",
+"abbbb#kbb#bbbbbcc",
+"abbbbk#bbb#bbccc",
+"abbYYbb#bbbbccc",
+"abbYYYbb#bbcc",
+".abbYYbbbbbcc",
+"..bbbbbbbbcc",
+"...ccbbcccc",
+".....cccc"
+]
+},
+"i_saksofon": {
+"pal": {
+"a": "#b8f5a0",
+"b": "#5fd04a",
+"c": "#2e9a32",
+"o": "#ff9a2a",
+"I": "#1f5a28",
+"m": "#2e5a2e",
+"K": "#ffd23f"
+},
+"g": [
+".mmbbb",
+"m...bbc",
+"m...abbc",
+"....abbbc",
+".....abbc",
+".....abbbc",
+"......aKKbc",
+"......abbbc",
+".......abbbc....",
+".......aKKbc...oooooooo",
+"........abbbc...ooooooooooo",
+"........abbbc...aaabbbooooo",
+".........aKKbc...aabbbbcc",
+".........abbc.....abbbbc",
+"..........abbc....abbbcc",
+"..........abbc....abbbc",
+"..........aKKbc...abbc",
+"...........abbc...abbc",
+"...........abbb...abbc",
+"............abbc..abbbc",
+"............aKKbc.abKbc",
+".............abbbcabbbc",
+".............abbbbbbbcc",
+"..............abbbbbbcc",
+"...............cbbbbcc",
+"................ccccc"
+]
+}
+}
+OUT.update(V2)
+
 if __name__ == '__main__':
     from ipv import preview
     IDS = ['i_akordeon', 'i_gitara', 'i_elektryczna', 'i_trabka', 'i_saksofon', 'i_rog', 'i_pianino', 'i_harfa']

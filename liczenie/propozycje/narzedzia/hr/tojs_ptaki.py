@@ -1,6 +1,6 @@
 import sys, json
 sys.path.insert(0,'/tmp/w/hr'); from prev import parse
-NAMES={'p_sowa':'Sowa','p_tukan':'Tukan','p_pingwin':'Pingwin','p_ara':'Ara','p_kogut':'Kogut','p_labedz':'Łabędź','p_kaczka':'Kaczka','p_pelikan':'Pelikan'}
+NAMES={'p_sowa':'Sowa','p_tukan':'Tukan','p_pingwin':'Pingwin A','p_pingwinB':'Pingwin B','p_ara':'Ara','p_kogut':'Kogut','p_labedz':'Łabędź','p_kaczka':'Kaczka','p_pelikan':'Pelikan'}
 items=parse(sys.argv[1])
 out={k:{'n':NAMES[k],'pal':v['pal'],'g':v['g']} for k,v in items.items()}
 js='''// Ptaki rysowane ręcznie piksel po pikselu (siatka 29) według wzorów autora. Generator: narzedzia/hr/ptaki.txt + tojs_ptaki.py. Litery = kolory z pal, "#" = czarna linia, wielka litera = bez cieniowania.

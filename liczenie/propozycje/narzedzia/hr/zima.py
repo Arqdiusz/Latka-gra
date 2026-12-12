@@ -217,6 +217,31 @@ c.blk('#.#.#\n.#.#.', 12, 22)
 blush(c, 20, 7, 20)
 save('zm_zajac', c, dict(W='#ffffff', w='#f2f6fa', v='#d6e0ea', p='#ff8fa8', b='#3f9bf0', B='#7ec4ff', d='#2470c0', n='#7ec4ff', N='#3f8bd0', u='#ffffff', m='#ff8fa8'))
 
+
+# ---------- Jeżyk leśny (bez szalika) do grupy Las ----------
+c = C(29, 29)
+def spiky2(x, y):
+    dx, dy = x + .5 - 14.5, y + .5 - 14
+    a = math.atan2(dy, dx); r = math.hypot(dx, dy)
+    ph = (a * 16 / (2 * math.pi)) % 1
+    tri = 1 - 2 * abs(ph - 0.5)
+    R = (11.2 + 2.2 * tri) if dy < 3 else 12.0
+    return r <= R and y < 26
+c.fn(spiky2, 'h')
+mirror(c)
+shade(c, 'h', 14.5, 13, 12, 11, 'k', 'h', 'H', lo=-1.2, hi=0.3)
+c.fn(lambda x, y: ((x + .5 - 14.5) / 8.4) ** 2 + ((y + .5 - 17.5) / 8.6) ** 2 <= 1 and y < 26, 'f')
+shade(c, 'f', 14.5, 16, 8.5, 8.5, 'F', 'f', 'g', lo=-0.8, hi=0.55)
+c.edge('#', ('f', 'F', 'g'), into=('h', 'k', 'H'))
+for ex in (6.2, 22.8):
+    E(c, ex, 10.2, 2.3, 2.3, 'e')
+c.edge('#', ('e',), into=('h', 'k', 'H', 'f', 'F', 'g'))
+eyes(c, 13, 9, 16)
+nose(c, 13, 18); c.blk('#...#\n.###.', 12, 19)
+c.set(14, 20, '#')
+blush(c, 19, 7, 20)
+save('z_jez', c, dict(e='#fbe0b0', k='#a8683a', h='#8a5028', H='#6a3a1c', F='#fff3dc', f='#fbe0b0', g='#ecc488'))
+
 with open('/tmp/w/hr/zima.txt', 'w') as f:
     for id_, (pal, rows) in OUT.items():
         f.write('== ' + id_ + '\npal ' + ' '.join(k + '=' + v for k, v in pal.items()) + '\n' + '\n'.join(rows) + '\n')

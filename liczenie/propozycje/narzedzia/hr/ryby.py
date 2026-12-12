@@ -155,32 +155,52 @@ for i in range(1, NR):
 c.edge('#', ('e',), into=BODY)
 save('r_muszla', c, dict(a='#ffd6e6', b='#ffa6c6', c='#ec74a2', e='#ff8ab4'))
 
-# ---------- 6. Krewetka ----------
+# ---------- 6. Krewetka (v3: otwarte C, głowa u góry z lewej) ----------
 c = C(29, 29)
-cx, cy, R = 15.5, 14.5, 6.9
-pts = [(cx + R * math.cos(math.radians(a)), cy + R * math.sin(math.radians(a))) for a in [-172 + i * 2.6 for i in range(96)]]
-tube2(c, pts, lambda t: 3.6 - 1.7 * t, lambda t, s, x, y: 'a')
-c.ell(8.6, 11.6, 3.4, 3.1, 'h')
-spans(c, {19: [(8, 10)], 20: [(6, 10)], 21: [(5, 9)], 22: [(5, 7)], 23: [(5, 6)]}, 'f')
-spans(c, {21: [(9, 10)], 22: [(8, 10)], 23: [(8, 9)]}, 'f')
-shade3(c, ('a',), 15, 12, 8, 'a', 'b', 'c')
-for ang in (-110, -70, -30, 10, 50):
-    a_ = math.radians(ang); r0 = 2.2; r1 = 10.5
-    for k in range(40):
-        r = r0 + (r1 - r0) * k / 39
-        x, y = int(cx + r * math.cos(a_)), int(cy + r * math.sin(a_))
-        if c.get(x, y) in BODY: c.set(x, y, '#')
-c.edge('#', BODY, into=('h', 'f'))
-c.blk('W#\n##', 6, 10)
-for (x, y) in ((4, 10), (3, 9), (2, 8), (1, 7), (1, 6), (2, 5), (3, 4), (4, 4), (5, 4), (6, 4), (7, 4), (8, 4), (9, 4), (10, 4), (11, 4),
-               (5, 9), (4, 8), (3, 7), (3, 6), (4, 5)): pass
-ant = [(4, 11), (3, 10), (2, 9), (1, 8), (1, 7), (1, 6), (2, 5), (3, 4), (4, 3), (5, 3), (6, 3), (7, 3), (8, 3), (9, 3), (10, 3), (11, 3), (12, 3), (13, 2), (14, 2)]
-ant2 = [(5, 7), (4, 6), (4, 5)][:0] + [(6, 7), (5, 6), (5, 5), (6, 5), (7, 5)]
-for p in ant + ant2: c.set(p[0], p[1], '%')
+cx, cy, R = 15, 14, 6.8
+pts = [(6 + i * (cx - 6) / 30, cy - R) for i in range(30)]
+pts += [(cx + R * math.cos(math.radians(a)), cy + R * math.sin(math.radians(a))) for a in [-90 + i * 1.5 for i in range(121)]]
+pts += [(cx - i * 0.12, cy + R) for i in range(1, 26)]
+n = len(pts)
+TB = [0.17, 0.30, 0.43, 0.56, 0.69, 0.81]
+def kpick(t, s, x, y):
+    if t < 0.06: return 'h'
+    for tb in TB:
+        if abs(t - tb) < 0.011: return '#'
+    k = sum(1 for tb in TB if t > tb)
+    return 'a' if k % 2 == 0 else 'b'
+tube2(c, pts, lambda t: 4.0 - 2.0 * t, kpick)
+c.ell(5.2, 7.6, 3.6, 3.3, 'h')
+spans(c, {7: [(0, 2)], 8: [(0, 2)]}, 'h')
+ex, ey = pts[-1]
+spans(c, {18: [(9, 10)], 19: [(7, 10)], 20: [(5, 10)], 21: [(6, 9)], 22: [(7, 10)], 23: [(5, 10)], 24: [(7, 10)], 25: [(9, 10)]}, 'f')
+c.edge('#', ('a', 'b'), into=('h', 'f'))
+c.blk('W#\n##', 4, 6)
+c.g = [['.', '.', '.'] + r[:-3] for r in c.g]
+ant = [(3, 6), (2, 6), (1, 5), (0, 4), (0, 3), (1, 2), (2, 1), (3, 1), (4, 1), (5, 0)] + [(x, 0) for x in range(6, 20)] + [(20, 1)]
+ant2 = [(3, 5), (2, 4), (2, 3), (3, 2)] + [(x, 2) for x in range(4, 8)] + [(x, 2) for x in range(8, 16)] + [(16, 3)]
+for p in ant + ant2:
+    if c.get(*p) == '.': c.set(p[0], p[1], '%')
 for x in (11, 13, 15):
-    yy = max(y for y in range(29) if c.get(x, y) in BODY + ('h',))
-    c.set(x, yy + 2, '%'); c.set(x, yy + 3, '%')
-save('r_krewetka', c, dict(a='#ffb48a', b='#ff8a5c', c='#e0603a', h='#ff7a48', f='#ff7a48'))
+    c.set(x, 13, '%'); c.set(x, 14, '%'); c.set(x - 1, 15, '%')
+save('r_krewetka', c, dict(a='#ffb07a', b='#ff9055', h='#ff7040', f='#ff7a48'))
+
+# ---------- 2b. Zielona rybka ----------
+c = C(29, 29)
+c.ell(14, 5.8, 8.5, 5.2, 'y'); c.ell(14.5, 20.3, 7.5, 4.6, 'y')
+c.fn(lambda x, y: 21 <= x <= 27 and abs(y + .5 - 13) <= 1.4 + (x - 21) * 0.9 and not (x >= 26 and abs(y + .5 - 13) < 2.2), 'y')
+c.ell(11, 13, 10, 7.6, 'a')
+shade3(c, ('a',), 11, 12, 9, 'a', 'b', 'c')
+c.edge('#', BODY, into=('y',))
+c.fn(lambda x, y: c.get(x, y) == 'y' and x % 3 == 0 and not 21 <= x, 'u')
+c.fn(lambda x, y: c.get(x, y) == 'y' and x >= 21 and (y - 13) % 3 == 0 and x > 22, 'u')
+c.fn(lambda x, y: c.get(x, y) in BODY and abs(x + .5 - (9.5 - 0.06 * (y + .5 - 13) ** 2)) < 0.55 and 7 <= y <= 18, '#')
+spans(c, {11: [(12, 13)], 12: [(12, 15)], 13: [(12, 16)], 14: [(12, 15)], 15: [(12, 13)]}, 'y')
+for (x, y) in ((14, 12), (15, 13), (14, 14)): c.set(x, y, 'u')
+c.edge('#', ('y', 'u'), into=BODY)
+c.blk('W#\n##', 4, 10)
+c.set(1, 15, '#'); c.set(2, 16, '#')
+save('r_ziel', c, dict(a='#9ff0a8', b='#55d46c', c='#2fa64c', y='#ffe45a', u='#f0a020'))
 
 # ---------- 7. Rozgwiazda ----------
 c = C(29, 29)
