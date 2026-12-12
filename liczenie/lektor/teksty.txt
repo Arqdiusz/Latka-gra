@@ -95,3 +95,8 @@ p_swietnie | Świetnie!
 p_ekstra | Ekstra!
 p_mistrz | Mistrz!
 p_wspaniale | Wspaniale!
+# --- Sklep v1.42: prezenty „?” (nagrania do zrobienia; do czasu nagrań czyta telefon) ---
+sk_prez_kup | Kup te rzeczy, a prezenty się otworzą!
+sk_prez_jedna | Kup jeszcze jedną rzecz, a prezenty się otworzą!
+sk_prez_otw | Hura, prezenty się otworzyły!
+sk_prez_pozn | Ten prezent otworzy się później!

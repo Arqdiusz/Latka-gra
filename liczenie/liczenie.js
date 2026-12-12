@@ -358,7 +358,7 @@
     // Zestawy: "pani" (jest), "pan" (dopisać tutaj, gdy będą nagrania) — „na zmianę” bierze pana.
     const CLIP_SETS = ["pani"],
         CLIP_RATE = { slow: 0.94, norm: 1, fast: 1.1 },
-        CLIP_V = 13,
+        CLIP_V = 14,
         // v1.36: przyspieszone (×1,5, ta sama wysokość) liczby i słowa działania — lektor/<zestaw>/f_<id>.mp3
         FAST_IDS = [...Array(21).keys()].map((i) => "n" + String(i).padStart(2, "0")).concat(["dodac", "odjac", "rowna"]); // podbij przy podmianie nagrań (pamięć przeglądarki)
     const CL = { phr: new Map(), maxW: 1, buf: {}, want: 0, got: 0, err: 0, src: [], end: 0, started: false };
@@ -2453,6 +2453,7 @@
                 if (shopBusy) return;
                 shopPage.things = pg;
                 go("things");
+                giftHint(b);
             };
             g.appendChild(t);
         });
@@ -2466,6 +2467,13 @@
             g.appendChild(t);
         }
         v.appendChild(g);
+    }
+    // v1.42: lektor w sklepie mówi, kiedy otworzą się prezenty „?” (klipy sk_prez_* w lektor/teksty.txt)
+    function giftHint(b) {
+        const vc = visCount(b);
+        if (vc >= b.items.length) return;
+        const left = b.items.slice(0, vc).filter((x) => !D.own[x.id]).length;
+        say(left <= 2 ? "Kup jeszcze jedną rzecz, a prezenty się otworzą!" : "Kup te rzeczy, a prezenty się otworzą!");
     }
     // prezent (pudełko z kokardą) jako SVG
     function giftSvg(size) {
@@ -2558,6 +2566,7 @@
                 g.innerHTML = giftSvg(64) + '<span class="giftQ">?</span>';
                 g.onclick = () => {
                     sfx.key();
+                    say("Ten prezent otworzy się później!");
                     g.animate([{ rotate: "0deg" }, { rotate: "-8deg" }, { rotate: "8deg" }, { rotate: "0deg" }], { duration: 380 });
                 };
                 return box.appendChild(g);
@@ -2786,6 +2795,7 @@
             const gifts = cards.slice(vc0, vc1);
             await wait(250);
             sfx.magic();
+            say("Hura, prezenty się otworzyły!");
             await Promise.all(gifts.map((g) => g.animate([{ rotate: "0deg", scale: 1 }, { rotate: "-10deg", scale: 1.08 }, { rotate: "10deg", scale: 1.08 }, { rotate: "-10deg", scale: 1.15 }, { rotate: "0deg", scale: 0.2, opacity: 0 }], { duration: 800, easing: "ease-in-out", fill: "forwards" }).finished));
             shopBusy = false;
             drawShelf();
