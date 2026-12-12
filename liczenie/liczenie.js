@@ -2824,9 +2824,11 @@
             sfx.tick(5 + k * 2);
             await moveStar(e, a, b, 30 * SC, 46 * SC, 520, 60 * SC);
             e.remove();
-            slots[k].replaceWith(mkStar(col, 46));
+            const fs = mkStar(col, 46);
+            slots[k].replaceWith(fs);
+            fs.animate([{ scale: 0.4 }, { scale: 1.35 }, { scale: 1 }], { duration: 320, easing: "ease-out" }); // gwiazdka „wpada” w miejsce raty
             stars(b.x, b.y, 4, 26);
-            await wait(160);
+            await wait(200);
         }
         store();
         sfx.good();
