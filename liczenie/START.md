@@ -56,6 +56,7 @@ Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-12, v1.56**.
 | `SKLEP.md` | Plan i ekonomia sklepu, etapy, raty. Początek jest historyczny, patrz sekcje „WDROŻONE” i „Raty”. |
 | `../CLAUDE.md` | Zasady Łatki (styl rysowania, „Nie usuwaj plików”). |
 | `lektor/teksty.txt` | Teksty lektora. |
+| `ARKUSZE-IKON.md` | Jak podmieniać ikony sklepu z arkuszy Arka (skrypty, tło, ceny, wersje). |
 | `propozycje/` | Arkusze i generatory rysunków. |
 
 ## 8. Otwarte / do zrobienia (skrót, pełna lista w `STATUS.md`)
