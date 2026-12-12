@@ -1,11 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.39** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.40** (`liczenie/index.html`).
 Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
-- Gra: **v1.39** (Pod wodą przerysowane w stylu delfina), stan z 2026-12-12.
+- Gra: **v1.40** (nowy sklep: 17 zestawów ikon, odkrywanie rzeczy, zagadka, 14 klawiatur), stan z 2026-12-12.
 - Osobna gra w katalogu `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
 - Artefakt claude.ai (osobny link) jest w stanie v1.23 i wymaga ponownej publikacji.
 
@@ -21,7 +21,7 @@ Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 - Puchary są ukryte (zapis zostaje).
 
 ## Zestawy obrazków
-Pixel art na siatce 29 w stylu delfina (gruby kontur, duże oczy 4×5, rumieńce). Arkusze podglądu: `propozycje/zwierzaki.html?g=<grupa>` i osobne strony. **W grze jeszcze żaden nowy zestaw** — Arek: rysować równolegle, wdrożyć po zebraniu puli i zatwierdzeniu.
+Pixel art na siatce 29 w stylu delfina (gruby kontur, duże oczy 4×5, rumieńce). Arkusze podglądu: `propozycje/zwierzaki.html?g=<grupa>` i osobne strony. **Od v1.40 wszystkie zestawy z tabeli są w grze** (17 zestawów, 146 ikon; arkusze `assets/sklep/z_<id>.png` z `propozycje/eksport-zestawy.js`). Zestawy: Domowe, Rybki, Słodycze, Owoce, Safari, Ptaki, Zabawki, Warzywa, Kosmos, Zimowe pupile, Leśne, Instrumenty, Dalekie kraje, Woda i lód, Małe stworki, Zimowe skarby, Z ogrodu.
 
 | Zestaw | Uwagi | Stan |
 |---|---|---|
@@ -40,7 +40,15 @@ Pixel art na siatce 29 w stylu delfina (gruby kontur, duże oczy 4×5, rumieńce
 
 **Stare zestawy (64 rzeczy w 8 biomach)** — wdrożone w sklepie: Pod wodą (przerysowane v1.39), Las, Plaża, Na wodzie, Powietrze, Boisko, Zima, Wieś. Zostaną schowane ze sklepu przy wdrożeniu nowych zestawów (kod, grafiki i zapisy zakupów zostają, nic się nie kasuje).
 
-## Sklep (stan w grze, v1.39)
+## Sklep v1.40 (wdrożony wg planu B)
+- Stare 64 rzeczy z 8 biomów **schowane** (`b.old`), zakupy i grafiki zostają, kupione wciąż pojawiają się na planszach.
+- 17 zestawów-stron; od początku odblokowane 4 (Domowe, Rybki, Słodycze, Owoce). W zestawie 4 rzeczy widać od razu, reszta to prezenty „?”; gdy z widocznych zostaje 1 niekupiona, odkrywają się 2 kolejne.
+- Ceny rosnące: 8 rzeczy = 1 nieb., 2 nieb., 1 zł., 2 zł. | 2 zł., 3 zł. | 1 róż., 2 róż.; 10 i 12 rzeczy dokładają 2 zł., 3 zł. (i różowe 2, 3).
+- **Nowe zestawy odblokowuje zagadka:** po kupieniu 6 rzeczy z jakiegoś zestawu pojawia się prezent „?” na liście zestawów; dziecko wskazuje, jaka sylwetka to która rzecz (pomyłka nic nie kosztuje); najwyżej 1 nowy zestaw dziennie (`D.sets`, `D.setDay`). Test: `?zestawy=wszystkie` odblokowuje wszystko.
+- Tła: nowe karty Kosmos, Safari, Słodycze (`assets/karty/`, `tla-rys.js`); reszta zestawów bierze karty starych biomów (pole `card`).
+- Klawiatury: 14 (dołożone Kwiatkowa 2 nieb., Arbuzowa 3 nieb., Miodowa 1 zł., Lodowa 2 zł., Muzyczna 3 zł., Dinozaurowa 1 róż.), z efektami klawiszy. Muzyczna jeszcze bez różnych dźwięków klawiszy.
+
+## Sklep (poprzedni stan, v1.39 — stare biomy ukryte)
 - Start sklepu: dwa duże przyciski — „Zwierzątka i rzeczy” → kafelki biomów → strona biomu (tylko jego rzeczy, duży „Powrót”), oraz „Klawiatury” (strony po 4).
 - **Biomy:** Pod wodą, Las, Plaża, Na wodzie, Powietrze, Boisko, Zima, Wieś (po 8 rzeczy).
 - **Ceny 1–3 gwiazdki:** w biomie 2 rzeczy za niebieskie (1–2), 4 za złote (1/2/2/3), 2 za różowe (1–2). Rodzic: „Tańsze”.
@@ -50,7 +58,7 @@ Pixel art na siatce 29 w stylu delfina (gruby kontur, duże oczy 4×5, rumieńce
 
 ## Do zrobienia / plan
 - Zaakceptować Ptaki i Instrumenty, dokończyć Domowe i pozostałe zestawy zwierząt.
-- **Wdrożyć nowe zestawy do sklepu** wg planu B (po zatwierdzeniu obrazków przez Arka), schować stare 64 rzeczy, dodać nowe karty tła (Safari, Kosmos, Słodycze, Instrumenty, Owoce/warzywa) i 6 klawiatur.
+- Uwagi Arka po testach v1.40 (zagadka, tempo odkrywania, ceny, sylwetki); dźwięki klawiszy Muzycznej; nowe karty tła dla Instrumentów i Owoców (dziś karty Boisko/Wieś); Ptaki i Instrumenty jeszcze formalnie nieocenione.
 - Nowe biomy ze starego planu: Dinozaury (Kosmos, Safari, Zabawki są już w arkuszach nowego stylu).
 - Przerysować pozostałe stare biomy w stylu delfina (arkusze przed/po `propozycje/przed-po.html?b=<biom>`).
 - Uwagi Arka do: v1.38/v1.39 (próg „środka rundy”, konik), ramki, lektora; nagrania „pana” w `lektor/pan/`.

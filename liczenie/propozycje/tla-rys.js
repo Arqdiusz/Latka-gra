@@ -349,3 +349,85 @@ TLA.B.wies = [
         [[8, 20], [22, 14], [70, 18], [86, 26]].forEach(([x, y]) => T.px(x, y, "#5a3418").px(x - 1, y - 1, "#5a3418").px(x + 1, y - 1, "#5a3418"));
     },
 ];
+
+// ════ v1.40: nowe karty dla nowych zestawów (Kosmos, Safari, Słodycze) ════
+const starsBg = (T, n, cols = ["#ffffff", "#cfe6ff", "#ffe9a8"], y1 = 192) => { for (let i = 0; i < n; i++) { const x = T.R() * 96, y = T.R() * y1, c = cols[Math.floor(T.R() * cols.length)]; if (T.R() < 0.18) TT.star(T, x, y, c); else T.px(x, y, c); } };
+const moonGround = (T, y, c = "#9aa3c7", cl = "#c3cbe8", cd = "#6f789f") => {
+    TT.ground(T, y, c, cl, cd, 1.6, 9);
+    [[14, y + 14, 6], [60, y + 22, 8], [34, y + 40, 5], [80, y + 12, 4]].forEach(([x, yy, r]) => T.disc(x, yy, r, cd, r * 0.45).disc(x, yy - 1, r - 1, c, (r - 1) * 0.4));
+};
+TLA.B.kosmos = [
+    // 1. granatowe niebo, planeta z pierścieniem u góry, księżycowy grunt
+    (T) => {
+        T.bands([[0, "#1b1f4a"], [60, "#262a64"], [120, "#33377d"]]); starsBg(T, 70, undefined, 125);
+        T.disc(72, 26, 10, "#ff9a5a", 10).disc(69, 23, 5, "#ffb87a", 5).disc(76, 31, 4, "#e0763a", 3);
+        for (let x = 52; x < 94; x++) { const d = (x - 73) / 21; if (d * d <= 1) T.px(x, 27 + Math.round(Math.sqrt(1 - d * d) * 4) - 4 + 4 * 0, x < 62 || x > 83 ? "#ffe9a8" : "#e8c27a"); }
+        moonGround(T, 134);
+    },
+    // 2. fioletowa mgławica, duży księżyc, gwiazdy
+    (T) => {
+        T.bands([[0, "#2a1b5a"], [50, "#3d2a7e"], [110, "#5a3a9a"], [150, "#7a4aa8"]]); starsBg(T, 80, undefined, 150);
+        T.disc(22, 30, 12, "#f4f1d8", 12).disc(18, 26, 3, "#d9d6b4", 3).disc(28, 34, 4, "#d9d6b4", 3).disc(24, 20, 2, "#d9d6b4", 2);
+        for (let i = 0; i < 90; i++) T.px(40 + T.R() * 56, 60 + T.R() * 50, T.R() < 0.5 ? "#7a58c0" : "#8e6bd2");
+        moonGround(T, 140, "#8a82b8", "#b4acdc", "#605a8c");
+    },
+    // 3. czarna przestrzeń, czerwona planeta na dole, kometa
+    (T) => {
+        T.bands([[0, "#0e1233"], [70, "#161a46"], [130, "#202560"]]); starsBg(T, 70, undefined, 140);
+        for (let i = 0; i < 22; i++) T.px(70 - i * 1.5, 18 + i * 1.1, i < 3 ? "#ffffff" : i < 10 ? "#cfe6ff" : "#7fa6d8");
+        T.disc(70, 18, 3, "#ffffff", 3);
+        T.disc(30, 196, 52, "#c8453c", 52).disc(30, 190, 48, "#e0604f", 48); T.disc(12, 150, 5, "#b03a32", 3).disc(40, 146, 4, "#b03a32", 3).disc(58, 156, 3, "#b03a32", 2);
+        T.disc(85, 150, 3, "#f4f1d8", 3);
+    },
+];
+// Safari: sawanna z akacjami
+const acacia = (T, x, yb, h, c = "#4f8a3a", cd = "#3a6a2a") => { T.rect(x, yb - h, 2, h, "#6b4421"); T.disc(x + 1, yb - h, h * 0.7, c, h * 0.22).disc(x + 1, yb - h - 1, h * 0.55, "#6aa84f", h * 0.14).rect(x - h * 0.5, yb - h + 1, h * 1.4, 1, cd); };
+TLA.B.safari = [
+    // 1. słoneczne niebo, słońce, akacje i sucha trawa
+    (T) => {
+        T.bands([[0, "#8fd4fb"], [50, "#bfe6fb"], [100, "#ffe9b0"]]); TT.sun(T, 78, 22, 8); TT.cloud(T, 6, 40, 2);
+        TT.hills(T, 128, "#e8c070", 3, 14, 1); TT.ground(T, 132, "#e8c070", "#f5d98f", "#c9a050", 1, 9);
+        acacia(T, 10, 134, 22); acacia(T, 80, 136, 16);
+        for (let x = 4; x < 96; x += 7) TT.tuft(T, x, 150 + (x % 5) * 6, "#b88a3a");
+    },
+    // 2. zachód słońca nad sawanną
+    (T) => {
+        T.bands([[0, "#ff9f6b"], [40, "#ffbd7a"], [80, "#ffd98a"], [118, "#fff0b0"]]); T.disc(48, 124, 16, "#ff7a45", 16).disc(48, 124, 12, "#ffb347", 12);
+        TT.ground(T, 126, "#c98a4a", "#e0a45f", "#a56a30", 0.8, 10);
+        acacia(T, 14, 130, 24, "#3a5a2a", "#2a4a1e"); acacia(T, 72, 132, 18, "#3a5a2a", "#2a4a1e");
+        [[30, 24], [60, 36], [40, 52]].forEach(([x, y]) => TT.cloud(T, x - 12, y, 1.6, "#ffd2b0", "#ffb089"));
+    },
+    // 3. niebieskie niebo, baobab i zielona trawa
+    (T) => {
+        T.bands([[0, "#6fc3f2"], [60, "#a6dcfa"], [110, "#d6f1ff"]]); TT.cloud(T, 56, 30, 3); TT.cloud(T, 4, 58, 2);
+        TT.ground(T, 124, "#8fc85a", "#b4e27a", "#6aa83a", 1.2, 8);
+        T.rect(70, 100, 8, 28, "#8a5a2b").rect(66, 106, 16, 4, "#8a5a2b").disc(74, 98, 14, "#4f8a3a", 5).disc(72, 96, 9, "#6aa84f", 3);
+        for (let x = 3; x < 96; x += 9) TT.tuft(T, x, 150 + (x % 4) * 7, "#6aa83a");
+        [[16, 140], [40, 160]].forEach(([x, y]) => TT.flower(T, x, y, "#ffd23f"));
+    },
+];
+// Słodycze: cukrowa kraina
+const lolli = (T, x, yb, h, c1, c2) => { T.rect(x, yb - h, 2, h, "#fff4dc"); T.disc(x + 1, yb - h - 5, 6, c1, 6).ring(x + 1, yb - h - 5, 3.5, c2).px(x + 1, yb - h - 5, c2); };
+TLA.B.slodycze = [
+    // 1. różowe niebo, waniliowe pagórki z posypką, lizaki
+    (T) => {
+        T.bands([[0, "#ffd0e4"], [50, "#ffe0ee"], [100, "#fff0f7"]]); TT.cloud(T, 8, 40, 3, "#ffffff", "#ffd0e4"); TT.cloud(T, 64, 24, 2, "#ffffff", "#ffd0e4");
+        TT.hills(T, 128, "#ffc0d8", 5, 12, 0); TT.ground(T, 130, "#fff0d0", "#ffffff", "#f2d7a0", 1, 7);
+        lolli(T, 12, 140, 22, "#ff6fa8", "#ffffff"); lolli(T, 80, 142, 16, "#5fcf9a", "#ffffff");
+        for (let i = 0; i < 40; i++) T.px(T.R() * 96, 150 + T.R() * 40, ["#ff6fa8", "#5fcf9a", "#ffd23f", "#6fb4ff"][i % 4]);
+    },
+    // 2. lodowe pagórki: różowy, miętowy, waniliowy
+    (T) => {
+        T.bands([[0, "#cdeeff"], [70, "#e6f6ff"]]); TT.sun(T, 80, 20, 6);
+        TT.hills(T, 110, "#ffc0d8", 6, 10, 0); TT.hills(T, 130, "#b8f0d8", 6, 9, 2); TT.hills(T, 150, "#fff0c8", 5, 8, 4); TT.ground(T, 156, "#ffe2a0", "#fff4cf", "#e8c070", 0.8, 6);
+        for (let i = 0; i < 50; i++) T.px(T.R() * 96, 112 + T.R() * 70, ["#ff6fa8", "#5fcf9a", "#ffd23f", "#8a5bd8", "#ffffff"][i % 5]);
+    },
+    // 3. czekoladowa kraina: tabliczki, cukierki, lukier u góry
+    (T) => {
+        T.bands([[0, "#ffe2c0"], [60, "#ffeed8"]]);
+        for (let x = 0; x < 96; x++) T.rect(x, 0, 1, 10 + Math.round(Math.sin(x / 3.2) * 3), "#fff8ea");
+        TT.ground(T, 132, "#8a5a3a", "#a87650", "#6a4226", 1, 7);
+        for (let k = 0; k < 8; k++) T.rect(4 + k * 12, 140 + (k % 2) * 18, 10, 8, "#7a4a2c").rect(6 + k * 12, 142 + (k % 2) * 18, 6, 4, "#8e5c38");
+        [[18, 150, "#ff6fa8"], [50, 160, "#5fcf9a"], [78, 148, "#ffd23f"], [34, 174, "#6fb4ff"]].forEach(([x, y, c]) => T.disc(x, y, 4, c, 4).px(x - 1, y - 1, "#ffffff"));
+    },
+];

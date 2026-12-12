@@ -160,7 +160,7 @@
     function cardFor(things) {
         const s = things.find((x) => x && x.sh);
         if (!s) return null;
-        const b = s.sh.b.id;
+        const b = s.sh.b.card || s.sh.b.id;
         let n = 1 + Math.floor(Math.random() * CARD_N);
         if (G.lastCard === b + n) n = (n % CARD_N) + 1;
         G.lastCard = b + n;
@@ -548,6 +548,8 @@
         kb: "kb-tecza", // motyw klawiatury
         own: {}, // kupione przedmioty: id → zapłacone { g, p }
         wv: 2, // wersja sklepu (2 = wydaje się z licznika)
+        sets: [], // v1.40: odblokowane nowe zestawy (poza startowymi)
+        setDay: "", // dzień ostatniego odblokowania zestawu (jeden na dzień)
     });
     let D = fresh();
     try {
@@ -587,6 +589,7 @@
     // do testów: ?portfel=ZŁOTE,RÓŻOWE ustawia portfel (postępy bez zmian)
     const fakeWallet = location.search.match(/[?&]portfel=(\d+),(\d+)(?:,(\d+))?/);
     if (fakeWallet) fakeWallet[3] !== undefined ? ((D.blue = Math.min(+fakeWallet[1], 4)), (D.bar = Math.min(+fakeWallet[2], 9)), (D.pink = +fakeWallet[3])) : ((D.bar = Math.min(+fakeWallet[1], 9)), (D.pink = +fakeWallet[2]));
+    if (!Array.isArray(D.sets)) D.sets = [];
     const cfg = D.cfg;
     vPick = cfg.vpick || "";
     voices();
@@ -2183,6 +2186,40 @@
             ],
         },
     ];
+    // ── v1.40: nowe zestawy ikon (pixel art w stylu delfina, siatka 29), stare 8 biomów (64 rzeczy) schowane ze sklepu ──
+    // Kupione rzeczy ze starych biomów zostają (plansze, kolekcja), ale sklep ich nie pokazuje.
+    // Zestaw = strona: [id, nazwa, karta tła, [[id rysunku, nazwa] …]] od najłatwiejszych do najrzadszych (arkusz assets/sklep/z_<id>.png,
+    // generuje propozycje/eksport-zestawy.js). Ceny rosną w kolejności odkrywania (SKLEP.md, wersja B): 1–2 niebieskie, 1–3 złote, różowe.
+    SHOP.forEach((b) => (b.old = 1));
+    const SETS = [
+        ["domowe", "Domowe zwierzątka", "wies", [["z_kot","Kotek"],["z_piesA","Piesek"],["z_krolik","Króliczek"],["z_swinka","Świnka"],["z_mysz","Myszka"],["z_kura","Kurka"],["z_krowa","Krówka"],["z_owca","Owieczka"],["z_piesB","Szczeniaczek"],["z_piesC","Piesek z kokardką"]]],
+        ["rybki", "Rybki", "podwoda", [["r_rybka","Rybka"],["r_klaun","Rybka klaun"],["r_ziel","Zielona rybka"],["r_konik","Konik morski"],["r_muszla","Przegrzebek"],["r_krewetka","Krewetka"],["r_rozgwiazda","Rozgwiazda"],["r_orka","Orka"]]],
+        ["slodycze", "Słodycze", "slodycze", [["s_lizak","Lizak"],["s_ciastko","Ciastko"],["s_cukierek","Cukierek"],["s_rozek","Lody w rożku"],["s_patyk","Lody na patyku"],["s_makaronik","Makaroniki"],["s_galaretka","Galaretka"],["s_precel","Precel"],["s_czekolada","Czekolada"],["s_piernik","Pierniczek"],["s_arbuz","Arbuzowy lód"],["s_puchar","Puchar lodów"]]],
+        ["owoce", "Owoce", "wies", [["n_jablko","Jabłko"],["n_banany","Banany"],["n_pomarancza","Pomarańcza"],["n_gruszka","Gruszka"],["n_cytryna","Cytryna"],["n_winogrono","Winogrono"],["n_brzoskwinia","Brzoskwinia"],["n_kiwi","Kiwi"]]],
+        ["safari", "Safari", "safari", [["z_lew","Lew"],["z_slon","Słoń"],["z_zyrafa","Żyrafa"],["z_zebra","Zebra"],["z_malpka","Małpka"],["z_hipcio","Hipopotam"],["z_tygrys","Tygrys"],["z_nosorozec","Nosorożec"]]],
+        ["ptaki", "Ptaki", "powietrze", [["p_kaczka","Kaczka"],["p_kogut","Kogut"],["p_sowa","Sowa"],["p_pingwin","Pingwin"],["p_labedz","Łabędź"],["p_tukan","Tukan"],["p_ara","Papuga ara"],["p_pelikan","Pelikan"]]],
+        ["zabawki", "Zabawki", "boisko", [["t_klocki","Klocki"],["t_piramidka","Piramidka"],["t_konik","Konik na biegunach"],["t_robot","Robot"],["t_samolot","Samolocik"],["t_dino","Dinozaur"],["t_latawiec","Latawiec"],["t_wiatraczek","Wiatraczek"]]],
+        ["warzywa", "Warzywa", "wies", [["n_marchewka","Marchewka"],["n_pomidor","Pomidor"],["n_ogorek","Ogórek"],["n_kukurydza","Kukurydza"],["n_papryka","Papryka"],["n_brokul","Brokuł"],["n_cebula","Cebula"],["n_ziemniak","Ziemniak"]]],
+        ["kosmos", "Kosmos", "kosmos", [["k_rakieta","Rakieta"],["k_ksiezyc","Księżyc"],["k_slonce","Słońce"],["k_gwiazda","Spadająca gwiazda"],["k_saturn","Saturn"],["k_kosmita","Kosmita"],["k_ufo","UFO"],["k_teleskop","Teleskop"]]],
+        ["zimapupile", "Zimowe pupile", "zima", [["zm_zajac","Zajączek"],["zm_mis","Miś"],["zm_pingwin","Pingwinek"],["zm_jez","Jeżyk"],["zm_lis","Liska"],["zm_sowa","Sówka"],["zm_jelen","Jelonek"],["zm_los","Łoś"]]],
+        ["las", "Leśne zwierzątka", "las", [["z_jez","Jeżyk"],["z_mis","Niedźwiadek"],["z_szop","Szop"],["z_sowa","Sówka"],["z_bobr","Bóbr"],["z_jelen","Jelonek"],["z_dzik","Dzik"],["z_lis","Lisek"]]],
+        ["instrumenty", "Instrumenty", "boisko", [["i_gitara","Gitara"],["i_trabka","Trąbka"],["i_pianino","Fortepian"],["i_akordeon","Akordeon"],["i_saksofon","Saksofon"],["i_rog","Róg"],["i_harfa","Harfa"],["i_elektryczna","Gitara elektryczna"]]],
+        ["daleko", "Dalekie kraje", "las", [["z_panda","Panda"],["z_koala","Koala"],["z_papuga","Papużka"],["z_kangur","Kangur"],["z_tukan","Tukan"],["z_leniwiec","Leniwiec"],["z_lama","Lama"],["z_krokodyl","Krokodylek"]]],
+        ["woda", "Woda i lód", "nawodzie", [["z_pingwin","Pingwinek"],["z_foka","Foczka"],["z_kaczka","Kaczuszka"],["z_zabka","Żabka"],["z_wydra","Wydra"],["z_mors","Mors"],["z_meduza","Meduza"],["z_wieloryb","Wieloryb"]]],
+        ["stworki", "Małe stworki", "las", [["z_biedronka","Biedronka"],["z_motylek","Motylek"],["z_pszczola","Pszczółka"],["z_slimak","Ślimaczek"],["z_zuczek","Żuczek"],["z_wazka","Ważka"],["z_gasienica","Gąsieniczka"],["z_nietoperz","Nietoperek"]]],
+        ["skarby", "Zimowe skarby", "zima", [["z_choinka","Choinka"],["z_bombka","Bombka"],["z_prezent","Prezent"],["z_balwan","Bałwanek"],["z_laska","Cukrowa laska"],["z_skarpety","Skarpety"],["z_dzwonki","Dzwonki"],["z_lampki","Lampki"],["z_sniezynka","Śnieżynka"],["z_sweter","Sweter"],["z_ostrokrzew","Ostrokrzew"],["z_wieniec","Wieniec"]]],
+        ["ogrod", "Z ogrodu", "wies", [["n_truskawki","Truskawka"],["n_arbuz","Arbuz"],["n_wisnie","Wiśnie"],["n_borowki","Borówki"],["n_ananas","Ananas"],["n_dynia","Dynia"],["n_grzyby","Grzyb"],["n_burak","Burak"]]]
+    ];
+    const PRICE = {
+        8: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
+        10: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
+        12: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }, { pk: 2 }, { pk: 3 }],
+    };
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=1", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...PRICE[its.length][i] })) }));
+    const NEWSETS = SHOP.filter((b) => !b.old);
+    // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
+    const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
+    const UNLOCK_ALL = /[?&]zestawy=wszystkie/.test(location.search);
     // motywy klawiatury (kb: tło klawisza, kr: ramka, dg: kolory cyfr po kolei); tęczowa za darmo
     const KBS = [
         { id: "kb-tecza", n: "Tęczowa", free: 1 },
@@ -2193,6 +2230,13 @@
         { id: "kb-boisko", n: "Boisko", g: 3, fx: "grass", kb: "repeating-linear-gradient(90deg, #c9eeb8 0 10px, #b6e6a2 10px 20px)", kr: "#3f8a3f", dg: ["#1f5f1f", "#2b6fb8", "#1f5f1f", "#c0402a"] },
         { id: "kb-cukier", n: "Cukierkowa", pk: 1, fx: "heart", kb: "#fff0f7", kr: "#f29bbd", dg: ["#ff5fa2", "#2fbf9a", "#c06ad8", "#ff8a6a"] },
         { id: "kb-zlota", n: "Złota", pk: 2, fx: "gold", kb: "linear-gradient(#fff8d0, #ffe27a)", kr: "#c9861a", dg: ["#a0620a", "#b8740f", "#8a5208", "#c07a10"] },
+        // v1.40: 6 nowych klawiatur (klawiatury-2.html); cls = klasa na .pad (dekoracje klawiszy w CSS), bgk = kolor tła z dg
+        { id: "kb-kwiat", n: "Kwiatkowa", nb: 2, cls: "t-kwiat", fx: "petal", kb: "radial-gradient(circle at 50% 50%, #fff6b0 0 32%, transparent 34%), #fff", kr: "#f08ab0", dg: ["#e8457a", "#8a5bd8", "#ff8a3d", "#2f8fe0", "#e8457a", "#8a5bd8", "#ff8a3d", "#2f8fe0", "#e8457a", "#8a5bd8"] },
+        { id: "kb-arbuz", n: "Arbuzowa", nb: 3, cls: "t-arbuz", fx: "seed", kb: "radial-gradient(ellipse 6% 10% at 25% 35%, #2a1a12 95%, transparent), radial-gradient(ellipse 6% 10% at 72% 30%, #2a1a12 95%, transparent), radial-gradient(ellipse 6% 10% at 50% 72%, #2a1a12 95%, transparent), linear-gradient(#ff7a8a 0 72%, #f4ffe0 72% 80%, #3aa84a 80%)", kr: "#237a33", dg: ["#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff"] },
+        { id: "kb-miod", n: "Miodowa", g: 1, cls: "t-miod", fx: "bee", kb: "linear-gradient(#ffd86a, #f5b52a)", kr: "#9a5a10", dg: ["#6a3a08", "#6a3a08", "#6a3a08", "#6a3a08"] },
+        { id: "kb-lody", n: "Lodowa", g: 2, cls: "t-lody", fx: "sprinkle", bgk: 1, kr: "#e0a868", dg: ["#ff9ec4", "#9be0c0", "#c9a0f0", "#ffd36a", "#8ac8ff", "#a8704a", "#ff9ec4", "#9be0c0", "#c9a0f0", "#ffd36a"] },
+        { id: "kb-muzyka", n: "Muzyczna", g: 3, cls: "t-muzyka", fx: "note", kb: "#fff", kr: "#2a2a3a", dg: ["#2a2a3a", "#2a2a3a", "#2a2a3a", "#2a2a3a", "#2a2a3a", "#2a2a3a", "#2a2a3a", "#2a2a3a", "#2a2a3a", "#2a2a3a"] },
+        { id: "kb-dino", n: "Dinozaurowa", pk: 1, cls: "t-dino", fx: "dino", kb: "radial-gradient(circle at 30% 30%, #8ad86a 0 4px, transparent 5px), radial-gradient(circle at 70% 60%, #8ad86a 0 5px, transparent 6px), radial-gradient(circle at 35% 75%, #8ad86a 0 3px, transparent 4px), #5ab83a", kr: "#2f6f1f", dg: ["#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff"] },
     ];
     const RAINBOW = ["#e8457a", "#ff8a3d", "#e0a800", "#3aa84a", "#2f8fe0", "#8a5bd8", "#e8457a", "#ff8a3d", "#3aa84a", "#2f8fe0"];
     const SHOP_ALL = SHOP.flatMap((b) => b.items.map((it, i) => ({ ...it, i, b }))).concat(KBS.map((k) => ({ ...k, kbd: 1 })));
@@ -2208,6 +2252,21 @@
     const has = (col) => (col === "p" ? D.pink : col === "b" ? D.blue : D.bar);
     const isOwn = (it) => !!(it.free || D.own[it.id]);
     const canBuy = (it) => { const c = cost(it); return D.blue >= c.b && D.bar >= c.g && D.pink >= c.p; };
+    // ── v1.40: zestawy (strony), odkrywanie rzeczy i odblokowywanie kolejnych zestawów ──
+    const setOpen = (b) => UNLOCK_ALL || START_SETS.includes(b.id) || D.sets.includes(b.id);
+    const SETLIST = () => NEWSETS.filter(setOpen);
+    // ile rzeczy zestawu widać: 4 od razu, gdy z widocznych zostaje 1 niekupiona — odkrywają się 2 kolejne (reszta to prezenty „?”)
+    function visCount(b) {
+        const its = b.items;
+        let v = Math.min(4, its.length);
+        while (v < its.length && its.slice(0, v).filter((it) => !isOwn({ id: it.id })).length <= 1) v += 2;
+        return Math.min(v, its.length);
+    }
+    const shown = (it) => it.kbd || (!it.b.old && setOpen(it.b) && it.i < visCount(it.b));
+    // zagadka otwiera następny zestaw: potrzebny zestaw z co najmniej 6 kupionymi rzeczami (każdy „zasługuje” na jedno odblokowanie), najwyżej jeden na dzień
+    const SET_RIDDLE_MIN = 6;
+    const nextLocked = () => NEWSETS.find((b) => !setOpen(b));
+    const canRiddle = () => !!nextLocked() && NEWSETS.filter((b) => b.items.filter((it) => D.own[it.id]).length >= SET_RIDDLE_MIN).length > D.sets.length && D.setDay !== today();
     const GEN = {
         b: ["", "jednej niebieskiej gwiazdki", "dwóch niebieskich gwiazdek", "trzech niebieskich gwiazdek", "czterech niebieskich gwiazdek"],
         g: ["", "jednej złotej gwiazdki", "dwóch złotych gwiazdek", "trzech złotych gwiazdek", "czterech złotych gwiazdek", "pięciu złotych gwiazdek"],
@@ -2227,7 +2286,7 @@
     // mała klawiatura: 2 rzędy po 3 klawisze w kolorach motywu
     function kbMini(T, size) {
         const e = document.createElement("div");
-        e.className = "kbMini";
+        e.className = "kbMini" + (T.cls ? " " + T.cls : "");
         e.style.width = size + "px";
         e.style.height = Math.round(size * 0.72) + "px";
         e.style.fontSize = Math.round(size * 0.2) + "px";
@@ -2241,8 +2300,9 @@
         return e;
     }
     function styleKey(el, T, i) {
-        el.style.color = (T.dg || RAINBOW)[i % (T.dg || RAINBOW).length];
-        el.style.background = T.kb || "";
+        const col = (T.dg || RAINBOW)[i % (T.dg || RAINBOW).length];
+        el.style.color = col;
+        el.style.background = T.bgk ? col : T.kb || "";
         el.style.borderColor = T.kr || "";
         el.style.boxShadow = T.kr ? "0 4px 0 " + T.kr : "";
     }
@@ -2250,6 +2310,9 @@
     function applyKb() {
         const T = KBS.find((k) => k.id === D.kb && isOwn(k)) || KBS[0];
         let i = 0;
+        const pad = $(".pad");
+        [...pad.classList].filter((c) => c.startsWith("t-")).forEach((c) => pad.classList.remove(c));
+        if (T.cls) pad.classList.add(T.cls);
         $$(".pad .key").forEach((k) => {
             if (k.classList.contains("ok") || k.classList.contains("del")) return;
             if (T.free) k.removeAttribute("style");
@@ -2268,6 +2331,13 @@
         cloud: { n: 5, cls: "kfx cloud", sz: [16, 26], up: 46, fall: -20, t: 800 },
         grass: { n: 8, cls: "kfx grass", col: ["#4caf50", "#7fd062", "#2f8a3a"], sz: [5, 12], up: 55, fall: 60, t: 700 },
         heart: { n: 4, cls: "kfx heart", col: ["#ff5fa2", "#ff8fbf", "#ff3d8a"], sz: [14, 20], up: 70, fall: -30, t: 900 },
+        // v1.40: efekty z emotkami (e = lista znaków)
+        petal: { n: 5, cls: "kfx emo", e: ["🌸", "🌼"], sz: [14, 20], up: 55, fall: -10, t: 900 },
+        seed: { n: 4, cls: "kfx seed", col: ["#2a1a12"], sz: [5, 8], up: 14, fall: 70, t: 700 },
+        bee: { n: 1, cls: "kfx emo", e: ["🐝"], sz: [26, 26], up: 90, fall: -20, t: 1100 },
+        sprinkle: { n: 8, cls: "kfx", col: ["#ff5f7a", "#ffd23f", "#4aa0ff", "#4cc860"], sz: [3, 6], up: 25, fall: 60, t: 700 },
+        note: { n: 2, cls: "kfx emo", e: ["🎵", "🎶"], sz: [22, 28], up: 70, fall: -20, t: 1000 },
+        dino: { n: 1, cls: "kfx emo", e: ["🦕"], sz: [30, 30], up: 60, fall: -20, t: 900 },
     };
     function keyFx(el, kind) {
         if (!kind || !el) return;
@@ -2283,6 +2353,7 @@
             e.style.width = e.style.height = sz + "px";
             if (kind === "grass") e.style.height = sz * 2.2 + "px";
             if (K.col) e.style.background = pick(K.col);
+            if (K.e) (e.textContent = pick(K.e)), (e.style.fontSize = sz * 0.9 + "px");
             e.style.left = c.x - sz / 2 + "px";
             e.style.top = c.y - sz / 2 + "px";
             fx.appendChild(e);
@@ -2309,12 +2380,12 @@
     // 3 rzeczy, których dziecko jeszcze nie ma (po jednej z biomu, najtańsze najpierw); gdy wszystko kupione — ostatnie
     function teaser() {
         const out = [];
-        for (const b of SHOP) {
-            const x = SHOP_ALL.find((it) => it.b === b && !isOwn(it) && !out.includes(it));
+        for (const b of SETLIST()) {
+            const x = SHOP_ALL.find((it) => it.b === b && shown(it) && !isOwn(it) && !out.includes(it));
             if (x) out.push(x);
         }
-        for (const it of SHOP_ALL) if (out.length < 3 && !it.kbd && !out.includes(it) && !isOwn(it)) out.push(it);
-        for (const it of SHOP_ALL.filter((x) => !x.kbd).reverse()) if (out.length < 3 && !out.includes(it)) out.push(it);
+        for (const it of SHOP_ALL) if (out.length < 3 && !it.kbd && !out.includes(it) && shown(it) && !isOwn(it)) out.push(it);
+        for (const it of SHOP_ALL.filter((x) => !x.kbd && shown(x)).reverse()) if (out.length < 3 && !out.includes(it)) out.push(it);
         return out.slice(0, 3);
     }
     function fan(box, els) {
@@ -2333,7 +2404,7 @@
         a.className = "bigShop things";
         a.setAttribute("aria-label", "Zwierzątka i rzeczy");
         a.innerHTML = '<i class="ray"></i>';
-        fan(a, teaser().map((it, i) => itemImg(it, i === 1 ? 96 : 72)));
+        fan(a, teaser().map((it, i) => itemImg(it, i === 1 ? 96 : 64)));
         a.insertAdjacentHTML("beforeend", "<small>Zwierzątka i rzeczy</small>");
         a.onclick = () => go("bios");
         const k = document.createElement("button");
@@ -2351,25 +2422,27 @@
     function drawBios(v) {
         v.className = "shopView sBios";
         const g = document.createElement("div");
-        g.className = "bioGrid" + (SHOP.length > 9 ? " many" : "");
-        SHOP.forEach((b, pg) => {
+        const list = SETLIST();
+        g.className = "bioGrid" + (list.length > 9 ? " many" : "");
+        list.forEach((b, pg) => {
             const its = SHOP_ALL.filter((it) => it.b === b),
                 got = its.filter(isOwn).length,
                 t = document.createElement("button");
             t.className = "bioTile" + (got === its.length ? " full" : "");
             t.dataset.bio = b.id;
             t.setAttribute("aria-label", b.n);
-            t.style.backgroundImage = "url(assets/karty/" + b.id + "1.png?v=1)";
+            t.style.backgroundImage = "url(assets/karty/" + (b.card || b.id) + "1.png?v=1)";
             const ic = document.createElement("span");
             ic.className = "bioIco";
             ic.appendChild(itemImg(its[b.icon], 64));
             t.appendChild(ic);
             const dots = document.createElement("span");
             dots.className = "bioDots";
+            dots.style.gridTemplateColumns = "repeat(" + (its.length <= 8 ? 4 : its.length <= 10 ? 5 : 6) + ", 10px)";
             its.forEach((it) => dots.insertAdjacentHTML("beforeend", "<i" + (isOwn(it) ? ' class="on"' : "") + "></i>"));
             t.appendChild(dots);
             if (got === its.length) t.insertAdjacentHTML("beforeend", '<span class="ok">✓</span>');
-            else if (its.some((it) => !isOwn(it) && canBuy(it))) t.insertAdjacentHTML("beforeend", '<i class="fxMark"></i>');
+            else if (its.some((it) => shown(it) && !isOwn(it) && canBuy(it))) t.insertAdjacentHTML("beforeend", '<i class="fxMark"></i>');
             t.onclick = () => {
                 if (shopBusy) return;
                 shopPage.things = pg;
@@ -2377,12 +2450,25 @@
             };
             g.appendChild(t);
         });
+        // zagadka: prezent „?” otwiera następny zestaw (raz dziennie)
+        if (canRiddle()) {
+            const t = document.createElement("button");
+            t.className = "bioTile giftTile";
+            t.setAttribute("aria-label", "Zagadka");
+            t.innerHTML = giftSvg(72) + '<span class="giftQ">?</span><i class="fxMark"></i>';
+            t.onclick = () => openRiddle();
+            g.appendChild(t);
+        }
         v.appendChild(g);
     }
-    const pageCount = (kind) => (kind === "things" ? SHOP.length : Math.ceil(KBS.length / KB_PER));
+    // prezent (pudełko z kokardą) jako SVG
+    function giftSvg(size) {
+        return '<svg class="gift" width="' + size + '" height="' + size + '" viewBox="0 0 100 100"><rect x="14" y="42" width="72" height="48" rx="6" fill="#ff6fa8" stroke="#a02a5f" stroke-width="5"/><rect x="8" y="30" width="84" height="18" rx="6" fill="#ff8fbf" stroke="#a02a5f" stroke-width="5"/><rect x="44" y="30" width="12" height="60" fill="#ffd23f" stroke="#c9861a" stroke-width="3"/><path d="M50 30 C34 6 14 16 30 28 Z M50 30 C66 6 86 16 70 28 Z" fill="#ffd23f" stroke="#c9861a" stroke-width="4" stroke-linejoin="round"/></svg>';
+    }
+    const pageCount = (kind) => (kind === "things" ? SETLIST().length : Math.ceil(KBS.length / KB_PER));
     function shelfItems() {
         const pg = shopPage[shopView];
-        return shopView === "kbs" ? SHOP_ALL.filter((it) => it.kbd).slice(pg * KB_PER, pg * KB_PER + KB_PER) : SHOP_ALL.filter((it) => it.b === SHOP[pg]);
+        return shopView === "kbs" ? SHOP_ALL.filter((it) => it.kbd).slice(pg * KB_PER, pg * KB_PER + KB_PER) : SHOP_ALL.filter((it) => it.b === SETLIST()[pg]);
     }
     function drawPage(v, dir) {
         const kind = shopView,
@@ -2392,17 +2478,17 @@
         const head = document.createElement("div");
         head.className = "pgHead";
         if (kind === "things") {
-            const b = SHOP[pg];
-            head.appendChild(itemImg(SHOP_ALL.find((it) => it.b === b && it.i === b.icon), 40));
+            const b = SETLIST()[pg];
+            head.appendChild(itemImg(SHOP_ALL.find((it) => it.b === b && it.i === b.icon), 48));
             head.insertAdjacentHTML("beforeend", "<span>" + b.n + "</span>");
-            $(".shop").dataset.bio = b.id;
+            $(".shop").dataset.bio = b.card || b.id;
         } else {
             head.appendChild(kbMini(KBS[0], 44));
             head.insertAdjacentHTML("beforeend", "<span>Klawiatury</span>");
             $(".shop").dataset.bio = "kb";
         }
         const sh = document.createElement("div");
-        sh.className = "shopShelf" + (kind === "kbs" ? " k4" : "") + (dir ? (dir > 0 ? " slideL" : " slideR") : "");
+        sh.className = "shopShelf" + (kind === "kbs" ? " k4" : kind === "things" && SETLIST()[pg].items.length > 8 ? " s12" : "") + (dir ? (dir > 0 ? " slideL" : " slideR") : "");
         const nav = document.createElement("nav");
         nav.className = "pgNav";
         const step = (d) => {
@@ -2458,6 +2544,18 @@
     }
     function fillShelf(box) {
         shelfItems().forEach((it) => {
+            if (!shown(it)) {
+                // prezent: rzecz jeszcze ukryta, odkryje się po kupieniu kolejnych
+                const g = document.createElement("button");
+                g.className = "shopCard gift";
+                g.setAttribute("aria-label", "Prezent");
+                g.innerHTML = giftSvg(64) + '<span class="giftQ">?</span>';
+                g.onclick = () => {
+                    sfx.key();
+                    g.animate([{ rotate: "0deg" }, { rotate: "-8deg" }, { rotate: "8deg" }, { rotate: "0deg" }], { duration: 380 });
+                };
+                return box.appendChild(g);
+            }
             const c = cost(it),
                 own = isOwn(it),
                 on = it.kbd && (D.kb || KBS[0].id) === it.id,
@@ -2534,11 +2632,12 @@
             pr = $(".buyPrice"),
             btn = $(".buyBtn");
         img.innerHTML = "";
-        img.appendChild(itemImg(it, it.kbd ? 200 : 144));
+        img.appendChild(itemImg(it, it.kbd ? 200 : 128));
         if (it.fx) img.querySelectorAll(".kbMini span:not(.kok)").forEach((k) => (k.onpointerdown = () => keyFx(k, it.fx)));
         $(".buyName").textContent = it.n;
         pr.innerHTML = "";
         btn.disabled = false;
+        btn.hidden = false;
         btn.className = "buyBtn";
         if (own && it.kbd) {
             const on = (D.kb || KBS[0].id) === it.id;
@@ -2561,7 +2660,59 @@
         }
         $(".buy").hidden = false;
     }
+    // zagadka: sylwetka rzeczy z następnego zestawu — dziecko wskazuje tę samą, kolorową; pomyłka nic nie kosztuje
+    function openRiddle() {
+        const b = nextLocked();
+        if (shopBusy || !b || !canRiddle()) return;
+        sfx.good();
+        buyIt = null;
+        const its = SHOP_ALL.filter((it) => it.b === b),
+            ans = its[0],
+            opts = shuffle([ans, its[1], its[2]]),
+            img = $(".buyImg"),
+            pr = $(".buyPrice"),
+            btn = $(".buyBtn");
+        img.innerHTML = "";
+        const sil = itemImg(ans, 128);
+        sil.style.filter = "brightness(0) opacity(.8)";
+        img.appendChild(sil);
+        $(".buyName").textContent = "Co to?";
+        btn.hidden = true;
+        pr.innerHTML = "";
+        pr.classList.add("riddle");
+        opts.forEach((it) => {
+            const o = document.createElement("button");
+            o.className = "riddleOpt";
+            o.setAttribute("aria-label", it.n);
+            o.appendChild(itemImg(it, 64));
+            o.onclick = async () => {
+                if (shopBusy) return;
+                if (it !== ans) {
+                    sfx.key();
+                    return o.animate([{ translate: "0" }, { translate: "-8px" }, { translate: "8px" }, { translate: "0" }], { duration: 300 });
+                }
+                shopBusy = true;
+                D.sets.push(b.id);
+                D.setDay = today();
+                store();
+                sil.style.filter = "";
+                o.classList.add("right");
+                sfx.magic();
+                const m = center(img);
+                stars(m.x, m.y, 12, 110);
+                confetti(m.x, m.y, 24, 0.8);
+                await wait(1400);
+                shopBusy = false;
+                closeBuy();
+                drawShop();
+            };
+            pr.appendChild(o);
+        });
+        $(".buy").hidden = false;
+    }
     function closeBuy() {
+        $(".buyPrice").classList.remove("riddle");
+        $(".buyBtn").hidden = false;
         if (shopBusy) return;
         $(".buy").hidden = true;
         buyIt = null;

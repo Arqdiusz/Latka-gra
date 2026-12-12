@@ -4,7 +4,7 @@
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 (async () => {
     const b = await chromium.launch(), p = await b.newPage();
-    await p.goto("http://localhost:8793/liczenie/propozycje/tla.html?b=podwoda,las,plaza,nawodzie,powietrze,boisko,zima,wies");
+    await p.goto("http://localhost:8793/liczenie/propozycje/tla.html?b=podwoda,las,plaza,nawodzie,powietrze,boisko,zima,wies,kosmos,safari,slodycze");
     await p.waitForFunction(() => window.READY);
     const out = await p.evaluate(() => window.OUT), dir = path.join(__dirname, "..", "assets", "karty");
     fs.mkdirSync(dir, { recursive: true });

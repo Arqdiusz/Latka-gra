@@ -361,6 +361,9 @@ body.k-powietrze { background: #5fb4e6; }
 body.k-boisko { background: #4f9e44; }
 body.k-zima { background: #6fa8d8; }
 body.k-wies { background: #5fae4a; }
+body.k-kosmos { background: #262a64; }
+body.k-safari { background: #e8c070; }
+body.k-slodycze { background: #ffc0d8; }
 .tray.active {
     box-shadow: 0 0 0 5px #ffd23f, 0 0 24px 6px rgba(255, 210, 63, 0.85);
     animation: glow 1.1s ease-in-out infinite;
@@ -1366,3 +1369,42 @@ body.k-wies { background: #5fae4a; }
 .backBig { flex: 1; height: 76px; border-radius: 26px; background: #ffcf3f; border: 4px solid #fff; box-shadow: 0 6px 0 #c9861a; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 30px; font-weight: 800; color: #6a4a2b; }
 .backBig svg { width: 40px; height: 40px; flex: none; }
 .backBig:active { translate: 0 4px; box-shadow: 0 2px 0 #c9861a; }
+
+/* ── v1.40: nowe zestawy, prezenty, zagadka, 6 klawiatur ── */
+.shop[data-bio="kosmos"], .shop[data-bio="safari"], .shop[data-bio="slodycze"] { background: var(--bio); image-rendering: pixelated; }
+.shop[data-bio="kosmos"] { --bio: url("assets/karty/kosmos1.png?v=1") center / cover, #262a64; }
+.shop[data-bio="safari"] { --bio: url("assets/karty/safari1.png?v=1") center / cover, #e8c070; }
+.shop[data-bio="slodycze"] { --bio: url("assets/karty/slodycze1.png?v=1") center / cover, #ffc0d8; }
+.shopShelf.s12 { grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 10px 10px 4px; }
+.shopShelf.s12 .shopCard .ok { width: 26px; height: 26px; font-size: 15px; right: 4px; top: 4px; border-width: 2px; }
+.shopShelf.s12 .shopCard .tag .gst { width: 18px; height: 18px; }
+.shopCard.gift { background: rgba(255, 255, 255, 0.55); border-style: dashed; border-color: #d9c9a8; position: relative; justify-content: center; }
+.shopCard.gift .gift { opacity: 0.85; }
+.giftQ { position: absolute; left: 50%; top: 50%; translate: -50% -42%; font-size: 26px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 #a02a5f, 0 0 6px #a02a5f; pointer-events: none; }
+.giftTile { background-image: linear-gradient(#ffe3f0, #ffc0d8); animation: giftBob 1.6s ease-in-out infinite; }
+.giftTile .giftQ { font-size: 34px; top: 46%; }
+@keyframes giftBob { 50% { translate: 0 -4px; } }
+.buyPrice.riddle { gap: 10px; }
+.riddleOpt { width: 84px; height: 84px; border-radius: 22px; background: #fff; border: 4px solid #d9c9a8; box-shadow: 0 5px 0 #d9c9a8; display: grid; place-items: center; }
+.riddleOpt:active { translate: 0 3px; box-shadow: 0 2px 0 #d9c9a8; }
+.riddleOpt.right { border-color: #4caf50; box-shadow: 0 0 0 4px #bfe8b4, 0 5px 0 #2f8a3a; }
+.fx .kfx.emo { background: none; line-height: 1; display: grid; place-items: center; }
+.fx .kfx.seed { border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%; }
+/* klawiatury (dekoracje klawiszy; kolory dają motywy w liczenie.js) */
+.pad.t-kwiat { background: linear-gradient(#e6f8d8, #c9ecb0); border-radius: 18px; }
+.pad.t-kwiat .key:not(.ok):not(.del) { border-radius: 45% 45% 45% 45% / 50% 50% 40% 40%; border-style: dashed; border-width: 4px; }
+.pad.t-arbuz .key:not(.ok):not(.del) { color: #fff !important; text-shadow: 0 2px 0 #b8304a; border-radius: 10px 10px 22px 22px; }
+.pad.t-miod { background: #3b2a1a radial-gradient(circle at 50% 50%, #5a3e22 0 40%, transparent 42%) 0 0 / 22px 22px; border-radius: 18px; }
+.pad.t-miod .key:not(.ok):not(.del) { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); border-radius: 0; color: #6a3a08 !important; box-shadow: none !important; }
+.pad.t-lody { background: linear-gradient(#fff0f6, #ffe3c8); border-radius: 18px; }
+.pad.t-lody .key:not(.ok):not(.del) { border-radius: 50% 50% 14px 14px / 60% 60% 14px 14px; border-bottom: 9px solid #d89a50; color: #fff !important; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
+.pad.t-muzyka { background: #8a2a3a; border-radius: 18px; }
+.pad.t-muzyka .key:not(.ok):not(.del) { background: #fff; border-color: #2a2a3a; box-shadow: 0 4px 0 #2a2a3a; border-radius: 4px 4px 12px 12px; position: relative; }
+.pad.t-muzyka .key:not(.ok):not(.del)::after { content: ""; position: absolute; top: -3px; right: -8px; width: 9px; height: 34%; background: #1a1a24; border-radius: 0 0 3px 3px; z-index: 2; }
+.pad.t-muzyka .key:nth-child(5)::after, .pad.t-muzyka .key:nth-child(11)::after { display: none; }
+.pad.t-dino { background: linear-gradient(#ffe9c8, #e8c99a); border-radius: 18px; }
+.pad.t-dino .key:not(.ok):not(.del) { color: #fff !important; text-shadow: 0 2px 0 #2f6f1f; position: relative; }
+.pad.t-dino .key:not(.ok):not(.del)::before { content: ""; position: absolute; top: -9px; left: 50%; translate: -50% 0; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 9px solid #ff9a3a; }
+.pad .key { position: relative; }
+.bioGrid { grid-auto-rows: 136px; align-content: start; }
+.kbMini.t-lody span:not(.kok), .kbMini.t-arbuz span:not(.kok), .kbMini.t-dino span:not(.kok) { color: #fff !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }

@@ -89,3 +89,7 @@ Scena każdego biomu, na której stoją kupione przedmioty (dziecko dotyka i prz
 - Raty niepotrzebne. Rodzic: „Tańsze” jest, można dodać „Droższe” (różowe 1–3).
 - Tła: zestawy pasujące do starych biomów biorą ich karty (rybki → Pod wodą, ptaki → Powietrze, domowe → Wieś, zimowe → Zima, las → Las); Safari, Kosmos, Słodycze, Instrumenty, Owoce/warzywa — nowe karty.
 - Klawiatury zostają; 6 kolejnych zaakceptowanych przez autora: `propozycje/klawiatury-2.html` (Kwiatkowa, Arbuzowa, Miodowa, Lodowa, Muzyczna, Dinozaurowa).
+
+
+## WDROŻONE w v1.40 (2026-12-12)
+Plan wersji B działa w grze: 17 zestawów, 4 rzeczy od razu, prezenty „?”, ceny rosnące 1–3, stare 64 rzeczy schowane, 6 nowych klawiatur. Dodatkowo: nowe zestawy odblokowuje zagadka (po 6 kupionych rzeczach z zestawu, 1 zestaw dziennie). Start: Domowe, Rybki, Słodycze, Owoce. Szczegóły: `STATUS.md`.

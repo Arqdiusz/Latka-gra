@@ -25,7 +25,8 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 4. Commit i push na gałąź `ccr-a613e612-91k7bh`, a potem od razu na `main` (autor testuje pod https://arqdiusz.github.io/Latka-gra/liczenie/). Sprawdź, czy publikacja się udała.
 5. Krótka odpowiedź ze zrzutami.
 
-## Status (v1.39)
+## Status (v1.40)
+- **v1.40 (nowy sklep):** `SETS`/`PRICE` w `liczenie.js` (17 zestawów, stare biomy `b.old`), `SETLIST()`, `visCount()` (odkrywanie), `canRiddle()`/`openRiddle()` (odblokowanie zestawów), 6 nowych klawiatur w `KBS` (`cls` = klasa `t-*` na `.pad`). Arkusze: `node propozycje/eksport-zestawy.js`. Szczegóły w `STATUS.md`.
 - Pliki: `index.html`, `liczenie.css`, `liczenie.js`.
 - Działa: dodawanie, odejmowanie, „czego brakuje”, liczenie stukaniem z głosem, dobór poziomu (zakres liczb), stopniowe zasłanianie, trzy rodzaje gwiazdek, panel rodzica.
 - **„Czego brakuje” (v1.9):** w trybie „Gra dobiera” odblokowuje się po 5 rozwiązanych zadaniach (`D.tasks >= 5`, okienko „Nowość” przy pierwszym takim zadaniu); potem co najmniej jedno w rundzie (ostatnie zadanie, jeśli wcześniej nie było — `G.hadMiss`). „?” przy pierwszej albo drugiej liczbie; z odejmowaniem tylko, gdy odejmowanie jest w grze. Tryby „Tylko +/−” bez zmian.
