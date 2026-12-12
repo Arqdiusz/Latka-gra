@@ -2264,14 +2264,14 @@
         ["ogrod", "Z ogrodu", "wies", [["n_truskawki","Truskawka"],["n_arbuz","Arbuz"],["n_wisnie","Wiśnie"],["n_borowki","Borówki"],["n_ananas","Ananas"],["n_dynia","Dynia"],["n_grzyby","Grzyb"],["n_burak","Burak"]]],
         // Boisko (v1.59): arkusz z gładkich ikon autora, nie z rysunków pixel art — generuje propozycje/narzedzia/boisko-arkusz-gladki.py
         ["boisko", "Boisko", "boisko", [["bo_pilka","Piłka"],["bo_pacholek","Pachołek"],["bo_getry","Getry"],["bo_koszulka","Strój"],["bo_korek","Korki z piłką"],["bo_rekawica","Rękawica bramkarska"],["bo_bramka","Bramka"],["bo_megafon","Megafon"],["bo_reka","Ręka kibica"],["bo_stoper","Stoper"],["bo_medal","Medal"],["bo_puchar","Puchar"]]],
-        // Fast food (v1.60): arkusz gładkich ikon autora — generuje propozycje/narzedzia/fastfood-arkusz-gladki.py
-        ["fastfood", "Pyszności", "slodycze", [["ff_napoj","Napój"],["ff_rogalik","Rogalik"],["ff_frytki","Frytki"],["ff_paczek","Pączek"],["ff_precel","Precel"],["ff_babeczka","Babeczka"],["ff_hotdog","Hot dog"],["ff_pizza","Pizza"],["ff_kanapka","Kanapka"],["ff_udko","Udko"],["ff_sushi","Sushi"],["ff_pierozki","Pierożki"],["ff_burrito","Burrito"],["ff_bulka","Hot dog w bułce"],["ff_kebab","Kebab"],["ff_burger","Burger"]]],
+        // Fast food (v1.60, od v1.61 dwa zestawy po 8) — arkusze robi propozycje/narzedzia/fastfood-arkusz-gladki.py
+        ["fastfood", "Na mieście", "slodycze", [["ff_napoj","Napój"],["ff_frytki","Frytki"],["ff_hotdog","Hot dog"],["ff_pizza","Pizza"],["ff_kanapka","Kanapka"],["ff_bulka","Hot dog w bułce"],["ff_kebab","Kebab"],["ff_burger","Burger"]]],
+        ["wypieki", "Smakołyki", "slodycze", [["ff_rogalik","Rogalik"],["ff_precel","Precel"],["ff_paczek","Pączek"],["ff_babeczka","Babeczka"],["ff_pierozki","Pierożki"],["ff_sushi","Sushi"],["ff_udko","Udko"],["ff_burrito","Burrito"]]],
     ];
     const PRICE = {
         8: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
         10: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
         12: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }, { pk: 2 }, { pk: 3 }],
-        16: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }, { pk: 2 }, { pk: 3 }, { pk: 3 }, { pk: 3 }],
     };
     SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=1", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...PRICE[its.length][i] })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);

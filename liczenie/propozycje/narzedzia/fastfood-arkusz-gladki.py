@@ -73,8 +73,11 @@ for r in range(ROWS):
         cells.append(cell)
 # kolejnosc w sklepie (ceny rosna): napoj, rogalik, frytki, paczek, precel, babeczka, hot dog, pizza,
 # kanapka, udko, sushi, pierozki, burrito, hot dog w bulce, kebab, burger
-ORDER = [15, 10, 11, 6, 13, 14, 7, 5, 3, 8, 2, 4, 9, 1, 0, 12]
-if len(cells) == len(ORDER): cells = [cells[i] for i in ORDER]
+# v1.61: arkusz rozbity na dwa zestawy po 8 — numer zestawu w 3. argumencie (1 = Na mieście, 2 = Smakołyki)
+ORD1 = [15, 11, 7, 5, 3, 1, 0, 12]   # napoj, frytki, hot dog, pizza, kanapka, hot dog w bulce, kebab, burger
+ORD2 = [10, 13, 6, 14, 4, 2, 8, 9]   # rogalik, precel, paczek, babeczka, pierozki, sushi, udko, burrito
+ORDER = ORD2 if (len(sys.argv) > 3 and sys.argv[3] == "2") else ORD1
+cells = [cells[i] for i in ORDER]
 out = Image.new("RGBA", (CELL_OUT * len(cells), CELL_OUT), (0, 0, 0, 0))
 for i, c in enumerate(cells): out.alpha_composite(c, (i * CELL_OUT, 0))
 out.save(out_path)
