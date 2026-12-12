@@ -2639,7 +2639,7 @@
                 const pd = paidOf(it);
                 for (let k = 0; k < nOf(c); k++) {
                     if (k < pd) tag.appendChild(mkStar(col, 22));
-                    else { const e = emptyStar(); e.style.width = e.style.height = "22px"; tag.appendChild(e); }
+                    else { const e = mkStar(col, 22); e.classList.add("dim"); tag.appendChild(e); }
                 }
             }
             card.appendChild(tag);
@@ -2720,7 +2720,12 @@
             // stać: same obrysy, przy zakupie gwiazdki wlatują po kolei; brakuje: tyle pełnych, ile masz
             // wypełnione = już odłożone na tę rzecz, puste kontury = jeszcze brakuje (nigdy „to, co masz w portfelu”)
             const pd = paidOf(it);
-            for (let k = 0; k < n; k++) pr.appendChild(k < pd ? mkStar(col, 46) : emptyStar());
+            for (let k = 0; k < n; k++) {
+                const e = mkStar(col, 46); // kolor gwiazdki = jakiej brakuje; przygaszona = jeszcze nie ma, świeci = odłożona
+                if (k >= pd) e.classList.add("dim");
+                else e.classList.add("lit");
+                pr.appendChild(e);
+            }
             if (ok) btn.textContent = "Kupuję!";
             else if (hv > 0) {
                 btn.classList.add("later");
@@ -2826,6 +2831,7 @@
             e.remove();
             const fs = mkStar(col, 46);
             slots[k].replaceWith(fs);
+            fs.classList.add("lit");
             fs.animate([{ scale: 0.4 }, { scale: 1.35 }, { scale: 1 }], { duration: 320, easing: "ease-out" }); // gwiazdka „wpada” w miejsce raty
             stars(b.x, b.y, 4, 26);
             await wait(200);
