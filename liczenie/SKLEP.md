@@ -78,3 +78,11 @@ Scena każdego biomu, na której stoją kupione przedmioty (dziecko dotyka i prz
 - Mini-zadanie: „Ile rybek ma twoje akwarium?” (liczenie kolekcji, nagroda: gwiazdka).
 - Dalsze rzeczy do wydawania: tła świata, ramki, dźwięki klawiszy.
 - Puchary za pełny biom (pasuje do wcześniejszego pomysłu na puchary).
+
+## NOWE OBRAZKI — plan cen i tempa (propozycja 2026-12-12, czeka na akceptację autora, nic w grze)
+- Zarobek (symulacja na kodzie v1.39, 5 zadań, bez pomocy): ok. **7,5 złotej na rundę** (młodsze: 8 nieb. + 6 zł.; starsze: 3 nieb. + 7 zł.; poziomy ponad 10: ok. 11). Przy 3 rundach dziennie ok. 22 złotych = ok. 2 różowe dziennie.
+- Strona = zestaw (8 rzeczy; zestawy 10–12 jako strona 12): 2 za niebieskie (1, 2), 4 za złote (1, 2, 2, 3), 2 za różowe (1, 2) ≈ 39 złotych ≈ **5 rund ≈ 2 dni**. 25 stron (~200 obrazków) ≈ 125 rund ≈ 6 tygodni codziennie, ok. 2,5 miesiąca przy 4 dniach w tygodniu.
+- Odsłanianie: na start 3 otwarte strony + 1 kafelek „zagadka” (sylwetki w cieniu). Zagadka otwiera się (czary-mary), gdy dziecko kupi 6 z 8 na dowolnej otwartej stronie, ale najwyżej 1 nowa strona dziennie (inaczej na kafelku śpiący księżyc = „jutro”). Kolejność przeplata zwierzęta, jedzenie i rzeczy.
+- Raty niepotrzebne (złote max 9, ale różowe zbierają się bez limitu). Gałka trudności dla rodzica: „Tańsze” jest, można dodać „Droższe” (różowe 1–3).
+- Tła: zestawy pasujące do starych biomów biorą ich karty (rybki → Pod wodą, las → Las, ptaki → Powietrze, domowe → Wieś, zimowe → Zima), nowe (Safari, Kosmos, Słodycze, Instrumenty, Owoce/warzywa) potrzebują własnych 3 kart.
+- 6 kolejnych klawiatur (propozycja): `propozycje/klawiatury-2.html` — Kwiatkowa, Arbuzowa, Miodowa, Lodowa, Muzyczna, Dinozaurowa.
