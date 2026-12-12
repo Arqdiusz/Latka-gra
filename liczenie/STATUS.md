@@ -5,17 +5,28 @@ Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sk
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
-- Gra: **v1.50** (v1.47–49: systemowe „Cofnij” cofa grę o kartę (kupno → strona zestawu → lista → start sklepu → ekran główny, gra/koniec rundy → ekran główny), a na ekranie głównym pyta „Zamknąć grę?” Nie/Tak (w Łatce „Tak” = `wl-close`); pełny ekran wraca przy każdym stuknięciu, gdy się z niego wyszło) (v1.46: pełny ekran włącza się przy pierwszym stuknięciu w cokolwiek, nie tylko „Gramy”; w Łatce bez zmian — włącza go kafelek; iPhone Safari nie ma pełnego ekranu dla stron, gra działa normalnie) (v1.45: różowy przycisk sklepu obok „Dalej” na ekranie końca rundy) (v1.44: lista zestawów w sklepie ma strony po 9 kafelków z dużymi strzałkami i numerami zamiast przewijania) (v1.43: lektor w sklepie mówi o prezentach — 4 nowe klipy `sk_prez_*` w `lektor/teksty.txt`, do czasu nagrań czyta telefon) (v1.42: kupienie odkrywa prezenty — na stronie zestawu prezenty trzęsą się i otwierają, nowe rzeczy wyskakują z gwiazdkami i trafiają na listę) (v1.41: wszystkie 17 zestawów od razu widać, pierwsza rzecz każdego jest darmowa, stare biomy nie wracają na plansze; zagadka uśpiona, `?zestawy=zagadka` ją włącza) (nowy sklep: 17 zestawów ikon, odkrywanie rzeczy, zagadka, 14 klawiatur), stan z 2026-12-12.
-- Osobna gra w katalogu `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
+- Gra: **v1.51** (stan na 2026-12-12). Osobna gra w `liczenie/`, dla dzieci 3–6 lat; działa też jako kafelek w menu Gry Łatki (`liczenie/?embed=1` w ramce).
 - Artefakt claude.ai (osobny link) jest w stanie v1.23 i wymaga ponownej publikacji.
+- **Historia od v1.39:**
+  - v1.39 Pod wodą przerysowane w stylu delfina (siatka 29).
+  - v1.40 nowy sklep wg planu B: 17 zestawów ikon (146 rzeczy), ceny 1–3, 14 klawiatur, karty Kosmos/Safari/Słodycze; stare 64 rzeczy schowane.
+  - v1.41 wszystkie zestawy widać od razu, pierwsza rzecz każdego za darmo, stare biomy poza planszami; zagadka uśpiona (`?zestawy=zagadka`).
+  - v1.42 prezenty „?”: po kupieniu trzęsą się i otwierają, rzecz wyskakuje z gwiazdkami.
+  - v1.43 lektor w sklepie o prezentach (klipy `sk_prez_*`, na razie czyta telefon).
+  - v1.44 lista zestawów w stronach po 9 kafelków (strzałki i numery).
+  - v1.45 przycisk sklepu obok „Dalej” po rundzie.
+  - v1.46 pełny ekran przy pierwszym stuknięciu.
+  - v1.47–1.49 systemowe „Cofnij” cofa o kartę (kupno → strona zestawu → lista → start sklepu → ekran główny; gra/koniec rundy → ekran główny), na ekranie głównym pyta „Zamknąć grę?” Nie/Tak (w Łatce „Tak” = `wl-close`); numer wersji w `<title>`.
+  - v1.50 pełny ekran wraca przy każdym stuknięciu po wyjściu z niego; sklep z ekranu głównego znów otwiera sklep.
+  - v1.51 raty: „Odkładam!” zostawia gwiazdki na rzeczy (`D.part[id]`), „Kupuję!” dopłaca resztę (pełna gwiazdka = odłożona, pusty kontur = brakuje).
 
 ## Co jest w grze
 - **Zadania:** dodawanie, odejmowanie, „czego brakuje”; poziom dobiera gra (zakres do 10 lub 20), bez powtórek w rundzie, runda 5 zadań.
 - **Liczenie palcem** na głos, stopniowe zasłanianie owoców (chmurka), pomoc po pomyłkach, bez kar.
 - **Gwiazdki:** niebieskie (5 = złota), złote (10 = różowa), różowe; w rundzie rosną (v1.38: początek niebieskie, środek mieszane, koniec złote); +2 złote za rundę; licznik-żetony w grze.
 - **Lektor:** nagrane głosy (zestaw „pani”, 80 nagrań z ElevenLabs, sklejane w zdania), awaryjnie głos telefonu; tempo, „Test głosu”, wybór po dobrym wyniku. Brak nagrań „pana”.
-- **Sklep (stary, 6 biomów + klawiatury)** — patrz sekcja „Sklep”.
-- **Kupione rzeczy pojawiają się na planszach** (v1.22), a tło planszy to karta biomu rzeczy (3 tła na biom).
+- **Sklep:** 17 zestawów, prezenty, raty, 14 klawiatur — patrz sekcja „Sklep”.
+- **Kupione rzeczy pojawiają się na planszach** (v1.22; od v1.41 tylko z nowych zestawów, rzeczy ze starych biomów już nie), a tło planszy to karta zestawu (pole `card`, 3 tła).
 - **Panel rodzica** (kłódka): działania, poziom, zakres, głos, tempo, tło wokół gry, sklep (pokaż/ukryj, ceny „Tańsze”, zwrot zakupów), postępy, reset.
 - **Ramka** z marginesami na kamerę i gesty, pełny ekran, tryb osadzony w Łatce (nagroda `wl-win`).
 - Puchary są ukryte (zapis zostaje).
@@ -25,20 +36,20 @@ Pixel art na siatce 29 w stylu delfina (gruby kontur, duże oczy 4×5, rumieńce
 
 | Zestaw | Uwagi | Stan |
 |---|---|---|
-| Owoce (8), warzywa (8), kolejne 8 (truskawka, wiśnie, arbuz, ananas, borówki, burak, dynia, grzyb) | `?g=n_owoce`, `w8`, `w16`; ręcznie rysowane | zaakceptowane, nie w grze |
-| Słodycze (12) | `slodycze.html` | zaakceptowane, nie w grze |
-| Rybki (8) | `?g=ryby` | zaakceptowane, nie w grze |
-| Zimowe pupile (8) | `?g=zima` | zaakceptowane, nie w grze |
-| Zimowe skarby (12) | `zimowe-skarby.html` | zaakceptowane, nie w grze |
-| Kosmos (8) | `?g=kosmos` | zaakceptowane, nie w grze |
-| Zabawki (8) | `?g=zabawki` | zaakceptowane, nie w grze |
-| Zwierzaki domowe (10, w tym 3 pieski) | `?g=dom` | w przeglądzie, nie w grze |
-| Safari, Las, Dalekie kraje, Woda i lód, Małe stworki | `?g=safari\|las\|daleko\|woda\|stworki` | arkusze v1, nie w grze |
-| Ptaki (8) | `?g=ptaki` | czeka na ocenę, nie w grze |
-| Instrumenty (8, bez perkusji) | `instrumenty.html` | czeka na ocenę, nie w grze |
-| Klawiatury (6 kolejnych: Kwiatkowa, Arbuzowa, Miodowa, Lodowa, Muzyczna, Dinozaurowa) | `klawiatury-2.html` | zaakceptowane, nie w grze |
+| Owoce (8), warzywa (8), kolejne 8 (truskawka, wiśnie, arbuz, ananas, borówki, burak, dynia, grzyb) | `?g=n_owoce`, `w8`, `w16`; ręcznie rysowane | w grze (v1.40) |
+| Słodycze (12) | `slodycze.html` | w grze (v1.40) |
+| Rybki (8) | `?g=ryby` | w grze (v1.40) |
+| Zimowe pupile (8) | `?g=zima` | w grze (v1.40) |
+| Zimowe skarby (12) | `zimowe-skarby.html` | w grze (v1.40) |
+| Kosmos (8) | `?g=kosmos` | w grze (v1.40) |
+| Zabawki (8) | `?g=zabawki` | w grze (v1.40) |
+| Zwierzaki domowe (10, w tym 3 pieski) | `?g=dom` | w grze (v1.40) |
+| Safari, Las, Dalekie kraje, Woda i lód, Małe stworki | `?g=safari\|las\|daleko\|woda\|stworki` | w grze (v1.40) |
+| Ptaki (8) | `?g=ptaki` | w grze (v1.40) |
+| Instrumenty (8, bez perkusji) | `instrumenty.html` | w grze (v1.40) |
+| Klawiatury (6 kolejnych: Kwiatkowa, Arbuzowa, Miodowa, Lodowa, Muzyczna, Dinozaurowa) | `klawiatury-2.html` | w grze (v1.40) |
 
-**Stare zestawy (64 rzeczy w 8 biomach)** — wdrożone w sklepie: Pod wodą (przerysowane v1.39), Las, Plaża, Na wodzie, Powietrze, Boisko, Zima, Wieś. Zostaną schowane ze sklepu przy wdrożeniu nowych zestawów (kod, grafiki i zapisy zakupów zostają, nic się nie kasuje).
+**Stare zestawy (64 rzeczy w 8 biomach)** — dawniej w sklepie (od v1.40 schowane): Pod wodą (przerysowane v1.39), Las, Plaża, Na wodzie, Powietrze, Boisko, Zima, Wieś. Kod, grafiki i zapisy zakupów zostają, nic się nie kasuje; pomysł kategorii „Różne” (patrz niżej).
 
 ## Sklep v1.40 (wdrożony wg planu B)
 - Stare 64 rzeczy z 8 biomów **schowane** (`b.old`), zakupy i grafiki zostają, kupione wciąż pojawiają się na planszach.
@@ -54,17 +65,30 @@ Pixel art na siatce 29 w stylu delfina (gruby kontur, duże oczy 4×5, rumieńce
 - **Ceny 1–3 gwiazdki:** w biomie 2 rzeczy za niebieskie (1–2), 4 za złote (1/2/2/3), 2 za różowe (1–2). Rodzic: „Tańsze”.
 - Klawiatury: Tęczowa (darmowa), Morska, Leśna, Piaskowa, Niebo, Boisko, Cukierkowa, Złota; część z efektami klawiszy. Pozostałe 6 czeka na wdrożenie.
 - Portfel = licznik gwiazdek (niebieskie, złote 0–9, różowe); zakup to liczenie gwiazdek na głos.
-- **Plan nowego sklepu (wersja B, `SKLEP.md`):** zestaw = kafelek; od razu 4 rzeczy do kupienia, reszta to prezenty; gdy z widocznych zostaje 1 niekupiona, odkrywają się 2 kolejne; start sklepu pokazuje po 1 rzeczy z zestawu. Ceny zestawu 8: 1 nieb., 2 nieb., 1 zł., 2 zł. | 2 zł., 3 zł. | 1 róż., 2 róż. Zarobek ok. 7,5 złotej na rundę, zestaw ≈ 5 rund, 15 zestawów ≈ 4–7 tygodni. Raty (v1.51) zrobione.
+- **Plan nowego sklepu (wersja B, `SKLEP.md`) — wdrożony w v1.40:** zestaw = kafelek; od razu 4 rzeczy do kupienia, reszta to prezenty; gdy z widocznych zostaje 1 niekupiona, odkrywają się 2 kolejne; start sklepu pokazuje po 1 rzeczy z zestawu. Ceny zestawu 8: 1 nieb., 2 nieb., 1 zł., 2 zł. | 2 zł., 3 zł. | 1 róż., 2 róż. Zarobek ok. 7,5 złotej na rundę, zestaw ≈ 5 rund, 15 zestawów ≈ 4–7 tygodni. Raty (v1.51) zrobione — wbrew dawnemu „raty niepotrzebne” w `SKLEP.md`.
 
-## Do zrobienia / plan
-- Zaakceptować Ptaki i Instrumenty, dokończyć Domowe i pozostałe zestawy zwierząt.
-- Uwagi Arka po testach v1.40 (zagadka, tempo odkrywania, ceny, sylwetki); dźwięki klawiszy Muzycznej; nowe karty tła dla Instrumentów i Owoców (dziś karty Boisko/Wieś); Ptaki i Instrumenty jeszcze formalnie nieocenione.
-- Nowe biomy ze starego planu: Dinozaury (Kosmos, Safari, Zabawki są już w arkuszach nowego stylu).
-- Przerysować pozostałe stare biomy w stylu delfina (arkusze przed/po `propozycje/przed-po.html?b=<biom>`).
-- Uwagi Arka do: v1.38/v1.39 (próg „środka rundy”, konik), ramki, lektora; nagrania „pana” w `lektor/pan/`.
-- Decyzje: nagroda za różowe gwiazdy, powrót pucharów, „Moja kolekcja” (Etap 3), kopiowanie `../assets/` do `liczenie/assets/`.
-- Hasło **„CZAS NA MALUCHY”**: etapy dla najmłodszych (Policz 1–5, Gdzie jest trójka, Daj 4 cukierki, Gdzie więcej; kafelki zamiast klawiatury). Nie kodować bez hasła. Hasło „SKLEP” — kolejny etap sklepu.
-- Opublikować ponownie artefakt claude.ai.
+## Do domknięcia / następne kroki
+
+### Do domknięcia (sprawdzone w kodzie 2026-12-12)
+- **Nagrania lektora (Arek, ElevenLabs):** 4 klipy `sk_prez_kup`, `sk_prez_jedna`, `sk_prez_otw`, `sk_prez_pozn` (lista na dole; teksty już są w `lektor/teksty.txt`, plików w `lektor/pani/` brak — czyta telefon). Brak też nagrań „pana” (`lektor/pan/`, dopisać `"pan"` w `CLIP_SETS`). Nowe zdanie w grze = nowy wiersz w `teksty.txt` i nowe nagranie.
+- **Niesprawdzone na prawdziwym telefonie:** „Cofnij” (v1.47–49), pełny ekran (v1.46/1.50, iPhone Safari go nie ma), ekran końca rundy z przyciskiem sklepu (v1.45), raty (v1.51), prezenty z animacją (v1.42). Testy tylko w Playwright.
+- **Ukryte stare 64 rzeczy** (8 biomów: kod `b.old`, grafiki i zakupy zostają): nie pojawiają się w sklepie ani na planszach. Decyzja Arka: zostawić ukryte czy zrobić kategorię „Różne”, żeby część wróciła (np. te, które mają kupione).
+- **Brak dedykowanych teł:** Instrumenty i Owoce biorą karty Boisko/Wieś; nowe karty tylko dla Kosmos, Safari, Słodycze.
+- **Klawiatura Muzyczna** (`kb-muzyka`, efekt `note`) nie gra różnych dźwięków klawiszy.
+- **Zagadka uśpiona** (`UNLOCK_ALL`; włącza ją `?zestawy=zagadka`): kod zostaje, w grze wszystkie zestawy od razu. Zdecydować: skasować czy przywrócić.
+- **Zasada „bez PWA / bez offline”** (z `CLAUDE.md`) obowiązuje: nie dodawać manifestu ani service workera.
+- **Hasła:** „CZAS NA MALUCHY” (etapy dla najmłodszych: Policz 1–5, Gdzie jest trójka, Daj 4 cukierki, Gdzie więcej; kafelki zamiast klawiatury; wybór wieku na starcie) i „SKLEP” (kolejny etap sklepu, np. Etap 3 „Moja kolekcja”). Nie kodować bez hasła.
+- **Niezatwierdzone propozycje:** Ptaki i Instrumenty (arkusze, formalnie nieocenione, choć już w grze), Zwierzaki domowe (dokończyć), dalsze biomy (Dinozaury; 6 dawnych klawiatur z `nowe-biomy.html`: Klockowa, Ciasteczkowa, Łaciata, Śnieżna, Bańkowa, Kosmiczna), przerysowanie starych biomów w stylu delfina (`propozycje/przed-po.html?b=<biom>`).
+- **Decyzje Arka:** nagroda za różowe gwiazdy, powrót pucharów, „Moja kolekcja” (Etap 3), kopiowanie `../assets/` do `liczenie/assets/`, próg „środka rundy” (v1.38), ceny po testach, tempo odkrywania.
+- **Artefakt claude.ai** jest w v1.23 — opublikować ponownie.
+- **Porządki w dokumentacji:** `CLAUDE.md` ma długą sekcję „Status (v1.40)” z historią starego sklepu; przy okazji ją skrócić.
+
+### Rekomendowane kolejne kroki
+1. **Test na telefonie córki (Arek):** Cofnij, pełny ekran, koniec rundy, raty, prezenty. To najwięcej ryzyka przy najmniejszym koszcie; uwagi trafią do v1.52.
+2. **Nagrać 4 klipy `sk_prez_*`** i wrzucić do `lektor/pani/`. Dziś w sklepie głos telefonu miesza się z nagranym, co słychać.
+3. **Zdecydować o starych 64 rzeczach** (ukryte vs „Różne”) i o zagadce (skasować martwy kod czy wrócić). Dzieci, które kupiły stare rzeczy, mogą ich szukać.
+4. **„CZAS NA MALUCHY”:** 3–5-latki są głównymi graczami, a gra wciąż wymaga klawiatury. Zacząć od 3 makiet i wyboru wieku.
+5. **Domknąć oprawę:** karty tła dla Instrumentów i Owoców oraz dźwięki Muzycznej (mały, bezpieczny zakres), potem ewentualnie ponowna publikacja artefaktu.
 
 ## Jak aktualizować
 Po każdej większej zmianie (nowa wersja gry, zaakceptowany lub wdrożony zestaw obrazków, zmiana cen czy zasad sklepu, nowa decyzja Arka) zaktualizuj ten plik: datę i wersję na górze, tabelę zestawów (stan „w grze”), sekcję Sklep i listę „Do zrobienia”. Szczegóły techniczne nadal idą do `CLAUDE.md`.

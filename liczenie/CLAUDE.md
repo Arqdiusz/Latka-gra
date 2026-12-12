@@ -25,7 +25,8 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 4. Commit i push na gałąź `ccr-a613e612-91k7bh`, a potem od razu na `main` (autor testuje pod https://arqdiusz.github.io/Latka-gra/liczenie/). Sprawdź, czy publikacja się udała.
 5. Krótka odpowiedź ze zrzutami.
 
-## Status (v1.40)
+## Status (v1.51)
+- **v1.41–1.51 (skrót, szczegóły i „Do domknięcia” w `STATUS.md`):** wszystkie 17 zestawów od razu, pierwsza rzecz gratis, prezenty „?” z animacją i lektorem (klipy `sk_prez_*` czekają na nagranie), strony listy zestawów po 9, przycisk sklepu po rundzie, pełny ekran na stuknięcie (`goFull`), „Cofnij” cofa o kartę i pyta o zamknięcie, raty „Odkładam!/Kupuję!” (`D.part`), zagadka uśpiona (`?zestawy=zagadka`). Poniższe wpisy o 6 starych biomach opisują stan sprzed v1.40 (stare biomy są schowane, `b.old`).
 - **v1.40 (nowy sklep):** `SETS`/`PRICE` w `liczenie.js` (17 zestawów, stare biomy `b.old`), `SETLIST()`, `visCount()` (odkrywanie), `canRiddle()`/`openRiddle()` (odblokowanie zestawów), 6 nowych klawiatur w `KBS` (`cls` = klasa `t-*` na `.pad`). Arkusze: `node propozycje/eksport-zestawy.js`. Szczegóły w `STATUS.md`.
 - Pliki: `index.html`, `liczenie.css`, `liczenie.js`.
 - Działa: dodawanie, odejmowanie, „czego brakuje”, liczenie stukaniem z głosem, dobór poziomu (zakres liczb), stopniowe zasłanianie, trzy rodzaje gwiazdek, panel rodzica.
