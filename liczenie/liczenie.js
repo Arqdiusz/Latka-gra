@@ -2264,7 +2264,6 @@
         ["woda", "Woda i lód", "nawodzie", [["z_pingwin","Pingwinek"],["z_foka","Foczka"],["z_kaczka","Kaczuszka"],["z_zabka","Żabka"],["z_wydra","Wydra"],["z_mors","Mors"],["z_meduza","Meduza"],["z_wieloryb","Wieloryb"]]],
         ["stworki", "Małe stworki", "las", [["z_biedronka","Biedronka"],["z_motylek","Motylek"],["z_pszczola","Pszczółka"],["z_slimak","Ślimaczek"],["z_zuczek","Żuczek"],["z_wazka","Ważka"],["z_gasienica","Gąsieniczka"],["z_nietoperz","Nietoperek"],["z_konik","Konik polny"],["z_pajak","Pająk"],["z_swietlik","Świetlik"],["z_mrowka","Mrówka"]]],
         ["skarby", "Zimowe skarby", "zima", [["z_choinka","Choinka"],["z_bombka","Bombka"],["z_prezent","Prezent"],["z_balwan","Bałwanek"],["z_laska","Cukrowa laska"],["z_skarpety","Skarpety"],["z_dzwonki","Dzwonki"],["z_lampki","Lampki"],["z_sniezynka","Śnieżynka"],["z_sweter","Sweter"],["z_ostrokrzew","Ostrokrzew"],["z_wieniec","Wieniec"]]],
-        ["ogrod", "Z ogrodu", "wies", [["n_truskawki","Truskawka"],["n_arbuz","Arbuz"],["n_wisnie","Wiśnie"],["n_borowki","Borówki"],["n_ananas","Ananas"],["n_dynia","Dynia"],["n_grzyby","Grzyb"],["n_burak","Burak"]]],
         // Boisko (v1.59): arkusz z gładkich ikon autora, nie z rysunków pixel art — generuje propozycje/narzedzia/boisko-arkusz-gladki.py
         ["boisko", "Boisko", "boisko", [["bo_pilka","Piłka"],["bo_pacholek","Pachołek"],["bo_getry","Getry"],["bo_koszulka","Strój"],["bo_korek","Korki z piłką"],["bo_rekawica","Rękawica bramkarska"],["bo_bramka","Bramka"],["bo_megafon","Megafon"],["bo_reka","Ręka kibica"],["bo_stoper","Stoper"],["bo_medal","Medal"],["bo_puchar","Puchar"]]],
         // Fast food (v1.60, od v1.61 dwa zestawy po 8) — arkusze robi propozycje/narzedzia/fastfood-arkusz-gladki.py
@@ -2291,7 +2290,7 @@
         z_biedronka: { nb: 1 }, z_motylek: { nb: 2 }, z_pszczola: { g: 1 }, z_slimak: { g: 2 }, z_zuczek: { g: 2 }, z_wazka: { g: 3 }, z_gasienica: { pk: 1 }, z_nietoperz: { pk: 2 },
         // v1.73: Owoce rosną z 8 do 12; stare 8 zachowuje ceny z tabeli 8
         n_jablko: { nb: 1 }, n_banany: { nb: 2 }, n_pomarancza: { g: 1 }, n_gruszka: { g: 2 }, n_cytryna: { g: 2 }, n_winogrono: { g: 3 }, n_brzoskwinia: { pk: 1 }, n_kiwi: { pk: 2 } };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=7", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=8", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];

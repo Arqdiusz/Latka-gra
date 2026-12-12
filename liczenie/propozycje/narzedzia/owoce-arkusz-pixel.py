@@ -32,7 +32,9 @@ for r in range(ROWS):
                 if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and light(px[nx, ny]):
                     seen[ny][nx] = True; q.append((nx, ny))
         # zamkniete biale obszary (np. miedzy lodyzkami wisni): skladowe prawie-bialych pikseli > 500 px
-        tight = lambda p: p[3] >= 24 and min(p[:3]) > 236 and max(p[:3]) - min(p[:3]) < 16
+        tight = lambda p: p[3] >= 24 and min(p[:3]) > 222 and max(p[:3]) - min(p[:3]) < 30
+        ob0 = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] >= 24 and not tight(px[x, y])]
+        bx0, bx1 = min(a for a, b in ob0), max(a for a, b in ob0); by0, by1 = min(b for a, b in ob0), max(b for a, b in ob0)
         seen2 = [[False] * w for _ in range(h)]
         for y0 in range(h):
             for x0 in range(w):
@@ -44,17 +46,19 @@ for r in range(ROWS):
                         nx, ny = x + dx, y + dy
                         if 0 <= nx < w and 0 <= ny < h and not seen2[ny][nx] and tight(px[nx, ny]):
                             seen2[ny][nx] = True; comp.append((nx, ny))
-                if len(comp) > 500:
+                cx = sum(a for a, b in comp) / len(comp); cy = sum(b for a, b in comp) / len(comp)
+                face = bx0 + .2 * (bx1 - bx0) < cx < bx1 - .2 * (bx1 - bx0) and by0 + .25 * (by1 - by0) < cy < by1 - .2 * (by1 - by0)
+                if len(comp) > (700 if face else 12):
                     for x, y in comp: px[x, y] = (0, 0, 0, 0)
         # smugi JPEG: jasne/szare piksele dotykające przezroczystości (nie ruszamy półprzezroczystych skrzydeł: alfa już ustawiona przez JPEG nie występuje)
-        for _ in range(6):
+        for _ in range(10):
             kill = []
             for y in range(h):
                 for x in range(w):
                     p = px[x, y]
                     if p[3] < 24: continue
                     mx, mn = max(p[:3]), min(p[:3])
-                    if mx > 202 and mx - mn < 30:
+                    if mn > 170 and mx - mn < 48:
                         if any(0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3] < 24
                                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                             kill.append((x, y))

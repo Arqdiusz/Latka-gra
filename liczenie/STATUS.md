@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.73** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.74** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.74 (2026-12-12): zestaw „Z ogrodu” usunięty ze sklepu (na prośbę autora; plik `assets/sklep/z_ogrod.png` zostaje); Owoce: dokładniejsze czyszczenie białych pikseli (zamknięte pory przy liściach jabłka i winogron, obwódki).
 - v1.73 (2026-12-12): zestaw „Owoce” z 8 do 12 ikon (arkusz pixel art autora z buźkami, `propozycje/narzedzia/owoce-arkusz-pixel.py` → `assets/sklep/z_owoce.png`, 768×64, 1:1; skrypt usuwa też zamknięte białe obszary). Stare id i ceny bez zmian (FROZEN), nowe na końcu: n_truskawka, n_wisienki, n_arbuzik, n_ananasek (inne id niż w „Z ogrodu”, bo tam są n_truskawki/n_wisnie/n_arbuz/n_ananas — owoce się powtarzają w dwóch zestawach). Stare rysunki 8 owoców zastąpione nowymi.
 - v1.72 (2026-12-12): zestaw „Małe stworki” z 8 do 12 ikon (arkusz pixel art autora, 3x4, `propozycje/narzedzia/stworki-arkusz-pixel.py` → `assets/sklep/z_stworki.png`, 768×64, 1:1). Stare 8 zachowuje id i ceny (wpisane do `FROZEN`), nowe dołożone na końcu: Konik polny (pk 1), Pająk (pk 2), Świetlik (pk 2), Mrówka (pk 3). Sprawdzone 12 ikon na kolorowym tle (x4).
 - v1.71 (2026-12-12): poprawka plaży (zgłoszenie autora): wiaderko i koło ratunkowe miały białe, zamknięte obszary (uchwyt wiaderka, płytka wokół koła i jego dziura). Usunięte skryptem `plaza-arkusz-pixel.py` (tak samo jak latawiec i balon w v1.69, ale tylko w tych miejscach), białe pasy pierścienia koła zostają. Sprawdzone wszystkie 16 ikon plaży na kolorowym tle.
