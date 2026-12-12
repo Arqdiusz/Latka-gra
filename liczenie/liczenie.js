@@ -2905,7 +2905,7 @@
     }
     // v1.46 (prośba autora): pierwsze stuknięcie w cokolwiek (sklep, kłódka, „Gramy”) włącza pełny ekran — przeglądarka wymaga gestu;
     // tam, gdzie pełny ekran nie istnieje (iPhone Safari), nic się nie dzieje i gra działa dalej. Raz na wejście, ✕ ze świata pełnego ekranu nie wraca sam.
-    document.addEventListener("pointerdown", () => goFull(), { once: true, capture: true });
+    document.addEventListener("pointerdown", () => goFull(), { capture: true });
     $(".playBtn").onclick = () => {
         goFull();
         sfx.good();
@@ -2923,6 +2923,52 @@
             parent.postMessage("wl-close", "*");
         };
     }
+    // ── v1.47 (prośba autora): systemowe „Cofnij” cofa grę o jedną kartę, a na ekranie głównym pyta „Zamknąć grę?” ──
+    // Jeden strażnik w historii: każde „Cofnij” wraca na niego (stoimy w miejscu) i wykonuje cofnięcie w grze.
+    let leaving = false;
+    history.replaceState({ wl: 0 }, "");
+    history.pushState({ wl: 1 }, "");
+    function quitAsk() {
+        let q = $(".quit");
+        if (!q) {
+            q = document.createElement("div");
+            q.className = "quit";
+            q.innerHTML = '<div class="quitCard"><div class="quitTxt">Zamknąć grę?</div><div class="quitBtns"><button class="quitNo" aria-label="Nie">✕<small>Nie</small></button><button class="quitYes" aria-label="Tak">✓<small>Tak</small></button></div></div>';
+            $("#app") ? $("#app").appendChild(q) : document.body.appendChild(q);
+            q.querySelector(".quitNo").onclick = () => (q.hidden = true);
+            q.querySelector(".quitYes").onclick = () => {
+                q.hidden = true;
+                if (EMBED) return parent.postMessage("wl-close", "*");
+                leaving = true;
+                try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+                history.go(-2); // poza grę (jeśli nie ma dokąd, zostajemy na ekranie głównym)
+                setTimeout(() => (leaving = false), 800);
+            };
+        }
+        q.hidden = !q.hidden;
+    }
+    function goBack() {
+        const q = $(".quit");
+        if (q && !q.hidden) return (q.hidden = true);
+        if (!$(".buy").hidden) return closeBuy();
+        if (!$(".parent").hidden) return ($(".parent").hidden = true);
+        if (!$(".news").hidden) return ($(".news").hidden = true);
+        if (!$(".shop").hidden) {
+            if (shopBusy) return;
+            if (shopView === "home") return closeShop();
+            return go(shopView === "things" ? "bios" : "home");
+        }
+        if (!$(".play").hidden) return $(".homeBtn").click();
+        if (!$(".win").hidden) return goHome();
+        quitAsk();
+    }
+    // Chrome pomija wpisy historii dodane bez dotknięcia użytkownika — więc strażnika dokładamy też przy dotknięciu
+    document.addEventListener("pointerdown", () => { if (!history.state || history.state.wl !== 1) history.pushState({ wl: 1 }, ""); }, { capture: true });
+    window.addEventListener("popstate", () => {
+        if (leaving) return;
+        history.pushState({ wl: 1 }, "");
+        goBack();
+    });
     startScreen();
     applyFrame();
     fit();

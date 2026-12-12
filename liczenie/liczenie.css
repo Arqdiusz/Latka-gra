@@ -1416,3 +1416,12 @@ body.k-slodycze { background: #ffc0d8; }
 .winShop[hidden] { display: none; }
 .win .winBtns { gap: 16px; }
 .win .againBtn { width: 220px; }
+.quit { position: absolute; inset: 0; z-index: 30; background: rgba(20, 50, 90, 0.6); display: grid; place-items: center; }
+.quit[hidden] { display: none; }
+.quitCard { width: 320px; padding: 22px 16px 20px; border-radius: 30px; background: #fff8ea; border: 4px solid #d9c9a8; text-align: center; animation: popIn 0.25s ease-out; }
+.quitTxt { font-size: 32px; font-weight: 800; color: #6a4a2b; margin-bottom: 16px; }
+.quitBtns { display: flex; gap: 14px; }
+.quitBtns button { flex: 1; height: 110px; border-radius: 28px; font-size: 52px; font-weight: 800; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.quitBtns small { font-size: 22px; margin-top: 4px; }
+.quitNo { background: #f06a5a; border: 4px solid #fff; box-shadow: 0 6px 0 #b5382c; }
+.quitYes { background: #4caf50; border: 4px solid #fff; box-shadow: 0 6px 0 #2f8a3a; }
