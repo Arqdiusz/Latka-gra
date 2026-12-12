@@ -2284,7 +2284,10 @@
         10: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
         12: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }, { pk: 2 }, { pk: 3 }],
     };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=5", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...PRICE[its.length][i] })) }));
+    // v1.70: ceny zamrożone (zasada z SKLEP.md): rzecz, którą dziecko już zobaczyło, zachowuje swoją cenę, gdy zestaw się rozszerza.
+    // Zestawy Warzywa i Leśne zwierzątka rosły z 8 do 12; pozycje 6–7 (indeks) w tabeli 12 to złote, a były różowe w tabeli 8.
+    const FROZEN = { n_cebula: { pk: 1 }, n_ziemniak: { pk: 2 }, z_dzik: { pk: 1 }, z_lis: { pk: 2 } };
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=5", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];

@@ -96,3 +96,8 @@ Plan wersji B działa w grze: 17 zestawów, 4 rzeczy od razu, prezenty „?”, 
 
 ## Raty (v1.51)
 Gdy dziecko nie ma dość gwiazdek, „Odkładam!” przenosi to, co ma, na kartę rzeczy (odejmowane od portfela, zapis `D.part[id]`). Na karcie i w okienku: pełna gwiazdka = odłożona, pusty kontur = brakuje. „Kupuję!” dopłaca resztę. Lektor mówi „Brakuje ci jeszcze …” (istniejące klipy). Rodzic: „Oddaj gwiazdki i wyzeruj zakupy” zwraca też raty.
+
+## ZASADA CEN (v1.70, prośba autora): ceny nie rosną z każdym odkryciem
+- Rzecz, którą dziecko już zobaczyło, **zachowuje swoją cenę**, także gdy jej zestaw dostaje nowe ikony.
+- Nowe ikony dokładamy **na końcu** zestawu, w wyższych cenach (2 różowe, 3 różowe).
+- Nie zmieniaj ceny istniejącej rzeczy przez przesunięcie indeksu. Tabela `PRICE[n]` jest po pozycji, więc zestaw rozszerzany z 8 do 12 dostaje inne ceny na pozycjach 6–7. Dlatego ceny zamrożone są w `FROZEN` (`liczenie.js`) dla: Cebula, Ziemniak (Warzywa), Dzik, Lis (Leśne zwierzątka). Nowe rozszerzenie: dopisz tu każdą rzecz, której cena ma zostać.

@@ -131,3 +131,7 @@ Autor chce, żebym rozwijał własny „graficzny dryg”: zapamiętuj tu zasady
 3. Etapy dla najmłodszych: „Policz” (1–5), „Gdzie jest trójka?”, „Daj 4 cukierki” (przekładanie palcem), „Gdzie jest więcej?”.
 4. W tych etapach 3 duże kafelki z odpowiedziami zamiast klawiatury i „OK”.
 5. Łatka jako przewodnik: pokazuje zadanie i cieszy się z dobrej odpowiedzi.
+
+## Zasada cen (v1.70, prośba autora)
+- Rzecz, którą dziecko już zobaczyło, nie drożeje, gdy zestaw dostaje nowe ikony. Nowe dokładamy na końcu, w wyższych cenach.
+- Ceny po pozycji (`PRICE[n]`) przy rozszerzeniu zestawu zmieniają ceny pozycji 6–7. Dlatego: `FROZEN` w `liczenie.js` trzyma ceny zamrożone. Szczegóły: `SKLEP.md`, ZASADA CEN.
