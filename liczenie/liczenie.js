@@ -2246,7 +2246,7 @@
     SHOP.forEach((b) => (b.old = 1));
     const SETS = [
         // Domowe zwierzątka (v1.62): arkusz z gładkich główek autora — generuje propozycje/narzedzia/domowe-arkusz-gladki.py
-        ["domowe", "Domowe zwierzątka", "wies", [["z_kot","Kotek"],["z_piesA","Piesek"],["z_krolik","Króliczek"],["z_swinka","Świnka"],["z_mysz","Myszka"],["z_kura","Kurka"],["z_krowa","Krówka"],["z_owca","Owieczka"],["z_piesB","Szczeniaczek"],["z_piesC","Piesek z kokardką"],["z_konik","Konik"],["z_kaczuszka","Kaczuszka"]]],
+        ["domowe", "Domowe gospodarstwo", "wies", [["z_kot","Kotek"],["z_piesA","Piesek"],["z_krolik","Króliczek"],["z_swinka","Świnka"],["z_mysz","Myszka"],["z_kura","Kurka"],["z_krowa","Krówka"],["z_owca","Owieczka"],["z_piesB","Szczeniaczek"],["z_piesC","Piesek z kokardką"],["z_konik","Konik"],["z_kaczuszka","Kaczuszka"]]],
         // Rybki (v1.63): arkusz pixel art autora — generuje propozycje/narzedzia/rybki-arkusz-gladki.py
         ["rybki", "Rybki", "podwoda", [["r_rybka","Rybka"],["r_klaun","Rybka klaun"],["r_ziel","Zielona rybka"],["r_konik","Konik morski"],["r_muszla","Przegrzebek"],["r_krewetka","Krewetka"],["r_rozgwiazda","Rozgwiazda"],["r_orka","Orka"]]],
         ["slodycze", "Słodycze", "slodycze", [["s_lizak","Lizak"],["s_ciastko","Ciastko"],["s_cukierek","Cukierek"],["s_rozek","Lody w rożku"],["s_patyk","Lody na patyku"],["s_makaronik","Makaroniki"],["s_galaretka","Galaretka"],["s_precel","Precel"],["s_czekolada","Czekolada"],["s_piernik","Pierniczek"],["s_arbuz","Arbuzowy lód"],["s_puchar","Puchar lodów"]]],
@@ -2281,6 +2281,8 @@
         ["wpowietrzu", "W powietrzu", "powietrze", [["chmurka","Chmurka"],["biedronka","Biedronka"],["motylek","Motylek"],["ptaszek","Ptaszek"],["balon","Balon"],["latawiec","Latawiec"],["helikopter","Helikopter"],["tecza","Tęcza"],["sloneczko","Słoneczko"],["ksiezyc","Księżyc"],["samolot","Samolot"],["samolocik","Samolocik"]]],
         // W ogrodzie (v1.76): 12 ikon od autora (pixel art, PNG, siatka 3x4) — propozycje/narzedzia/wogrodzie-arkusz-gladki.py -> assets/sklep/z_wogrodzie.png; nowe id (stary zestaw „Z ogrodu” zostaje schowany)
         ["wogrodzie", "W ogrodzie", "wies", [["og_konewka","Konewka"],["og_waz","Wąż ogrodowy"],["og_narzedzia","Łopatka i widły"],["og_kwiatek","Kwiat w doniczce"],["og_taczka","Taczka"],["og_kalosze","Kalosze"],["og_slonecznik","Słonecznik"],["og_sekator","Sekator"],["og_kapelusz","Słomkowy kapelusz"],["og_nasiona","Torebka nasion"],["og_budka","Budka lęgowa"],["og_kosz","Kosz warzyw"]]],
+        // Domowe pupile (v1.85): 12 ikon od autora (pixel art, PNG, siatka 3x4) + 3 własne karty tła (pokój, ogródek, taras) — propozycje/narzedzia/pupile-arkusz-gladki.py -> assets/sklep/z_pupile.png
+        ["pupile", "Domowe pupile", "pupile", [["dp_pies","Piesek"],["dp_kot","Kotek"],["dp_krolik","Króliczek"],["dp_chomik","Chomik"],["dp_swinka","Świnka morska"],["dp_papuzka","Papużka"],["dp_rybka","Złota rybka"],["dp_zolw","Żółwik"],["dp_fretka","Fretka"],["dp_jez","Jeżyk"],["dp_mysz","Myszka"],["dp_kanarek","Kanarek"]]],
     ];
     const PRICE = {
         8: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
