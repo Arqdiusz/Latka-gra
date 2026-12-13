@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="farmSky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#76C7F7" />
+      <stop offset="100%" stop-color="#C8EBFF" />
+    </linearGradient>
+    <linearGradient id="farmYard1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E5C084" />
+      <stop offset="100%" stop-color="#D4AA6A" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="900" height="1600" fill="url(#farmSky1)" />
+
+  
+  <g fill="#FFFFFF" opacity="0.93">
+    <path d="M110 250 h175 a30 30 0 0 0 0-60 a40 40 0 0 0-76-13 a35 35 0 0 0-65 17 a26 26 0 0 0-34 56 z" />
+    <path d="M560 320 h175 a30 30 0 0 0 0-60 a42 42 0 0 0-78-14 a36 36 0 0 0-68 18 a28 28 0 0 0-29 56 z" />
+  </g>
+
+  
+  <path d="M0 620 Q250 560 500 615 T900 585 L900 1600 L0 1600 Z" fill="#A7D96A" />
+  <path d="M0 655 Q340 605 640 650 T900 625 L900 1600 L0 1600 Z" fill="#92C754" />
+
+  
+  <g fill="#C68B59" stroke="#966134" stroke-width="3">
+    <rect x="330" y="612" width="210" height="8" rx="3" />
+    <rect x="330" y="632" width="210" height="8" rx="3" />
+    <rect x="348" y="600" width="12" height="50" rx="4" />
+    <rect x="392" y="600" width="12" height="50" rx="4" />
+    <rect x="436" y="600" width="12" height="50" rx="4" />
+    <rect x="480" y="600" width="12" height="50" rx="4" />
+    <rect x="524" y="600" width="12" height="50" rx="4" />
+  </g>
+
+  
+  <path d="M0 710 Q450 660 900 710 L900 1600 L0 1600 Z" fill="url(#farmYard1)" />
+
+  
+  <path d="M0 710 Q180 695 290 740 Q220 795 110 785 Q40 810 0 795 Z" fill="#8CC44E" />
+  <path d="M650 705 Q780 690 900 710 L900 795 Q810 810 720 770 Q640 740 650 705 Z" fill="#8CC44E" />
+
+  
+  <g transform="translate(55, 455)">
+    <ellipse cx="145" cy="272" rx="145" ry="18" fill="#B88E52" opacity="0.55" />
+    
+    <path d="M25 115 Q145 25 265 115 L265 268 L25 268 Z" fill="#D94E41" stroke="#8F322A" stroke-width="4" />
+    
+    <path d="M12 122 Q145 14 278 122" fill="none" stroke="#8C583A" stroke-width="18" stroke-linecap="round" />
+    
+    <rect x="115" y="95" width="60" height="52" rx="4" fill="#5E3A24" stroke="#F5E6CC" stroke-width="5" />
+    <path d="M122 145 Q145 125 168 145 Z" fill="#F2C96B" />
+    
+    <rect x="95" y="168" width="100" height="100" fill="#B83B30" stroke="#F5E6CC" stroke-width="5" />
+    <line x1="145" y1="168" x2="145" y2="268" stroke="#F5E6CC" stroke-width="5" />
+    <line x1="95" y1="168" x2="195" y2="268" stroke="#F5E6CC" stroke-width="5" />
+    <line x1="195" y1="168" x2="95" y2="268" stroke="#F5E6CC" stroke-width="5" />
+  </g>
+
+  
+  <g transform="translate(615, 515)">
+    <ellipse cx="115" cy="198" rx="115" ry="15" fill="#6AA338" opacity="0.55" />
+    
+    <rect x="35" y="135" width="16" height="62" fill="#8C5832" />
+    <rect x="175" y="135" width="16" height="62" fill="#8C5832" />
+    
+    <polygon points="48,140 92,140 62,195 18,195" fill="#C68B59" stroke="#8C5832" stroke-width="3" />
+    
+    <rect x="28" y="65" width="170" height="72" rx="6" fill="#D49A64" stroke="#8C5832" stroke-width="4" />
+    <rect x="92" y="88" width="42" height="49" rx="3" fill="#5E3A24" />
+    
+    <polygon points="12,68 113,12 214,68" fill="#B57945" stroke="#8C5832" stroke-width="4" />
+    
+    <rect x="135" y="162" width="76" height="36" rx="6" fill="#EBC467" stroke="#B88E35" stroke-width="3" />
+    <line x1="154" y1="162" x2="154" y2="198" stroke="#B88E35" stroke-width="2.5" />
+    <line x1="173" y1="162" x2="173" y2="198" stroke="#B88E35" stroke-width="2.5" />
+    <line x1="192" y1="162" x2="192" y2="198" stroke="#B88E35" stroke-width="2.5" />
+  </g>
+
+  
+  <g transform="translate(75, 780)">
+    <ellipse cx="75" cy="54" rx="78" ry="10" fill="#B88E52" opacity="0.55" />
+    <rect x="8" y="14" width="134" height="34" rx="8" fill="#B87D4B" stroke="#7D4E28" stroke-width="3" />
+    <ellipse cx="75" cy="16" rx="64" ry="8" fill="#7AC7E8" />
+    <rect x="22" y="48" width="12" height="10" rx="2" fill="#7D4E28" />
+    <rect x="116" y="48" width="12" height="10" rx="2" fill="#7D4E28" />
+  </g>
+</svg>

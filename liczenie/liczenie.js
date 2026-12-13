@@ -157,8 +157,8 @@
 
     // ── Karty biomów (v1.26): przedmiot trzyma swój biom, tło to losowa z 3 kart tego biomu ──
     const CARD_N = 3;
-    const CARD_JPG = { gospodarstwo: 1 }; // tła w JPEG (v1.88)
-    const CARD_SVG = { safari: 1, pupile: 1 }; // tła w SVG (v1.94)
+    const CARD_JPG = {}; // (gospodarstwo na SVG od v1.96)
+    const CARD_SVG = { safari: 1, pupile: 1, gospodarstwo: 1 }; // tła w SVG
     const cardExt = (b) => (CARD_SVG[b] ? ".svg?v=1" : CARD_JPG[b] ? ".jpg?v=2" : ".png?v=1");
     function cardFor(things) {
         const s = things.find((x) => x && x.sh);

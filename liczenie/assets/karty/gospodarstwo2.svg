@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="farmSky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#76C7F7" />
+      <stop offset="100%" stop-color="#C8EBFF" />
+    </linearGradient>
+    <linearGradient id="farmMeadow2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#92D15A" />
+      <stop offset="100%" stop-color="#72B53E" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="900" height="1600" fill="url(#farmSky2)" />
+
+  
+  <g fill="#FFFFFF" opacity="0.93">
+    <path d="M120 280 h175 a30 30 0 0 0 0-60 a40 40 0 0 0-76-13 a35 35 0 0 0-65 17 a26 26 0 0 0-34 56 z" />
+    <path d="M550 360 h180 a30 30 0 0 0 0-60 a42 42 0 0 0-78-14 a36 36 0 0 0-68 18 a28 28 0 0 0-34 56 z" />
+  </g>
+
+  
+  <path d="M0 620 Q240 560 480 615 T900 580 L900 1600 L0 1600 Z" fill="#A9DB6C" />
+  <path d="M0 660 Q320 605 620 655 T900 620 L900 1600 L0 1600 Z" fill="#DFC97B" />
+
+  
+  <g transform="translate(540, 520)">
+    <ellipse cx="32" cy="115" rx="28" ry="5" fill="#BFA85E" opacity="0.65" />
+    <polygon points="16,115 48,115 42,48 22,48" fill="#F2E4CE" stroke="#B59E84" stroke-width="3" />
+    <polygon points="20,48 32,32 44,48" fill="#D96B52" />
+    <circle cx="32" cy="54" r="5" fill="#8C5832" />
+    <g stroke="#8C5832" stroke-width="5" stroke-linecap="round">
+      <line x1="6" y1="28" x2="58" y2="80" />
+      <line x1="58" y1="28" x2="6" y2="80" />
+    </g>
+  </g>
+
+  
+  <path d="M575 635 Q555 680 480 705 T360 765 L435 772 Q525 725 568 685 T585 635 Z" fill="#E8CA96" />
+
+  
+  <path d="M0 745 Q420 680 900 715 L900 1600 L0 1600 Z" fill="url(#farmMeadow2)" />
+
+  
+  <g transform="translate(75, 540)">
+    <ellipse cx="120" cy="202" rx="125" ry="16" fill="#5D9C30" opacity="0.55" />
+    
+    <rect x="28" y="75" width="16" height="125" fill="#8C5832" />
+    <rect x="196" y="75" width="16" height="125" fill="#8C5832" />
+    <rect x="112" y="75" width="14" height="125" fill="#8C5832" />
+    <rect x="35" y="135" width="170" height="65" fill="#C68B59" stroke="#8C5832" stroke-width="3" />
+    
+    <path d="M48 198 Q85 165 135 178 Q170 168 195 198 Z" fill="#EBC467" />
+    
+    <polygon points="10,78 120,18 230,78" fill="#B57945" stroke="#8C5832" stroke-width="4" />
+  </g>
+
+  
+  <g fill="#C68B59" stroke="#8C5832" stroke-width="3">
+    <rect x="295" y="675" width="215" height="9" rx="3" />
+    <rect x="295" y="698" width="215" height="9" rx="3" />
+    <rect x="315" y="662" width="14" height="54" rx="4" />
+    <rect x="365" y="662" width="14" height="54" rx="4" />
+    <rect x="415" y="662" width="14" height="54" rx="4" />
+    <rect x="465" y="662" width="14" height="54" rx="4" />
+  </g>
+
+  
+  <g transform="translate(650, 655)">
+    <ellipse cx="75" cy="98" rx="82" ry="12" fill="#5D9C30" opacity="0.55" />
+    
+    <rect x="12" y="45" width="62" height="52" rx="8" fill="#EBC467" stroke="#B88E35" stroke-width="3" />
+    <ellipse cx="43" cy="71" rx="16" ry="18" fill="none" stroke="#C99B3B" stroke-width="3" />
+    <rect x="76" y="45" width="62" height="52" rx="8" fill="#E2B652" stroke="#B88E35" stroke-width="3" />
+    
+    <rect x="44" y="4" width="62" height="45" rx="8" fill="#F2CE74" stroke="#B88E35" stroke-width="3" />
+    <ellipse cx="75" cy="26" rx="15" ry="15" fill="none" stroke="#C99B3B" stroke-width="3" />
+  </g>
+
+  
+  <g transform="translate(775, 585)">
+    <ellipse cx="42" cy="140" rx="36" ry="7" fill="#5D9C30" opacity="0.55" />
+    <rect x="36" y="80" width="14" height="60" rx="4" fill="#8C5832" />
+    <circle cx="43" cy="52" r="38" fill="#58A636" />
+    <circle cx="22" cy="64" r="26" fill="#68B844" />
+    <circle cx="64" cy="64" r="26" fill="#4D962E" />
+  </g>
+</svg>
