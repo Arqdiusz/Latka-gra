@@ -2251,7 +2251,7 @@
         ["rybki", "Rybki", "podwoda", [["r_rybka","Rybka"],["r_klaun","Rybka klaun"],["r_ziel","Zielona rybka"],["r_konik","Konik morski"],["r_muszla","Przegrzebek"],["r_krewetka","Krewetka"],["r_rozgwiazda","Rozgwiazda"],["r_orka","Orka"]]],
         ["slodycze", "Słodycze", "slodycze", [["s_lizak","Lizak"],["s_ciastko","Ciastko"],["s_cukierek","Cukierek"],["s_rozek","Lody w rożku"],["s_patyk","Lody na patyku"],["s_makaronik","Makaroniki"],["s_galaretka","Galaretka"],["s_precel","Precel"],["s_czekolada","Czekolada"],["s_piernik","Pierniczek"],["s_arbuz","Arbuzowy lód"],["s_puchar","Puchar lodów"]]],
         ["owoce", "Owoce", "wies", [["n_jablko","Jabłko"],["n_banany","Banany"],["n_pomarancza","Pomarańcza"],["n_gruszka","Gruszka"],["n_cytryna","Cytryna"],["n_winogrono","Winogrono"],["n_brzoskwinia","Brzoskwinia"],["n_kiwi","Kiwi"],["n_truskawka","Truskawka"],["n_wisienki","Wiśnie"],["n_arbuzik","Arbuz"],["n_ananasek","Ananas"]]],
-        ["safari", "Safari", "safari", [["z_lew","Lew"],["z_slon","Słoń"],["z_zyrafa","Żyrafa"],["z_zebra","Zebra"],["z_malpka","Małpka"],["z_hipcio","Hipopotam"],["z_tygrys","Tygrys"],["z_nosorozec","Nosorożec"]]],
+        ["safari", "Safari", "safari", [["z_lew","Lew"],["z_slon","Słoń"],["z_zyrafa","Żyrafa"],["z_zebra","Zebra"],["z_malpka","Małpka"],["z_hipcio","Hipopotam"],["z_tygrys","Tygrys"],["z_nosorozec","Nosorożec"],["z_gepard","Gepard"],["z_lampart","Lampart"],["z_flaming","Flaming"],["z_wielblad","Wielbłąd"]]],
         ["ptaki", "Ptaki", "powietrze", [["p_kaczka","Kaczka"],["p_kogut","Kogut"],["p_sowa","Sowa"],["p_pingwin","Pingwin"],["p_labedz","Łabędź"],["p_tukan","Tukan"],["p_ara","Papuga ara"],["p_pelikan","Pelikan"]]],
         ["zabawki", "Zabawki", "boisko", [["t_klocki","Klocki"],["t_piramidka","Piramidka"],["t_konik","Konik na biegunach"],["t_robot","Robot"],["t_samolot","Samolocik"],["t_dino","Dinozaur"],["t_latawiec","Latawiec"],["t_wiatraczek","Wiatraczek"]]],
         // Warzywa (v1.68): 12 ikon od autora (pixel art, siatka 3x4) — propozycje/narzedzia/warzywa-arkusz-pixel.py -> assets/sklep/z_warzywa.png; id dawnych 8 zostają
@@ -2291,8 +2291,10 @@
         // v1.72: Małe stworki rosną z 8 do 12; stare 8 zachowuje swoje ceny z tabeli 8
         z_biedronka: { nb: 1 }, z_motylek: { nb: 2 }, z_pszczola: { g: 1 }, z_slimak: { g: 2 }, z_zuczek: { g: 2 }, z_wazka: { g: 3 }, z_gasienica: { pk: 1 }, z_nietoperz: { pk: 2 },
         // v1.73: Owoce rosną z 8 do 12; stare 8 zachowuje ceny z tabeli 8
+        // v1.78: Safari rośnie z 8 do 12; stare 8 zachowuje ceny z tabeli 8
+        z_lew: { nb: 1 }, z_slon: { nb: 2 }, z_zyrafa: { g: 1 }, z_zebra: { g: 2 }, z_malpka: { g: 2 }, z_hipcio: { g: 3 }, z_tygrys: { pk: 1 }, z_nosorozec: { pk: 2 },
         n_jablko: { nb: 1 }, n_banany: { nb: 2 }, n_pomarancza: { g: 1 }, n_gruszka: { g: 2 }, n_cytryna: { g: 2 }, n_winogrono: { g: 3 }, n_brzoskwinia: { pk: 1 }, n_kiwi: { pk: 2 } };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=10", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=11", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
