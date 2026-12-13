@@ -1,12 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.89** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.91** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
-- v1.90 (2026-12-13): ekran startowy bez motylków i owoców; tło = losowa karta losowego biomu (`assets/karty`), na niej losowe ikony z zestawów tego biomu (10 sztuk, co załadowanie inaczej).
-- v1.88 (2026-12-13): strona zestawu w sklepie: karty rzeczy przezroczyste, ikony 52 px z cieniem, cena w małej kremowej pastylce — tło biomu widać na całej stronie (CSS na końcu liczenie.css).
+- v1.91 (2026-12-13): Arek odrzucił zmiany v1.88 (nowy wygląd stron zestawów w sklepie) i v1.90 (losowy ekran startowy z ikonami); oba cofnięte, sklep i ekran startowy (motylki, latające owoce) jak w v1.87. Zestaw v1.89 Domowe gospodarstwo zostaje.
 - v1.89 (2026-12-13): nowy zestaw „Domowe gospodarstwo” (12 ikon dg_*: krowa, świnia, owca, koń, koza, osioł, kogut, kura, gęś, kurczaczek, pies pasterski, indyk; arkusz PNG 3x4 od Arka, skrypt `propozycje/narzedzia/gospodarstwo-arkusz-gladki.py` -> `assets/sklep/z_gospodarstwo.png`) + 3 tła JPEG q80 192x384 (`assets/karty/gospodarstwo1-3.jpg`; kod ładuje je przez `CARD_JPG`/`cardExt`). Ceny wg tabeli 12 (1–3 gwiazdki). „Domowe zwierzątka” (z_*) bez zmian.
 - v1.87 (2026-12-13): podmienione 3 karty tła zestawu "Domowe pupile" na poprawione wersje autora (ogródek z budą, taras, pokój).
 - v1.86 (2026-12-13): cofnięta zmiana nazwy — zestaw znów „Domowe zwierzątka” (Arek: było okej; „Domowe gospodarstwo” będzie osobnym zestawem później).
