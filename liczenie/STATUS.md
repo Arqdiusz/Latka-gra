@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.85** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.86** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.86 (2026-12-13): cofnięta zmiana nazwy — zestaw znów „Domowe zwierzątka” (Arek: było okej; „Domowe gospodarstwo” będzie osobnym zestawem później).
 - v1.85 (2026-12-13): nowy zestaw **Domowe pupile** (12 ikon pixel art autora, PNG 3×4: piesek, kotek, króliczek, chomik, świnka morska, papużka, złota rybka, żółwik, fretka, jeżyk, myszka, kanarek; id `dp_*`, ceny wg `PRICE[12]`; `propozycje/narzedzia/pupile-arkusz-gladki.py` → `assets/sklep/z_pupile.png`) z **własnymi 3 kartami tła** (pokój, ogródek, taras; JPEG autora zmniejszone do 192×384 → `assets/karty/pupile1-3.png`, reguły `data-bio="pupile"` w CSS). Zestaw „Domowe zwierzątka” zmienił tylko nazwę wyświetlaną na **Domowe gospodarstwo** (id `domowe` i `z_*` bez zmian).
 - v1.84 (2026-12-13): zestawy **Kosmos** i **Woda i lód** odświeżone arkuszami pixel art autora (PNG 3×4, czarne tło, 12 ikon każdy). Kosmos: rakieta…teleskop + nowe: astronauta, Ziemia, satelita, łazik; skrypt `kosmos-arkusz-gladki.py`, wynik `z_kosmos.png`. Woda i lód: pingwin…wieloryb + nowe: żółwik, krab, delfin, ośmiornica; skrypt `woda-arkusz.py`, wynik `z_woda.png`. Id dawnych 8 zostają, ceny zamrożone w FROZEN. Arkusze `?v=16`.
 - v1.83 (2026-12-13): zestaw **Zimowe pupile** odświeżony arkuszem pixel art autora (PNG 3×4, 12 ikon: zajączek, miś, pingwin, jeż, lis, sowa, jeleń, łoś + nowe: miś polarny, husky, foczka, wiewiórka). Id dawnych 8 zostają, ceny zamrożone w FROZEN. Skrypt `propozycje/narzedzia/zimowe-kumple-arkusz.py`, wynik `assets/sklep/z_zimapupile.png`. Arkusze `?v=15`.

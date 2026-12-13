@@ -2246,7 +2246,7 @@
     SHOP.forEach((b) => (b.old = 1));
     const SETS = [
         // Domowe zwierzątka (v1.62): arkusz z gładkich główek autora — generuje propozycje/narzedzia/domowe-arkusz-gladki.py
-        ["domowe", "Domowe gospodarstwo", "wies", [["z_kot","Kotek"],["z_piesA","Piesek"],["z_krolik","Króliczek"],["z_swinka","Świnka"],["z_mysz","Myszka"],["z_kura","Kurka"],["z_krowa","Krówka"],["z_owca","Owieczka"],["z_piesB","Szczeniaczek"],["z_piesC","Piesek z kokardką"],["z_konik","Konik"],["z_kaczuszka","Kaczuszka"]]],
+        ["domowe", "Domowe zwierzątka", "wies", [["z_kot","Kotek"],["z_piesA","Piesek"],["z_krolik","Króliczek"],["z_swinka","Świnka"],["z_mysz","Myszka"],["z_kura","Kurka"],["z_krowa","Krówka"],["z_owca","Owieczka"],["z_piesB","Szczeniaczek"],["z_piesC","Piesek z kokardką"],["z_konik","Konik"],["z_kaczuszka","Kaczuszka"]]],
         // Rybki (v1.63): arkusz pixel art autora — generuje propozycje/narzedzia/rybki-arkusz-gladki.py
         ["rybki", "Rybki", "podwoda", [["r_rybka","Rybka"],["r_klaun","Rybka klaun"],["r_ziel","Zielona rybka"],["r_konik","Konik morski"],["r_muszla","Przegrzebek"],["r_krewetka","Krewetka"],["r_rozgwiazda","Rozgwiazda"],["r_orka","Orka"]]],
         ["slodycze", "Słodycze", "slodycze", [["s_lizak","Lizak"],["s_ciastko","Ciastko"],["s_cukierek","Cukierek"],["s_rozek","Lody w rożku"],["s_patyk","Lody na patyku"],["s_makaronik","Makaroniki"],["s_galaretka","Galaretka"],["s_precel","Precel"],["s_czekolada","Czekolada"],["s_piernik","Pierniczek"],["s_arbuz","Arbuzowy lód"],["s_puchar","Puchar lodów"]]],
