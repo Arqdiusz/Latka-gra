@@ -2,6 +2,11 @@
 
 Arek generuje arkusze pixel artu (Magnific/Gemini/Recraft) i przysyła je jako PNG lub JPEG (JPEG daje smugi, SVG jest gorsze). Zwykle 12 ikon, siatka 3×4 (czasem 4×4), białe tło. Ikony idą do sklepu **1:1 jako grafika, bez przerabiania na siatkę 29**.
 
+## Formaty plików
+
+- **Ikony** → zawsze **PNG** (potrzebna przezroczystość, ostre krawędzie pixel artu).
+- **Tła (karty biomów)** → zawsze **JPEG quality ~80**, skalowane do 192×384 px. NIE konwertować na PNG — dla tła z gradientami i dużymi obszarami koloru PNG jest 2–3× większy.
+
 ## Kroki
 1. Obejrzyj arkusz (Read) i ustal kolejność ikon (wiersze od lewej). Porównaj z zestawem w `SETS` w `liczenie.js` (~wiersz 2245): dopasuj stare rzeczy do nowych **po sensie**.
 2. Skopiuj arkusz do `propozycje/narzedzia/<zestaw>-ikony-autor.jpg|png`.
