@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.76** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-12**, wersja gry **v1.77** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.77 (2026-12-13): arkusz „zwierzęta safari” od autora (PNG, 12 główek, 3x4; `propozycje/narzedzia/safari-arkusz-pixel.py`, NEAREST). „Dalekie kraje”: wszystkie 8 ikon podmienione (panda, koala, papuga, kangur, tukan, leniwiec, lama=alpaka, krokodyl). Safari: podmienione lew, żyrafa, małpka, tygrys; słoń, zebra, hipcio i nosorożec zostają stare (brak odpowiedników w arkuszu). Id i ceny bez zmian. Arkusze `?v=10`.
 - v1.76 (2026-12-13): nowy zestaw **W ogrodzie** (12 ikon pixel art autora, PNG z przezroczystością, 3x4; `propozycje/narzedzia/wogrodzie-arkusz-gladki.py` → `assets/sklep/z_wogrodzie.png`, źródło `wogrodzie-ikony-autor.png`). Nowe id `og_*` (konewka, wąż, łopatka i widły, kwiat w doniczce, taczka, kalosze, słonecznik, sekator, słomkowy kapelusz, torebka nasion, budka lęgowa, kosz warzyw), karta tła „wies”, ceny z tabeli 12. Stary „Z ogrodu” zostaje schowany (zakupy dzieci bez zmian). Arkusze sklepu `?v=10`.
 - v1.75 (2026-12-12): zestaw „Zimowe skarby” odświeżony arkuszem pixel artu autora (12 ikon, 3x4, JPEG; `propozycje/narzedzia/skarby-arkusz-pixel.py`, NEAREST → `assets/sklep/z_skarby.png`, 768×64, 1:1). Liczba ikon bez zmian (12), kolejność i id te same; jedyna zmiana sensu: slot `z_wieniec` to teraz „Czapka Mikołaja” (stary wieniec nie miał odpowiednika). Ceny i zakupy bez zmian. Cache arkuszy sklepu `?v=9`.
 - v1.74 (2026-12-12): zestaw „Z ogrodu” usunięty ze sklepu (na prośbę autora; plik `assets/sklep/z_ogrod.png` zostaje); Owoce: dokładniejsze czyszczenie białych pikseli (zamknięte pory przy liściach jabłka i winogron, obwódki).
