@@ -2331,8 +2331,8 @@
     // motywy klawiatury (kb: tło klawisza, kr: ramka, dg: kolory cyfr po kolei); tęczowa za darmo
     const KBS = [
         { id: "kb-tecza", n: "Tęczowa", free: 1 },
-        { id: "kb-morska", n: "Morska", nb: 2, kb: "#e3f4ff", kr: "#4a90c8", dg: ["#1f6fb8", "#1597a8", "#3d6bd8", "#0f7f8f"] },
-        { id: "kb-lesna", n: "Leśna", nb: 3, kb: "#eef7e0", kr: "#6f9a3e", dg: ["#3e8e41", "#8a5a2b", "#5aa02a", "#b0602a"] },
+        { id: "kb-morska", n: "Morska", nb: 2, fx: "bubble", kb: "#e3f4ff", kr: "#4a90c8", dg: ["#1f6fb8", "#1597a8", "#3d6bd8", "#0f7f8f"] },
+        { id: "kb-lesna", n: "Leśna", nb: 3, fx: "leaf", kb: "#eef7e0", kr: "#6f9a3e", dg: ["#3e8e41", "#8a5a2b", "#5aa02a", "#b0602a"] },
         { id: "kb-piasek", n: "Piaskowa", g: 1, fx: "sand", kb: "#fff3d6", kr: "#d0a560", dg: ["#e0703a", "#c9861a", "#e8566a", "#d08a20"] },
         { id: "kb-niebo", n: "Niebo", g: 2, fx: "cloud", kb: "linear-gradient(#ffffff, #dff0ff)", kr: "#8fb6e6", dg: ["#3d8ef0", "#8a5bd8", "#2fa6d8", "#6a6ae0"] },
         { id: "kb-boisko", n: "Boisko", g: 3, fx: "grass", kb: "repeating-linear-gradient(90deg, #c9eeb8 0 10px, #b6e6a2 10px 20px)", kr: "#3f8a3f", dg: ["#1f5f1f", "#2b6fb8", "#1f5f1f", "#c0402a"] },
@@ -2450,6 +2450,9 @@
         sprinkle: { n: 8, cls: "kfx", col: ["#ff5f7a", "#ffd23f", "#4aa0ff", "#4cc860"], sz: [3, 6], up: 25, fall: 60, t: 700 },
         note: { n: 2, cls: "kfx emo", e: ["🎵", "🎶"], sz: [22, 28], up: 70, fall: -20, t: 1000 },
         dino: { n: 1, cls: "kfx emo", e: ["🦕"], sz: [30, 30], up: 60, fall: -20, t: 900 },
+        // v1.101: efekty tematyczne: morska = bąbelki w górę, leśna = listki
+        bubble: { n: 6, cls: "kfx bubble", col: ["#d6f1ff", "#9fd6ff", "#ffffff"], sz: [6, 13], up: 50, fall: -35, t: 1000 },
+        leaf: { n: 5, cls: "kfx emo", e: ["🍃", "🌿"], sz: [14, 20], up: 50, fall: 35, t: 1000 },
     };
     function keyFx(el, kind) {
         if (!kind || !el) return;

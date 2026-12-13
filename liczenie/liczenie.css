@@ -1449,3 +1449,5 @@ body.k-slodycze { background: #ffc0d8; }
 .start { background: #7fd0ff; }
 .start::after { display: none; }
 .start .sky { display: none; }
+/* v1.101: bąbelki klawiatury Morskiej */
+.fx .kfx.bubble { border-radius: 50%; box-shadow: inset 0 0 0 2px #7cc4f5; }
