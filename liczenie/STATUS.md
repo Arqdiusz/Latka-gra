@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.94** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.95** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.95 (2026-12-13): 3 karty tła Domowych pupili = SVG od Arka (`assets/karty/pupile1-3.svg`, `CARD_SVG.pupile`; 1 pokój z akwarium i klatką, 2 ogródek z budą, 3 pokój z drapakiem); stare PNG w `archive/liczenie-karty/`.
 - v1.94 (2026-12-13): 3 karty tła Safari = SVG od Arka (`assets/karty/safari1-3.svg`, `CARD_SVG`, cover); stare PNG Safari w `archive/liczenie-karty/`. Zasada: ikony PNG pixel art, tła i reszta SVG (ARKUSZE-IKON.md).
 - v1.93 (2026-12-13): tło ekranu startowego = losowe 1 z 3 SVG od Arka (`assets/start/start1-3.svg`, viewBox 900x1600, `.startBg` cover, losowane w `randStartBg()` przy każdym wejściu na start; ikony latające bez zmian; stare niebo/pagórki wyłączone). Numeracja: commit „v1.90” na main miał treść v1.92, stąd skok do v1.93.
 - v1.92 (2026-12-13): ekran startowy: bez motylków i owoców, tło jak w v1.91, lata 5 losowych ikon ze sklepu (4 niekupione + 1 kupiona; było 10 rzeczy). Sklep, ekran wyboru zestawu (`drawBios`): kafelek = tło biomu + mała ikona (40 px, półprzezroczysty krążek) niekupionej rzeczy, którą już można kupić (inaczej pierwszej widocznej niekupionej). Strony wewnątrz zestawu bez zmian.

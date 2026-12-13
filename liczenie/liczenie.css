@@ -1377,7 +1377,7 @@ body.k-slodycze { background: #ffc0d8; }
 .shop[data-bio="slodycze"] { background: var(--bio); image-rendering: pixelated; }
 .shop[data-bio="kosmos"] { --bio: url("assets/karty/kosmos1.png?v=1") center / cover, #262a64; }
 .shop[data-bio="safari"] { --bio: url("assets/karty/safari1.svg?v=1") center / cover, #e8c070; }
-.shop[data-bio="pupile"] { --bio: url("assets/karty/pupile1.png?v=1") center / cover, #e8c890; }
+.shop[data-bio="pupile"] { --bio: url("assets/karty/pupile1.svg?v=1") center / cover, #e8c890; }
 .shop[data-bio="slodycze"] { --bio: url("assets/karty/slodycze1.png?v=1") center / cover, #ffc0d8; }
 .shopShelf.s12 { grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 10px 10px 4px; }
 .shopShelf.s12 .shopCard .ok { width: 26px; height: 26px; font-size: 15px; right: 4px; top: 4px; border-width: 2px; }
