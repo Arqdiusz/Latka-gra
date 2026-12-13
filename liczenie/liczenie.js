@@ -158,7 +158,7 @@
     // ── Karty biomów (v1.26): przedmiot trzyma swój biom, tło to losowa z 3 kart tego biomu ──
     const CARD_N = 3;
     const CARD_JPG = { gospodarstwo: 1 }; // tła w JPEG (v1.88)
-    const cardExt = (b) => (CARD_JPG[b] ? ".jpg" : ".png");
+    const cardExt = (b) => (CARD_JPG[b] ? ".jpg?v=2" : ".png?v=1");
     function cardFor(things) {
         const s = things.find((x) => x && x.sh);
         if (!s) return null;
@@ -1114,7 +1114,7 @@
         // karta biomu: kupiona rzecz na planszy → tło z jej biomu (jedna z 3 kart, losowo)
         const card = cardFor([ta, tb]);
         document.body.className = "w-" + G.world.id + (card ? " karta k-" + card.b : "");
-        $(".play").style.setProperty("--karta", card ? "url(assets/karty/" + card.b + card.n + cardExt(card.b) + "?v=1)" : "none");
+        $(".play").style.setProperty("--karta", card ? "url(assets/karty/" + card.b + card.n + cardExt(card.b) + ")" : "none");
         applyFrame();
         G.t = t;
         if (t.miss) G.hadMiss = true;
@@ -2539,7 +2539,7 @@
             t.className = "bioTile" + (got === its.length ? " full" : "");
             t.dataset.bio = b.id;
             t.setAttribute("aria-label", b.n);
-            t.style.backgroundImage = "url(assets/karty/" + (b.card || b.id) + "1" + cardExt(b.card || b.id) + "?v=1)";
+            t.style.backgroundImage = "url(assets/karty/" + (b.card || b.id) + "1" + cardExt(b.card || b.id) + ")";
             const ic = document.createElement("span");
             ic.className = "bioIco";
             // v1.92: mała ikona niekupionej rzeczy, którą już można kupić (inaczej pierwszej widocznej niekupionej)
