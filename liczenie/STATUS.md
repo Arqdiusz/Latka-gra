@@ -1,6 +1,6 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.98** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.99** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
@@ -146,4 +146,4 @@ Po każdej większej zmianie (nowa wersja gry, zaakceptowany lub wdrożony zesta
 - **v1.54:** wymiana złotej gwiazdki na 3 niebieskie w okienku zakupu (patrz `liczenie/CLAUDE.md`, Status).
 
 ## Brakujące tła SVG (propozycje, niepodpięte)
-Bez SVG były biomy kart: podwoda, las, plaza, nawodzie, powietrze, boisko, zima, wies, kosmos, slodycze (dzielą je m.in. Rybki, Dalekie kraje, Małe stworki, Letnie skarby, Zabawki, Instrumenty, Zimowe skarby/pupile, Domowe, Owoce, Warzywa, W ogrodzie, Na mieście, Smakołyki). Narysowano 30 teł w `propozycje/tla-svg/` (generator `generuj.py`, podgląd `podglad.html`). Po akceptacji Arka: skopiować do `assets/karty/` i dopisać biomy do `CARD_SVG` w `liczenie.js` (podbić wersję).
+Bez SVG były biomy kart: podwoda, las, plaza, nawodzie, powietrze, boisko, zima, wies, kosmos, slodycze (dzielą je m.in. Rybki, Dalekie kraje, Małe stworki, Letnie skarby, Zabawki, Instrumenty, Zimowe skarby/pupile, Domowe, Owoce, Warzywa, W ogrodzie, Na mieście, Smakołyki). Narysowano 30 teł w `propozycje/tla-svg/` (generator `generuj.py`, podgląd `podglad.html`). **v1.99: wdrożone** (Arek: „wdrażaj od razu”) – wszystkie 10 biomów w `assets/karty/*.svg`, `CARD_SVG` rozszerzone, stare PNG w `archive/liczenie-karty/`. Boisko 2 = plac zabaw, boisko 3 = kosz na mączce, zima zróżnicowana (góry+wioska / noc+zorza+chatka / zachód+bałwanki).

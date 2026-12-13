@@ -162,20 +162,30 @@ def powietrze(v):
 
 # ---------- BOISKO ----------
 def boisko(v):
-    sky = [("#7fcdf4", "#dff3ff"), ("#f4a27a", "#fde0b0"), ("#8fd0ee", "#e8f8ff")][v]
-    gr = [("#7cc65a", "#68b24a"), ("#6fae55", "#5c9a46"), ("#86cf62", "#70bb52")][v]
-    d = lg("k", [(0, sky[0]), (100, sky[1])]) + lg("g", [(0, gr[0]), (100, gr[1])])
+    sky = [("#7fcdf4", "#dff3ff"), ("#8fd0f0", "#f0fbff"), ("#8fd0ee", "#e8f8ff")][v]
+    gr = [("#7cc65a", "#68b24a"), ("#86cf62", "#70bb52"), ("#86cf62", "#70bb52")][v]
+    d = lg("k", [(0, sky[0]), (100, sky[1])]) + lg("g", [(0, gr[0]), (100, gr[1])]) + lg("m", [(0, "#e6cfa0"), (100, "#d8bd88")])
     b = '<rect width="900" height="1600" fill="url(#k)"/>\n'
-    b += (sun(700, 280, 65) if v != 1 else sun(200, 520, 85, "#fff0c0")) + cloud(90, 240, .8) + cloud(500, 380, .7, "#fff", .85)
-    b += hill(620, "#a4d886" if v != 1 else "#9bb872", 30, 50)
+    b += sun([700, 760, 700][v], 200, 65) + cloud(90, 240, .8) + cloud(500, 380, .7, "#fff", .85)
+    b += hill(620, "#a4d886", 30, 50)
     if v == 0:  # bramka
         b += '<g transform="translate(560,560)" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"><path d="M0 100 V0 H210 V100"/><path d="M0 0 L-30 100 M210 0 L240 100" opacity="0.8"/></g>'
         b += '<g stroke="#fff" opacity=".35" stroke-width="2">' + "".join(f'<line x1="{570+i*20}" y1="562" x2="{565+i*20}" y2="660"/>' for i in range(10)) + '</g>'
-    if v == 1:  # płot
-        b += '<g fill="#c89a5c">' + "".join(f'<rect x="{i*60}" y="560" width="40" height="120" rx="8"/><path d="M{i*60} 560 l20 -20 l20 20z"/>' for i in range(15)) + '</g><rect x="0" y="600" width="900" height="16" fill="#a97c3e"/>'
-    if v == 2:  # drzewa i ławka
-        b += roundtree(110, 660, .9) + roundtree(780, 650, 1.0)
-        b += '<g transform="translate(380,590)"><rect x="0" y="0" width="140" height="14" rx="5" fill="#a56a35"/><rect x="0" y="-26" width="140" height="12" rx="5" fill="#a56a35"/><rect x="12" y="14" width="10" height="34" fill="#5a3a1c"/><rect x="118" y="14" width="10" height="34" fill="#5a3a1c"/></g>'
+    if v == 1:  # plac zabaw: huśtawka, zjeżdżalnia, drabinka
+        b += roundtree(800, 660, .7)
+        b += '<g transform="translate(60,520)"><g stroke="#d9453b" stroke-width="12" stroke-linecap="round" fill="none"><path d="M0 160 L40 0 L140 0 L180 160"/><path d="M40 0 h100"/></g><g stroke="#555" stroke-width="3"><line x1="70" y1="0" x2="66" y2="110"/><line x1="110" y1="0" x2="114" y2="110"/></g><rect x="56" y="108" width="68" height="12" rx="5" fill="#ffc83d"/></g>'
+        b += '<g transform="translate(330,500)"><rect x="0" y="40" width="70" height="14" fill="#3f8fe0"/><rect x="6" y="54" width="10" height="106" fill="#8a5a30"/><rect x="54" y="54" width="10" height="106" fill="#8a5a30"/><path d="M70 40 L190 160 L150 160 L70 80Z" fill="#ffc83d"/><path d="M70 40 L190 160" stroke="#d9a000" stroke-width="5"/><path d="M0 40 L35 -20 L70 40Z" fill="#d9453b"/><g stroke="#8a5a30" stroke-width="5"><line x1="-20" y1="160" x2="-20" y2="60"/><line x1="-20" y1="60" x2="0" y2="40"/></g></g>'
+        b += '<g transform="translate(580,590)"><circle cx="50" cy="70" r="50" fill="none" stroke="#3fb06a" stroke-width="10"/><path d="M50 20 V120 M0 70 H100" stroke="#3fb06a" stroke-width="8"/><circle cx="50" cy="70" r="9" fill="#3f8fe0"/></g>'
+    if v == 2:  # kosz na mączce
+        b += roundtree(110, 660, .8) + roundtree(820, 640, .7)
+        b += '<g transform="translate(540,470)"><rect x="-8" y="0" width="16" height="210" fill="#667"/><rect x="-60" y="-10" width="150" height="100" rx="8" fill="#fff" stroke="#667" stroke-width="7"/><rect x="-6" y="30" width="46" height="36" fill="none" stroke="#e8553d" stroke-width="5"/><path d="M-10 90 h70" stroke="#e8553d" stroke-width="9" stroke-linecap="round"/><path d="M-10 94 L0 140 M60 94 L50 140 M10 94 L18 140 M30 94 L34 140" stroke="#fff" stroke-width="3"/></g>'
+    if v == 2:
+        b += '<path d="M0 690 Q450 660 900 690 L900 1600 L0 1600 Z" fill="url(#g)"/>\n'
+        b += '<path d="M0 760 Q450 730 900 760 L900 1600 L0 1600 Z" fill="url(#m)"/>\n'
+        b += '<path d="M0 760 Q450 730 900 760" stroke="#fff" stroke-width="6" fill="none" opacity=".7"/>'
+        b += '<g stroke="#fff" stroke-width="5" fill="none" opacity=".55"><circle cx="450" cy="1300" r="150"/><path d="M0 1200 h900" /></g>'
+        b += dots(30, 800, 1580, ["#c9aa72", "#efdcb2"], 77, (2, 5))
+        return svg(d, b)
     b += '<path d="M0 690 Q450 660 900 690 L900 1600 L0 1600 Z" fill="url(#g)"/>\n'
     b += '<path d="M0 690 Q450 660 900 690" stroke="#fff" stroke-width="5" fill="none" opacity="0.6"/>'
     b += flowers(12, 1500, 1580, 50 + v)
@@ -183,17 +193,33 @@ def boisko(v):
 
 # ---------- ZIMA ----------
 def zima(v):
-    sky = [("#9ed6f2", "#e8f6ff"), ("#1c2a5e", "#4a5aa0"), ("#e8a5bd", "#ffe3d4")][v]
+    sky = [("#9ed6f2", "#e8f6ff"), ("#10204e", "#3a4a90"), ("#e8a5bd", "#ffe3d4")][v]
     d = lg("k", [(0, sky[0]), (100, sky[1])]) + lg("g", [(0, "#ffffff"), (100, "#dcecf8")])
     b = '<rect width="900" height="1600" fill="url(#k)"/>\n'
-    if v == 1: b += stars(50, 520, 3) + '<circle cx="680" cy="250" r="70" fill="#fff6d0"/><circle cx="705" cy="235" r="62" fill="#2a3a78"/>'.replace('<circle cx="705" cy="235" r="62" fill="#2a3a78"/>', '<circle cx="710" cy="232" r="60" fill="#2d3f84"/>')
-    else: b += sun(650, 300, 65, "#fff7d8", "#fff0c0") + cloud(90, 220, .8, "#fff", .8)
-    b += hill(610, "#c9dff0" if v != 1 else "#6d7fbc", 35, 50)
-    for x, s in [(70, 1.1), (190, .8), (730, 1.0), (840, 1.2)]: b += pine(x, 590 + int(30 * s), s * .9, "#2c6b5a", "#3a8470", True)
-    if v == 2: b += '<g transform="translate(480,600)"><circle cx="0" cy="40" r="42" fill="#fff"/><circle cx="0" cy="-20" r="30" fill="#fff"/><circle cx="-10" cy="-26" r="3" fill="#333"/><circle cx="10" cy="-26" r="3" fill="#333"/><path d="M0 -18 l22 6 l-22 4z" fill="#ff8a3d"/><circle cx="0" cy="38" r="3" fill="#333"/></g>'
+    if v == 0:  # słoneczne góry i wioska
+        b += sun(660, 260, 65, "#fff7d8", "#fff0c0") + cloud(90, 200, .8, "#fff", .8)
+        b += '<path d="M-20 640 L170 330 L260 470 L350 380 L520 640 Z" fill="#b6cde6"/><path d="M170 330 L128 400 L170 380 L205 410Z M350 380 L318 430 L350 420 L385 440Z" fill="#fff"/>'
+        b += '<path d="M380 640 L600 300 L820 640 Z" fill="#a4bddb"/><path d="M600 300 L545 385 L600 365 L650 395 Z" fill="#fff"/>'
+        b += hill(640, "#d4e6f4", 30, 40)
+        for x, s in [(90, 1.0), (200, .75), (760, 1.1), (850, .8)]: b += pine(x, 600 + int(30 * s), s * .9, "#2c6b5a", "#3a8470", True)
+        b += '<g transform="translate(440,585)"><rect x="0" y="30" width="110" height="70" fill="#b4733c"/><path d="M-14 36 L55 -20 L124 36Z" fill="#fff" stroke="#c9dff0" stroke-width="3"/><rect x="20" y="52" width="26" height="26" fill="#ffd96a"/><rect x="70" y="52" width="26" height="26" fill="#ffd96a"/><rect x="88" y="-8" width="16" height="30" fill="#8a5a30"/></g>'
+    if v == 1:  # noc, zorza, chatka ze światłem
+        b += stars(60, 480, 3)
+        b += '<path d="M0 330 Q220 150 450 300 T900 220 L900 440 Q700 330 450 420 T0 460Z" fill="#5be3b0" opacity=".28"/><path d="M0 400 Q250 260 480 380 T900 330 L900 470 Q650 400 450 470 T0 520Z" fill="#a07be0" opacity=".22"/>'
+        b += '<circle cx="700" cy="170" r="60" fill="#fff6d0"/><circle cx="725" cy="152" r="54" fill="#1c2c68"/>'
+        b += hill(620, "#6d7fbc", 35, 50)
+        for x, s in [(60, 1.2), (180, .8), (800, 1.0)]: b += pine(x, 590 + int(30 * s), s * .9, "#1f4a50", "#2a6264", True)
+        b += '<g transform="translate(560,570)"><rect x="0" y="30" width="120" height="76" fill="#7a4f2b"/><path d="M-14 36 L60 -24 L134 36Z" fill="#f4f8ff"/><rect x="22" y="52" width="28" height="28" fill="#ffd96a"/><rect x="78" y="52" width="28" height="28" fill="#ffd96a"/><rect x="92" y="-10" width="16" height="30" fill="#5a3a1c"/><circle cx="100" cy="-34" r="12" fill="#fff" opacity=".6"/><circle cx="112" cy="-62" r="16" fill="#fff" opacity=".4"/></g>'
+    if v == 2:  # zachód, bałwanki, lodowisko, górka
+        b += sun(220, 560, 90, "#fff0c0", "#ffd9b0") + cloud(540, 230, .8, "#fff", .7)
+        b += hill(610, "#e4c8d8", 35, 50)
+        for x, s in [(740, 1.1), (850, .8)]: b += pine(x, 600, s * .9, "#4a6a78", "#5a8090", True)
+        for x, sc in [(430, 1.0), (520, .7)]:
+            b += f'<g transform="translate({x},580) scale({sc})"><circle cx="0" cy="40" r="42" fill="#fff"/><circle cx="0" cy="-20" r="30" fill="#fff"/><circle cx="-10" cy="-26" r="3" fill="#333"/><circle cx="10" cy="-26" r="3" fill="#333"/><path d="M0 -18 l22 6 l-22 4z" fill="#ff8a3d"/><rect x="-26" y="-58" width="52" height="8" fill="#d9453b"/><rect x="-16" y="-90" width="32" height="34" fill="#d9453b"/></g>'
+        b += '<ellipse cx="170" cy="740" rx="130" ry="26" fill="#bfe0f4" stroke="#fff" stroke-width="5"/>'
     b += '<path d="M0 680 Q450 650 900 680 L900 1600 L0 1600 Z" fill="url(#g)"/>\n'
     b += '<path d="M0 760 Q300 735 600 765 T900 750" stroke="#c7ddef" stroke-width="6" fill="none" opacity="0.7"/>'
-    b += snowfl(34, 560, 60 + v) + dots(18, 1400, 1580, ["#c7ddef", "#fff"], 70 + v, (3, 6))
+    b += snowfl(34 if v != 0 else 20, 560, 60 + v) + dots(18, 1400, 1580, ["#c7ddef", "#fff"], 70 + v, (3, 6))
     return svg(d, b)
 
 # ---------- WIEŚ ----------
