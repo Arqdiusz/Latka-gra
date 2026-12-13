@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.83** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.84** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.84 (2026-12-13): zestaw **Woda i lód** odświeżony arkuszem pixel art autora (PNG 3×4, czarne tło, 12 ikon: pingwin, foka, kaczuszka, żabka, wydra, mors, meduza, wieloryb + nowe: Żółwik `z_zolw`, Krab `z_krab`, Delfin `z_delfin`, Ośmiornica `z_osmiornica`). Id dawnych 8 zostają, ceny zamrożone w FROZEN. Skrypt `propozycje/narzedzia/woda-arkusz.py`, wynik `assets/sklep/z_woda.png`. Arkusze `?v=16`.
 - v1.83 (2026-12-13): zestaw **Zimowe pupile** odświeżony arkuszem pixel art autora (PNG 3×4, 12 ikon: zajączek, miś, pingwin, jeż, lis, sowa, jeleń, łoś + nowe: miś polarny, husky, foczka, wiewiórka). Id dawnych 8 zostają, ceny zamrożone w FROZEN. Skrypt `propozycje/narzedzia/zimowe-kumple-arkusz.py`, wynik `assets/sklep/z_zimapupile.png`. Arkusze `?v=15`.
 - v1.82 (2026-12-13): zestaw **Instrumenty** z 8 do 12 ikon (arkusz pixel art autora, PNG 3×4; `propozycje/narzedzia/instrumenty-arkusz-pixel.py` → `assets/sklep/z_instrumenty.png`, NEAREST). Stare 8 id (`i_gitara` … `i_elektryczna`) zostają, ceny zamrożone w `FROZEN`; nowe na końcu: Bęben (`i_beben`), Ksylofon (`i_ksylofon`), Marakasy (`i_marakasy`), Tamburyn (`i_tamburyn`). Arkusze `?v=15`.
 - v1.81 (2026-12-13): zestaw **Ptaki** odświeżony arkuszem pixel art autora (PNG 3×4, 12 ikon: kaczuszka, kura, sowa, pingwin, łabędź, tukan, papuga ara, pelikan + nowe: flaming, paw, dzięcioł, rudzik). Id dawnych 8 zostają, ceny zamrożone w FROZEN. Skrypt `propozycje/narzedzia/ptaki-arkusz-pixel.py`, wynik `assets/sklep/z_ptaki.png`. Arkusze `?v=14`.

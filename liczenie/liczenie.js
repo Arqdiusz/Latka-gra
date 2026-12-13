@@ -2263,7 +2263,7 @@
         ["las", "Leśne zwierzątka", "las", [["z_jez","Jeżyk"],["z_mis","Niedźwiadek"],["z_szop","Szop"],["z_sowa","Sówka"],["z_bobr","Bóbr"],["z_jelen","Jelonek"],["z_dzik","Dzik"],["z_lis","Lisek"],["z_wiewiorka","Wiewiórka"],["z_borsuk","Borsuk"],["z_wilk","Wilczek"],["z_pregowiec","Pręgowiec"]]],
         ["instrumenty", "Instrumenty", "boisko", [["i_gitara","Gitara"],["i_trabka","Trąbka"],["i_pianino","Fortepian"],["i_akordeon","Akordeon"],["i_saksofon","Saksofon"],["i_rog","Waltornia"],["i_harfa","Harfa"],["i_elektryczna","Gitara elektryczna"],["i_beben","Bęben"],["i_ksylofon","Ksylofon"],["i_marakasy","Marakasy"],["i_tamburyn","Tamburyn"]]],
         ["daleko", "Dalekie kraje", "las", [["z_panda","Panda"],["z_koala","Koala"],["z_papuga","Papużka"],["z_kangur","Kangur"],["z_tukan","Tukan"],["z_leniwiec","Leniwiec"],["z_lama","Lama"],["z_krokodyl","Krokodylek"]]],
-        ["woda", "Woda i lód", "nawodzie", [["z_pingwin","Pingwinek"],["z_foka","Foczka"],["z_kaczka","Kaczuszka"],["z_zabka","Żabka"],["z_wydra","Wydra"],["z_mors","Mors"],["z_meduza","Meduza"],["z_wieloryb","Wieloryb"]]],
+        ["woda", "Woda i lód", "nawodzie", [["z_pingwin","Pingwinek"],["z_foka","Foczka"],["z_kaczka","Kaczuszka"],["z_zabka","Żabka"],["z_wydra","Wydra"],["z_mors","Mors"],["z_meduza","Meduza"],["z_wieloryb","Wieloryb"],["z_zolw","Żółwik"],["z_krab","Krab"],["z_delfin","Delfin"],["z_osmiornica","Ośmiornica"]]],
         ["stworki", "Małe stworki", "las", [["z_biedronka","Biedronka"],["z_motylek","Motylek"],["z_pszczola","Pszczółka"],["z_slimak","Ślimaczek"],["z_zuczek","Żuczek"],["z_wazka","Ważka"],["z_gasienica","Gąsieniczka"],["z_nietoperz","Nietoperek"],["z_konik","Konik polny"],["z_pajak","Pająk"],["z_swietlik","Świetlik"],["z_mrowka","Mrówka"]]],
         ["skarby", "Zimowe skarby", "zima", [["z_choinka","Choinka"],["z_bombka","Bombka"],["z_prezent","Prezent"],["z_balwan","Bałwanek"],["z_laska","Cukrowa laska"],["z_skarpety","Skarpety"],["z_dzwonki","Dzwonki"],["z_lampki","Lampki"],["z_sniezynka","Śnieżynka"],["z_sweter","Sweter"],["z_ostrokrzew","Ostrokrzew"],["z_wieniec","Czapka Mikołaja"]]],
         // Boisko (v1.59): arkusz z gładkich ikon autora, nie z rysunków pixel art — generuje propozycje/narzedzia/boisko-arkusz-gladki.py
@@ -2303,8 +2303,10 @@
         i_gitara: { nb: 1 }, i_trabka: { nb: 2 }, i_pianino: { g: 1 }, i_akordeon: { g: 2 }, i_saksofon: { g: 2 }, i_rog: { g: 3 }, i_harfa: { pk: 1 }, i_elektryczna: { pk: 2 },
         n_jablko: { nb: 1 }, n_banany: { nb: 2 }, n_pomarancza: { g: 1 }, n_gruszka: { g: 2 }, n_cytryna: { g: 2 }, n_winogrono: { g: 3 }, n_brzoskwinia: { pk: 1 }, n_kiwi: { pk: 2 },
         // v1.83: Zimowe pupile rosną z 8 do 12; stare 8 zachowuje ceny z tabeli 8
-        zm_zajac: { nb: 1 }, zm_mis: { nb: 2 }, zm_pingwin: { g: 1 }, zm_jez: { g: 2 }, zm_lis: { g: 2 }, zm_sowa: { g: 3 }, zm_jelen: { pk: 1 }, zm_los: { pk: 2 } };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=15", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
+        zm_zajac: { nb: 1 }, zm_mis: { nb: 2 }, zm_pingwin: { g: 1 }, zm_jez: { g: 2 }, zm_lis: { g: 2 }, zm_sowa: { g: 3 }, zm_jelen: { pk: 1 }, zm_los: { pk: 2 },
+        // v1.84: Woda i lód rośnie z 8 do 12; stare 8 zachowuje ceny z tabeli 8
+        z_pingwin: { nb: 1 }, z_foka: { nb: 2 }, z_kaczka: { g: 1 }, z_zabka: { g: 2 }, z_wydra: { g: 2 }, z_mors: { g: 3 }, z_meduza: { pk: 1 }, z_wieloryb: { pk: 2 } };
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=16", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
