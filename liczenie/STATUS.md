@@ -1,11 +1,12 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.96** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.97** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
 - v1.95 (2026-12-13): 3 karty tła Domowych pupili = SVG od Arka (`assets/karty/pupile1-3.svg`, `CARD_SVG.pupile`; 1 pokój z akwarium i klatką, 2 ogródek z budą, 3 pokój z drapakiem); stare PNG w `archive/liczenie-karty/`.
+- v1.97 (2026-12-13): 3 karty tła zestawu **Ptaki** = SVG od Arka (`assets/karty/ptaki1-3.svg`: 1 plaża tropikalna, 2 park z dziuplą i budką, 3 staw z wierzbą i kaczką; `CARD_SVG.ptaki`, biom ma własny klucz `ptaki`, więc W powietrzu nadal używa starych `powietrze1-3.png`; sklep: reguła `.shop[data-bio="ptaki"]`). Bez podglądów, zgodnie z poleceniem.
 - v1.96 (2026-12-13): 3 karty tła Domowego gospodarstwa = SVG od Arka (`assets/karty/gospodarstwo1-3.svg`, `CARD_SVG`, tło sklepu w css na gospodarstwo1.svg); stare JPG w `archive/liczenie-karty/`.
 - v1.94 (2026-12-13): 3 karty tła Safari = SVG od Arka (`assets/karty/safari1-3.svg`, `CARD_SVG`, cover); stare PNG Safari w `archive/liczenie-karty/`. Zasada: ikony PNG pixel art, tła i reszta SVG (ARKUSZE-IKON.md).
 - v1.93 (2026-12-13): tło ekranu startowego = losowe 1 z 3 SVG od Arka (`assets/start/start1-3.svg`, viewBox 900x1600, `.startBg` cover, losowane w `randStartBg()` przy każdym wejściu na start; ikony latające bez zmian; stare niebo/pagórki wyłączone). Numeracja: commit „v1.90” na main miał treść v1.92, stąd skok do v1.93.

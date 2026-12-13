@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="birdSky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#76C7F7" />
+      <stop offset="100%" stop-color="#C8EBFF" />
+    </linearGradient>
+    <linearGradient id="pondWater1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6EC5E9" />
+      <stop offset="100%" stop-color="#4FA9D4" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="900" height="1600" fill="url(#birdSky1)" />
+
+  
+  <g fill="#FFFFFF" opacity="0.93">
+    <path d="M110 250 h175 a30 30 0 0 0 0-60 a40 40 0 0 0-76-13 a35 35 0 0 0-65 17 a26 26 0 0 0-34 56 z" />
+    <path d="M560 320 h175 a30 30 0 0 0 0-60 a42 42 0 0 0-78-14 a36 36 0 0 0-68 18 a28 28 0 0 0-29 56 z" />
+  </g>
+
+  
+  <path d="M0 570 Q240 520 480 565 T900 540 L900 1600 L0 1600 Z" fill="#A7D96A" />
+  <path d="M0 605 Q320 575 640 600 T900 585 L900 1600 L0 1600 Z" fill="#8CC44E" />
+
+  
+  <path d="M0 650 Q450 620 900 650 L900 1600 L0 1600 Z" fill="url(#pondWater1)" />
+
+  
+  <g fill="#B8E8FA" opacity="0.55">
+    <rect x="260" y="740" width="110" height="8" rx="4" />
+    <rect x="520" y="810" width="95" height="7" rx="3.5" />
+    <rect x="340" y="960" width="130" height="8" rx="4" />
+    <rect x="490" y="1220" width="105" height="7" rx="3.5" />
+  </g>
+
+  
+  <path d="M0 630 Q175 625 225 690 Q240 745 145 760 Q55 770 0 755 Z" fill="#82BC46" />
+
+  
+  <g transform="translate(30, 465)">
+    <ellipse cx="95" cy="240" rx="75" ry="12" fill="#6AA338" opacity="0.6" />
+    <path d="M84 240 Q90 175 86 125 L104 125 Q100 175 106 240 Z" fill="#7D5032" />
+    <circle cx="95" cy="95" r="78" fill="#68B844" />
+    <circle cx="52" cy="115" r="52" fill="#76C752" />
+    <circle cx="138" cy="115" r="52" fill="#58A636" />
+    
+    <g stroke="#58A636" stroke-width="6" stroke-linecap="round">
+      <line x1="35" y1="130" x2="30" y2="185" />
+      <line x1="55" y1="145" x2="52" y2="198" />
+      <line x1="135" y1="145" x2="138" y2="195" />
+      <line x1="155" y1="130" x2="160" y2="180" />
+    </g>
+  </g>
+
+  
+  <g transform="translate(690, 565)">
+    <ellipse cx="95" cy="160" rx="90" ry="14" fill="#3D91BA" opacity="0.5" />
+    <g stroke="#4D962E" stroke-width="6" stroke-linecap="round">
+      <line x1="45" y1="160" x2="32" y2="55" />
+      <line x1="65" y1="162" x2="62" y2="38" />
+      <line x1="85" y1="160" x2="92" y2="48" />
+      <line x1="115" y1="162" x2="118" y2="35" />
+      <line x1="138" y1="160" x2="152" y2="60" />
+    </g>
+    
+    <rect x="56" y="48" width="12" height="34" rx="6" fill="#734828" />
+    <rect x="112" y="45" width="12" height="34" rx="6" fill="#734828" />
+  </g>
+
+  
+  <g transform="translate(560, 745)">
+    <ellipse cx="42" cy="24" rx="40" ry="13" fill="#58A636" />
+    <polygon points="42,24 68,15 74,26" fill="#6EC5E9" />
+    <circle cx="38" cy="14" r="10" fill="#FF9EB5" />
+    <circle cx="38" cy="14" r="4" fill="#FFE066" />
+  </g>
+  <g transform="translate(145, 1455)">
+    <ellipse cx="45" cy="26" rx="44" ry="14" fill="#58A636" />
+    <polygon points="45,26 15,17 10,28" fill="#4FA9D4" />
+    <circle cx="48" cy="15" r="10" fill="#FFFFFF" />
+    <circle cx="48" cy="15" r="4" fill="#FFE066" />
+  </g>
+</svg>

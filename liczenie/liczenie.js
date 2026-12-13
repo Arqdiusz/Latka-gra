@@ -158,7 +158,7 @@
     // ── Karty biomów (v1.26): przedmiot trzyma swój biom, tło to losowa z 3 kart tego biomu ──
     const CARD_N = 3;
     const CARD_JPG = {}; // (gospodarstwo na SVG od v1.96)
-    const CARD_SVG = { safari: 1, pupile: 1, gospodarstwo: 1 }; // tła w SVG
+    const CARD_SVG = { safari: 1, pupile: 1, gospodarstwo: 1, ptaki: 1 }; // tła w SVG
     const cardExt = (b) => (CARD_SVG[b] ? ".svg?v=1" : CARD_JPG[b] ? ".jpg?v=2" : ".png?v=1");
     function cardFor(things) {
         const s = things.find((x) => x && x.sh);
@@ -2261,7 +2261,7 @@
         ["owoce", "Owoce", "wies", [["n_jablko","Jabłko"],["n_banany","Banany"],["n_pomarancza","Pomarańcza"],["n_gruszka","Gruszka"],["n_cytryna","Cytryna"],["n_winogrono","Winogrono"],["n_brzoskwinia","Brzoskwinia"],["n_kiwi","Kiwi"],["n_truskawka","Truskawka"],["n_wisienki","Wiśnie"],["n_arbuzik","Arbuz"],["n_ananasek","Ananas"]]],
         ["safari", "Safari", "safari", [["z_lew","Lew"],["z_slon","Słoń"],["z_zyrafa","Żyrafa"],["z_zebra","Zebra"],["z_malpka","Małpka"],["z_hipcio","Hipopotam"],["z_tygrys","Tygrys"],["z_nosorozec","Nosorożec"],["z_gepard","Gepard"],["z_lampart","Lampart"],["z_flaming","Flaming"],["z_wielblad","Wielbłąd"]]],
         // v1.81: Ptaki rosną z 8 do 12; arkusz Arka (pixel art 3×4, ptaki-arkusz-pixel.py -> assets/sklep/z_ptaki.png); id dawnych 8 zostają
-        ["ptaki", "Ptaki", "powietrze", [["p_kaczka","Kaczuszka"],["p_kogut","Kura"],["p_sowa","Sowa"],["p_pingwin","Pingwin"],["p_labedz","Łabędź"],["p_tukan","Tukan"],["p_ara","Papuga ara"],["p_pelikan","Pelikan"],["p_flaming","Flaming"],["p_paw","Paw"],["p_dzieciol","Dzięcioł"],["p_rudzik","Rudzik"]]],
+        ["ptaki", "Ptaki", "ptaki", [["p_kaczka","Kaczuszka"],["p_kogut","Kura"],["p_sowa","Sowa"],["p_pingwin","Pingwin"],["p_labedz","Łabędź"],["p_tukan","Tukan"],["p_ara","Papuga ara"],["p_pelikan","Pelikan"],["p_flaming","Flaming"],["p_paw","Paw"],["p_dzieciol","Dzięcioł"],["p_rudzik","Rudzik"]]],
         ["zabawki", "Zabawki", "boisko", [["t_klocki","Klocki"],["t_piramidka","Piramidka"],["t_konik","Konik na biegunach"],["t_robot","Robot"],["t_samolot","Samolocik"],["t_dino","Dinozaur"],["t_latawiec","Latawiec"],["t_wiatraczek","Wiatraczek"],["t_misio","Miś"],["t_pociag","Pociąg"],["t_autko","Autko"],["t_baczek","Bączek"]]],
         // Warzywa (v1.68): 12 ikon od autora (pixel art, siatka 3x4) — propozycje/narzedzia/warzywa-arkusz-pixel.py -> assets/sklep/z_warzywa.png; id dawnych 8 zostają
         ["warzywa", "Warzywa", "wies", [["n_marchewka","Marchewka"],["n_pomidor","Pomidor"],["n_ogorek","Ogórek"],["n_kukurydza","Kukurydza"],["n_papryka","Papryka"],["n_brokul","Brokuł"],["n_cebula","Cebula"],["n_ziemniak","Ziemniak"],["n_bakazan","Bakłażan"],["n_rzodkiewka","Rzodkiewka"],["w_dynia","Dynia"],["n_groszek","Groszek"]]],
