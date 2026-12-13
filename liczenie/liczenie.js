@@ -2258,10 +2258,10 @@
         // Warzywa (v1.68): 12 ikon od autora (pixel art, siatka 3x4) — propozycje/narzedzia/warzywa-arkusz-pixel.py -> assets/sklep/z_warzywa.png; id dawnych 8 zostają
         ["warzywa", "Warzywa", "wies", [["n_marchewka","Marchewka"],["n_pomidor","Pomidor"],["n_ogorek","Ogórek"],["n_kukurydza","Kukurydza"],["n_papryka","Papryka"],["n_brokul","Brokuł"],["n_cebula","Cebula"],["n_ziemniak","Ziemniak"],["n_bakazan","Bakłażan"],["n_rzodkiewka","Rzodkiewka"],["w_dynia","Dynia"],["n_groszek","Groszek"]]],
         ["kosmos", "Kosmos", "kosmos", [["k_rakieta","Rakieta"],["k_ksiezyc","Księżyc"],["k_slonce","Słońce"],["k_gwiazda","Spadająca gwiazda"],["k_saturn","Saturn"],["k_kosmita","Kosmita"],["k_ufo","UFO"],["k_teleskop","Teleskop"]]],
-        // v1.82: Zimowe pupile rosną z 8 do 12 (arkusz od autora)
+        // v1.83: Zimowe pupile rosną z 8 do 12 (arkusz od autora)
         ["zimapupile", "Zimowe pupile", "zima", [["zm_zajac","Zajączek"],["zm_mis","Miś"],["zm_pingwin","Pingwinek"],["zm_jez","Jeżyk"],["zm_lis","Liska"],["zm_sowa","Sówka"],["zm_jelen","Jelonek"],["zm_los","Łoś"],["zm_niedzwiedz","Miś polarny"],["zm_husky","Husky"],["zm_foka","Foczka"],["zm_wiewiorka","Wiewiórka"]]],
         ["las", "Leśne zwierzątka", "las", [["z_jez","Jeżyk"],["z_mis","Niedźwiadek"],["z_szop","Szop"],["z_sowa","Sówka"],["z_bobr","Bóbr"],["z_jelen","Jelonek"],["z_dzik","Dzik"],["z_lis","Lisek"],["z_wiewiorka","Wiewiórka"],["z_borsuk","Borsuk"],["z_wilk","Wilczek"],["z_pregowiec","Pręgowiec"]]],
-        ["instrumenty", "Instrumenty", "boisko", [["i_gitara","Gitara"],["i_trabka","Trąbka"],["i_pianino","Fortepian"],["i_akordeon","Akordeon"],["i_saksofon","Saksofon"],["i_rog","Róg"],["i_harfa","Harfa"],["i_elektryczna","Gitara elektryczna"]]],
+        ["instrumenty", "Instrumenty", "boisko", [["i_gitara","Gitara"],["i_trabka","Trąbka"],["i_pianino","Fortepian"],["i_akordeon","Akordeon"],["i_saksofon","Saksofon"],["i_rog","Waltornia"],["i_harfa","Harfa"],["i_elektryczna","Gitara elektryczna"],["i_beben","Bęben"],["i_ksylofon","Ksylofon"],["i_marakasy","Marakasy"],["i_tamburyn","Tamburyn"]]],
         ["daleko", "Dalekie kraje", "las", [["z_panda","Panda"],["z_koala","Koala"],["z_papuga","Papużka"],["z_kangur","Kangur"],["z_tukan","Tukan"],["z_leniwiec","Leniwiec"],["z_lama","Lama"],["z_krokodyl","Krokodylek"]]],
         ["woda", "Woda i lód", "nawodzie", [["z_pingwin","Pingwinek"],["z_foka","Foczka"],["z_kaczka","Kaczuszka"],["z_zabka","Żabka"],["z_wydra","Wydra"],["z_mors","Mors"],["z_meduza","Meduza"],["z_wieloryb","Wieloryb"]]],
         ["stworki", "Małe stworki", "las", [["z_biedronka","Biedronka"],["z_motylek","Motylek"],["z_pszczola","Pszczółka"],["z_slimak","Ślimaczek"],["z_zuczek","Żuczek"],["z_wazka","Ważka"],["z_gasienica","Gąsieniczka"],["z_nietoperz","Nietoperek"],["z_konik","Konik polny"],["z_pajak","Pająk"],["z_swietlik","Świetlik"],["z_mrowka","Mrówka"]]],
@@ -2299,8 +2299,10 @@
         t_klocki: { nb: 1 }, t_piramidka: { nb: 2 }, t_konik: { g: 1 }, t_robot: { g: 2 }, t_samolot: { g: 2 }, t_dino: { g: 3 }, t_latawiec: { pk: 1 }, t_wiatraczek: { pk: 2 },
         // v1.81: Ptaki rosną z 8 do 12; stare 8 zachowuje ceny z tabeli 8
         p_kaczka: { nb: 1 }, p_kogut: { nb: 2 }, p_sowa: { g: 1 }, p_pingwin: { g: 2 }, p_labedz: { g: 2 }, p_tukan: { g: 3 }, p_ara: { pk: 1 }, p_pelikan: { pk: 2 },
+        // v1.82: Instrumenty rosną z 8 do 12; stare 8 zachowuje ceny z tabeli 8
+        i_gitara: { nb: 1 }, i_trabka: { nb: 2 }, i_pianino: { g: 1 }, i_akordeon: { g: 2 }, i_saksofon: { g: 2 }, i_rog: { g: 3 }, i_harfa: { pk: 1 }, i_elektryczna: { pk: 2 },
         n_jablko: { nb: 1 }, n_banany: { nb: 2 }, n_pomarancza: { g: 1 }, n_gruszka: { g: 2 }, n_cytryna: { g: 2 }, n_winogrono: { g: 3 }, n_brzoskwinia: { pk: 1 }, n_kiwi: { pk: 2 },
-        // v1.82: Zimowe pupile rosną z 8 do 12; stare 8 zachowuje ceny z tabeli 8
+        // v1.83: Zimowe pupile rosną z 8 do 12; stare 8 zachowuje ceny z tabeli 8
         zm_zajac: { nb: 1 }, zm_mis: { nb: 2 }, zm_pingwin: { g: 1 }, zm_jez: { g: 2 }, zm_lis: { g: 2 }, zm_sowa: { g: 3 }, zm_jelen: { pk: 1 }, zm_los: { pk: 2 } };
     SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=15", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
