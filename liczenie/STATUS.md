@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.81** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.82** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.82 (2026-12-13): zestaw **Instrumenty** z 8 do 12 ikon (arkusz pixel art autora, PNG 3×4; `propozycje/narzedzia/instrumenty-arkusz-pixel.py` → `assets/sklep/z_instrumenty.png`, NEAREST). Stare 8 id (`i_gitara` … `i_elektryczna`) zostają, ceny zamrożone w `FROZEN`; nowe na końcu: Bęben (`i_beben`), Ksylofon (`i_ksylofon`), Marakasy (`i_marakasy`), Tamburyn (`i_tamburyn`). Arkusze `?v=15`.
 - v1.81 (2026-12-13): zestaw **Ptaki** odświeżony arkuszem pixel art autora (PNG 3×4, 12 ikon: kaczuszka, kura, sowa, pingwin, łabędź, tukan, papuga ara, pelikan + nowe: flaming, paw, dzięcioł, rudzik). Id dawnych 8 zostają, ceny zamrożone w FROZEN. Skrypt `propozycje/narzedzia/ptaki-arkusz-pixel.py`, wynik `assets/sklep/z_ptaki.png`. Arkusze `?v=14`.
 - v1.80 (2026-12-13): zestaw **Słodycze** odświeżony arkuszem pixel art autora (PNG 3x4, 12 ikon, te same id i kolejność: lizak, ciastko, cukierek, rożek, patyk, makaroniki, galaretka=budyń z wiśnią, precel, czekolada, piernik, arbuz, puchar). Ikony **mniejsze (50 z 64 px, ~87%)**, by nie wychodziły za obiekty w grze; skrypt `propozycje/narzedzia/slodycze-arkusz-gladki.py` (INNER=50), źródło `slodycze-ikony-autor.png`. Ceny i zakupy bez zmian. Arkusze `?v=13`.
 - v1.79 (2026-12-13): zestaw **Zabawki** z 8 do 12 ikon (arkusz pixel art autora, PNG z przezroczystością 3x4; `propozycje/narzedzia/zabawki-arkusz-pixel.py` → `assets/sklep/z_zabawki.png`, NEAREST, źródło `zabawki-ikony-autor.png`). Stare 8 id (`t_klocki` … `t_wiatraczek`) zostają, ceny zamrożone w `FROZEN`; nowe na końcu: Miś (`t_misio`), Pociąg (`t_pociag`), Autko (`t_autko`), Bączek (`t_baczek`). Arkusze `?v=12`.
