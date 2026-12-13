@@ -1453,3 +1453,4 @@ body.k-slodycze { background: #ffc0d8; }
 .shopShelf:not(.k4) .shopCard.gift .gift { width: 44px; height: 44px; }
 .shopShelf:not(.k4) .shopCard .ok { width: 24px; height: 24px; font-size: 14px; border-width: 2px; right: 8px; top: 8px; }
 .shopShelf:not(.k4) .shopCard.gift::before, .shopShelf:not(.k4) .shopCard.gift::after { display: none; }
+.kartaStart::after, .kartaStart .sky { display: none; }

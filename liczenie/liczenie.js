@@ -3069,18 +3069,25 @@
         drawCounter();
         drawCount();
         demoTick();
-        // latające motylki i owoce
+        // v1.90: tło startu = losowa karta biomu, na niej losowe ikony z zestawów tego biomu (bez motylków)
         const fl = $(".floaters");
-        const items = [{ bf: 0 }, { bf: 2 }, { bf: 4 }, { f: "apple" }, { f: "lollipop" }, { f: "icecream" }, { f: "grapes" }, { bf: 3 }, { f: "candy" }, { f: "pear" }];
-        // kupione rzeczy też fruwają (najnowsze pierwsze, do 4)
-        ownItems().sort((a, b) => (D.own[b.id].at || 0) - (D.own[a.id].at || 0)).slice(0, 4).forEach((it, k) => (items[[3, 5, 8, 9][k]] = { sh: it }));
-        items.forEach((th, i) => {
-            const s = thing(th, th.bf !== undefined ? 52 : 46);
-            const x = 20 + ((i * 37) % 320),
-                y = 300 + ((i * 53) % 160);
-            s.style.left = x + "px";
-            s.style.top = y + "px";
-            if (th.bf !== undefined) s.style.animation = "flap .45s steps(3) infinite";
+        const bios = SHOP.filter((b) => !b.old);
+        const bi = bios[Math.floor(Math.random() * bios.length)];
+        const cd = bi.card || bi.id;
+        const st = $(".start");
+        st.style.background = "url(assets/karty/" + cd + (1 + Math.floor(Math.random() * CARD_N)) + cardExt(cd) + "?v=1) center / cover, #8fd0f4";
+        st.style.imageRendering = "pixelated";
+        st.classList.add("kartaStart");
+        const pool = SHOP_ALL.filter((it) => !it.kbd && !it.b.old && (it.b.card || it.b.id) === cd);
+        for (let k = pool.length - 1; k > 0; k--) {
+            const j = Math.floor(Math.random() * (k + 1));
+            [pool[k], pool[j]] = [pool[j], pool[k]];
+        }
+        pool.slice(0, 10).forEach((it, i) => {
+            const s = itemImg(it, 52);
+            s.style.position = "absolute";
+            s.style.left = 20 + ((i * 37) % 300) + "px";
+            s.style.top = 300 + ((i * 53) % 160) + "px";
             fl.appendChild(s);
             const path = [];
             for (let p = 0; p <= 4; p++) path.push({ transform: `translate(${Math.sin(i + p * 1.7) * 30}px,${Math.cos(i * 2 + p * 1.3) * 26}px) rotate(${Math.sin(i + p) * 12}deg)` });
