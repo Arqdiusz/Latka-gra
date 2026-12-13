@@ -5,7 +5,8 @@ Arek generuje arkusze pixel artu (Magnific/Gemini/Recraft) i przysyła je jako P
 ## Formaty plików
 
 - **Ikony** → zawsze **PNG** (potrzebna przezroczystość, ostre krawędzie pixel artu).
-- **Tła (karty biomów)** → zawsze **JPEG quality ~80**, skalowane do 192×384 px. NIE konwertować na PNG — dla tła z gradientami i dużymi obszarami koloru PNG jest 2–3× większy.
+- **Tła i cała reszta grafiki (nie ikony)** → **SVG** (preferowane; Arek przysyła je z Gemini, viewBox 900×1600, pionowe, pliki malutkie, wrzucać bez rastrowania; skalowane `cover`). Obsługa w `liczenie.js`: `CARD_SVG` (biomy z tłami SVG, dziś Safari), `CARD_JPG`. Gdy przyjdzie tło rastrowe: JPEG ~80, 192×384 px (nie PNG, 2–3× większy).
+- **Numer wersji** zawsze sprawdź po `git pull` (w `index.html` i STATUS.md), wcześniej doszło do pomylonej numeracji.
 
 ## Kroki
 1. Obejrzyj arkusz (Read) i ustal kolejność ikon (wiersze od lewej). Porównaj z zestawem w `SETS` w `liczenie.js` (~wiersz 2245): dopasuj stare rzeczy do nowych **po sensie**.

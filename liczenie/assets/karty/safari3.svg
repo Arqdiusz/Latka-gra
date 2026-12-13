@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="safariSky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6FC3F7" />
+      <stop offset="100%" stop-color="#C4E9FF" />
+    </linearGradient>
+    <linearGradient id="savannaGround2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F2C864" />
+      <stop offset="100%" stop-color="#DFAD46" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="900" height="1600" fill="url(#safariSky2)" />
+
+  
+  <g fill="#FFFFFF" opacity="0.93">
+    <path d="M120 310 h165 a30 30 0 0 0 0-60 a40 40 0 0 0-76-13 a35 35 0 0 0-65 17 a26 26 0 0 0-24 56 z" />
+    <path d="M560 400 h175 a30 30 0 0 0 0-60 a42 42 0 0 0-78-14 a36 36 0 0 0-68 18 a28 28 0 0 0-29 56 z" />
+  </g>
+
+  
+  <path d="M0 630 Q240 595 480 625 T900 605 L900 1600 L0 1600 Z" fill="#E4C178" />
+
+  
+  <g transform="translate(310, 520)">
+    <ellipse cx="42" cy="112" rx="32" ry="4" fill="#C79E4E" opacity="0.6" />
+    <path d="M26 112 Q30 75 32 52 L52 52 Q54 75 58 112 Z" fill="#8C6244" />
+    <path d="M35 55 L15 38 M42 52 L42 34 M49 55 L68 38" stroke="#8C6244" stroke-width="6" stroke-linecap="round" />
+    <ellipse cx="42" cy="32" rx="48" ry="13" fill="#7AA83B" />
+    <ellipse cx="42" cy="25" rx="34" ry="10" fill="#8EBD4A" />
+  </g>
+
+  
+  <path d="M0 660 Q450 640 900 665 L900 1600 L0 1600 Z" fill="url(#savannaGround2)" />
+
+  
+  <g>
+    
+    <ellipse cx="640" cy="790" rx="235" ry="68" fill="#E3B352" />
+    
+    <ellipse cx="645" cy="792" rx="215" ry="56" fill="#6EC5E9" />
+    <ellipse cx="660" cy="798" rx="185" ry="42" fill="#86D3F2" />
+    
+    <rect x="570" y="778" width="65" height="6" rx="3" fill="#FFFFFF" opacity="0.65" />
+    <rect x="680" y="805" width="45" height="5" rx="2.5" fill="#FFFFFF" opacity="0.55" />
+    
+    <g stroke="#5D8C32" stroke-width="5" stroke-linecap="round">
+      <line x1="465" y1="815" x2="458" y2="780" />
+      <line x1="473" y1="818" x2="475" y2="776" />
+      <line x1="481" y1="816" x2="489" y2="784" />
+      <line x1="810" y1="830" x2="804" y2="792" />
+      <line x1="818" y1="832" x2="820" y2="788" />
+      <line x1="826" y1="828" x2="834" y2="796" />
+    </g>
+    <rect x="816" y="786" width="8" height="16" rx="4" fill="#6E472B" />
+  </g>
+
+  
+  <g transform="translate(65, 505)">
+    <ellipse cx="115" cy="205" rx="90" ry="10" fill="#C7993A" opacity="0.65" />
+    <path d="M107 205 Q112 145 106 92 L124 92 Q118 145 123 205 Z" fill="#734828" />
+    <path d="M111 128 L52 82 M118 118 L178 80 M115 108 L115 72" stroke="#734828" stroke-width="10" stroke-linecap="round" />
+    <ellipse cx="115" cy="72" rx="120" ry="26" fill="#6F9E34" />
+    <ellipse cx="75" cy="60" rx="68" ry="20" fill="#84B543" />
+    <ellipse cx="155" cy="62" rx="65" ry="19" fill="#84B543" />
+    <ellipse cx="115" cy="51" rx="82" ry="18" fill="#96C752" />
+  </g>
+</svg>
