@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.79** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.80** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.80 (2026-12-13): zestaw **Słodycze** odświeżony arkuszem pixel art autora (PNG 3x4, 12 ikon, te same id i kolejność: lizak, ciastko, cukierek, rożek, patyk, makaroniki, galaretka=budyń z wiśnią, precel, czekolada, piernik, arbuz, puchar). Ikony **mniejsze (50 z 64 px, ~87%)**, by nie wychodziły za obiekty w grze; skrypt `propozycje/narzedzia/slodycze-arkusz-gladki.py` (INNER=50), źródło `slodycze-ikony-autor.png`. Ceny i zakupy bez zmian. Arkusze `?v=13`.
 - v1.79 (2026-12-13): zestaw **Zabawki** z 8 do 12 ikon (arkusz pixel art autora, PNG z przezroczystością 3x4; `propozycje/narzedzia/zabawki-arkusz-pixel.py` → `assets/sklep/z_zabawki.png`, NEAREST, źródło `zabawki-ikony-autor.png`). Stare 8 id (`t_klocki` … `t_wiatraczek`) zostają, ceny zamrożone w `FROZEN`; nowe na końcu: Miś (`t_misio`), Pociąg (`t_pociag`), Autko (`t_autko`), Bączek (`t_baczek`). Arkusze `?v=12`.
 - v1.78 (2026-12-13): pełny arkusz Safari od autora (12 główek): wszystkie 8 starych ikon podmienione (lew, słoń, żyrafa, zebra, małpka, hipcio, tygrys, nosorożec), dołożone na końcu Gepard, Lampart, Flaming, Wielbłąd (id `z_gepard`, `z_lampart`, `z_flaming`, `z_wielblad`); stare 8 zamrożone w `FROZEN` na cenach z tabeli 8. `z_safari.png` 768×64 (skrypt `safari-arkusz-pixel.py`, flaming: wypełnione dziury po białych kropkach). Arkusze `?v=11`.
 - v1.77 (2026-12-13): arkusz „zwierzęta safari” od autora (PNG, 12 główek, 3x4; `propozycje/narzedzia/safari-arkusz-pixel.py`, NEAREST). „Dalekie kraje”: wszystkie 8 ikon podmienione (panda, koala, papuga, kangur, tukan, leniwiec, lama=alpaka, krokodyl). Safari: podmienione lew, żyrafa, małpka, tygrys; słoń, zebra, hipcio i nosorożec zostają stare (brak odpowiedników w arkuszu). Id i ceny bez zmian. Arkusze `?v=10`.
