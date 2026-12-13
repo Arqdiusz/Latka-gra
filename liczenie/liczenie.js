@@ -2277,6 +2277,8 @@
         ["zimanowe", "Zima", "zima", [["zn_platek","Płatek śniegu"],["zn_rekawiczka","Rękawiczka"],["zn_kakao","Kubek kakao"],["zn_balwan","Bałwanek"],["zn_sanki","Sanki"],["zn_pingwin","Pingwinek"],["zn_foka","Foczka"],["zn_misp","Miś polarny"],["zn_lyzwa","Łyżwa"],["zn_czapka","Czapka z pomponem"],["zn_choinka","Choinka"],["zn_kula","Śnieżna kula"]]],
         // W powietrzu (v1.67): 12 ikon od autora (pixel art, siatka 3x4) — propozycje/narzedzia/powietrze-arkusz-pixel.py -> assets/sklep/z_wpowietrzu.png; id dawnych rzeczy zostają
         ["wpowietrzu", "W powietrzu", "powietrze", [["chmurka","Chmurka"],["biedronka","Biedronka"],["motylek","Motylek"],["ptaszek","Ptaszek"],["balon","Balon"],["latawiec","Latawiec"],["helikopter","Helikopter"],["tecza","Tęcza"],["sloneczko","Słoneczko"],["ksiezyc","Księżyc"],["samolot","Samolot"],["samolocik","Samolocik"]]],
+        // W ogrodzie (v1.76): 12 ikon od autora (pixel art, PNG, siatka 3x4) — propozycje/narzedzia/wogrodzie-arkusz-gladki.py -> assets/sklep/z_wogrodzie.png; nowe id (stary zestaw „Z ogrodu” zostaje schowany)
+        ["wogrodzie", "W ogrodzie", "wies", [["og_konewka","Konewka"],["og_waz","Wąż ogrodowy"],["og_narzedzia","Łopatka i widły"],["og_kwiatek","Kwiat w doniczce"],["og_taczka","Taczka"],["og_kalosze","Kalosze"],["og_slonecznik","Słonecznik"],["og_sekator","Sekator"],["og_kapelusz","Słomkowy kapelusz"],["og_nasiona","Torebka nasion"],["og_budka","Budka lęgowa"],["og_kosz","Kosz warzyw"]]],
     ];
     const PRICE = {
         8: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
@@ -2290,7 +2292,7 @@
         z_biedronka: { nb: 1 }, z_motylek: { nb: 2 }, z_pszczola: { g: 1 }, z_slimak: { g: 2 }, z_zuczek: { g: 2 }, z_wazka: { g: 3 }, z_gasienica: { pk: 1 }, z_nietoperz: { pk: 2 },
         // v1.73: Owoce rosną z 8 do 12; stare 8 zachowuje ceny z tabeli 8
         n_jablko: { nb: 1 }, n_banany: { nb: 2 }, n_pomarancza: { g: 1 }, n_gruszka: { g: 2 }, n_cytryna: { g: 2 }, n_winogrono: { g: 3 }, n_brzoskwinia: { pk: 1 }, n_kiwi: { pk: 2 } };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=9", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=10", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
