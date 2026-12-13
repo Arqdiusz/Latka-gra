@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.99** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.100** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.100 (2026-12-13): ekran startowy, tło nr 2 (wiatrak i czerwona stodoła) = **jedyne tło startowe w rastrze** (`assets/start/start2.jpg`, 540×960, JPEG ~85), bo Arek dostarczył poprawkę jako PNG (czarne pasy po bokach przycięte automatycznie po kolorze). Stary `start2.svg` w `liczenie/archive/start/`. Losowanie 1 z 3 teł i latające ikony bez zmian.
 - v1.95 (2026-12-13): 3 karty tła Domowych pupili = SVG od Arka (`assets/karty/pupile1-3.svg`, `CARD_SVG.pupile`; 1 pokój z akwarium i klatką, 2 ogródek z budą, 3 pokój z drapakiem); stare PNG w `archive/liczenie-karty/`.
 - v1.98 (2026-12-13): 3 karty tła zestawu **Woda i lód** = SVG od Arka (`assets/karty/woda1.svg` rzeka z trzciną i liliami, `woda2.svg` arktyka z krą i górami lodowymi, `woda3.svg` podwodna rafa z promieniami); zestaw ma własny klucz tła `woda` (wcześniej dzielił `nawodzie` z biomem Na wodzie), `CARD_SVG.woda`, reguła `.shop[data-bio="woda"]`. Stare `nawodzie1-3.png` zostają dla biomu Na wodzie. Bez podglądów, zgodnie z poleceniem.
 - v1.97 (2026-12-13): 3 karty tła zestawu **Ptaki** = SVG od Arka (`assets/karty/ptaki1-3.svg`: 1 plaża tropikalna, 2 park z dziuplą i budką, 3 staw z wierzbą i kaczką; `CARD_SVG.ptaki`, biom ma własny klucz `ptaki`, więc W powietrzu nadal używa starych `powietrze1-3.png`; sklep: reguła `.shop[data-bio="ptaki"]`). Bez podglądów, zgodnie z poleceniem.

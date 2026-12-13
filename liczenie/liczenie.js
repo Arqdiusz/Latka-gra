@@ -1808,7 +1808,9 @@
     };
     function randStartBg() {
         const n = 1 + Math.floor(Math.random() * 3);
-        $(".startBg").style.backgroundImage = "url(assets/start/start" + n + ".svg?v=93)";
+        // v1.100: tło 2 (wiatrak i stodoła) to JPEG z poprawionej grafiki Arka; 1 i 3 zostają SVG
+        const ext = n === 2 ? "jpg" : "svg";
+        $(".startBg").style.backgroundImage = "url(assets/start/start" + n + "." + ext + "?v=100)";
     }
     function goHome() {
         G = null;
