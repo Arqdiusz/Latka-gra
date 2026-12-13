@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6EC1F6" />
+      <stop offset="100%" stop-color="#BCE6FF" />
+    </linearGradient>
+    <linearGradient id="meadow1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87C953" />
+      <stop offset="100%" stop-color="#6CB23B" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="900" height="1600" fill="url(#sky1)" />
+
+  
+  <circle cx="720" cy="210" r="65" fill="#FFE066" />
+  <circle cx="720" cy="210" r="85" fill="#FFE066" opacity="0.25" />
+
+  
+  <g fill="#FFFFFF" opacity="0.95">
+    <path d="M120 260 h180 a35 35 0 0 0 0-70 a45 45 0 0 0-85-15 a40 40 0 0 0-75 20 a32 32 0 0 0-20 65 z" />
+    <path d="M620 290 h170 a30 30 0 0 0 0-60 a40 40 0 0 0-75-15 a35 35 0 0 0-65 18 a28 28 0 0 0-30 57 z" />
+  </g>
+
+  
+  <path d="M0 780 Q240 670 500 760 T900 710 L900 1600 L0 1600 Z" fill="#A5D96A" />
+  <path d="M0 830 Q350 750 650 810 T900 770 L900 1600 L0 1600 Z" fill="#93CE58" />
+
+  
+  <g fill="#C68B59" stroke="#9E683B" stroke-width="3">
+    <rect x="650" y="755" width="250" height="10" rx="3" />
+    <rect x="650" y="785" width="250" height="10" rx="3" />
+    <rect x="670" y="735" width="16" height="75" rx="6" />
+    <rect x="725" y="735" width="16" height="75" rx="6" />
+    <rect x="780" y="735" width="16" height="75" rx="6" />
+    <rect x="835" y="735" width="16" height="75" rx="6" />
+  </g>
+
+  
+  <path d="M0 860 Q450 810 900 875 L900 1600 L0 1600 Z" fill="url(#meadow1)" />
+
+  
+  <g>
+    <rect x="115" y="775" width="22" height="90" rx="5" fill="#8C5832" />
+    <path d="M126 815 L155 790" stroke="#8C5832" stroke-width="8" stroke-linecap="round" />
+    <circle cx="126" cy="720" r="58" fill="#58A636" />
+    <circle cx="92" cy="740" r="42" fill="#68B844" />
+    <circle cx="158" cy="742" r="40" fill="#4D962E" />
+    <circle cx="126" cy="705" r="45" fill="#76C752" />
+    
+    <circle cx="185" cy="845" r="24" fill="#58A636" />
+    <circle cx="212" cy="848" r="20" fill="#68B844" />
+    <rect x="165" y="845" width="65" height="22" rx="10" fill="#58A636" />
+  </g>
+
+  
+  <g>
+    <circle cx="110" cy="1480" r="7" fill="#FFFFFF" />
+    <circle cx="110" cy="1480" r="3" fill="#FFD166" />
+    <circle cx="165" cy="1520" r="6" fill="#FFE066" />
+    <circle cx="740" cy="1500" r="7" fill="#FFFFFF" />
+    <circle cx="740" cy="1500" r="3" fill="#FFD166" />
+    <circle cx="795" cy="1475" r="6" fill="#FFE066" />
+  </g>
+</svg>

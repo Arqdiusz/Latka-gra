@@ -1441,3 +1441,9 @@ body.k-slodycze { background: #ffc0d8; }
 .buyXchg .arr { font-size: 34px; font-weight: 800; color: #4a90c8; margin: 0 6px; line-height: 1; }
 .buyXchg[disabled] { animation: none; opacity: 0.85; }
 @keyframes xchgPulse { 50% { scale: 1.04; } }
+
+/* v1.93: tło startowe SVG (losowe 1 z 3) */
+.startBg { position: absolute; inset: 0; z-index: 0; background: #7fd0ff center bottom / cover no-repeat; pointer-events: none; }
+.start { background: #7fd0ff; }
+.start::after { display: none; }
+.start .sky { display: none; }

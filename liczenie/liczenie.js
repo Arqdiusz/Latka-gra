@@ -1805,8 +1805,13 @@
         store();
         goHome();
     };
+    function randStartBg() {
+        const n = 1 + Math.floor(Math.random() * 3);
+        $(".startBg").style.backgroundImage = "url(assets/start/start" + n + ".svg?v=93)";
+    }
     function goHome() {
         G = null;
+        randStartBg();
         if (window.speechSynthesis) speechSynthesis.cancel();
         $(".play").hidden = true;
         $(".win").hidden = true;
@@ -2754,6 +2759,7 @@
     function closeShop() {
         if (shopBusy) return;
         $(".shop").hidden = true;
+        randStartBg();
         $(".start").hidden = false;
         syncVis();
         drawCounter();
@@ -3071,6 +3077,7 @@
         drawCounter();
         drawCount();
         demoTick();
+        randStartBg();
         // v1.92: bez motylków; fruwają losowe ikony ze sklepu (5), najchętniej jeszcze niekupione
         const fl = $(".floaters");
         const pool = SHOP_ALL.filter((it) => !it.kbd && !it.b.old);

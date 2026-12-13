@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.92** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.93** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.93 (2026-12-13): tło ekranu startowego = losowe 1 z 3 SVG od Arka (`assets/start/start1-3.svg`, viewBox 900x1600, `.startBg` cover, losowane w `randStartBg()` przy każdym wejściu na start; ikony latające bez zmian; stare niebo/pagórki wyłączone). Numeracja: commit „v1.90” na main miał treść v1.92, stąd skok do v1.93.
 - v1.92 (2026-12-13): ekran startowy: bez motylków i owoców, tło jak w v1.91, lata 5 losowych ikon ze sklepu (4 niekupione + 1 kupiona; było 10 rzeczy). Sklep, ekran wyboru zestawu (`drawBios`): kafelek = tło biomu + mała ikona (40 px, półprzezroczysty krążek) niekupionej rzeczy, którą już można kupić (inaczej pierwszej widocznej niekupionej). Strony wewnątrz zestawu bez zmian.
 - v1.91 (2026-12-13): Arek odrzucił zmiany v1.88 (nowy wygląd stron zestawów w sklepie) i v1.90 (losowy ekran startowy z ikonami); oba cofnięte, sklep i ekran startowy (motylki, latające owoce) jak w v1.87. Zestaw v1.89 Domowe gospodarstwo zostaje.
 - v1.90 (2026-12-13): nowe 3 tła „Domowego gospodarstwa” od Arka (ogród z jabłonią, łąka z wiatą i wiatrakiem, stodoła z kurnikiem), całe kadry 1:2 skalowane do 192x384, JPEG q80 (po ~7 KB); cache-bust ?v=2.
