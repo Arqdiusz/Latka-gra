@@ -157,6 +157,8 @@
 
     // ── Karty biomów (v1.26): przedmiot trzyma swój biom, tło to losowa z 3 kart tego biomu ──
     const CARD_N = 3;
+    const CARD_JPG = { gospodarstwo: 1 }; // tła w JPEG (v1.88)
+    const cardExt = (b) => (CARD_JPG[b] ? ".jpg" : ".png");
     function cardFor(things) {
         const s = things.find((x) => x && x.sh);
         if (!s) return null;
@@ -1112,7 +1114,7 @@
         // karta biomu: kupiona rzecz na planszy → tło z jej biomu (jedna z 3 kart, losowo)
         const card = cardFor([ta, tb]);
         document.body.className = "w-" + G.world.id + (card ? " karta k-" + card.b : "");
-        $(".play").style.setProperty("--karta", card ? "url(assets/karty/" + card.b + card.n + ".png?v=1)" : "none");
+        $(".play").style.setProperty("--karta", card ? "url(assets/karty/" + card.b + card.n + cardExt(card.b) + "?v=1)" : "none");
         applyFrame();
         G.t = t;
         if (t.miss) G.hadMiss = true;
@@ -2281,6 +2283,8 @@
         ["wpowietrzu", "W powietrzu", "powietrze", [["chmurka","Chmurka"],["biedronka","Biedronka"],["motylek","Motylek"],["ptaszek","Ptaszek"],["balon","Balon"],["latawiec","Latawiec"],["helikopter","Helikopter"],["tecza","Tęcza"],["sloneczko","Słoneczko"],["ksiezyc","Księżyc"],["samolot","Samolot"],["samolocik","Samolocik"]]],
         // W ogrodzie (v1.76): 12 ikon od autora (pixel art, PNG, siatka 3x4) — propozycje/narzedzia/wogrodzie-arkusz-gladki.py -> assets/sklep/z_wogrodzie.png; nowe id (stary zestaw „Z ogrodu” zostaje schowany)
         ["wogrodzie", "W ogrodzie", "wies", [["og_konewka","Konewka"],["og_waz","Wąż ogrodowy"],["og_narzedzia","Łopatka i widły"],["og_kwiatek","Kwiat w doniczce"],["og_taczka","Taczka"],["og_kalosze","Kalosze"],["og_slonecznik","Słonecznik"],["og_sekator","Sekator"],["og_kapelusz","Słomkowy kapelusz"],["og_nasiona","Torebka nasion"],["og_budka","Budka lęgowa"],["og_kosz","Kosz warzyw"]]],
+        // Domowe gospodarstwo (v1.88): 12 ikon od autora (pixel art, PNG, siatka 3x4) + 3 tła JPEG (sad, łąka z wiatrakiem, podwórko) — propozycje/narzedzia/gospodarstwo-arkusz-gladki.py -> assets/sklep/z_gospodarstwo.png
+        ["gospodarstwo", "Domowe gospodarstwo", "gospodarstwo", [["dg_krowa","Krowa"],["dg_swinia","Świnia"],["dg_owca","Owca"],["dg_kon","Koń"],["dg_koza","Koza"],["dg_osiol","Osioł"],["dg_kogut","Kogut"],["dg_kura","Kura"],["dg_ges","Gęś"],["dg_kurczaczek","Kurczaczek"],["dg_pies","Pies pasterski"],["dg_indyk","Indyk"]]],
         // Domowe pupile (v1.85): 12 ikon od autora (pixel art, PNG, siatka 3x4) + 3 własne karty tła (pokój, ogródek, taras) — propozycje/narzedzia/pupile-arkusz-gladki.py -> assets/sklep/z_pupile.png
         ["pupile", "Domowe pupile", "pupile", [["dp_pies","Piesek"],["dp_kot","Kotek"],["dp_krolik","Króliczek"],["dp_chomik","Chomik"],["dp_swinka","Świnka morska"],["dp_papuzka","Papużka"],["dp_rybka","Złota rybka"],["dp_zolw","Żółwik"],["dp_fretka","Fretka"],["dp_jez","Jeżyk"],["dp_mysz","Myszka"],["dp_kanarek","Kanarek"]]],
     ];
@@ -2310,7 +2314,7 @@
         z_pingwin: { nb: 1 }, z_foka: { nb: 2 }, z_kaczka: { g: 1 }, z_zabka: { g: 2 }, z_wydra: { g: 2 }, z_mors: { g: 3 }, z_meduza: { pk: 1 }, z_wieloryb: { pk: 2 },
         // v1.84: Kosmos rośnie z 8 do 12; stare 8 zachowuje ceny z tabeli 8
         k_rakieta: { nb: 1 }, k_ksiezyc: { nb: 2 }, k_slonce: { g: 1 }, k_gwiazda: { g: 2 }, k_saturn: { g: 2 }, k_kosmita: { g: 3 }, k_ufo: { pk: 1 }, k_teleskop: { pk: 2 } };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=16", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=17", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
@@ -2535,7 +2539,7 @@
             t.className = "bioTile" + (got === its.length ? " full" : "");
             t.dataset.bio = b.id;
             t.setAttribute("aria-label", b.n);
-            t.style.backgroundImage = "url(assets/karty/" + (b.card || b.id) + "1.png?v=1)";
+            t.style.backgroundImage = "url(assets/karty/" + (b.card || b.id) + "1" + cardExt(b.card || b.id) + "?v=1)";
             const ic = document.createElement("span");
             ic.className = "bioIco";
             ic.appendChild(itemImg(its[b.icon], 64));
