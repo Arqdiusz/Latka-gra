@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="oceanGrad1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6FE3F7" />
+      <stop offset="45%" stop-color="#3DBBE0" />
+      <stop offset="100%" stop-color="#228BB8" />
+    </linearGradient>
+    <linearGradient id="seaFloor1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7DA8C" />
+      <stop offset="100%" stop-color="#E5BE68" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="900" height="1600" fill="url(#oceanGrad1)" />
+
+  
+  <g fill="#FFFFFF" opacity="0.14">
+    <polygon points="140,0 260,0 380,820 80,820" />
+    <polygon points="360,0 490,0 610,780 310,780" />
+    <polygon points="590,0 710,0 820,740 540,740" />
+  </g>
+
+  
+  <path d="M0 70 Q150 45 300 70 T600 70 T900 70 L900 0 L0 0 Z" fill="#B5F4FF" opacity="0.5" />
+
+  
+  <path d="M0 640 Q180 570 360 630 T720 605 L900 625 L900 1600 L0 1600 Z" fill="#2A9BC4" opacity="0.55" />
+
+  
+  <path d="M0 695 Q450 660 900 700 L900 1600 L0 1600 Z" fill="url(#seaFloor1)" />
+
+  
+  <g transform="translate(45, 535)">
+    <ellipse cx="125" cy="198" rx="125" ry="16" fill="#C9A049" opacity="0.6" />
+    
+    <path d="M55 190 Q35 125 60 65 Q75 125 65 190 Z" fill="#46A858" />
+    <path d="M85 190 Q105 115 80 45 Q65 115 75 190 Z" fill="#58BD6B" />
+    
+    <path d="M165 192 L165 125 M165 155 L142 135 M165 148 L188 128" stroke="#FF758F" stroke-width="14" stroke-linecap="round" fill="none" />
+    
+    <path d="M25 196 Q35 135 105 138 Q165 142 185 196 Z" fill="#7D94A6" />
+    <path d="M45 196 Q55 155 105 156 Q145 158 158 196 Z" fill="#94AAB9" />
+  </g>
+
+  
+  <g transform="translate(645, 560)">
+    <ellipse cx="115" cy="168" rx="115" ry="15" fill="#C9A049" opacity="0.6" />
+    
+    <path d="M95 166 L95 85 M95 125 L62 98 M95 115 L128 90 M62 98 L58 75 M128 90 L134 68" stroke="#FF924C" stroke-width="15" stroke-linecap="round" fill="none" />
+    
+    <path d="M165 166 Q185 105 162 55 Q148 105 156 166 Z" fill="#46A858" />
+    
+    <ellipse cx="52" cy="160" rx="34" ry="18" fill="#7D94A6" />
+    <circle cx="145" cy="162" r="14" fill="#FFB3C6" />
+  </g>
+
+  
+  <g fill="#FFFFFF" opacity="0.45">
+    <circle cx="145" cy="460" r="10" />
+    <circle cx="162" cy="415" r="6" />
+    <circle cx="138" cy="370" r="12" />
+    <circle cx="745" cy="490" r="9" />
+    <circle cx="728" cy="440" r="6" />
+    <circle cx="755" cy="395" r="11" />
+  </g>
+
+  
+  <g>
+    <polygon points="145,1475 152,1492 170,1494 156,1505 160,1522 145,1512 130,1522 134,1505 120,1494 138,1492" fill="#FF758F" />
+    <circle cx="755" cy="1495" r="14" fill="#FFB3C6" />
+  </g>
+</svg>

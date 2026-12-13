@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="riverSky3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#76C7F7" />
+      <stop offset="100%" stop-color="#C8EBFF" />
+    </linearGradient>
+    <linearGradient id="riverWater3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#69C9E8" />
+      <stop offset="100%" stop-color="#48A8CC" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="900" height="1600" fill="url(#riverSky3)" />
+
+  
+  <g fill="#FFFFFF" opacity="0.93">
+    <path d="M115 260 h175 a30 30 0 0 0 0-60 a40 40 0 0 0-76-13 a35 35 0 0 0-65 17 a26 26 0 0 0-34 56 z" />
+    <path d="M560 325 h175 a30 30 0 0 0 0-60 a42 42 0 0 0-78-14 a36 36 0 0 0-68 18 a28 28 0 0 0-29 56 z" />
+  </g>
+
+  
+  <path d="M0 580 Q240 520 480 570 T900 540 L900 1600 L0 1600 Z" fill="#A7D96A" />
+  <path d="M0 615 Q350 580 680 610 T900 590 L900 1600 L0 1600 Z" fill="#8CC44E" />
+
+  
+  <path d="M0 645 Q450 620 900 645 L900 1600 L0 1600 Z" fill="url(#riverWater3)" />
+
+  
+  <path d="M0 840 Q260 790 520 835 T900 810 L900 1600 L0 1600 Z" fill="#8CC44E" />
+  <path d="M0 865 Q260 815 520 860 T900 835 L900 1600 L0 1600 Z" fill="#7EBA41" />
+
+  
+  <g transform="translate(55, 560)">
+    <ellipse cx="105" cy="162" rx="105" ry="15" fill="#3B93B5" opacity="0.5" />
+    
+    <g stroke="#4D962E" stroke-width="6" stroke-linecap="round">
+      <line x1="55" y1="160" x2="42" y2="55" />
+      <line x1="75" y1="162" x2="72" y2="35" />
+      <line x1="95" y1="160" x2="104" y2="48" />
+      <line x1="115" y1="162" x2="122" y2="62" />
+    </g>
+    <rect x="66" y="48" width="12" height="32" rx="6" fill="#734828" />
+    
+    <ellipse cx="135" cy="152" rx="48" ry="24" fill="#8C9BA5" />
+    <ellipse cx="135" cy="147" rx="40" ry="16" fill="#A6B4BD" />
+    <ellipse cx="82" cy="160" rx="32" ry="16" fill="#798891" />
+  </g>
+
+  
+  <g transform="translate(640, 685)">
+    <ellipse cx="75" cy="40" rx="74" ry="22" fill="#3B93B5" opacity="0.45" />
+    <ellipse cx="75" cy="36" rx="72" ry="22" fill="#58A636" stroke="#438728" stroke-width="3" />
+    
+    <ellipse cx="75" cy="24" rx="24" ry="12" fill="#FF8FA3" />
+    <ellipse cx="75" cy="19" rx="15" ry="14" fill="#FFB3C6" />
+    <circle cx="75" cy="19" r="6" fill="#FFE066" />
+  </g>
+
+  
+  <g>
+    <ellipse cx="145" cy="1490" rx="24" ry="12" fill="#8C9BA5" />
+    <ellipse cx="182" cy="1502" rx="15" ry="8" fill="#A6B4BD" />
+    <circle cx="765" cy="1485" r="8" fill="#FFFFFF" />
+    <circle cx="765" cy="1485" r="3.5" fill="#FFD166" />
+  </g>
+</svg>

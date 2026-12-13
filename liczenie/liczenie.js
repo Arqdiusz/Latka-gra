@@ -158,7 +158,7 @@
     // ── Karty biomów (v1.26): przedmiot trzyma swój biom, tło to losowa z 3 kart tego biomu ──
     const CARD_N = 3;
     const CARD_JPG = {}; // (gospodarstwo na SVG od v1.96)
-    const CARD_SVG = { safari: 1, pupile: 1, gospodarstwo: 1, ptaki: 1 }; // tła w SVG
+    const CARD_SVG = { safari: 1, pupile: 1, gospodarstwo: 1, ptaki: 1, woda: 1 }; // tła w SVG
     const cardExt = (b) => (CARD_SVG[b] ? ".svg?v=1" : CARD_JPG[b] ? ".jpg?v=2" : ".png?v=1");
     function cardFor(things) {
         const s = things.find((x) => x && x.sh);
@@ -2271,7 +2271,7 @@
         ["las", "Leśne zwierzątka", "las", [["z_jez","Jeżyk"],["z_mis","Niedźwiadek"],["z_szop","Szop"],["z_sowa","Sówka"],["z_bobr","Bóbr"],["z_jelen","Jelonek"],["z_dzik","Dzik"],["z_lis","Lisek"],["z_wiewiorka","Wiewiórka"],["z_borsuk","Borsuk"],["z_wilk","Wilczek"],["z_pregowiec","Pręgowiec"]]],
         ["instrumenty", "Instrumenty", "boisko", [["i_gitara","Gitara"],["i_trabka","Trąbka"],["i_pianino","Fortepian"],["i_akordeon","Akordeon"],["i_saksofon","Saksofon"],["i_rog","Waltornia"],["i_harfa","Harfa"],["i_elektryczna","Gitara elektryczna"],["i_beben","Bęben"],["i_ksylofon","Ksylofon"],["i_marakasy","Marakasy"],["i_tamburyn","Tamburyn"]]],
         ["daleko", "Dalekie kraje", "las", [["z_panda","Panda"],["z_koala","Koala"],["z_papuga","Papużka"],["z_kangur","Kangur"],["z_tukan","Tukan"],["z_leniwiec","Leniwiec"],["z_lama","Lama"],["z_krokodyl","Krokodylek"]]],
-        ["woda", "Woda i lód", "nawodzie", [["z_pingwin","Pingwinek"],["z_foka","Foczka"],["z_kaczka","Kaczuszka"],["z_zabka","Żabka"],["z_wydra","Wydra"],["z_mors","Mors"],["z_meduza","Meduza"],["z_wieloryb","Wieloryb"],["z_zolw","Żółwik"],["z_krab","Krab"],["z_delfin","Delfin"],["z_osmiornica","Ośmiornica"]]],
+        ["woda", "Woda i lód", "woda", [["z_pingwin","Pingwinek"],["z_foka","Foczka"],["z_kaczka","Kaczuszka"],["z_zabka","Żabka"],["z_wydra","Wydra"],["z_mors","Mors"],["z_meduza","Meduza"],["z_wieloryb","Wieloryb"],["z_zolw","Żółwik"],["z_krab","Krab"],["z_delfin","Delfin"],["z_osmiornica","Ośmiornica"]]],
         ["stworki", "Małe stworki", "las", [["z_biedronka","Biedronka"],["z_motylek","Motylek"],["z_pszczola","Pszczółka"],["z_slimak","Ślimaczek"],["z_zuczek","Żuczek"],["z_wazka","Ważka"],["z_gasienica","Gąsieniczka"],["z_nietoperz","Nietoperek"],["z_konik","Konik polny"],["z_pajak","Pająk"],["z_swietlik","Świetlik"],["z_mrowka","Mrówka"]]],
         ["skarby", "Zimowe skarby", "zima", [["z_choinka","Choinka"],["z_bombka","Bombka"],["z_prezent","Prezent"],["z_balwan","Bałwanek"],["z_laska","Cukrowa laska"],["z_skarpety","Skarpety"],["z_dzwonki","Dzwonki"],["z_lampki","Lampki"],["z_sniezynka","Śnieżynka"],["z_sweter","Sweter"],["z_ostrokrzew","Ostrokrzew"],["z_wieniec","Czapka Mikołaja"]]],
         // Boisko (v1.59): arkusz z gładkich ikon autora, nie z rysunków pixel art — generuje propozycje/narzedzia/boisko-arkusz-gladki.py
