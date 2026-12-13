@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.87** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.88** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.88 (2026-12-13): strona zestawu w sklepie: karty rzeczy przezroczyste, ikony 52 px z cieniem, cena w małej kremowej pastylce — tło biomu widać na całej stronie (CSS na końcu liczenie.css).
 - v1.87 (2026-12-13): podmienione 3 karty tła zestawu "Domowe pupile" na poprawione wersje autora (ogródek z budą, taras, pokój).
 - v1.86 (2026-12-13): cofnięta zmiana nazwy — zestaw znów „Domowe zwierzątka” (Arek: było okej; „Domowe gospodarstwo” będzie osobnym zestawem później).
 - v1.85 (2026-12-13): nowy zestaw **Domowe pupile** (12 ikon pixel art autora, PNG 3×4: piesek, kotek, króliczek, chomik, świnka morska, papużka, złota rybka, żółwik, fretka, jeżyk, myszka, kanarek; id `dp_*`, ceny wg `PRICE[12]`; `propozycje/narzedzia/pupile-arkusz-gladki.py` → `assets/sklep/z_pupile.png`) z **własnymi 3 kartami tła** (pokój, ogródek, taras; JPEG autora zmniejszone do 192×384 → `assets/karty/pupile1-3.png`, reguły `data-bio="pupile"` w CSS). Zestaw „Domowe zwierzątka” zmienił tylko nazwę wyświetlaną na **Domowe gospodarstwo** (id `domowe` i `z_*` bez zmian).

@@ -1439,3 +1439,15 @@ body.k-slodycze { background: #ffc0d8; }
 .buyXchg .arr { font-size: 34px; font-weight: 800; color: #4a90c8; margin: 0 6px; line-height: 1; }
 .buyXchg[disabled] { animation: none; opacity: 0.85; }
 @keyframes xchgPulse { 50% { scale: 1.04; } }
+
+/* v1.88: strona zestawu — tło biomu widać, karty przezroczyste, ikony mniejsze */
+.shopShelf:not(.k4) .shopCard { background: transparent; border: 0; box-shadow: none; gap: 2px; }
+.shopShelf:not(.k4) .shopCard .itm { width: 52px; height: 52px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.shopShelf:not(.k4) .shopCard .tag { background: rgba(255, 248, 234, 0.82); border-radius: 12px; padding: 0 6px; height: 22px; }
+.shopShelf:not(.k4) .shopCard .tag .gst { width: 17px; height: 17px; }
+.shopShelf:not(.k4) .shopCard.own { background: transparent; border: 0; box-shadow: none; }
+.shopShelf:not(.k4) .shopCard.own .itm { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.shopShelf:not(.k4) .shopCard.gift { background: rgba(255, 255, 255, 0.3); border: 2px dashed rgba(255, 255, 255, 0.8); }
+.shopShelf:not(.k4) .shopCard.gift .gift { width: 44px; height: 44px; }
+.shopShelf:not(.k4) .shopCard .ok { width: 24px; height: 24px; font-size: 14px; border-width: 2px; right: 8px; top: 8px; }
+.shopShelf:not(.k4) .shopCard.gift::before, .shopShelf:not(.k4) .shopCard.gift::after { display: none; }
