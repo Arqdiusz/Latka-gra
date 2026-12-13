@@ -2257,7 +2257,7 @@
         ["zabawki", "Zabawki", "boisko", [["t_klocki","Klocki"],["t_piramidka","Piramidka"],["t_konik","Konik na biegunach"],["t_robot","Robot"],["t_samolot","Samolocik"],["t_dino","Dinozaur"],["t_latawiec","Latawiec"],["t_wiatraczek","Wiatraczek"],["t_misio","Miś"],["t_pociag","Pociąg"],["t_autko","Autko"],["t_baczek","Bączek"]]],
         // Warzywa (v1.68): 12 ikon od autora (pixel art, siatka 3x4) — propozycje/narzedzia/warzywa-arkusz-pixel.py -> assets/sklep/z_warzywa.png; id dawnych 8 zostają
         ["warzywa", "Warzywa", "wies", [["n_marchewka","Marchewka"],["n_pomidor","Pomidor"],["n_ogorek","Ogórek"],["n_kukurydza","Kukurydza"],["n_papryka","Papryka"],["n_brokul","Brokuł"],["n_cebula","Cebula"],["n_ziemniak","Ziemniak"],["n_bakazan","Bakłażan"],["n_rzodkiewka","Rzodkiewka"],["w_dynia","Dynia"],["n_groszek","Groszek"]]],
-        ["kosmos", "Kosmos", "kosmos", [["k_rakieta","Rakieta"],["k_ksiezyc","Księżyc"],["k_slonce","Słońce"],["k_gwiazda","Spadająca gwiazda"],["k_saturn","Saturn"],["k_kosmita","Kosmita"],["k_ufo","UFO"],["k_teleskop","Teleskop"]]],
+        ["kosmos", "Kosmos", "kosmos", [["k_rakieta","Rakieta"],["k_ksiezyc","Księżyc"],["k_slonce","Słońce"],["k_gwiazda","Spadająca gwiazda"],["k_saturn","Saturn"],["k_kosmita","Kosmita"],["k_ufo","UFO"],["k_teleskop","Teleskop"],["k_astronauta","Astronauta"],["k_ziemia","Ziemia"],["k_satelita","Satelita"],["k_lazik","Łazik"]]],
         // v1.83: Zimowe pupile rosną z 8 do 12 (arkusz od autora)
         ["zimapupile", "Zimowe pupile", "zima", [["zm_zajac","Zajączek"],["zm_mis","Miś"],["zm_pingwin","Pingwinek"],["zm_jez","Jeżyk"],["zm_lis","Liska"],["zm_sowa","Sówka"],["zm_jelen","Jelonek"],["zm_los","Łoś"],["zm_niedzwiedz","Miś polarny"],["zm_husky","Husky"],["zm_foka","Foczka"],["zm_wiewiorka","Wiewiórka"]]],
         ["las", "Leśne zwierzątka", "las", [["z_jez","Jeżyk"],["z_mis","Niedźwiadek"],["z_szop","Szop"],["z_sowa","Sówka"],["z_bobr","Bóbr"],["z_jelen","Jelonek"],["z_dzik","Dzik"],["z_lis","Lisek"],["z_wiewiorka","Wiewiórka"],["z_borsuk","Borsuk"],["z_wilk","Wilczek"],["z_pregowiec","Pręgowiec"]]],
@@ -2303,8 +2303,10 @@
         i_gitara: { nb: 1 }, i_trabka: { nb: 2 }, i_pianino: { g: 1 }, i_akordeon: { g: 2 }, i_saksofon: { g: 2 }, i_rog: { g: 3 }, i_harfa: { pk: 1 }, i_elektryczna: { pk: 2 },
         n_jablko: { nb: 1 }, n_banany: { nb: 2 }, n_pomarancza: { g: 1 }, n_gruszka: { g: 2 }, n_cytryna: { g: 2 }, n_winogrono: { g: 3 }, n_brzoskwinia: { pk: 1 }, n_kiwi: { pk: 2 },
         // v1.83: Zimowe pupile rosną z 8 do 12; stare 8 zachowuje ceny z tabeli 8
-        zm_zajac: { nb: 1 }, zm_mis: { nb: 2 }, zm_pingwin: { g: 1 }, zm_jez: { g: 2 }, zm_lis: { g: 2 }, zm_sowa: { g: 3 }, zm_jelen: { pk: 1 }, zm_los: { pk: 2 } };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=15", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
+        zm_zajac: { nb: 1 }, zm_mis: { nb: 2 }, zm_pingwin: { g: 1 }, zm_jez: { g: 2 }, zm_lis: { g: 2 }, zm_sowa: { g: 3 }, zm_jelen: { pk: 1 }, zm_los: { pk: 2 },
+        // v1.84: Kosmos rośnie z 8 do 12; stare 8 zachowuje ceny z tabeli 8
+        k_rakieta: { nb: 1 }, k_ksiezyc: { nb: 2 }, k_slonce: { g: 1 }, k_gwiazda: { g: 2 }, k_saturn: { g: 2 }, k_kosmita: { g: 3 }, k_ufo: { pk: 1 }, k_teleskop: { pk: 2 } };
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=16", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
