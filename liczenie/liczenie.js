@@ -2542,7 +2542,9 @@
             t.style.backgroundImage = "url(assets/karty/" + (b.card || b.id) + "1" + cardExt(b.card || b.id) + "?v=1)";
             const ic = document.createElement("span");
             ic.className = "bioIco";
-            ic.appendChild(itemImg(its[b.icon], 64));
+            // v1.92: mała ikona niekupionej rzeczy, którą już można kupić (inaczej pierwszej widocznej niekupionej)
+            const nb = its.find((it) => shown(it) && !isOwn(it) && canBuy(it)) || its.find((it) => shown(it) && !isOwn(it)) || its[b.icon];
+            ic.appendChild(itemImg(nb, 40));
             t.appendChild(ic);
             const dots = document.createElement("span");
             dots.className = "bioDots";
@@ -3069,18 +3071,18 @@
         drawCounter();
         drawCount();
         demoTick();
-        // latające motylki i owoce
+        // v1.92: bez motylków; fruwają losowe ikony ze sklepu (5), najchętniej jeszcze niekupione
         const fl = $(".floaters");
-        const items = [{ bf: 0 }, { bf: 2 }, { bf: 4 }, { f: "apple" }, { f: "lollipop" }, { f: "icecream" }, { f: "grapes" }, { bf: 3 }, { f: "candy" }, { f: "pear" }];
-        // kupione rzeczy też fruwają (najnowsze pierwsze, do 4)
-        ownItems().sort((a, b) => (D.own[b.id].at || 0) - (D.own[a.id].at || 0)).slice(0, 4).forEach((it, k) => (items[[3, 5, 8, 9][k]] = { sh: it }));
-        items.forEach((th, i) => {
-            const s = thing(th, th.bf !== undefined ? 52 : 46);
-            const x = 20 + ((i * 37) % 320),
-                y = 300 + ((i * 53) % 160);
-            s.style.left = x + "px";
-            s.style.top = y + "px";
-            if (th.bf !== undefined) s.style.animation = "flap .45s steps(3) infinite";
+        const pool = SHOP_ALL.filter((it) => !it.kbd && !it.b.old);
+        const fresh = pool.filter((it) => !isOwn(it)),
+            rest = pool.filter((it) => isOwn(it));
+        const shuf = (a) => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+        const pick = shuf(fresh).slice(0, 4).concat(shuf(rest).slice(0, 1));
+        shuf(pick).slice(0, 5).forEach((it, i) => {
+            const s = itemImg(it, 52);
+            s.style.position = "absolute";
+            s.style.left = 30 + ((i * 67) % 280) + "px";
+            s.style.top = 300 + ((i * 53) % 160) + "px";
             fl.appendChild(s);
             const path = [];
             for (let p = 0; p <= 4; p++) path.push({ transform: `translate(${Math.sin(i + p * 1.7) * 30}px,${Math.cos(i * 2 + p * 1.3) * 26}px) rotate(${Math.sin(i + p) * 12}deg)` });
