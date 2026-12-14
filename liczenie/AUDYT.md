@@ -2,10 +2,24 @@
 
 Zakres: bloki A (inwentaryzacja) i B (kod). Test w przeglądarce: start i sklep bez błędów 404 i JS, 7200 zadań z generatora w zakresie. Nie sprawdzano pełnej rundy, panelu rodzica ani wąskich ekranów.
 
+## Wdrożenie (2026-12-14)
+- v1.102 scalona na `main` przez PR #2 (rebase, commit `2f5a1e0`), bez konfliktów. Arek potwierdził na GitHub Pages, że v1.102 jest widoczna; test tła sklepu w toku.
+- Poprzedni wątek audytu zatrzymał się na etapie 1 (postMessage z konkretnym originem). Tej zmiany nie ma w repo (nie było commita), trzeba ją zrobić od nowa.
+- Decyzja Arka: motylki zostają, bez zmian.
+
 ## Naprawione w v1.102
 1. Tła strony zestawu w sklepie (`liczenie.css`): 10 reguł wskazywało na nieistniejące `karty/<biom>1.png` (zostały tylko SVG), więc zestawy Las, Plaża, Boisko, Zima, Wieś, Kosmos, Słodycze miały płaski kolor. Teraz `…1.svg?v=2`.
 2. `js/games-menu.js`: iframe `&v=53` → `&v=102`.
 3. Wersje w `START.md` (v1.56 → v1.102) i nagłówek „Status” w `CLAUDE.md` (v1.54).
+
+## Plan etapów (każdy osobny commit i test)
+1. `postMessage` z konkretnym originem w `liczenie.js` (3 miejsca) — DO ZROBIENIA.
+2. Martwy kod JS: `emptyStar`, `flyTo`.
+3. Nieużywane klasy CSS (po ręcznej weryfikacji).
+4. Do `archive/`: `z_ogrod.png`, duplikaty `safari2.png`/`safari3.png`. Nagrania `lektor/pani/` zostają.
+5. Skrócenie `CLAUDE.md` (historia do `archive/`).
+6. Podbicie `?v=` przy `games-menu.js` w głównym `index.html` (teraz 305) i wpis w `docs/REGULY.md` — poza `liczenie/`, wymaga zgody Arka.
+7. Test końcowy i aktualizacja dokumentów.
 
 ## Otwarte (do decyzji)
 - **Łatka:** żeby poprawka iframe dotarła do graczy, trzeba podbić `?v=` przy `js/games-menu.js` w głównym `index.html` (teraz 305) i wersję Łatki wg jej zasad (`docs/REGULY.md`). Poza zakresem `liczenie/`.
