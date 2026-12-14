@@ -1,0 +1,27 @@
+# AUDYT — „Wesołe liczenie” (2026-12-14, stan v1.101 → v1.102)
+
+Zakres: bloki A (inwentaryzacja) i B (kod). Test w przeglądarce: start i sklep bez błędów 404 i JS, 7200 zadań z generatora w zakresie. Nie sprawdzano pełnej rundy, panelu rodzica ani wąskich ekranów.
+
+## Naprawione w v1.102
+1. Tła strony zestawu w sklepie (`liczenie.css`): 10 reguł wskazywało na nieistniejące `karty/<biom>1.png` (zostały tylko SVG), więc zestawy Las, Plaża, Boisko, Zima, Wieś, Kosmos, Słodycze miały płaski kolor. Teraz `…1.svg?v=2`.
+2. `js/games-menu.js`: iframe `&v=53` → `&v=102`.
+3. Wersje w `START.md` (v1.56 → v1.102) i nagłówek „Status” w `CLAUDE.md` (v1.54).
+
+## Otwarte (do decyzji)
+- **Łatka:** żeby poprawka iframe dotarła do graczy, trzeba podbić `?v=` przy `js/games-menu.js` w głównym `index.html` (teraz 305) i wersję Łatki wg jej zasad (`docs/REGULY.md`). Poza zakresem `liczenie/`.
+- `postMessage(…, "*")` w `liczenie.js` (3 miejsca): wpisać konkretny origin. Ryzyko niskie (Łatka sprawdza `e.source`).
+- `lektor/pani/` (104 mp3, 1,5 MB) wyłączone (`CLIPS_ENABLED = false`), 69 wierszy `teksty.txt` bez nagrania. Przenieść do `archive/` albo zostawić.
+- `assets/sklep/z_ogrod.png` bez zestawu w kodzie.
+- `assets/karty/safari2.png`, `safari3.png`: duplikaty obok SVG. Karty nr 2 i 3 w SVG ładują się dynamicznie, nie ruszać bez sprawdzenia.
+- Martwy kod: `emptyStar`, `flyTo` (`liczenie.js`).
+- CSS: klasy bez użycia w JS/HTML do ręcznej weryfikacji: `bbar endBtn homeCol miniBar pinkBox pinkShelf prog sbar shopTab shopTabs shopTtl trophies winStickers` (`w-laka`, `w-cuk`, `w-lody`, `w-piknik` są składane dynamicznie).
+- `propozycje/` 15 MB (narzędzia, zdjęcia ikon autora), nie ładowane przez grę.
+- Skrócić historyczne części `CLAUDE.md` (44 KB) i `SKLEP.md`.
+- Do sprawdzenia: pełna runda, panel rodzica, tryb `?embed=1`, wąskie i wysokie ekrany.
+
+## W porządku
+- Wersje w `index.html` zgodne ze `STATUS.md`.
+- Brak `alert/prompt/confirm`, `<input>`, service workera, manifestu, `console.log`.
+- Zapis `localStorage` odporny na uszkodzony JSON i brakujące pola.
+- Wszystkie id lektora użyte w kodzie są w `lektor/teksty.txt`.
+- Generator zadań: poprawny na wszystkich 8 poziomach i trybach działań.

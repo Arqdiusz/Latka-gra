@@ -1,12 +1,12 @@
 # START — przeczytaj to pierwsze („Wesołe liczenie”)
 
-Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-12, v1.56**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
+Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-14, v1.102**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
 
 ## 1. Co to jest
 - **„Wesołe liczenie”**: gra dla dzieci **3–6 lat**, uczy liczb i podstaw liczenia (dodawanie, odejmowanie, „czego brakuje”, liczenie palcem na głos). Po polsku, w przeglądarce.
 - Autor (Arek) robi ją dla córki. Dziecko może nie umieć czytać, więc polecenia czyta lektor, a zadanie jest jasne z obrazka.
 - Za grę są **gwiazdki** (niebieskie → złote → różowe), które dziecko wydaje w **sklepie** na zwierzątka, rzeczy i kolory klawiatury.
-- Gra działa **osobno** (https://arqdiusz.github.io/Latka-gra/liczenie/) i jako **kafelek w menu Gry w Łatce** (gra z pieskiem, repo `Latka-gra`): `js/games-menu.js` otwiera `liczenie/?embed=1` w ramce iframe. Wyjście i nagroda idą przez `postMessage`: `wl-close` (zamknij), `wl-win` (nagroda dla pieska). Łatka ładuje iframe ze swoim `?v=` (jest stare, 53; podbij przy zmianie, która ma dotrzeć do Łatki).
+- Gra działa **osobno** (https://arqdiusz.github.io/Latka-gra/liczenie/) i jako **kafelek w menu Gry w Łatce** (gra z pieskiem, repo `Latka-gra`): `js/games-menu.js` otwiera `liczenie/?embed=1` w ramce iframe. Wyjście i nagroda idą przez `postMessage`: `wl-close` (zamknij), `wl-win` (nagroda dla pieska). Łatka ładuje iframe ze swoim `?v=` (ma `&v=102`; podbij przy zmianie, która ma dotrzeć do Łatki, a także `?v=` skryptu `js/games-menu.js` w głównym `index.html` Łatki).
 
 ## 2. Jak to jest zbudowane
 - **Bez bibliotek, bez budowania, bez frameworka.** Czysty HTML/CSS/JS, Canvas/DOM, pixel art.

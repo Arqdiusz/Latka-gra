@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-13**, wersja gry **v1.101** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-14**, wersja gry **v1.102** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.102 (2026-12-14, audyt, patrz `AUDYT.md`): naprawa teł strony zestawu w sklepie: reguły `.shop[data-bio=…]` dla podwoda, las, plaża, nawodzie, powietrze, boisko, zima, wieś, kosmos i słodycze wskazywały na nieistniejące `…1.png` (został płaski kolor), teraz na `…1.svg?v=2`. Iframe w `js/games-menu.js` ma `&v=102` (było 53). Poprawione wersje w `START.md` i `CLAUDE.md`.
 - v1.101 (2026-12-13): efekty klawiatur tematycznych. Morska (`kb-morska`) dostaje `fx: "bubble"` (bąbelki w górę, `.kfx.bubble` w CSS), Leśna (`kb-lesna`) dostaje `fx: "leaf"` (listki 🍃🌿). Podstawowa Tęczowa (`kb-tecza`, KBS[0]) nie ma efektu, bez zmian. Wersja w `<title>` i `?v=101`.
 - v1.100 (2026-12-13): ekran startowy, tło nr 2 (wiatrak i czerwona stodoła) = **jedyne tło startowe w rastrze** (`assets/start/start2.jpg`, 540×960, JPEG ~85), bo Arek dostarczył poprawkę jako PNG (czarne pasy po bokach przycięte automatycznie po kolorze). Stary `start2.svg` w `liczenie/archive/start/`. Losowanie 1 z 3 teł i latające ikony bez zmian.
 - v1.95 (2026-12-13): 3 karty tła Domowych pupili = SVG od Arka (`assets/karty/pupile1-3.svg`, `CARD_SVG.pupile`; 1 pokój z akwarium i klatką, 2 ogródek z budą, 3 pokój z drapakiem); stare PNG w `archive/liczenie-karty/`.
