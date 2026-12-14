@@ -1296,16 +1296,16 @@ body.k-slodycze { background: #ffc0d8; }
 .shop[data-bio="plaza"] { --bio: linear-gradient(#9fe0ff 0 30%, #ffe2a0 30%, #f3c46e); }
 /* v1.26: strona biomu = karta biomu (tło z pierwszej karty, pixel art) */
 .shop[data-bio="podwoda"], .shop[data-bio="las"], .shop[data-bio="plaza"], .shop[data-bio="nawodzie"], .shop[data-bio="powietrze"], .shop[data-bio="ptaki"], .shop[data-bio="woda"],.shop[data-bio="boisko"], .shop[data-bio="zima"], .shop[data-bio="wies"] { background: var(--bio); image-rendering: pixelated; }
-.shop[data-bio="podwoda"] { --bio: url("assets/karty/podwoda1.png?v=1") center / cover, #68b6ef; }
-.shop[data-bio="las"] { --bio: url("assets/karty/las1.png?v=1") center / cover, #7fd062; }
-.shop[data-bio="plaza"] { --bio: url("assets/karty/plaza1.png?v=1") center / cover, #f2d08a; }
-.shop[data-bio="nawodzie"] { --bio: url("assets/karty/nawodzie1.png?v=1") center / cover, #5fb4e6; }
-.shop[data-bio="powietrze"] { --bio: url("assets/karty/powietrze1.png?v=1") center / cover, #a6dcfa; }
+.shop[data-bio="podwoda"] { --bio: url("assets/karty/podwoda1.svg?v=2") center / cover, #68b6ef; }
+.shop[data-bio="las"] { --bio: url("assets/karty/las1.svg?v=2") center / cover, #7fd062; }
+.shop[data-bio="plaza"] { --bio: url("assets/karty/plaza1.svg?v=2") center / cover, #f2d08a; }
+.shop[data-bio="nawodzie"] { --bio: url("assets/karty/nawodzie1.svg?v=2") center / cover, #5fb4e6; }
+.shop[data-bio="powietrze"] { --bio: url("assets/karty/powietrze1.svg?v=2") center / cover, #a6dcfa; }
 .shop[data-bio="ptaki"] { --bio: url("assets/karty/ptaki1.svg?v=1") center / cover, #a6dcfa; }
 .shop[data-bio="woda"] { --bio: url("assets/karty/woda1.svg?v=1") center / cover, #69c9e8; }
-.shop[data-bio="boisko"] { --bio: url("assets/karty/boisko1.png?v=1") center / cover, #7fd062; }
-.shop[data-bio="zima"] { --bio: url("assets/karty/zima1.png?v=1") center / cover, #d4ecfb; }
-.shop[data-bio="wies"] { --bio: url("assets/karty/wies1.png?v=1") center / cover, #7fd062; }
+.shop[data-bio="boisko"] { --bio: url("assets/karty/boisko1.svg?v=2") center / cover, #7fd062; }
+.shop[data-bio="zima"] { --bio: url("assets/karty/zima1.svg?v=2") center / cover, #d4ecfb; }
+.shop[data-bio="wies"] { --bio: url("assets/karty/wies1.svg?v=2") center / cover, #7fd062; }
 .shop[data-bio="kb"] { --bio: linear-gradient(#e9e0ff, #9f8ae6); }
 .shopHome .backIco { display: none; width: 30px; height: 30px; }
 .shop.inPage .shopHome .spr { display: none; }
@@ -1377,10 +1377,10 @@ body.k-slodycze { background: #ffc0d8; }
 /* ── v1.40: nowe zestawy, prezenty, zagadka, 6 klawiatur ── */
 .shop[data-bio="pupile"], .shop[data-bio="kosmos"], .shop[data-bio="safari"], .shop[data-bio="gospodarstwo"] { --bio: url("assets/karty/gospodarstwo1.svg?v=1") center / cover, #8fc96a; }
 .shop[data-bio="slodycze"] { background: var(--bio); image-rendering: pixelated; }
-.shop[data-bio="kosmos"] { --bio: url("assets/karty/kosmos1.png?v=1") center / cover, #262a64; }
+.shop[data-bio="kosmos"] { --bio: url("assets/karty/kosmos1.svg?v=2") center / cover, #262a64; }
 .shop[data-bio="safari"] { --bio: url("assets/karty/safari1.svg?v=1") center / cover, #e8c070; }
 .shop[data-bio="pupile"] { --bio: url("assets/karty/pupile1.svg?v=1") center / cover, #e8c890; }
-.shop[data-bio="slodycze"] { --bio: url("assets/karty/slodycze1.png?v=1") center / cover, #ffc0d8; }
+.shop[data-bio="slodycze"] { --bio: url("assets/karty/slodycze1.svg?v=2") center / cover, #ffc0d8; }
 .shopShelf.s12 { grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 10px 10px 4px; }
 .shopShelf.s12 .shopCard .ok { width: 26px; height: 26px; font-size: 15px; right: 4px; top: 4px; border-width: 2px; }
 .shopShelf.s12 .shopCard .tag .gst { width: 18px; height: 18px; }
