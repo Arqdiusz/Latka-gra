@@ -19,6 +19,8 @@
 // ═══════════════════════════════════════════════════════════════
 (() => {
     const EMBED = window.parent !== window && /[?&]embed=1/.test(location.search);
+    // v1.103: wiadomości do Łatki tylko na ten sam origin (przy file:// origin to "null", wtedy "*")
+    const toParent = (m) => parent.postMessage(m, location.origin === "null" ? "*" : location.origin);
     const $ = (s, r = document) => r.querySelector(s),
         $$ = (s, r = document) => [...r.querySelectorAll(s)],
         rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
@@ -1755,7 +1757,7 @@
         addGold(ROUND_GOLD, G.cnt); // premia za całą rundę (v1.14)
         syncVis();
         store();
-        if (EMBED) parent.postMessage("wl-win", "*"); // w Łatce: nagroda dla pieska
+        if (EMBED) toParent("wl-win"); // w Łatce: nagroda dla pieska
         $(".win").hidden = false;
         // podsumowanie: ile gwiazdek każdego koloru w tej rundzie (złote razem z zamianą)
         const cnt = G.cnt,
@@ -3134,7 +3136,7 @@
         x.hidden = false;
         x.onclick = () => {
             if (window.speechSynthesis) speechSynthesis.cancel();
-            parent.postMessage("wl-close", "*");
+            toParent("wl-close");
         };
     }
     // ── v1.47 (prośba autora): systemowe „Cofnij” cofa grę o jedną kartę, a na ekranie głównym pyta „Zamknąć grę?” ──
@@ -3152,7 +3154,7 @@
             q.querySelector(".quitNo").onclick = () => (q.hidden = true);
             q.querySelector(".quitYes").onclick = () => {
                 q.hidden = true;
-                if (EMBED) return parent.postMessage("wl-close", "*");
+                if (EMBED) return toParent("wl-close");
                 leaving = true;
                 try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
                 history.go(-2); // poza grę (jeśli nie ma dokąd, zostajemy na ekranie głównym)
