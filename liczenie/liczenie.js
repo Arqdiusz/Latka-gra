@@ -105,8 +105,9 @@
     // Kupione w sklepie rzeczy na planszach: świeżo kupione częściej.
     // D.own[id].at = numer zadania przy zakupie, .n = ile razy już było na planszy.
     // Nowy przedmiot (n = 0) trafia na najbliższą planszę; potem waga maleje o połowę co 8 zadań (min. 1).
+    const NO_COUNT = new Set(["klapki"]); // pary w jednym obrazku mylą przy liczeniu
     function ownItems() {
-        return SHOP_ALL.filter((it) => !it.kbd && !it.b.old && D.own[it.id]); // stare biomy (64 rzeczy) nie wracają na plansze
+        return SHOP_ALL.filter((it) => !it.kbd && !it.b.old && !NO_COUNT.has(it.id) && D.own[it.id]); // stare biomy (64 rzeczy) nie wracają na plansze
     }
     function ownWeight(it) {
         const o = D.own[it.id],
