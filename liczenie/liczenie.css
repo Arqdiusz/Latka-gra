@@ -1,7 +1,7 @@
 /* Wesołe liczenie — osobna gra (logiczny ekran 384 × min. 640 px, skalowany) */
 @font-face {
     font-family: "Baloo 2";
-    src: url("../assets/fonts/Baloo2-VF.woff") format("woff");
+    src: url("assets/fonts/Baloo2-VF.woff") format("woff");
     font-weight: 400 800;
 }
 * {
@@ -219,7 +219,7 @@ html.f-system #app { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(
 .w-cuk .play::before { background: repeating-linear-gradient(90deg, #ffd3e5 0 24px, #fff0f6 24px 48px); }
 .w-lody .play::before { background: radial-gradient(circle, #fff 3px, transparent 4px) 0 0 / 26px 26px, #bff0dc; }
 .w-piknik .play::before { background: linear-gradient(#ffe58a, #fff6c9 48%, #b4e57f 48%, #8fd35c); }
-.w-laka .play::before { background: url("../assets/backgrounds/games/meadow-games.webp") center / cover, #a6e3ff; }
+.w-laka .play::before { background: linear-gradient(#8fd8ff, #d9f4ff 52%, #a8e283 52%, #72c952); }
 .bar {
     flex: none;
     height: 60px;

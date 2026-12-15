@@ -34,26 +34,19 @@
             return a;
         };
 
-    // ── Grafiki ────────────────────────────────────────────────────
-    const SHEETS = {
-        icons: { url: "../assets/ui/latka-ikony.webp", cols: 6, rows: 6 },
-        food: { url: "../assets/sprites/hedgehog-game.webp", cols: 4, rows: 2 },
-        bf: { url: "../assets/sprites/motyle-new.webp", cols: 3, rows: 5 },
+    // ── Grafiki (wyłącznie zasoby z katalogu liczenie/ + inline SVG) ──
+    const ICON_SVG = {
+        lock: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#ffd23f" stroke="#7a4300"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#7a4300"/><circle cx="12" cy="16" r="1.4" fill="#7a4300" stroke="none"/></svg>',
+        home: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="#6a4a2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2 12 4l8.5 7.2" fill="#e86a4a"/><path d="M6 10.5V19a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19v-8.5" fill="#fff3d6"/><path d="M10 20.5v-5a2 2 0 0 1 4 0v5" fill="#b97a45"/></svg>',
+        sound: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="#2f6fb8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h4l5-4v13l-5-4H4z" fill="#86c8ff"/><path d="M16.5 9a4.5 4.5 0 0 1 0 6"/><path d="M19.2 6.5a8 8 0 0 1 0 11"/></svg>',
     };
-    const ICON = { star: 12, cup: 11, lock: 16, sound: 32, mute: 33, home: 36, heart: 25, butterfly: 8 };
-    // kafelek arkusza jako element; idx liczony od 0
-    function spr(sheet, idx, size, el) {
-        const S = SHEETS[sheet];
+    function icon(name, size, el) {
         el = el || document.createElement("i");
         el.classList.add("spr");
         el.style.width = el.style.height = size + "px";
-        el.style.backgroundImage = "url(" + S.url + ")";
-        el.style.backgroundSize = size * S.cols + "px " + size * S.rows + "px";
-        el.style.backgroundPosition = -(idx % S.cols) * size + "px " + -Math.floor(idx / S.cols) * size + "px";
-        el.style.setProperty("--s", size + "px");
+        el.innerHTML = ICON_SVG[name] || "";
         return el;
     }
-    const icon = (name, size, el) => spr("icons", ICON[name] - 1, size, el);
     // Gwiazdki: pucołowate, błyszczące (SVG z gradientem i połyskiem). b — niebieska, g — złota, p — różowa
     const STAR_PAL = {
         b: ["#e6f4ff", "#86c8ff", "#3d8ef0", "#1f5fc0", "#123a7a"],
@@ -94,11 +87,10 @@
     const goldStar = (size) => mkStar("g", size),
         pinkStar = (size) => mkStar("p", size),
         blueStar = (size) => mkStar("b", size);
-    // motylek: kolor = wiersz, klatki w kolumnach (trzepot w CSS)
-    const FOOD = { lollipop: 0, icecream: 1, cake: 2, candy: 3, watermelon: 4, apple: 5, pear: 6, grapes: 7 };
+    // element planszy: wyłącznie lokalne arkusze ze sklepu (liczenie/assets/sklep)
+    const shopById = (id) => SHOP_ALL.find((it) => it.id === id);
     function thing(t, size) {
-        if (t.sh) return shopSpr(t.sh, size);
-        return t.bf !== undefined ? spr("bf", t.bf * 3, size) : spr("food", FOOD[t.f], size);
+        return shopSpr(t.sh, size);
     }
     // przedmiot ze sklepu jako kafelek planszy (arkusz: 1 rząd komórek 64 px)
     function shopSpr(it, size) {
@@ -171,17 +163,17 @@
         return { b, n };
     }
 
-    // ── Światy (każde zadanie w innym) ──────────────────────────────
+    // ── Światy (każde zadanie w innym, grafiki z liczenie/assets/sklep) ──
     const WORLDS = [
-        { id: "sad", items: () => [{ f: "apple" }, { f: "pear" }] },
-        { id: "cuk", items: () => [{ f: "lollipop" }, { f: "candy" }] },
-        { id: "lody", items: () => [{ f: "icecream" }, { f: "cake" }] },
-        { id: "piknik", items: () => [{ f: "watermelon" }, { f: "grapes" }] },
+        { id: "sad", items: () => [{ sh: shopById("n_jablko") }, { sh: shopById("n_gruszka") }] },
+        { id: "cuk", items: () => [{ sh: shopById("s_lizak") }, { sh: shopById("s_cukierek") }] },
+        { id: "lody", items: () => [{ sh: shopById("s_rozek") }, { sh: shopById("s_ciastko") }] },
+        { id: "piknik", items: () => [{ sh: shopById("n_arbuzik") }, { sh: shopById("n_winogrono") }] },
         {
             id: "laka",
             items: () => {
-                const [a, b] = shuffle([0, 1, 2, 3, 4]);
-                return [{ bf: a }, { bf: b }];
+                const [a, b] = shuffle(["z_motylek", "z_biedronka", "z_pszczola", "z_wazka"]);
+                return [{ sh: shopById(a) }, { sh: shopById(b) }];
             },
         },
     ];
@@ -1443,7 +1435,7 @@
             $(".pad").classList.add("idle");
             {
                 const m = magicWord();
-                hint(G.things.A.bf !== undefined ? m + " Motylki odlatują!" : m, true, false);
+                hint(G.things.A.sh && G.things.A.sh.id === "z_motylek" ? m + " Motylki odlatują!" : m, true, false);
             }
             await wait(500);
             if (!G || G.t !== myT) return;
