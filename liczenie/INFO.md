@@ -4,8 +4,8 @@ Ostatnia aktualizacja: **2026-12-15**, aktualna wersja gry: **v1.105** (`liczeni
 Ten plik krótko pokazuje: **co się dzieje**, **co zostało zrobione**, **co jest w toku**, **co zostało do zrobienia** i **gdzie co leży w kodzie**.
 
 ## Co się teraz dzieje
-- Zakończone etapy optymalizacji i porządków **1–6** z planu `AUDYT.md` (lokalne commity na gałęzi `main`).
-- **W toku: etap 7** (test końcowy w przeglądarce) przekazany do `Pomocnik dla Programista - GRA LICZENIE`.
+- **Wszystkie etapy 1–7 planu `AUDYT.md` zakończone** (lokalne commity na gałęzi `main`).
+- Statyczna weryfikacja (pomocnik) + test dymny w przeglądarce (start, sklep, Safari, wejście do gry, `?embed=1`): brak błędów JS i brak 404.
 - Wszystkie nowe commity są jeszcze **lokalnie** (do wypchnięcia na GitHuba po zatwierdzeniu/konfiguracji dostępu).
 
 ## Co zostało zrobione (audyt i optymalizacja)
@@ -18,12 +18,12 @@ Ten plik krótko pokazuje: **co się dzieje**, **co zostało zrobione**, **co je
 | 3 | `v1.105` (`0278692`) | Usunięte 13 nieużywanych klas CSS z `liczenie.css` (-132 linie) |
 | 4 | `be59428` | Archiwizacja: `liczenie/archive/sklep/z_ogrod.png`, `archive/liczenie-karty/safari2.png`, `safari3.png` (`lektor/pani/` zostaje) |
 | 5 | `7c4a82e` | Skrócenie `liczenie/CLAUDE.md` (~44 KB → 16 KB); historia do v1.54 w `liczenie/archive/CLAUDE-historia-do-v1.54.md` |
-| 6 | ten commit | Łatka: `js/games-menu.js` → `liczenie/?embed=1&v=105`, główny `index.html` → `games-menu.js?v=306`, wpis `§106` w `docs/REGULY.md` |
+| 6 | `8edadd6` | Łatka: `js/games-menu.js` → `liczenie/?embed=1&v=105`, główny `index.html` → `games-menu.js?v=306`, wpis `§106` w `docs/REGULY.md` |
+| 7 | ten commit | Test końcowy: statyczny (pomocnik: 18/18 zasobów istnieje) + przeglądarkowy dymny (start, sklep, Safari, wejście do rundy, `?embed=1` — 0 błędów JS i 0 błędów 404) |
 
 ## Co ma być zrobione
-1. **Etap 7 — test końcowy (w toku, pomocnik):** start, pełna runda (dodawanie/odejmowanie), sklep (tła SVG, zakup/raty/wymiana), panel rodzica, tryb `?embed=1`, wąskie i wysokie ekrany, brak błędów JS/404.
-2. **Wypchnięcie na GitHuba (`git push`)** i potwierdzenie na GitHub Pages (https://arqdiusz.github.io/Latka-gra/liczenie/).
-3. **Test na prawdziwym telefonie** (cofnij, pełny ekran, koniec rundy, raty, prezenty, wymiana gwiazdki).
+1. **Wypchnięcie na GitHuba (`git push`)** i potwierdzenie na GitHub Pages (https://arqdiusz.github.io/Latka-gra/liczenie/).
+2. **Pełny test ręczny na prawdziwym telefonie** (pełna 5-zadaniowa runda, panel rodzica, cofnij, pełny ekran, raty, prezenty, wymiana gwiazdki, wąskie ekrany).
 4. **Otwarte decyzje autora:**
    - `propozycje/` (15 MB) — zostawić czy uporządkować?
    - Wyłączone nagrania `lektor/pani/` (104 mp3, 1,5 MB) — na razie zostają.
