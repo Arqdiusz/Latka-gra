@@ -135,14 +135,11 @@
         const avoid = G.lastOwn || [],
             a = ownPick(own, avoid) || ownPick(own, []);
         const out = pair.slice(),
-            slot = t.op === "-" ? 0 : Math.random() < 0.5 ? 0 : 1;
+            // W dodawaniu zostawiamy ikonę świata po lewej, a kupioną rzecz pokazujemy po prawej.
+            // Jej zakup jest wtedy widoczny na planszy, a tło nadal pasuje do lewej ikony.
+            slot = t.op === "-" ? 0 : 1;
         out[slot] = { sh: a };
         const used = [a.id];
-        // w dodawaniu czasem obie grupy z kolekcji
-        if (t.op !== "-" && own.length > 1 && Math.random() < 0.4) {
-            const b = ownPick(own, used);
-            if (b) (out[1 - slot] = { sh: b }), used.push(b.id);
-        }
         used.forEach((id) => (D.own[id].n = (D.own[id].n || 0) + 1));
         G.lastOwn = used;
         store();
