@@ -134,11 +134,17 @@
         if (Math.random() >= p) return pair;
         const avoid = G.lastOwn || [],
             a = ownPick(own, avoid) || ownPick(own, []);
-        const out = pair.slice(),
-            // W dodawaniu zostawiamy ikonę świata po lewej, a kupioną rzecz pokazujemy po prawej.
-            // Jej zakup jest wtedy widoczny na planszy, a tło nadal pasuje do lewej ikony.
-            slot = t.op === "-" ? 0 : 1;
-        out[slot] = { sh: a };
+        const out = pair.slice();
+        if (t.op === "-") {
+            // Przy odejmowaniu jest jedna ikona: pokaż kupiony przedmiot po lewej.
+            out[0] = { sh: a };
+        } else {
+            // Kupiona ikona jest pierwsza i wyznacza tło; druga pochodzi z tego samego biomu.
+            // Wybieramy niekupione uzupełnienie, by plansza pokazała najwyżej jedną własną rzecz.
+            const companions = SHOP_ALL.filter((it) => it.b === a.b && it.id !== a.id && !D.own[it.id] && shown(it));
+            out[0] = { sh: a };
+            if (companions.length) out[1] = { sh: pick(companions) };
+        }
         const used = [a.id];
         used.forEach((id) => (D.own[id].n = (D.own[id].n || 0) + 1));
         G.lastOwn = used;
