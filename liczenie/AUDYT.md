@@ -17,7 +17,7 @@ Zakres: bloki A (inwentaryzacja) i B (kod). Test w przeglądarce: start i sklep 
 2. Martwy kod JS: `emptyStar`, `flyTo` — **ZROBIONE w v1.104**.
 3. Nieużywane klasy CSS (po ręcznej weryfikacji) — **ZROBIONE w v1.105** (13 klas usuniętych z `liczenie.css`).
 4. Do `archive/`: `z_ogrod.png`, duplikaty `safari2.png`/`safari3.png` — **ZROBIONE** (`liczenie/archive/sklep/z_ogrod.png`, `archive/liczenie-karty/safari2.png`, `safari3.png`). Nagrania `lektor/pani/` zostają.
-5. Skrócenie `CLAUDE.md` (historia do `archive/`).
+5. Skrócenie `CLAUDE.md` (historia do `archive/`) — **ZROBIONE** (`liczenie/CLAUDE.md`: ~44 KB → 16 KB; historia w `liczenie/archive/CLAUDE-historia-do-v1.54.md`).
 6. Podbicie `?v=` przy `games-menu.js` w głównym `index.html` (teraz 305) i wpis w `docs/REGULY.md` — poza `liczenie/`, wymaga zgody Arka.
 7. Test końcowy i aktualizacja dokumentów.
 

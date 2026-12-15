@@ -1,6 +1,6 @@
 # START — przeczytaj to pierwsze („Wesołe liczenie”)
 
-Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-14, v1.102**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
+Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-15, v1.105**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
 
 ## 1. Co to jest
 - **„Wesołe liczenie”**: gra dla dzieci **3–6 lat**, uczy liczb i podstaw liczenia (dodawanie, odejmowanie, „czego brakuje”, liczenie palcem na głos). Po polsku, w przeglądarce.
