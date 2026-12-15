@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.109** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.110** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.110: druga ikona w zadaniu jest losowana z widocznych przedmiotów różnych zestawów; pomijamy klawiatury i świeże zakupy, które jeszcze nie pojawiły się na planszy.
 - v1.109: kupiony przedmiot w dodawaniu jest pierwszą ikoną i wyznacza biom; druga ikona jest niekupionym przedmiotem z tego samego zestawu, gdy taki jest dostępny. Plansza pokazuje najwyżej jedną posiadaną rzecz.
 - v1.108: podczas dodawania ikona kupionej rzeczy trafia na prawą stronę, a lewa ikona z pary nadal wyznacza biom tła. Nowy zakup jest dzięki temu od razu widoczny w zadaniu.
 - audyt etap 7 (2026-12-15): test statyczny (pomocnik: 18/18 sprawdzonych zasobów istnieje, poprawne `?v=105`) i dymny w przeglądarce (start, sklep, Safari, wejście do rundy, `?embed=1`: brak błędów JS i 404). Nie sprawdzano jeszcze pełnej 5-zadaniowej rundy, panelu rodzica ani wąskich ekranów na telefonie.

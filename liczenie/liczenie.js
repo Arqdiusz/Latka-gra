@@ -139,9 +139,9 @@
             // Przy odejmowaniu jest jedna ikona: pokaż kupiony przedmiot po lewej.
             out[0] = { sh: a };
         } else {
-            // Kupiona ikona jest pierwsza i wyznacza tło; druga pochodzi z tego samego biomu.
-            // Wybieramy niekupione uzupełnienie, by plansza pokazała najwyżej jedną własną rzecz.
-            const companions = SHOP_ALL.filter((it) => it.b === a.b && it.id !== a.id && !D.own[it.id] && shown(it));
+            // Kupiona ikona jest pierwsza i wyznacza tło; druga może pochodzić z dowolnego zestawu.
+            // Pomijamy świeże zakupy, które jeszcze nie miały swojej planszy, i klawiatury.
+            const companions = SHOP_ALL.filter((it) => !it.kbd && !it.b.old && !NO_COUNT.has(it.id) && it.id !== a.id && shown(it) && !(D.own[it.id] && !D.own[it.id].n));
             out[0] = { sh: a };
             if (companions.length) out[1] = { sh: pick(companions) };
         }
