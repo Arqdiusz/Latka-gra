@@ -27,8 +27,9 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 4. Commit i push na gałąź `ccr-a613e612-91k7bh`, a potem od razu na `main` (autor testuje pod https://arqdiusz.github.io/Latka-gra/liczenie/). Sprawdź, czy publikacja się udała.
 5. Krótka odpowiedź ze zrzutami.
 
-## Status (skrót; aktualna wersja v1.105: `STATUS.md`)
-- Aktualna wersja: **v1.105** (szczegóły zmian: `liczenie/STATUS.md` i `liczenie/AUDYT.md`).
+## Status (skrót; aktualna wersja v1.111: `STATUS.md`)
+- v1.111: klapki wycofane z katalogu sklepu i plansz; domyślną i darmową ikoną „Letnich skarbów” są okulary. Zapisane wcześniej zakupy nie są kasowane.
+- Aktualna wersja: **v1.111** (szczegóły zmian: `liczenie/STATUS.md` i `liczenie/AUDYT.md`).
 - Pełna historia opisów od v1.0 do v1.54 została przeniesiona do `liczenie/archive/CLAUDE-historia-do-v1.54.md` (oszczędność kontekstu).
 - Najważniejsze stałe mechanizmy: dodawanie/odejmowanie/"czego brakuje", stopniowe zasłanianie (chmurka), 3 rodzaje gwiazdek (5 nieb. = 1 zł., 10 zł. = 1 róż.), sklep z prezentami i ratami, wymiana złotej na 3 niebieskie (`XCHG_B = 3`), lektor tylko głos urządzenia (`CLIPS_ENABLED = false`), tryb osadzony w Łatce (`?embed=1`, `postMessage` z `PARENT_ORIGIN`), panel rodzica.
 

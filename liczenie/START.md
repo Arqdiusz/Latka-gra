@@ -1,6 +1,6 @@
 # START — przeczytaj to pierwsze („Wesołe liczenie”)
 
-Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-15, v1.105**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
+Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-15, v1.111**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
 
 ## 1. Co to jest
 - **„Wesołe liczenie”**: gra dla dzieci **3–6 lat**, uczy liczb i podstaw liczenia (dodawanie, odejmowanie, „czego brakuje”, liczenie palcem na głos). Po polsku, w przeglądarce.
@@ -26,7 +26,7 @@ Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-15, v1.105**
 5. **Pracuj tylko w `liczenie/`.** Nie zmieniaj kodu, grafik ani dokumentów Łatki (poza kafelkiem w `js/games-menu.js`, gdy trzeba). Nie dotyczą tej gry: wersja Łatki, `docs/REGULY.md`, „Status” w głównym `CLAUDE.md`.
 6. **Nie usuwaj plików z GitHuba**, przenoś je do `archive/`. Stare rzeczy w grze są chowane (`b.old`), a nie kasowane.
 7. **Przed pracą graficzną: 3 propozycje (makiety)**, chyba że polecenie jest precyzyjne. **Każdy nowy zestaw rysunków rób w osobnym wątku.**
-8. **Przepływ pracy:** zmiana i test (Playwright, `python3 -m http.server 8793` w katalogu repo, adres `/liczenie/`) → podbij wersję w `<title>` i `?v=` w `index.html` → zaktualizuj `STATUS.md` (i „Status” w `CLAUDE.md`) → commit i push na gałąź roboczą, **potem od razu na `main`** (autor testuje na GitHub Pages) → sprawdź, czy publikacja się udała (`gh run list --limit 1`) → krótka odpowiedź ze zrzutami.
+8. **Przepływ pracy:** zmiana i test (Playwright, `python3 -m http.server 8793` w katalogu repo, adres `/liczenie/`) → podbij wersję w `<title>` i `?v=` w `index.html` → zaktualizuj `STATUS.md`, `INFO.md`, `START.md` i „Status” w `CLAUDE.md` → commit i push na gałąź roboczą, **potem od razu na `main`** (autor testuje na GitHub Pages) → sprawdź, czy publikacja się udała (`gh run list --limit 1`) → krótka odpowiedź ze zrzutami.
 9. **Model:** nowe wątki działają na **Sonnet 5.5**; nie przełączaj na Opus bez pytania (autor pilnuje kredytów).
 10. Nic w grze nie zmieniaj „przy okazji” rysowania: arkusze rysunków powstają osobno, do gry wchodzą po akceptacji autora.
 
@@ -36,7 +36,8 @@ Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-15, v1.105**
 
 ## 5. Sklep i gwiazdki
 - **Gwiazdki:** niebieskie (5 = 1 złota), złote (10 = 1 różowa), różowe. W rundzie 5 zadań gwiazdki rosną (początek niebieskie, środek mieszane, koniec złote), runda daje też +2 złote. Portfel = licznik gwiazdek; płacenie to liczenie gwiazdek na głos.
-- **Sklep (od v1.40):** 17 zestawów (146 ikon pixel art, siatka 29) + 14 klawiatur. Start sklepu: 2 duże przyciski (zestawy / klawiatury) → lista zestawów (strony po 9) → strona zestawu. W zestawie 4 rzeczy widać od razu, reszta to prezenty „?”; gdy z widocznych zostaje 1 niekupiona, odkrywają się 2 kolejne. Pierwsza rzecz zestawu jest za darmo.
+- **v1.111:** klapki wycofane ze sklepu i plansz; domyślną i darmową ikoną „Letnich skarbów” są okulary. Stare zapisy zakupów zostają, ale gra nie pokazuje ani nie liczy klapków.
+- **Sklep (od v1.40):** 17 zestawów (145 ikon pixel art, siatka 29; klapki wycofane w v1.111) + 14 klawiatur. Start sklepu: 2 duże przyciski (zestawy / klawiatury) → lista zestawów (strony po 9) → strona zestawu. W zestawie 4 rzeczy widać od razu, reszta to prezenty „?”; gdy z widocznych zostaje 1 niekupiona, odkrywają się 2 kolejne. Pierwsza rzecz zestawu jest za darmo.
 - **Ceny 1–3 gwiazdki**, rosnące (zestaw 8: 1 nieb., 2 nieb., 1 zł., 2 zł. | 2 zł., 3 zł. | 1 róż., 2 róż.). Rodzic może włączyć „Tańsze”.
 - **Raty (v1.51–1.53):** „Odkładam!” zostawia gwiazdki na rzeczy (`D.part[id]`), „Kupuję!” dopłaca resztę. Cena rysowana jako gwiazdki w kolorze waluty (odłożone świecą, brakujące przygaszone).
 - **Wymiana (v1.54):** w okienku zakupu, gdy brakuje niebieskich, a jest złota, przycisk „złota ➜ 3 niebieskie” (`showXchg`, `exchange`, `XCHG_B = 3`). Kurs **1 złota = 3 niebieskie**.

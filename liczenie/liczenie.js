@@ -98,14 +98,14 @@
         e.className = "spr";
         e.style.width = e.style.height = size + "px";
         e.style.backgroundImage = "url(" + it.b.sheet + ")";
-        e.style.backgroundSize = it.b.items.length * size + "px " + size + "px";
+        e.style.backgroundSize = (it.b.sheetLength || it.b.items.length) * size + "px " + size + "px";
         e.style.backgroundPosition = -it.i * size + "px 0";
         return e;
     }
     // Kupione w sklepie rzeczy na planszach: świeżo kupione częściej.
     // D.own[id].at = numer zadania przy zakupie, .n = ile razy już było na planszy.
     // Nowy przedmiot (n = 0) trafia na najbliższą planszę; potem waga maleje o połowę co 8 zadań (min. 1).
-    const NO_COUNT = new Set(["klapki"]); // pary w jednym obrazku mylą przy liczeniu
+    const NO_COUNT = new Set(["klapki"]); // klapki wycofane; pomijamy też ich wpisy w starych zapisach
     function ownItems() {
         return SHOP_ALL.filter((it) => !it.kbd && !it.b.old && !NO_COUNT.has(it.id) && D.own[it.id]); // stare biomy (64 rzeczy) nie wracają na plansze
     }
@@ -1995,7 +1995,7 @@
             '<div class="pSec">Sklep</div>' +
             seg("Sklep z gwiazdkami", "shop", [[true, "Pokaż"], [false, "Ukryj"]], "Dziecko wydaje niebieskie, złote i różowe gwiazdki z licznika na zwierzątka i klawiatury. Wydawanie nie cofa poziomów.") +
             seg("Ceny", "cheap", [[false, "Zwykłe"], [true, "Tańsze (o połowę)"]], "Ceny od 1 do 3 gwiazdek (niebieskie, złote albo różowe); tańsze: wszystko 1–2. Klawiatury też w sklepie.") +
-            '<p class="pNote" style="font-size:15px">Do wydania: ' + D.blue + " niebieskich, " + D.bar + " złotych, " + D.pink + " różowych · kupione: " + Object.keys(D.own).length + " z " + SHOP_ALL.length + "</p>" +
+            '<p class="pNote" style="font-size:15px">Do wydania: ' + D.blue + " niebieskich, " + D.bar + " złotych, " + D.pink + " różowych · kupione: " + Object.keys(D.own).filter((id) => !NO_COUNT.has(id)).length + " z " + SHOP_ALL.length + "</p>" +
             '<button class="pShopReset">' + (shopResetArmed ? "Na pewno? Dotknij jeszcze raz" : "Oddaj gwiazdki i wyzeruj zakupy") + "</button>" +
             '<p class="pNote">Kupione rzeczy znikają, a wydane gwiazdki wracają do portfela.</p>';
         $$(".pBody .seg").forEach((sg) =>
@@ -2261,7 +2261,7 @@
         // Plaża (v1.64): arkusz pixel art autora, pierwsze 8 ikon z sheetu 4x4 — generuje propozycje/narzedzia/plaza-arkusz-pixel.py 1
         ["plazaset", "Plaża", "plaza", [["pilka","Piłka plażowa"],["lopatka","Łopatka"],["wiaderko","Wiaderko"],["lody","Lody"],["parasol","Parasol"],["zamek","Zamek z piasku"],["kolo","Koło ratunkowe"],["skrzynia","Skrzynia skarbów"]]],
         // Letnie skarby (v1.64): druga połowa arkusza plażowego autora — propozycje/narzedzia/plaza-arkusz-pixel.py 2
-        ["letnie", "Letnie skarby", "plaza", [["klapki","Klapki"],["okulary","Okulary przeciwsłoneczne"],["krem","Krem z filtrem"],["palma","Palma"],["krab","Krab"],["deska","Deska surfingowa"],["muszla","Muszla"],["kokos","Kokos z parasolką"]]],
+        ["letnie", "Letnie skarby", "plaza", [null,["okulary","Okulary przeciwsłoneczne"],["krem","Krem z filtrem"],["palma","Palma"],["krab","Krab"],["deska","Deska surfingowa"],["muszla","Muszla"],["kokos","Kokos z parasolką"]]],
         // Zima (v1.66): 12 ikon zimowych od autora (gładka grafika, siatka 3x4) — propozycje/narzedzia/zima-arkusz-gladki.py -> assets/sklep/z_zimanowe.png
         ["zimanowe", "Zima", "zima", [["zn_platek","Płatek śniegu"],["zn_rekawiczka","Rękawiczka"],["zn_kakao","Kubek kakao"],["zn_balwan","Bałwanek"],["zn_sanki","Sanki"],["zn_pingwin","Pingwinek"],["zn_foka","Foczka"],["zn_misp","Miś polarny"],["zn_lyzwa","Łyżwa"],["zn_czapka","Czapka z pomponem"],["zn_choinka","Choinka"],["zn_kula","Śnieżna kula"]]],
         // W powietrzu (v1.67): 12 ikon od autora (pixel art, siatka 3x4) — propozycje/narzedzia/powietrze-arkusz-pixel.py -> assets/sklep/z_wpowietrzu.png; id dawnych rzeczy zostają
@@ -2299,7 +2299,7 @@
         z_pingwin: { nb: 1 }, z_foka: { nb: 2 }, z_kaczka: { g: 1 }, z_zabka: { g: 2 }, z_wydra: { g: 2 }, z_mors: { g: 3 }, z_meduza: { pk: 1 }, z_wieloryb: { pk: 2 },
         // v1.84: Kosmos rośnie z 8 do 12; stare 8 zachowuje ceny z tabeli 8
         k_rakieta: { nb: 1 }, k_ksiezyc: { nb: 2 }, k_slonce: { g: 1 }, k_gwiazda: { g: 2 }, k_saturn: { g: 2 }, k_kosmita: { g: 3 }, k_ufo: { pk: 1 }, k_teleskop: { pk: 2 } };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=17", icon: 0, items: its.map(([iid, nm], i) => ({ id: iid, n: nm, ...(FROZEN[iid] || PRICE[its.length][i]) })) }));
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=17", icon: id === "letnie" ? 1 : 0, sheetLength: its.length, items: its.map((entry, i) => entry && ({ id: entry[0], n: entry[1], i, ...(FROZEN[entry[0]] || PRICE[its.length][i]) })).filter((it) => it && !NO_COUNT.has(it.id)).map((it, pos) => ({ ...it, pos })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
@@ -2324,7 +2324,7 @@
         { id: "kb-dino", n: "Dinozaurowa", pk: 1, cls: "t-dino", fx: "dino", kb: "radial-gradient(circle at 30% 30%, #8ad86a 0 4px, transparent 5px), radial-gradient(circle at 70% 60%, #8ad86a 0 5px, transparent 6px), radial-gradient(circle at 35% 75%, #8ad86a 0 3px, transparent 4px), #5ab83a", kr: "#2f6f1f", dg: ["#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff"] },
     ];
     const RAINBOW = ["#e8457a", "#ff8a3d", "#e0a800", "#3aa84a", "#2f8fe0", "#8a5bd8", "#e8457a", "#ff8a3d", "#3aa84a", "#2f8fe0"];
-    const SHOP_ALL = SHOP.flatMap((b) => b.items.map((it, i) => ({ ...it, i, b }))).concat(KBS.map((k) => ({ ...k, kbd: 1 })));
+    const SHOP_ALL = SHOP.flatMap((b) => b.items.map((it, i) => ({ ...it, i: it.i === undefined ? i : it.i, b }))).concat(KBS.map((k) => ({ ...k, kbd: 1 })));
     // sklep (v1.25, pomysł autora): najpierw dwa duże przyciski, potem strony (biom = strona, klawiatury po 4) ze strzałkami i numerami
     const KB_PER = 4;
     let bioPg = 0,
@@ -2351,7 +2351,7 @@
         while (v < its.length && its.slice(0, v).filter((it) => !isOwn({ id: it.id })).length <= 1) v += 2;
         return Math.min(v, its.length);
     }
-    const shown = (it) => it.kbd || (!it.b.old && setOpen(it.b) && it.i < visCount(it.b));
+    const shown = (it) => it.kbd || (!it.b.old && setOpen(it.b) && it.pos < visCount(it.b));
     // zagadka otwiera następny zestaw: potrzebny zestaw z co najmniej 6 kupionymi rzeczami (każdy „zasługuje” na jedno odblokowanie), najwyżej jeden na dzień
     const SET_RIDDLE_MIN = 6;
     const nextLocked = () => NEWSETS.find((b) => !setOpen(b));
@@ -2368,7 +2368,7 @@
         e.className = "itm";
         e.style.width = e.style.height = size + "px";
         e.style.backgroundImage = "url(" + it.b.sheet + ")";
-        e.style.backgroundSize = it.b.items.length * size + "px " + size + "px";
+        e.style.backgroundSize = (it.b.sheetLength || it.b.items.length) * size + "px " + size + "px";
         e.style.backgroundPosition = -it.i * size + "px 0";
         return e;
     }
@@ -2531,7 +2531,7 @@
             const ic = document.createElement("span");
             ic.className = "bioIco";
             // v1.92: mała ikona niekupionej rzeczy, którą już można kupić (inaczej pierwszej widocznej niekupionej)
-            const nb = its.find((it) => shown(it) && !isOwn(it) && canBuy(it)) || its.find((it) => shown(it) && !isOwn(it)) || its[b.icon];
+            const nb = its.find((it) => shown(it) && !isOwn(it) && canBuy(it)) || its.find((it) => shown(it) && !isOwn(it)) || its.find((it) => it.i === b.icon);
             ic.appendChild(itemImg(nb, 40));
             t.appendChild(ic);
             const dots = document.createElement("span");

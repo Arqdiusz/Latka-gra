@@ -1,12 +1,12 @@
 # INFO — „Wesołe liczenie” (żywa tablica stanu)
 
-Ostatnia aktualizacja: **2026-12-15**, aktualna wersja gry: **v1.105** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-15**, aktualna wersja gry: **v1.111** (`liczenie/index.html`).
 Ten plik krótko pokazuje: **co się dzieje**, **co zostało zrobione**, **co jest w toku**, **co zostało do zrobienia** i **gdzie co leży w kodzie**.
 
 ## Co się teraz dzieje
-- **Wszystkie etapy 1–7 planu `AUDYT.md` zakończone** (lokalne commity na gałęzi `main`).
-- Statyczna weryfikacja (pomocnik) + test dymny w przeglądarce (start, sklep, Safari, wejście do gry, `?embed=1`): brak błędów JS i brak 404.
-- Wszystkie nowe commity są jeszcze **lokalnie** (do wypchnięcia na GitHuba po zatwierdzeniu/konfiguracji dostępu).
+- Aktualna wersja **v1.111**: klapki wycofane z katalogu sklepu i plansz; domyślną i nową darmową ikoną „Letnich skarbów” są okulary przeciwsłoneczne.
+- Zachowany został pusty indeks 0 arkusza, więc pozostałe grafiki i ceny nie zmieniają położenia. Stary wpis zakupu klapków w zapisie nie jest usuwany.
+- Pełny test ręczny na telefonie nadal jest do wykonania; patrz lista poniżej.
 
 ## Co zostało zrobione (audyt i optymalizacja)
 
@@ -19,50 +19,39 @@ Ten plik krótko pokazuje: **co się dzieje**, **co zostało zrobione**, **co je
 | 4 | `be59428` | Archiwizacja: `liczenie/archive/sklep/z_ogrod.png`, `archive/liczenie-karty/safari2.png`, `safari3.png` (`lektor/pani/` zostaje) |
 | 5 | `7c4a82e` | Skrócenie `liczenie/CLAUDE.md` (~44 KB → 16 KB); historia do v1.54 w `liczenie/archive/CLAUDE-historia-do-v1.54.md` |
 | 6 | `8edadd6` | Łatka: `js/games-menu.js` → `liczenie/?embed=1&v=105`, główny `index.html` → `games-menu.js?v=306`, wpis `§106` w `docs/REGULY.md` |
-| 7 | ten commit | Test końcowy: statyczny (pomocnik: 18/18 zasobów istnieje) + przeglądarkowy dymny (start, sklep, Safari, wejście do rundy, `?embed=1` — 0 błędów JS i 0 błędów 404) |
+| 7 | `9dfc6ef` | Test końcowy audytu: 18/18 zasobów oraz test dymny (start, sklep, Safari, runda, `?embed=1`) |
+| 8 | v1.108–v1.111 | Nowy zakup po lewej i wyznacza biom; druga ikona jest różnorodna; klapki wycofane ze sklepu i plansz, domyślna ikona „Letnich skarbów” to okulary |
 
 ## Co ma być zrobione
-1. **Wypchnięcie na GitHuba (`git push`)** i potwierdzenie na GitHub Pages (https://arqdiusz.github.io/Latka-gra/liczenie/).
-2. **Pełny test ręczny na prawdziwym telefonie** (pełna 5-zadaniowa runda, panel rodzica, cofnij, pełny ekran, raty, prezenty, wymiana gwiazdki, wąskie ekrany).
-4. **Otwarte decyzje autora:**
-   - `propozycje/` (15 MB) — zostawić czy uporządkować?
-   - Wyłączone nagrania `lektor/pani/` (104 mp3, 1,5 MB) — na razie zostają.
-   - Stare 64 rzeczy z 8 biomów (zostają ukryte czy kategoria „Różne”?).
-   - Uśpiona zagadka (`?zestawy=zagadka`) — zostawić czy usunąć?
-   - Skrócenie historycznych części `SKLEP.md`.
-5. **Hasła (nie kodować bez polecenia):** `SKLEP`, `CZAS NA MALUCHY`.
+1. **Pełny test ręczny na prawdziwym telefonie** (pełna runda, panel rodzica, cofnij, pełny ekran, raty, prezenty, wymiana gwiazdki, wąskie ekrany).
+2. **Otwarte decyzje autora:** `propozycje/` (15 MB), stare 64 rzeczy z biomów, uśpiona zagadka, skrócenie historycznych części `SKLEP.md`.
+3. Nagrania `lektor/pani/` pozostają wyłączone i w repozytorium.
 
 ## Mapa kodu `liczenie/liczenie.js` (szybka nawigacja)
 
 | Linia | Sekcja |
 |---:|---|
-| 37 | Grafiki (`../assets/`, ikony, sprite'y) |
-| 159 | Karty biomów i tła (`CARD_SVG`, `cardFor`) |
-| 174 | Światy (`w-sad`, `w-cuk`, `w-lody`, `w-piknik`, `w-laka`) |
-| 189 | Dźwięki (syntezator, bez plików) |
-| 221 | Głos (synteza mowy `speechSynthesis`) |
-| 385 | Nagrany lektor (`CLIPS_ENABLED = false`) |
-| 545 | Zapis (`localStorage["wesole-liczenie-v1"]`, ustawienia rodzica) |
-| 646 | Dobór zadań (poziomy, zakres, bez powtórek) |
-| 802 | Skalowanie ekranu i ramka |
-| 852 | Efekty (konfetti, gwiazdki, naklejki) |
-| 905 | Klawiatura (2 rzędy po 6) |
-| 934 | Stan gry (`G`) |
-| 967 | Licznik gwiazdek (żetony, zamiany, loty) |
-| 1132 | Nagłówek rundy |
-| 1145 | Działanie na dole |
-| 1174 | Scena (tace z owocami / motylkami) |
-| 1359 | Kroki zadania |
-| 1516 | Liczenie palcem |
-| 1598 | Wpisywanie i sprawdzanie |
-| 1732 | Koniec rundy (`wl-win` przez `postMessage`) |
-| 1841 | Okienko „Nowość!” |
+| 37 | Grafiki i ikony |
+| 155 | Karty biomów i tła (`CARD_SVG`, `cardFor`) |
+| 170 | Światy |
+| 185 | Dźwięki |
+| 217 | Głos (`speechSynthesis`) |
+| 381 | Nagrany lektor (`CLIPS_ENABLED`) |
+| 642 | Dobór zadań |
+| 798 | Skalowanie ekranu |
+| 930 | Stan gry |
+| 1088 | Początek planszy (`beginTask`, mieszanie kupionych ikon) |
+| 1728 | Koniec rundy |
 | 1897 | Panel rodzica |
-| 2125 | Sklep (podstawy, ceny, portfel) |
-| 2233 | Nowe zestawy ikon (`SETS`, `PRICE`, `FROZEN`) |
-| 2348 | Strony sklepu, prezenty, raty, wymiana |
-| 3046 | Ekran startowy |
-| 3114 | Obsługa systemowego „Cofnij” i `wl-close` |
+| 2121 | Sklep: zestawy, ceny i własność |
+| 2234 | Zestawy ikon (`SETS`) |
+| 2276 | Cennik i zamrożone ceny |
+| 2327 | Połączenie ikon sklepu (`SHOP_ALL`) |
+| 2354 | Widoczność rzeczy i odblokowywanie |
+| 2524 | Lista biomów w sklepie |
+| 2603 | Strony sklepu |
+| 3043 | Ekran startowy |
+| 3110 | Obsługa „Cofnij” |
 
 ## Jak aktualizować ten plik
 Po każdym zakończonym etapie lub większej zmianie: zaktualizuj datę/wersję na górze, dopisz wiersz w tabeli „Co zostało zrobione” i przesuń element z „Co ma być zrobione”. Szczegóły techniczne zmian trafiają do `STATUS.md`.

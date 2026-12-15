@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.110** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.111** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.111: klapki z zestawu „Letnie skarby” nie pojawiają się w sklepie ani na planszach; domyślną i darmową ikoną zestawu są teraz okulary (arkusz zachowuje oryginalne indeksy i ceny pozostałych rzeczy).
 - v1.110: druga ikona w zadaniu jest losowana z widocznych przedmiotów różnych zestawów; pomijamy klawiatury i świeże zakupy, które jeszcze nie pojawiły się na planszy.
 - v1.109: kupiony przedmiot w dodawaniu jest pierwszą ikoną i wyznacza biom; druga ikona jest niekupionym przedmiotem z tego samego zestawu, gdy taki jest dostępny. Plansza pokazuje najwyżej jedną posiadaną rzecz.
 - v1.108: podczas dodawania ikona kupionej rzeczy trafia na prawą stronę, a lewa ikona z pary nadal wyznacza biom tła. Nowy zakup jest dzięki temu od razu widoczny w zadaniu.
