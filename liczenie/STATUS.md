@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.103** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.104** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.104 (2026-12-15, audyt etap 2): usunięty martwy kod JS (`flyTo`, `emptyStar` z `liczenie.js`).
 - v1.103 (2026-12-15, audyt etap 1): `parent.postMessage` w `liczenie.js` (3 miejsca: `wl-win` i `wl-close`) używa `PARENT_ORIGIN` (konkretny `location.origin`, z fallbackiem `"*"` tylko dla `file://`).
 - v1.102 (2026-12-14, audyt, patrz `AUDYT.md`): naprawa teł strony zestawu w sklepie: reguły `.shop[data-bio=…]` dla podwoda, las, plaża, nawodzie, powietrze, boisko, zima, wieś, kosmos i słodycze wskazywały na nieistniejące `…1.png` (został płaski kolor), teraz na `…1.svg?v=2`. Iframe w `js/games-menu.js` ma `&v=102` (było 53). Poprawione wersje w `START.md` i `CLAUDE.md`.
 - v1.101 (2026-12-13): efekty klawiatur tematycznych. Morska (`kb-morska`) dostaje `fx: "bubble"` (bąbelki w górę, `.kfx.bubble` w CSS), Leśna (`kb-lesna`) dostaje `fx: "leaf"` (listki 🍃🌿). Podstawowa Tęczowa (`kb-tecza`, KBS[0]) nie ma efektu, bez zmian. Wersja w `<title>` i `?v=101`.

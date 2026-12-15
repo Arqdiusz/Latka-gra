@@ -14,7 +14,7 @@ Zakres: bloki A (inwentaryzacja) i B (kod). Test w przeglądarce: start i sklep 
 
 ## Plan etapów (każdy osobny commit i test)
 1. `postMessage` z konkretnym originem w `liczenie.js` (3 miejsca) — **ZROBIONE w v1.103** (`PARENT_ORIGIN`).
-2. Martwy kod JS: `emptyStar`, `flyTo`.
+2. Martwy kod JS: `emptyStar`, `flyTo` — **ZROBIONE w v1.104**.
 3. Nieużywane klasy CSS (po ręcznej weryfikacji).
 4. Do `archive/`: `z_ogrod.png`, duplikaty `safari2.png`/`safari3.png`. Nagrania `lektor/pani/` zostają.
 5. Skrócenie `CLAUDE.md` (historia do `archive/`).
