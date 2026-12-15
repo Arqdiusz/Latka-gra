@@ -820,3 +820,7 @@ Przeniesione przez `git mv` (historia plików zachowana), nic nie skasowane. Gra
 - **Panel rodzica → „▶ Test głosu”:** czyta „Jeden, dwa, trzy. Czary-mary! Liczymy razem.” i pokazuje liczbę głosów (polskich), wybrany głos, czy czytanie jest włączone oraz wynik: „czyta ✓ / przeczytane ✓ / błąd: … ✗ / brak odpowiedzi lektora ✗”.
 - Ramka w Łatce: `liczenie/?embed=1&v=6`. Osobny link zaktualizowany.
 - Testy: udawany lektor ze zdarzeniami (cała runda, kolejność wypowiedzi), „zacięty” lektor bez `onend` (gra nie milknie na stałe), Test głosu; brak błędów JS.
+
+## §106 Wesołe liczenie v1.105: odświeżenie ramki po audycie
+- W `js/games-menu.js` podbita wersja ramki na `liczenie/?embed=1&v=105` (zawiera poprawki teł sklepu SVG z v1.102, `postMessage` z konkretnym `PARENT_ORIGIN` z v1.103 oraz czyszczenie martwego kodu JS i CSS z v1.104–v1.105).
+- W głównym `index.html` podbity `?v=` przy `js/games-menu.js` z `305` na `306`.

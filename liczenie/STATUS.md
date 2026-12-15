@@ -5,6 +5,7 @@ Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.105** (`liczenie/index.ht
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- audyt etap 6 (2026-12-15, za zgodą Arka): `js/games-menu.js` ładuje `liczenie/?embed=1&v=105`, główny `index.html` ma `games-menu.js?v=306`, dopisany `§106` w `docs/REGULY.md`. Dodany żywy plik `liczenie/INFO.md` z mapą kodu i stanem prac.
 - audyt etap 5 (2026-12-15): `CLAUDE.md` skrócone (~44 KB → 16 KB), historia do v1.54 przeniesiona do `liczenie/archive/CLAUDE-historia-do-v1.54.md`.
 - audyt etap 4 (2026-12-15): przeniesione do archiwum nieużywane `z_ogrod.png` (`liczenie/archive/sklep/`) oraz duplikaty `safari2.png` i `safari3.png` (`archive/liczenie-karty/`). Nagrania `lektor/pani/` zostają.
 - v1.105 (2026-12-15, audyt etap 3): usunięte nieużywane klasy CSS (`trophies`, `prog`, `winStickers`, `endBtn`, `sbar`, `pinkBox`, `pinkShelf`, `miniBar`, `homeCol`, `bbar`, `shopTtl`, `shopTabs`, `shopTab`).
