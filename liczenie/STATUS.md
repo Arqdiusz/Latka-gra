@@ -5,6 +5,7 @@ Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.105** (`liczenie/index.ht
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- audyt etap 4 (2026-12-15): przeniesione do archiwum nieużywane `z_ogrod.png` (`liczenie/archive/sklep/`) oraz duplikaty `safari2.png` i `safari3.png` (`archive/liczenie-karty/`). Nagrania `lektor/pani/` zostają.
 - v1.105 (2026-12-15, audyt etap 3): usunięte nieużywane klasy CSS (`trophies`, `prog`, `winStickers`, `endBtn`, `sbar`, `pinkBox`, `pinkShelf`, `miniBar`, `homeCol`, `bbar`, `shopTtl`, `shopTabs`, `shopTab`).
 - v1.104 (2026-12-15, audyt etap 2): usunięty martwy kod JS (`flyTo`, `emptyStar` z `liczenie.js`).
 - v1.103 (2026-12-15, audyt etap 1): `parent.postMessage` w `liczenie.js` (3 miejsca: `wl-win` i `wl-close`) używa `PARENT_ORIGIN` (konkretny `location.origin`, z fallbackiem `"*"` tylko dla `file://`).
