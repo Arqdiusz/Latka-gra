@@ -189,21 +189,6 @@ html.f-system #app { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(
     0%, 100% { scale: 1; }
     50% { scale: 1.07; }
 }
-.trophies {
-    position: absolute;
-    z-index: 3;
-    left: 14px;
-    bottom: 30px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    background: rgba(255, 248, 234, 0.92);
-    border: 3px solid #d9c9a8;
-    border-radius: 18px;
-    padding: 2px 14px 2px 6px;
-    font-size: 28px;
-    font-weight: 800;
-}
 .lockBtn {
     position: absolute;
     z-index: 3;
@@ -254,28 +239,6 @@ html.f-system #app { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(
     background: #fff;
     border: 2px solid #d9c9a8;
 }
-.prog {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    gap: 5px;
-}
-.prog .slot {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: #f1e6cf;
-    border: 2px dashed #c9ad78;
-    display: grid;
-    place-items: center;
-}
-.prog .slot.on {
-    background: #fff;
-    border: 2px solid #ffcf3f;
-    box-shadow: 0 0 0 2px #fff6c9;
-}
-.prog .slot.on .spr { animation: popIn 0.4s ease-out; }
-.prog.many .slot { width: 26px; height: 26px; }
 .hint {
     flex: none;
     height: 50px;
@@ -757,18 +720,6 @@ body.k-slodycze { background: #ffc0d8; }
     color: #fff;
     text-shadow: 0 5px 0 #e0782a, 0 9px 0 rgba(0, 0, 0, 0.12);
 }
-.winStickers {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-    max-width: 330px;
-    padding: 8px 12px;
-    background: rgba(255, 255, 255, 0.6);
-    border-radius: 20px;
-}
-.winStickers .spr { animation: popIn 0.4s ease-out backwards; }
 .winBtns { position: relative; margin-top: auto; margin-bottom: 90px; display: flex; gap: 26px; align-items: center; }
 .againBtn {
     width: 120px;
@@ -780,16 +731,6 @@ body.k-slodycze { background: #ffc0d8; }
     animation: pulse 1.3s ease-in-out infinite;
 }
 .againBtn svg { width: 70px; height: 70px; }
-.endBtn {
-    width: 84px;
-    height: 84px;
-    border-radius: 50%;
-    background: #fff8ea;
-    border: 5px solid #fff;
-    box-shadow: 0 6px 0 #c9ad78;
-    display: grid;
-    place-items: center;
-}
 
 /* ── efekty (warstwa poza skalowaniem) ─────────────────────────────── */
 .fx {
@@ -934,43 +875,11 @@ body.k-slodycze { background: #ffc0d8; }
     align-items: center;
     gap: 5px;
 }
-.sbar {
-    display: flex;
-    gap: 2px;
-    padding: 3px 4px;
-    background: #f1e6cf;
-    border: 2px solid #d9c9a8;
-    border-radius: 16px;
-    transition: box-shadow 0.3s, background 0.3s;
-}
-.sbar i {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: #fff8ea;
-    box-shadow: inset 0 0 0 2px #e4d5b4;
-    display: grid;
-    place-items: center;
-}
-.sbar i.on { background: #fff6c9; box-shadow: none; }
-.sbar i.on .spr { animation: popIn 0.35s ease-out; }
-.sbar.full { background: #ffd3e5; box-shadow: 0 0 0 3px #ff8ab3, 0 0 14px #ff5d8f; animation: barGlow 0.35s ease-in-out 3; }
 @keyframes barGlow { 50% { scale: 1.05; } }
 .rdots { display: flex; gap: 5px; height: 8px; }
 .rdots i { width: 8px; height: 8px; border-radius: 50%; background: #e4d5b4; }
 .rdots i.on { background: #4caf50; }
 .rdots i.now { background: #ffcf3f; box-shadow: 0 0 0 2px #fff6c9; }
-.pinkBox {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 1px;
-    font-size: 22px;
-    font-weight: 800;
-    color: #c2306a;
-    min-width: 54px;
-}
-.pinkBox.pop { animation: popIn 0.45s ease-out; }
 .fx .flyS, .fx .bigPink { position: fixed; transform-origin: 50% 50%; z-index: 50; }
 .shelf {
     position: absolute;
@@ -990,44 +899,13 @@ body.k-slodycze { background: #ffc0d8; }
     font-weight: 800;
     color: #c2306a;
 }
-.pinkShelf { display: flex; flex-wrap: wrap; gap: 2px; }
-.pinkShelf .spr { animation: popIn 0.4s ease-out backwards; }
-.pinkShelf .empty { opacity: 0.28; filter: grayscale(1); }
-.miniBar { flex-basis: 100%; display: flex; gap: 3px; }
-.miniBar i { flex: 1; max-width: 22px; height: 8px; border-radius: 4px; background: #e4d5b4; }
-.miniBar i.on { background: #ffcf3f; }
 .cloud.part { inset: auto; border-radius: 40px; }
 .cloud.part b { font-size: 54px; }
 
 /* ── v1.9: trzy gwiazdki, licznik na starcie, koniec rundy ─────────── */
 .spr.blue { filter: hue-rotate(165deg) saturate(1.3) brightness(1.05); }
 .bar { height: 66px; }
-.homeCol { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.homeCol .homeBtn { width: 46px; height: 46px; }
-.homeCol .rdots { gap: 3px; height: 6px; }
-.homeCol .rdots i { width: 6px; height: 6px; }
 .stars { gap: 3px; }
-.bbar {
-    display: flex;
-    gap: 2px;
-    padding: 2px 4px;
-    background: #e3eefb;
-    border: 2px solid #b9cde6;
-    border-radius: 14px;
-    transition: box-shadow 0.3s, background 0.3s;
-}
-.bbar i {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #f6faff;
-    box-shadow: inset 0 0 0 2px #cfdcee;
-    display: grid;
-    place-items: center;
-}
-.bbar i.on { background: #dceeff; box-shadow: none; }
-.bbar i.on .spr { animation: popIn 0.35s ease-out; }
-.bbar.full { background: #fff3c4; box-shadow: 0 0 0 3px #ffd23f, 0 0 12px #ffcf3f; animation: barGlow 0.35s ease-in-out 2; }
 /* licznik na ekranie startowym: same ikony i liczby */
 .counter {
     position: absolute;
@@ -1179,7 +1057,6 @@ body.k-slodycze { background: #ffc0d8; }
 .shopBtn svg { width: 54px; height: 54px; }
 .start .playBtn { margin-bottom: 176px; }
 .shop { display: flex; flex-direction: column; background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 2px, transparent 3px) 0 0 / 34px 34px, linear-gradient(#8fd8ff, #3f9ad8); z-index: 12; }
-.shopTtl { flex: 1; text-align: center; font-size: 26px; font-weight: 800; color: #2f6fb8; }
 .wallet { display: flex; gap: 6px; }
 .wal { display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 10px 0 4px; border-radius: 14px; border: 3px solid #fff; font-size: 26px; font-weight: 800; }
 .wal[data-c="g"] { background: #fff4c2; color: #b06d00; box-shadow: 0 3px 0 #e0bf6a; }
@@ -1229,11 +1106,6 @@ body.k-slodycze { background: #ffc0d8; }
 .wal[data-c="b"] { background: #e3f1ff; color: #2f6fb8; box-shadow: 0 3px 0 #9cc6ee; }
 .wal { padding: 0 8px 0 3px; font-size: 24px; }
 .wal .ws { width: 28px; height: 28px; }
-.shopTabs { display: flex; gap: 8px; padding: 10px 14px 0; }
-.shopTab { flex: 1; height: 66px; border-radius: 20px; background: rgba(255, 255, 255, 0.55); border: 3px solid rgba(255, 255, 255, 0.8); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; color: #2f5f8f; }
-.shopTab small { font-size: 13px; font-weight: 800; line-height: 1; }
-.shopTab.on { background: #fff8ea; border-color: #ffcf3f; box-shadow: 0 4px 0 #c9861a; color: #6a4a2b; }
-.shopTab .itm { width: 48px; height: 48px; }
 .shopCard .itm { width: 80px; height: 80px; }
 .shopCard.blue { background: #eef6ff; border-color: #9cc6ee; }
 .shopCard.on { box-shadow: 0 0 0 4px #4caf50, 0 4px 0 rgba(0, 0, 0, 0.18); }
@@ -1241,7 +1113,6 @@ body.k-slodycze { background: #ffc0d8; }
 .kbMini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; padding: 4%; font-weight: 800; line-height: 1; }
 .kbMini span { display: grid; place-items: center; border-radius: 22%; background: #fff; border: 2px solid #b99b66; box-shadow: 0 3px 0 #b99b66; }
 .kbMini span.kok { background: #4caf50; border-color: #2f8a3a; box-shadow: 0 3px 0 #2f8a3a; color: #fff; font-size: 0.75em; }
-.shopTab .kbMini span { border-width: 1px; box-shadow: 0 2px 0 #b99b66; }
 .buyImg .kbMini { margin: 20px 0 10px; }
 .buyImg .kbMini span { border-width: 3px; }
 
@@ -1277,9 +1148,6 @@ body.k-slodycze { background: #ffc0d8; }
 /* sklep: gwiazdki w portfelu w środku pigułek, liczba nie wchodzi na ramię gwiazdki */
 .wal { gap: 6px; padding: 0 10px 0 8px; }
 .wal .ws { width: 26px; height: 26px; }
-/* zakładki: obrazek i podpis mieszczą się w kafelku */
-.shopTab { height: 74px; gap: 3px; overflow: hidden; }
-.shopTab .itm { width: 44px; height: 44px; }
 /* nagłówek rundy: nazwa działania i kropki na środku belki, większy napis przy „+ i −” */
 .bar .rinfo { align-self: stretch; padding: 4px 0 5px; gap: 5px; }
 .opName.mix { font-size: 18px; }
