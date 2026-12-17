@@ -97,3 +97,6 @@ Autor chce, żebym rozwijał własny „graficzny dryg”: zapamiętuj tu zasady
 ## Zasada cen (v1.70, prośba autora)
 - Rzecz, którą dziecko już zobaczyło, nie drożeje, gdy zestaw dostaje nowe ikony. Nowe dokładamy na końcu, w wyższych cenach.
 - Ceny po pozycji (`PRICE[n]`) przy rozszerzeniu zestawu zmieniają ceny pozycji 6–7. Dlatego: `FROZEN` w `liczenie.js` trzyma ceny zamrożone. Szczegóły: `SKLEP.md`, ZASADA CEN.
+
+## Reguła: pomocnicy AI
+Przy większych decyzjach (ceny, UX, mechaniki) zlecaj research/korektę pomocnikom (Perplexity, ChatGPT) przez pliki MD: `AGENTS.md`, `PERPLEXITY.md`, `CHATGPT.md`; instrukcje dla Arka zawsze w blokach kodu.
