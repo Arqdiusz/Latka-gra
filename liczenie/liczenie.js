@@ -3050,16 +3050,6 @@
     $(".buyX").onclick = closeBuy;
     $(".buy").onclick = (e) => { if (e.target === $(".buy")) closeBuy(); };
     $(".buyXchg").onclick = exchange;
-    // stały znaczek w pasku sklepu: ★ = ★★★★★ (dotknięcie: lektor)
-    (() => {
-        const r = $(".rateBtn");
-        r.appendChild(mkStar("g", 26));
-        const eq = document.createElement("span");
-        eq.textContent = "=";
-        r.appendChild(eq);
-        for (let k = 0; k < BLUE_N; k++) r.appendChild(mkStar("b", 16));
-        r.onclick = () => { sfx.key(); say(V_WYM_PORTFEL); };
-    })();
     $(".buyBtn").onclick = () => {
         if (!buyIt) return;
         if (buyIt.kbd && isOwn(buyIt)) return (D.kb || KBS[0].id) === buyIt.id ? closeBuy() : chooseKb(buyIt);

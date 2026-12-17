@@ -1,6 +1,6 @@
 # START — przeczytaj to pierwsze („Wesołe liczenie”)
 
-Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-17, v1.113**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
+Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-17, v1.114**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
 
 ## 1. Co to jest
 - **„Wesołe liczenie”**: gra dla dzieci **3–6 lat**, uczy liczb i podstaw liczenia (dodawanie, odejmowanie, „czego brakuje”, liczenie palcem na głos). Po polsku, w przeglądarce.
@@ -40,7 +40,7 @@ Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-17, v1.113**
 - **Sklep (od v1.40):** 17 zestawów (145 ikon pixel art, siatka 29; klapki wycofane w v1.111) + 14 klawiatur. Start sklepu: 2 duże przyciski (zestawy / klawiatury) → lista zestawów (strony po 9) → strona zestawu. W zestawie 4 rzeczy widać od razu, reszta to prezenty „?”; gdy z widocznych zostaje 1 niekupiona, odkrywają się 2 kolejne. Pierwsza rzecz zestawu jest za darmo.
 - **Ceny 1–3 gwiazdki**, rosnące (zestaw 8: 1 nieb., 2 nieb., 1 zł., 2 zł. | 2 zł., 3 zł. | 1 róż., 2 róż.). Rodzic może włączyć „Tańsze”.
 - **Raty (v1.51–1.53):** „Odkładam!” zostawia gwiazdki na rzeczy (`D.part[id]`), „Kupuję!” dopłaca resztę. Cena rysowana jako gwiazdki w kolorze waluty (odłożone świecą, brakujące przygaszone).
-- **Wymiana (v1.113, zastąpiła v1.54):** jeden kurs **5 niebieskich = 1 złota** w obie strony. Gdy brakuje niebieskich, a jest złota, w okienku zakupu przycisk ★ ➜ ★★★★★ (`showXchg`, `exchange`): złota pęka, brakująca liczba idzie na cenę, reszta wraca do portfela (portfel ≤ 4 nb). Stały znaczek ★ = ★★★★★ w pasku sklepu (`.rateBtn`).
+- **Wymiana (v1.113, zastąpiła v1.54):** jeden kurs **5 niebieskich = 1 złota** w obie strony. Gdy brakuje niebieskich, a jest złota, w okienku zakupu przycisk ★ ➜ ★★★★★ (`showXchg`, `exchange`): złota pęka, brakująca liczba idzie na cenę, reszta wraca do portfela (portfel ≤ 4 nb).
 - Kupione rzeczy pojawiają się na planszach (v1.22); tło planszy to karta zestawu (pole `card`, 3 tła). Stare 64 rzeczy z 8 biomów są schowane, zakupy zostają.
 - Zagadka odblokowująca zestawy jest uśpiona (`UNLOCK_ALL`).
 
