@@ -902,26 +902,6 @@
             ).onfinish = () => c.remove();
         }
     }
-    function flyTo(srcEl, dstEl, makeEl, done) {
-        const a = center(srcEl),
-            b = center(dstEl),
-            el = makeEl();
-        el.style.left = a.x - 24 + "px";
-        el.style.top = a.y - 24 + "px";
-        el.style.transform = "scale(" + SC + ")";
-        fx.appendChild(el);
-        el.animate(
-            [
-                { transform: `translate(0,0) scale(${SC * 1.4})` },
-                { transform: `translate(${(b.x - a.x) * 0.4}px,${(b.y - a.y) * 0.4 - 80 * SC}px) scale(${SC * 1.8})`, offset: 0.4 },
-                { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(${SC * 0.7})` },
-            ],
-            { duration: 850, easing: "ease-in-out" }
-        ).onfinish = () => {
-            el.remove();
-            done && done();
-        };
-    }
 
     // ── Klawiatura (dziecko: 2 rzędy po 6) ──────────────────────────
     function buildPad(box, keys, onKey) {
@@ -2771,13 +2751,6 @@
         $(".start").hidden = false;
         syncVis();
         drawCounter();
-    }
-    // pusta gwiazdka (obrys) — „tej jeszcze brakuje”
-    function emptyStar() {
-        const e = document.createElement("i");
-        e.className = "empty";
-        e.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="' + STAR_O + '" fill="#fff" fill-opacity=".75" stroke="#c9ad78" stroke-width="6" stroke-dasharray="9 6" stroke-linejoin="round"/></svg>';
-        return e;
     }
     let buyIt = null;
     // w sklepie lektor milczy; mówi tylko, gdy brakuje gwiazdek
