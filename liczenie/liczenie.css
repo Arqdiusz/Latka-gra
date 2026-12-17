@@ -1319,3 +1319,12 @@ body.k-slodycze { background: #ffc0d8; }
 .start .sky { display: none; }
 /* v1.101: bąbelki klawiatury Morskiej */
 .fx .kfx.bubble { border-radius: 50%; box-shadow: inset 0 0 0 2px #7cc4f5; }
+
+/* v1.113: stały znaczek kursu ★ = ★★★★★ w pasku sklepu */
+.rateBtn { display: flex; align-items: center; gap: 0; height: 34px; padding: 0 3px; border-radius: 10px; border: 2px solid #fff; background: rgba(255,255,255,.45); font-size: 13px; font-weight: 800; color: #6a4a2b; margin: 0 4px 0 auto; flex: none; }
+.rateBtn .gst { width: 20px !important; height: 20px !important; }
+.rateBtn .gst:not(:first-child) { width: 10px !important; height: 10px !important; }
+.shopBar .wallet { gap: 3px; flex: none; }
+.shopBar .wal { padding: 0 5px 0 2px; font-size: 21px; }
+.buyXchg .gst { width: 30px; height: 30px; }
+.buyXchg .gst:first-child { width: 38px; height: 38px; }

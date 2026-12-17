@@ -333,7 +333,9 @@
         b: ["Niebieskie dostajesz za zadania. Liczymy dalej!", "Rozwiąż jeszcze kilka zadań, a niebieskich będzie więcej!", "Za każde zadanie wpadnie niebieska gwiazdka. Do dzieła!"],
         g: ["Rozwiązuj zadania, a je zdobędziesz!", "Zdobywaj złote w zadaniach. Dasz radę!", "Jeszcze kilka zadań i będą złote gwiazdki!"],
     };
-    const V_WYMIANA = ["Możesz wymienić złotą gwiazdkę na niebieskie!", "Masz złotą gwiazdkę? Wymień ją na niebieskie!", "Stuknij strzałkę, a złota zamieni się w niebieskie."];
+    const V_WYMIANA = ["Masz złotą gwiazdkę? Zapłać nią, a reszta wróci do ciebie!", "Stuknij złotą gwiazdkę, a pęknie na pięć niebieskich."];
+    const V_WYM_PORTFEL = "Jedna złota gwiazdka to pięć niebieskich.";
+    const V_WYM_POKAZ = "Patrz! Jedna złota gwiazdka to pięć niebieskich!";
     const V_PREZ_KUP = ["Kup te rzeczy, a prezenty się otworzą!", "Kupuj dalej, a prezenty się otworzą!", "Prezenty czekają. Kup kilka rzeczy, a się otworzą!"];
     const V_PREZ_JEDNA = ["Kup jeszcze jedną rzecz, a prezenty się otworzą!", "Już prawie! Jedna rzecz i prezenty się otworzą!", "Został ci jeden krok do prezentów!"];
     const V_PREZ_OTW = ["Hura, prezenty się otworzyły!", "Prezenty otwarte! Zobacz, co w nich jest!", "Ale niespodzianki! Prezenty się otworzyły!"];
@@ -2793,22 +2795,23 @@
                 btn.classList.add("later");
                 btn.textContent = "Odkładam!";
                 const miss = n - pd - hv;
-                say(vary(V_BRAK(GEN[col][miss])) + (col === "b" && !$(".buyXchg").hidden ? " " + vary(V_WYMIANA) : ""));
+                say(vary(V_BRAK(GEN[col][miss])) + (col === "b" && !$(".buyXchg").hidden ? " " + wymTxt() : ""));
             } else {
                 btn.classList.add("later");
                 btn.textContent = "Zbieram dalej!";
                 const miss = n - pd;
-                say(vary(V_BRAK(GEN[col][miss])) + " " + (col === "b" && !$(".buyXchg").hidden ? vary(V_WYMIANA) : vary(V_ZACH[col])));
+                say(vary(V_BRAK(GEN[col][miss])) + " " + (col === "b" && !$(".buyXchg").hidden ? wymTxt() : vary(V_ZACH[col])));
             }
         }
         $(".buy").hidden = false;
     }
-    // v1.54 (prośba autora): brakuje niebieskich → 1 złota gwiazdka = 3 niebieskie (XCHG_B; portfel niebieskich mieści najwyżej 4, bo 5 zamieniłoby się z powrotem na złotą)
-    const XCHG_B = 3;
-    const xchgGet = () => Math.min(XCHG_B, BLUE_N - 1 - D.blue);
+    // v1.113 (prośba autora): jeden kurs 5 niebieskich = 1 złota w obie strony. Wymiana to „dopłata w locie”: złota pęka na 5 niebieskich,
+    // brakująca liczba idzie na cenę, reszta wraca do portfela (b < cena ≤ 5, więc portfel zostaje ≤ 4 i nic nie przepada)
+    const wymTxt = () => (D.xchgSeen ? vary(V_WYMIANA) : V_WYM_POKAZ);
+    const xchgNeed = (it) => { const c = cost(it); return nOf(c) - paidOf(it) - D.blue; };
     function showXchg(it) {
         const xb = $(".buyXchg"), c = cost(it);
-        const on = !isOwn(it) && costCol(c) === "b" && !canBuy(it) && D.bar >= 1 && xchgGet() > 0;
+        const on = !isOwn(it) && !it.kbd && costCol(c) === "b" && !canBuy(it) && D.bar >= 1 && xchgNeed(it) <= BLUE_N;
         xb.hidden = !on;
         xb.disabled = false;
         xb.innerHTML = "";
@@ -2818,41 +2821,57 @@
         ar.className = "arr";
         ar.textContent = "➜";
         xb.appendChild(ar);
-        for (let k = 0; k < xchgGet(); k++) xb.appendChild(mkStar("b", 38));
+        for (let k = 0; k < BLUE_N; k++) xb.appendChild(mkStar("b", 30));
     }
-    // wymiana: złota z portfela wpada w przycisk, z niego wylatują niebieskie do portfela (jak lot raty)
     async function exchange() {
         const it = buyIt, xb = $(".buyXchg");
-        if (!it || shopBusy || D.bar < 1) return;
-        const give = xchgGet();
-        if (give <= 0) return;
+        if (!it || shopBusy || D.bar < 1 || isOwn(it)) return;
+        const c = cost(it), n = nOf(c), pd = paidOf(it), b0 = D.blue, miss = n - pd - b0;
+        if (miss < 1 || miss > BLUE_N) return;
         shopBusy = true;
         xb.disabled = true;
         $(".buyBtn").disabled = true;
         const gEl = $(".wal[data-c='g']"), bEl = $(".wal[data-c='b']"), mid = center(xb);
+        const slots = [...document.querySelectorAll(".buyPrice > *")];
         const a = center(gEl.querySelector(".ws")), e = fxStar("g", a.x, a.y, 30 * SC);
         D.bar--;
         drawWallet();
         bump(gEl);
+        D.xchgSeen = 1;
+        say(V_WYM_POKAZ);
         sfx.tick(9);
         await moveStar(e, a, mid, 30 * SC, 60 * SC, 520, 50 * SC);
         e.remove();
         sfx.magic();
-        stars(mid.x, mid.y, 8, 60);
-        for (let k = 0; k < give; k++) {
-            const t = center(bEl.querySelector(".ws")), f = fxStar("b", mid.x, mid.y, 40 * SC);
+        stars(mid.x, mid.y, 10, 70);
+        await wait(200);
+        // pierwsze „miss” niebieskich leci na cenę, reszta do portfela
+        for (let k = 0; k < BLUE_N; k++) {
+            const toPrice = k < miss, f = fxStar("b", mid.x, mid.y, 36 * SC);
             sfx.tick(5 + k * 3);
-            await moveStar(f, mid, t, 40 * SC, 30 * SC, 480, 70 * SC);
-            f.remove();
-            D.blue++;
-            drawWallet();
-            bump(bEl);
-            await wait(120);
+            if (toPrice) {
+                const slot = slots[pd + k], t = center(slot);
+                await moveStar(f, mid, t, 36 * SC, 46 * SC, 380, 60 * SC);
+                f.remove();
+                slot.replaceWith(mkStar("b", 46));
+                stars(t.x, t.y, 3, 22);
+                D.part[it.id] = (D.part[it.id] || 0) + 1;
+            } else {
+                const t = center(bEl.querySelector(".ws"));
+                await moveStar(f, mid, t, 36 * SC, 30 * SC, 400, 70 * SC);
+                f.remove();
+                D.blue++;
+                drawWallet();
+                bump(bEl);
+            }
+            await wait(70);
         }
         store();
+        say(vary(["Reszta niebieskich wraca do ciebie!"]));
         await wait(350);
         shopBusy = false;
-        openBuy(it); // odświeża okienko: teraz zwykle „Kupuję!”
+        openBuy(it);
+        doBuy(); // portfel ma teraz dokładnie tyle niebieskich, ile jeszcze brakowało do ceny
     }
     // zagadka: sylwetka rzeczy z następnego zestawu — dziecko wskazuje tę samą, kolorową; pomyłka nic nie kosztuje
     function openRiddle() {
@@ -3031,6 +3050,16 @@
     $(".buyX").onclick = closeBuy;
     $(".buy").onclick = (e) => { if (e.target === $(".buy")) closeBuy(); };
     $(".buyXchg").onclick = exchange;
+    // stały znaczek w pasku sklepu: ★ = ★★★★★ (dotknięcie: lektor)
+    (() => {
+        const r = $(".rateBtn");
+        r.appendChild(mkStar("g", 26));
+        const eq = document.createElement("span");
+        eq.textContent = "=";
+        r.appendChild(eq);
+        for (let k = 0; k < BLUE_N; k++) r.appendChild(mkStar("b", 16));
+        r.onclick = () => { sfx.key(); say(V_WYM_PORTFEL); };
+    })();
     $(".buyBtn").onclick = () => {
         if (!buyIt) return;
         if (buyIt.kbd && isOwn(buyIt)) return (D.kb || KBS[0].id) === buyIt.id ? closeBuy() : chooseKb(buyIt);
@@ -3157,5 +3186,5 @@
     applyFrame();
     fit();
     // do testów
-    window.WL = { get G() { return G; }, get D() { return D; }, cfg, CL, clipPlan, clipLen, say, pickTask, LV, startRound, goHome, starsFor, roundStars, VIS, begin: (t) => beginTask(t), SHOP, openShop };
+    window.WL = { get G() { return G; }, get D() { return D; }, cfg, CL, clipPlan, clipLen, say, pickTask, LV, startRound, goHome, starsFor, roundStars, VIS, begin: (t) => beginTask(t), SHOP, openShop, openBuy, SHOP_ALL };
 })();

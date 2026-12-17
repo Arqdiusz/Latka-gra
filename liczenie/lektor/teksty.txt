@@ -105,7 +105,11 @@ sk_prez_pozn | Ten prezent otworzy się później!
 sk_kupuje | Kupuję!
 sk_odkladam | Odkładam!
 sk_zbieram | Zbieram dalej!
-sk_wymiana | Wymień złotą gwiazdkę na trzy niebieskie.
+sk_wym_pokaz1 | Patrz! Jedna złota gwiazdka to pięć niebieskich!
+sk_wym_zacheta1 | Masz złotą gwiazdkę? Zapłać nią, a reszta wróci do ciebie!
+sk_wym_zacheta2 | Stuknij złotą gwiazdkę, a pęknie na pięć niebieskich.
+sk_wym_portfel | Jedna złota gwiazdka to pięć niebieskich.
+sk_wym_reszta | Reszta niebieskich wraca do ciebie!
 # Pytanie przy systemowym „Cofnij” na ekranie głównym
 zamknac | Zamknąć grę?
 zamknac_nie | Nie
