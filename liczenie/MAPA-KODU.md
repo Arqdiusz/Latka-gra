@@ -1,6 +1,6 @@
 # MAPA-KODU — gdzie co jest w „Wesołym liczeniu”
 
-Stan: v1.115 (2026-12-17). Numery linii się przesuwają, więc **szukaj grepem po nazwie symbolu** (`grep -n "symbol" liczenie/liczenie.js`). Aktualny spis funkcji z liniami: `python3 liczenie/narzedzia/spis-kodu.py` (sekcja 4).
+Stan: v1.116 (2026-12-17). Numery linii się przesuwają, więc **szukaj grepem po nazwie symbolu** (`grep -n "symbol" liczenie/liczenie.js`). Aktualny spis funkcji z liniami: `python3 liczenie/narzedzia/spis-kodu.py` (sekcja 4).
 
 ## 1. Pliki
 | Plik | Rozmiar | Opis |
@@ -12,7 +12,7 @@ Stan: v1.115 (2026-12-17). Numery linii się przesuwają, więc **szukaj grepem 
 | `assets/sklep/` | | Arkusze ikon `z_<zestaw>.png` (siatka, sprite przez `shopSpr`/`itemImg`). |
 | `assets/karty/` | | Tła plansz SVG `<biom>1..3.svg`. |
 | `assets/start/` | | Tła ekranu startu (SVG). |
-| `ceny/` | | Tabele cen (`tabela-cen-v1.115.md`) i projekt schematu. |
+| `ceny/` | | Tabele cen (`tabela-cen-v1.116.md`) i projekt schematu. |
 | `propozycje/` | | Arkusze/generatory rysunków, `narzedzia/*.py` (skrypty czyszczące arkusze). |
 | `narzedzia/spis-kodu.py` | | Generuje spis funkcji (sekcja 4). |
 | `START.md` / `CLAUDE.md` / `STATUS.md` / `SKLEP.md` / `ARKUSZE-IKON.md` | | Dokumentacja: start, zasady, historia wersji, plan sklepu, ikony. |

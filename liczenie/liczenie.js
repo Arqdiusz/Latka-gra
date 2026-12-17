@@ -2276,9 +2276,9 @@
         ["pupile", "Domowe pupile", "pupile", [["dp_pies","Piesek"],["dp_kot","Kotek"],["dp_krolik","Króliczek"],["dp_chomik","Chomik"],["dp_swinka","Świnka morska"],["dp_papuzka","Papużka"],["dp_rybka","Złota rybka"],["dp_zolw","Żółwik"],["dp_fretka","Fretka"],["dp_jez","Jeżyk"],["dp_mysz","Myszka"],["dp_kanarek","Kanarek"]]],
     ];
     const PRICE = {
-        8: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
+        8: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { pk: 1 }, { g: 5 }],
         10: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }],
-        12: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }, { pk: 2 }, { pk: 3 }],
+        12: [{ nb: 1 }, { nb: 2 }, { g: 1 }, { g: 2 }, { g: 2 }, { g: 3 }, { g: 2 }, { g: 3 }, { pk: 1 }, { pk: 2 }, { g: 3 }, { g: 5 }],
     };
     // v1.70: ceny zamrożone (zasada z SKLEP.md): rzecz, którą dziecko już zobaczyło, zachowuje swoją cenę, gdy zestaw się rozszerza.
     // Zestawy Warzywa i Leśne zwierzątka rosły z 8 do 12; pozycje 6–7 (indeks) w tabeli 12 to złote, a były różowe w tabeli 8.

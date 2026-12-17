@@ -5,6 +5,7 @@ Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.112** (`liczenie/index.ht
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.116 (2026-12-17): 46 rzeczy z różowych do złotych (nowa cena 5 zł), rozkład nb 97 / zł 144 / ró 46; `ceny/tabela-cen-v1.116.md`.
 - v1.112 (2026-12-17): teksty lektora wg oceny ChatGPT (`CHATGPT.md`, ZA TRUDNE): „równa się” → „To jest”, „Wpisz” → „Wybierz”, „Ile jest po lewej/prawej?” → „Ile jest tutaj?”, „Policz w głowie” → „Policz samodzielnie”, „Hocki-klocki” → „Ciach-mach”, „Doskonale/Wspaniale” → „Świetnie”, zdania o schowanych i odejmowaniu skrócone. Zmienione w `lektor/teksty.txt` i w `liczenie.js`. „odjąć” zostaje (ChatGPT: objaśnić obrazem, czeka na decyzję). Wersja `?v=112`.
 - v1.111: klapki z zestawu „Letnie skarby” nie pojawiają się w sklepie ani na planszach; domyślną i darmową ikoną zestawu są teraz okulary (arkusz zachowuje oryginalne indeksy i ceny pozostałych rzeczy).
 - v1.110: druga ikona w zadaniu jest losowana z widocznych przedmiotów różnych zestawów; pomijamy klawiatury i świeże zakupy, które jeszcze nie pojawiły się na planszy.
@@ -167,3 +168,4 @@ Bez SVG były biomy kart: podwoda, las, plaza, nawodzie, powietrze, boisko, zima
 - **v1.114:** na prośbę autora usunięto znaczek ★ = ★★★★★ z paska sklepu (zostaje przycisk wymiany w okienku zakupu).
 
 - **v1.115:** jednolity schemat cen (`priceOf` w `liczenie.js`, `ceny/projekt-schematu-cen.md`): 46 obniżek (tylko w dół), niebieskie 51→97, złote 122→98, różowe 114→92. Zestaw 8: poz. 5 → 2 nb; zestaw 12 typ B: poz. 7–8 → 2/3 nb; typ A: poz. 9–10 → 2/3 nb. Tabela: `ceny/tabela-cen-v1.115.md`. Nowe rzeczy w rozszerzanych zestawach dokładać na końcu wg wzorca.
+- **v1.116:** 46 rzeczy z różowych do złotych (`ceny/projekt-przesuniecia-rozowych.md`, `ceny/tabela-cen-v1.116.md`): w zestawach 12-rzeczowych dwie ostatnie to 3 zł i 5 zł (`PRICE[12]`), w 8-rzeczowych i Letnich ostatnia 5 zł (`PRICE[8]`). Nowa cena 5 zł. Rozkład nb 97 / zł 144 / ró 46 (było 97/98/92). Zero podwyżek (kontrola w nb-ekwiwalencie, 1 zł = 5 nb). Test: zakup za 5 zł, rata, dopłata, brak błędów JS.
