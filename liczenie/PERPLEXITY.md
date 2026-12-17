@@ -22,10 +22,21 @@ Instrukcja: wykonaj zadanie o statusie TODO, a wynik wpisz bezpośrednio do tego
 ---
 
 ## ZADANIE: ekonomia-gwiazdek-i-ceny
-**Status:** TODO  
+**Status:** DONE  
 **Pytanie:** Jestem twórcą gry edukacyjnej dla dzieci 3-6 lat (nauka liczenia). Mam trzy rodzaje gwiazdek: niebieskie (łatwe, za każde zadanie), złote (za koniec rundy i serie), różowe (rzadkie, z wymiany złotych). Sklep ma przedmioty w różnych cenach. Jak optymalnie zabalansować ceny, żeby: (1) dziecko miało co kupić po 2-3 rundach, (2) rzadsze rzeczy były pożądane, (3) wymiana walut była motywująca? Podaj konkretne przykłady z badań lub innych gier.  
 **Kontekst:** Dziecko zwykle ma 6-8 niebieskich gwiazdek do wydania. Aktualny rozkład cen (287 przedmiotów): tanie (1-3 niebieskie) 51 rzeczy, średnie (1-2 złote) 87, drogie (3+ złote lub różowe) 149. Brak rzeczy za 4-9 niebieskich. Arek rozważa wymianę 10 niebieskich = 1 złota. Pełna tabela cen: https://github.com/Arqdiusz/Latka-gra/blob/main/liczenie/ceny/tabela-cen-v1.112.md  
 **Format odpowiedzi:** po polsku, max 400 słów, lista punktorów z konkretnymi rekomendacjami liczbowymi
 
 ### WYNIK:
-*(Perplexity wpisuje tutaj odpowiedź)*
+- **Wymiana 10 nb = 1 zł jest za droga.** Dziecko ma po 2-3 rundach 6-8 niebieskich, więc nie wymieni ich ani razu, a wymiana nie będzie motywować. Rekomendacja: 5 niebieskich = 1 złota (liczenie piątkami, pasuje do palców jednej ręki). Dziecko wymienia już po ok. 3-4 rundach i widzi efekt. Wymiana ma wymagać minimum matematyki, np. "trzy za jedno" (badania nad token economy w przedszkolach).
+- **Złote → różowe: 3 zł = 1 ró.** Trzy puste sloty do wypełnienia dziecko policzy samo. Nie używaj losowych przeliczników u 3-6-latków; przewidywalność jest ważniejsza niż element hazardu.
+- **Wypełnij lukę 4-9 nb.** Dziś jest skok od 3 nb do 1 zł. Dodaj ceny 4, 5 i 6 nb (np. 3-4 przedmioty na zestaw zamiast samych 1-2 nb). Cel: po 2-3 rundach (6-8 nb) dziecko stać na 1-2 rzeczy.
+- **Cel rozkładu cen (z 287 rzeczy):** tanie 1-3 nb ok. 25% (ok. 70), średnie 4-6 nb lub 1-2 zł ok. 40% (ok. 115), drogie 3+ zł ok. 20% (ok. 55), różowe ok. 15% (ok. 45). Dziś 52% katalogu to "drogie"; zbyt wiele rzeczy poza zasięgiem dziecka zniechęca.
+- **Różowe tylko 1-3 ró** (w tabeli już tak jest), ale ogranicz ich liczbę i zróżnicuj nagrodę: animowane, z dźwiękiem, wyróżniająca ramka. Wartość różowej wynika z tego, co daje, nie tylko z ceny.
+- **Widoczny cel:** pokaż w sklepie rzadki przedmiot z paskiem postępu (puste sloty na gwiazdki). Khan Academy Kids stosuje długoterminowe cele (kolekcjonowanie, personalizacja), a Endless Numbers nagradza animacją zamiast punktów.
+- **Ekonomia gier (źródła/ujścia):** zasada "motywowanej obfitości": dość, by kupować regularnie, za mało, by kupić wszystko naraz. Zasypanie gwiazdkami obniża wartość nagrody, więc modeluj zarobki na rundę w arkuszu i sprawdź, w którym dniu każdy przedmiot staje się osiągalny.
+- **Stare zestawy:** 8 starych zestawów (nie wracają na plansze) ma identyczny układ cen 1-2 nb, 1-3 zł, 1-2 ró. Nie wliczaj ich do balansu, a w statystykach liczb przedmiotów policz tylko aktywne.
+- **Test:** zmierz na dzieciach mediany zarobku po 3 rundach i pierwszy zakup. Cel: pierwszy zakup po 1-2 rundach, pierwsza wymiana po 3-4, pierwsza różowa po ok. 10-12 rundach.
+- Uwaga: liczby to punkt wyjścia z ogólnych zasad, nie sprawdzone wartości dla tej grupy wiekowej.
+
+---
