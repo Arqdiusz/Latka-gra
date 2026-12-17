@@ -1,5 +1,7 @@
 # START — przeczytaj to pierwsze („Wesołe liczenie”)
 
+**Najpierw przeczytaj `MAPA-KODU.md`** (gdzie co jest w kodzie, „gdzie zmienić X”), potem resztę.
+
 Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-17, v1.114**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
 
 ## 1. Co to jest

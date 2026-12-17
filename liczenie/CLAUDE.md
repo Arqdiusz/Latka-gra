@@ -1,6 +1,6 @@
 # CLAUDE.md — gra „Wesołe liczenie” (`liczenie/`)
 
-**Nowy w projekcie? Najpierw przeczytaj `liczenie/START.md` (skrót: co to, reguły, hasła, sklep, lektor, otwarte sprawy).**
+**Najpierw przeczytaj `liczenie/MAPA-KODU.md` (gdzie co w kodzie). Nowy w projekcie? Potem `liczenie/START.md` (skrót: co to, reguły, hasła, sklep, lektor, otwarte sprawy).**
 
 ## O grze
 Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po polsku, w przeglądarce, bez bibliotek i bez budowania. Odpowiadaj po polsku, zwięźle.
