@@ -165,3 +165,5 @@ Bez SVG były biomy kart: podwoda, las, plaza, nawodzie, powietrze, boisko, zima
 
 - **v1.113:** jeden kurs 5 niebieskich = 1 złota w obie strony. Wymiana „dopłata w locie” w okienku zakupu (złota pęka na 5 nb, brakujące idą na cenę, reszta do portfela), pokaz przy pierwszym spotkaniu (`D.xchgSeen`), teksty `sk_wym_*` w `lektor/teksty.txt`. Usunięto `XCHG_B`/`xchgGet`. Ceny bez zmian.
 - **v1.114:** na prośbę autora usunięto znaczek ★ = ★★★★★ z paska sklepu (zostaje przycisk wymiany w okienku zakupu).
+
+- **v1.115:** jednolity schemat cen (`priceOf` w `liczenie.js`, `ceny/projekt-schematu-cen.md`): 46 obniżek (tylko w dół), niebieskie 51→97, złote 122→98, różowe 114→92. Zestaw 8: poz. 5 → 2 nb; zestaw 12 typ B: poz. 7–8 → 2/3 nb; typ A: poz. 9–10 → 2/3 nb. Tabela: `ceny/tabela-cen-v1.115.md`. Nowe rzeczy w rozszerzanych zestawach dokładać na końcu wg wzorca.

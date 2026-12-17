@@ -2301,7 +2301,20 @@
         z_pingwin: { nb: 1 }, z_foka: { nb: 2 }, z_kaczka: { g: 1 }, z_zabka: { g: 2 }, z_wydra: { g: 2 }, z_mors: { g: 3 }, z_meduza: { pk: 1 }, z_wieloryb: { pk: 2 },
         // v1.84: Kosmos rośnie z 8 do 12; stare 8 zachowuje ceny z tabeli 8
         k_rakieta: { nb: 1 }, k_ksiezyc: { nb: 2 }, k_slonce: { g: 1 }, k_gwiazda: { g: 2 }, k_saturn: { g: 2 }, k_kosmita: { g: 3 }, k_ufo: { pk: 1 }, k_teleskop: { pk: 2 } };
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=17", icon: id === "letnie" ? 1 : 0, sheetLength: its.length, items: its.map((entry, i) => entry && ({ id: entry[0], n: entry[1], i, ...(FROZEN[entry[0]] || PRICE[its.length][i]) })).filter((it) => it && !NO_COUNT.has(it.id)).map((it, pos) => ({ ...it, pos })) }));
+    // v1.114: jednolity schemat cen (ceny/projekt-schematu-cen.md). Drabinka 1,2,2,3 w każdym kolorze, tylko obniżki (46 rzeczy).
+    // Zestaw 8 (i Letnie skarby): pozycja 5 (2 zł) -> 2 nb. Zestaw 12 „typ B”: pozycje 7–8 (2 zł, 3 zł) -> 2 nb, 3 nb. Zestaw 12 „typ A”: pozycje 9–10 (1 ró, 2 ró) -> 2 nb, 3 nb.
+    const TYPE_B = new Set(["domowe", "slodycze", "skarby", "boisko", "zimanowe", "wpowietrzu", "wogrodzie", "gospodarstwo", "pupile"]);
+    function priceOf(setId, len, i) {
+        const base = PRICE[len][i];
+        if (len === 8 && i === 4) return { nb: 2 };
+        if (len === 12) {
+            const lo = TYPE_B.has(setId) ? 6 : 8;
+            if (i === lo) return { nb: 2 };
+            if (i === lo + 1) return { nb: 3 };
+        }
+        return base;
+    }
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=17", icon: id === "letnie" ? 1 : 0, sheetLength: its.length, items: its.map((entry, i) => entry && ({ id: entry[0], n: entry[1], i, ...(FROZEN[entry[0]] || priceOf(id, its.length, i)) })).filter((it) => it && !NO_COUNT.has(it.id)).map((it, pos) => ({ ...it, pos })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
