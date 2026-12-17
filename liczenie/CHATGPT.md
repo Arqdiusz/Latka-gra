@@ -139,9 +139,21 @@ Ocena dotyczy dzieci w wieku 3–6 lat, ze szczególnym uwzględnieniem trzylatk
 **Wniosek:** większość krótkich komunikatów, nazw liczb, pochwał i zaklęć jest odpowiednia dla dzieci 3–6 lat. Najwięcej uproszczeń wymaga sekcja sklepu oraz dłuższe objaśnienia działań. Warto kierować się językiem prostym, konkretnym i ciepłym, ale nie infantylizować wypowiedzi.
 
 ## ZADANIE: komunikat-wymiany-gwiazdek
-**Status:** TODO
+**Status:** DONE
 **Pytanie:** W grze dla dzieci 3-6 lat dziecko może w sklepie wymienić 1 złotą gwiazdkę na 3 niebieskie. Ma to być zakomunikowane tak, żeby 6-latek (słabo czyta) zrozumiał, a strata przy wymianie (1 złota → tylko 3 niebieskie) nie psuła mu radości. Zaproponuj: (1) 5 krótkich tekstów lektora (max 8 słów, proste czasowniki) zachęcających do wymiany i potwierdzających ją pozytywnie, (2) 3 pomysły jak ją przedstawić wizualnie/animacją bez tekstu, (3) 2 pomysły jak nie wywołać poczucia straty (np. nazwa, metafora "złota rozsypuje się na niebieskie").
 **Format odpowiedzi:** po polsku, 3 krótkie listy.
 
 ### WYNIK:
-*(ChatGPT wpisuje tutaj odpowiedź)*
+1. **Teksty lektora (każdy ma maksymalnie 8 słów):**
+   - „Zamień złotą gwiazdkę na trzy niebieskie!”
+   - „Oddaj złotą. Dostaniesz trzy niebieskie!”
+   - „Złota gwiazdka? Czas na trzy niebieskie!”
+   - „Wybierz wymianę. Odbierz trzy niebieskie gwiazdki!”
+   - „Gotowe! Masz trzy niebieskie gwiazdki. Brawo!”
+2. **Wizualizacja bez tekstu:**
+   - Złota gwiazdka błyszczy, po czym rozdziela się na trzy niebieskie. Wszystkie trzy wyraźnie pojawiają się na ekranie.
+   - Złota gwiazdka wpada do magicznej kuli; kula rozświetla się i wypuszcza trzy niebieskie gwiazdki, które lecą do licznika.
+   - Na ekranie widać jedną złotą gwiazdkę, która zamienia się w trzy niebieskie. Licznik złotych zmniejsza się o jeden, a niebieskich zwiększa o trzy.
+3. **Jak uniknąć poczucia straty:**
+   - Nazwać to „magiczną zamianą” lub „wymianą gwiazdek”, a nie oddawaniem czy płaceniem. Pokazać efekt jako przemianę jednej nagrody w trzy nowe.
+   - Przed decyzją pokazać obok siebie: jedną złotą → trzy niebieskie. Podkreślić korzyść („trzy niebieskie!”), ale nie ukrywać, że złota gwiazdka zniknie. Zostawić dziecku wybór i nie sugerować, że musi wymienić.
