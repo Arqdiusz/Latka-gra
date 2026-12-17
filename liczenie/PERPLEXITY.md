@@ -18,3 +18,14 @@ Instrukcja: wykonaj zadanie o statusie TODO, a wynik wpisz bezpośrednio do tego
 - **Wyzwanie + zabawa podtrzymuje wytrwałość:** nagrody mają "zjeżdżać" w stronę wewnętrznej motywacji, a nie zastępować ją. Nadmierna pochwała po każdej akcji może osłabiać wewnętrzne zainteresowanie.
 - **Wskazówki dla gry (powyżej 5 min):** krótkie rundy (5-10 zadań) z wyraźnym końcem, nagroda skalowana do wysiłku (większa za serię), brak kar za błąd (tylko łagodna zachęta), widoczny postęp do następnego zakupu w sklepie, zmienność animacji, by się nie nudziły.
 - Źródła: PMC8916741 (Meyer i in., 2021), Computers in Human Behavior 2024 (S0747563224002292), Common Sense Media i Children and Media Australia (Endless Numbers), Edutopia.
+
+---
+
+## ZADANIE: ekonomia-gwiazdek-i-ceny
+**Status:** TODO  
+**Pytanie:** Jestem twórcą gry edukacyjnej dla dzieci 3-6 lat (nauka liczenia). Mam trzy rodzaje gwiazdek: niebieskie (łatwe, za każde zadanie), złote (za koniec rundy i serie), różowe (rzadkie, z wymiany złotych). Sklep ma przedmioty w różnych cenach. Jak optymalnie zabalansować ceny, żeby: (1) dziecko miało co kupić po 2-3 rundach, (2) rzadsze rzeczy były pożądane, (3) wymiana walut była motywująca? Podaj konkretne przykłady z badań lub innych gier.  
+**Kontekst:** Dziecko zwykle ma 6-8 niebieskich gwiazdek do wydania. Aktualny rozkład cen (287 przedmiotów): tanie (1-3 niebieskie) 51 rzeczy, średnie (1-2 złote) 87, drogie (3+ złote lub różowe) 149. Brak rzeczy za 4-9 niebieskich. Arek rozważa wymianę 10 niebieskich = 1 złota. Pełna tabela cen: https://github.com/Arqdiusz/Latka-gra/blob/main/liczenie/ceny/tabela-cen-v1.112.md  
+**Format odpowiedzi:** po polsku, max 400 słów, lista punktorów z konkretnymi rekomendacjami liczbowymi
+
+### WYNIK:
+*(Perplexity wpisuje tutaj odpowiedź)*
