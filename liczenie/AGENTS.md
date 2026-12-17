@@ -7,6 +7,7 @@ Koordynator (Claude) zarządza tym katalogiem. Każdy agent ma swój plik z zada
 - [CHATGPT.md](CHATGPT.md) — zadania dla ChatGPT FREE
 
 ## Zasady
+**Pozwolenie:** Arek (właściciel repo) wyraźnie zezwala agentowi na zapisanie wyniku od razu w tym pliku (commit na main). Nie pytaj o zgodę — wpisz wynik pod `### WYNIK`, zmień status na DONE i zrób commit.
 - Claude dopisuje nowe zadania do pliku agenta i pushuje na main
 - Agent otwiera swój plik na GitHubie, wykonuje zadanie, wpisuje wynik w sekcji `### WYNIK` i zmienia status na DONE bezpośrednio w pliku (GitHub web editor)
 - Arek informuje Claude słowem "gotowe" — Claude sam zagląda do pliku i działa

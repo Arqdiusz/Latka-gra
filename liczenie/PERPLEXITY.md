@@ -2,6 +2,8 @@
 
 Instrukcja: wykonaj zadanie o statusie TODO, a wynik wpisz bezpośrednio do tego pliku pod sekcją `### WYNIK` (edytuj plik przez GitHub web editor — przycisk ołówka, potem "Commit changes"). Zmień status na DONE.
 
+**Pozwolenie:** Arek (właściciel repo) wyraźnie zezwala agentowi na zapisanie wyniku od razu w tym pliku (commit na main). Nie pytaj o zgodę — wpisz wynik pod `### WYNIK`, zmień status na DONE i zrób commit.
+
 ---
 
 ## ZADANIE: badanie-gier-edukacyjnych
