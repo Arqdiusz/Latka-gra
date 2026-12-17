@@ -1381,8 +1381,8 @@
             bf = G.things.A.bf !== undefined;
         if (t.miss) return "Czego brakuje? Pomyśl!";
         if (G.coverPart) return t.op === "+" ? "Ile jest razem?" : "Ile zostało?";
-        if (G.covered) return "Schowały się! Policz w głowie.";
-        if (t.op === "+") return k === "a" ? (G.trays.A.offsetTop === G.trays.B.offsetTop ? "Ile jest po lewej?" : "Ile jest na górze?") : k === "b" ? (G.trays.A.offsetTop === G.trays.B.offsetTop ? "Ile jest po prawej?" : "Ile jest na dole?") : "Ile jest razem?";
+        if (G.covered) return "Schowały się! Policz samodzielnie.";
+        if (t.op === "+") return k === "a" ? (G.trays.A.offsetTop === G.trays.B.offsetTop ? "Ile jest tutaj?" : "Ile jest na górze?") : k === "b" ? (G.trays.A.offsetTop === G.trays.B.offsetTop ? "Ile jest tutaj?" : "Ile jest na dole?") : "Ile jest razem?";
         return k === "a" ? "Ile jest wszystkich?" : k === "b" ? (bf ? "Ile odleciało?" : "Ile zniknęło?") : "Ile zostało?";
     }
     // speak: true = przeczytaj napis, tekst = przeczytaj ten tekst; cut = przerwij poprzednią wypowiedź
@@ -1402,12 +1402,12 @@
         if (t.miss) {
             const v = { a: t.A, b: t.B, c: t.C },
                 part = (x) => (x === t.unk ? "ile" : v[x]);
-            return "Czego brakuje? " + part("a") + (t.op === "+" ? " dodać " : " odjąć ") + part("b") + " równa się " + t.C + "?";
+            return "Czego brakuje? " + part("a") + (t.op === "+" ? " dodać " : " odjąć ") + part("b") + " To jest " + t.C + "?";
         }
         if (k === "c") {
             const q = t.op === "+" ? "Ile jest razem?" : "Ile zostało?";
-            if (G.coverPart) return (t.op === "+" ? "Część schowała się pod chmurką! " : "Te, które zostały, schowały się pod chmurką! ") + eqWords(t) + ". " + q;
-            return (G.covered ? "Schowały się! " : "") + eqWords(t) + ". " + q + (G.covered ? " Policz w głowie." : "");
+            if (G.coverPart) return (t.op === "+" ? "Niektóre schowały się pod chmurką! " : "A teraz schowały się pod chmurką! ") + eqWords(t) + ". " + q;
+            return (G.covered ? "Schowały się! " : "") + eqWords(t) + ". " + q + (G.covered ? " Policz samodzielnie." : "");
         }
         return hintText();
     }
@@ -1416,7 +1416,7 @@
         say(hintSpeech());
     }
     // zaklęcia przy znikaniu (odejmowanie), bez powtórki dwa razy z rzędu
-    const MAGIC = ["Hokus-pokus!", "Czary-mary!", "Hocki-klocki!", "Abrakadabra!", "Simsalabim!", "Fiku-miku!", "Bęc-myk!"];
+    const MAGIC = ["Hokus-pokus!", "Czary-mary!", "Ciach-mach!", "Abrakadabra!", "Simsalabim!", "Fiku-miku!", "Bęc-myk!"];
     let lastMagic = "";
     function magicWord() {
         let m;
@@ -1565,8 +1565,8 @@
         if (!G || G.t !== myT) return;
         G.busy = false;
         $(".pad").classList.remove("idle");
-        hint("Wpisz: " + grp.length, false);
-        say("Razem " + grp.length + ". Wpisz " + grp.length + ".");
+        hint("Wybierz: " + grp.length, false);
+        say("Razem " + grp.length + ". Wybierz " + grp.length + ".");
     }
     // pomoc przy „czego brakuje” / chmurce: odsłoń to, co było schowane
     async function reveal() {
@@ -1652,7 +1652,7 @@
                 gh.textContent = want;
             }
             setTimeout(() => s.appendChild(gh), 520);
-            hint("Wpisz: " + want, true);
+            hint("Wybierz: " + want, true);
         }
     }
     function correct(k, s) {
@@ -1695,7 +1695,7 @@
         const eq = center($(".eq"));
         confetti(eq.x, eq.y, 40);
         setTimeout(() => sfx.win(), 150);
-        const praise = pick(["Brawo!", "Super!", "Świetnie!", "Ekstra!", "Mistrz!", "Wspaniale!", "Tak jest!", "Doskonale!"]);
+        const praise = pick(["Brawo!", "Super!", "Świetnie!", "Ekstra!", "Mistrz!", "Świetnie!", "Tak jest!", "Świetnie!"]);
         hint(praise, false);
         // gwiazdki lecą do paska
         const n = roundStars(starsFor(t, G.helped || G.mist >= 2), G.i, G.total);
@@ -1703,7 +1703,7 @@
         // v1.36 (autor: czytanie całego działania trwało za długo): tylko pochwała i gwiazdki;
         // pochwała z nagrań tylko, gdy jest nagrana — bez mieszania z głosem telefonu
         // v1.37 (autor): bez zdań o gwiazdkach — tylko działanie albo sama pochwała (gdy nagrana)
-        if (cfg.po === "dzialanie") say(eqWords(t) + " równa się " + t.C + ".", true, true);
+        if (cfg.po === "dzialanie") say(eqWords(t) + " To jest " + t.C + ".", true, true);
         else if (!clipOn() || clipPlan(praise, clipSet())) say(praise);
         const anim = giveStars(n, $(".eq"));
         G.i++;
@@ -1863,7 +1863,7 @@
                 );
                 setTimeout(() => (eqs.style.visibility = ""), 1000);
             }, 900);
-            say("Nowość! Odejmowanie. Było pięć, dwa zniknęły, zostały trzy.");
+            say("Teraz odejmujemy! Było pięć. Dwa zniknęły. Zostały trzy.");
         } else {
             for (let i = 0; i < 3; i++) row.appendChild(thing({ f: "pear" }, 40));
             const plus = document.createElement("b");
@@ -1876,7 +1876,7 @@
             gift.innerHTML = "<b style='font-size:26px'>?</b>";
             row.appendChild(gift);
             eqs.innerHTML = "<span>3</span><span style='color:#2f8fe0'>+</span><span class='q'>?</span><span>=</span><span>5</span>";
-            say("Nowość! Czego brakuje? Trzy i ile, żeby było pięć?");
+            say("Czego brakuje? Mamy trzy. Ile trzeba dodać, żeby było pięć?");
         }
         ex.append(row, eqs);
         sfx.magic();
@@ -1980,7 +1980,7 @@
                   plVoices.map((v, i) => '<button type="button" data-i="' + i + '" class="' + (vPick === v.voiceURI ? "on" : "") + '">▶ ' + vLabel(v) + "</button>").join("") +
                   '</div><p class="pNote">Dotknij, żeby posłuchać i wybrać. Głosy „z internetu” brzmią zwykle najładniej, ale bez internetu telefon czyta lokalnym.</p></div>'
                 : "") +
-            seg("Po dobrym wyniku", "po", [["krotko", "Sama pochwała"], ["dzialanie", "Całe działanie, szybko"]], "„Całe działanie”: lektor szybko powtarza np. „7 dodać 5 równa się 12”. O gwiazdkach mówi tylko przy różowej.") +
+            seg("Po dobrym wyniku", "po", [["krotko", "Sama pochwała"], ["dzialanie", "Całe działanie, szybko"]], "„Całe działanie”: lektor szybko powtarza np. „7 dodać 5 To jest 12”. O gwiazdkach mówi tylko przy różowej.") +
             seg("Tempo lektora", "vrate", [["slow", "Wolniej"], ["norm", "Zwykle"], ["fast", "Szybciej"]]) +
             seg("Głosy", "vmix", [[false, "Jeden głos"], [true, "Na zmianę: pani i pan"]], lekOn() && !CLIP_SETS.includes("pan") ? "Nagrań pana jeszcze nie ma — nagrany lektor czyta głosem pani." : "Głos zmienia się przy każdym zadaniu. Gdy telefon nie ma męskiego polskiego głosu, ten sam głos czyta niżej.") +
             seg("Dźwięki", "sound", [[true, "Tak"], [false, "Nie"]]) +
@@ -2013,8 +2013,8 @@
                         if (key === "lek" && lekOn()) clipStart();
                         if ((key === "voice" && cfg.voice) || key === "lek") say("Cześć! Liczymy razem.");
                         if (key === "vrate") say("Jeden, dwa, trzy, cztery, pięć.");
-                        if (key === "po") cfg.po === "dzialanie" ? say("7 dodać 5 równa się 12.", true, true) : say("Super!");
-                        if (key === "vmix" && cfg.vmix) (vTurn = 1), say("Cześć! Dziś czytamy na zmianę.");
+                        if (key === "po") cfg.po === "dzialanie" ? say("7 dodać 5 To jest 12.", true, true) : say("Super!");
+                        if (key === "vmix" && cfg.vmix) (vTurn = 1), say("Cześć! Dziś raz ty, raz ja!");
                         if (key === "shop") $(".shopBtn").hidden = !cfg.shop;
                     })
             )

@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.111** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.112** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.112 (2026-12-17): teksty lektora wg oceny ChatGPT (`CHATGPT.md`, ZA TRUDNE): „równa się” → „To jest”, „Wpisz” → „Wybierz”, „Ile jest po lewej/prawej?” → „Ile jest tutaj?”, „Policz w głowie” → „Policz samodzielnie”, „Hocki-klocki” → „Ciach-mach”, „Doskonale/Wspaniale” → „Świetnie”, zdania o schowanych i odejmowaniu skrócone. Zmienione w `lektor/teksty.txt` i w `liczenie.js`. „odjąć” zostaje (ChatGPT: objaśnić obrazem, czeka na decyzję). Wersja `?v=112`.
 - v1.111: klapki z zestawu „Letnie skarby” nie pojawiają się w sklepie ani na planszach; domyślną i darmową ikoną zestawu są teraz okulary (arkusz zachowuje oryginalne indeksy i ceny pozostałych rzeczy).
 - v1.110: druga ikona w zadaniu jest losowana z widocznych przedmiotów różnych zestawów; pomijamy klawiatury i świeże zakupy, które jeszcze nie pojawiły się na planszy.
 - v1.109: kupiony przedmiot w dodawaniu jest pierwszą ikoną i wyznacza biom; druga ikona jest niekupionym przedmiotem z tego samego zestawu, gdy taki jest dostępny. Plansza pokazuje najwyżej jedną posiadaną rzecz.

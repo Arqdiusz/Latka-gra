@@ -25,13 +25,13 @@ n20 | dwadzieścia
 # --- Słowa do składania działań („siedem dodać pięć równa się dwanaście”) ---
 dodac | dodać
 odjac | odjąć
-rowna | równa się
+rowna | To jest
 ile | ile
 razem | Razem
-wpisz | Wpisz
+wpisz | Wybierz
 # --- Pytania ---
-q_lewo | Ile jest po lewej?
-q_prawo | Ile jest po prawej?
+q_lewo | Ile jest tutaj?
+q_prawo | Ile jest tutaj?
 q_gora | Ile jest na górze?
 q_dol | Ile jest na dole?
 q_razem | Ile jest razem?
@@ -42,9 +42,9 @@ q_zostalo | Ile zostało?
 brakuje | Czego brakuje?
 brakuje_pomysl | Czego brakuje? Pomyśl!
 schowaly | Schowały się!
-w_glowie | Policz w głowie.
-chmurka_razem | Część schowała się pod chmurką!
-chmurka_zostalo | Te, które zostały, schowały się pod chmurką!
+w_glowie | Policz samodzielnie.
+chmurka_razem | Niektóre schowały się pod chmurką!
+chmurka_zostalo | A teraz schowały się pod chmurką!
 # --- Pomoc ---
 policzmy | Policzmy razem!
 prawie | Prawie! Spróbuj jeszcze raz.
@@ -57,7 +57,7 @@ gw_roz1 | Różowa gwiazda!
 # --- Zaklęcia (gdy coś znika) ---
 cz_hokus | Hokus-pokus!
 cz_czary | Czary-mary!
-cz_hocki | Hocki-klocki!
+cz_hocki | Ciach-mach!
 cz_abra | Abrakadabra!
 cz_simsala | Simsalabim!
 cz_fiku | Fiku-miku!
@@ -67,10 +67,10 @@ motylki | Motylki odlatują!
 liczymy | Liczymy!
 koniec | Brawo! Wszystko policzone!
 koniec_roz | Masz różową gwiazdę!
-nowosc_odej | Nowość! Odejmowanie. Było pięć, dwa zniknęły, zostały trzy.
-nowosc_brak | Nowość! Czego brakuje? Trzy i ile, żeby było pięć?
+nowosc_odej | Teraz odejmujemy! Było pięć. Dwa zniknęły. Zostały trzy.
+nowosc_brak | Czego brakuje? Mamy trzy. Ile trzeba dodać, żeby było pięć?
 czesc | Cześć! Liczymy razem.
-czesc_zmiana | Cześć! Dziś czytamy na zmianę.
+czesc_zmiana | Cześć! Dziś raz ty, raz ja!
 # --- Sklep („Brakuje ci jeszcze” + ile + zachęta) ---
 sk_brakuje | Brakuje ci jeszcze
 sk_nieb1 | jednej niebieskiej gwiazdki.
@@ -94,7 +94,7 @@ p_super | Super!
 p_swietnie | Świetnie!
 p_ekstra | Ekstra!
 p_mistrz | Mistrz!
-p_wspaniale | Wspaniale!
+p_wspaniale | Świetnie!
 # --- Sklep v1.42: prezenty „?” (nagrania do zrobienia; do czasu nagrań czyta telefon) ---
 sk_prez_kup | Kup te rzeczy, a prezenty się otworzą!
 sk_prez_jedna | Kup jeszcze jedną rzecz, a prezenty się otworzą!
@@ -146,4 +146,4 @@ koniec2 | Wszystko policzone. Świetna robota!
 koniec3 | Hura! Zadania skończone!
 koniec4 | Super! Policzyłeś wszystko!
 p_takjest | Tak jest!
-p_doskonale | Doskonale!
+p_doskonale | Świetnie!
