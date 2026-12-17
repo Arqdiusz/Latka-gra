@@ -2,8 +2,10 @@
 
 Stan: v1.112, dane z `tabela-cen-v1.112.md` (26 aktywnych zestawów, 287 rzeczy; stare 8 zestawów nie wracają na plansze i nie są liczone). Wdrożenie dopiero po akceptacji Arka.
 
+**Aktualizacja 2026-12-17: decyzja Arka — jeden kurs 5 niebieskich = 1 złota w obie strony, mówiony tak samo wszędzie (wymiana 1 zł = 3 nb z v1.54 znika). Szczegóły: `propozycje/wymiana-projekt.md`.**
+
 ## 0. Fakty z kodu, które zmieniają założenia
-- **Portfel mieści najwyżej 4 niebieskie** (`BLUE_N = 5`: piąta zamienia się w złotą; wymiana daje `min(3, 4 − niebieskie)`). Dziecko nie „ma 6–8 niebieskich”: ma ich zwykle 0–4, a resztę już w złotych. Dlatego **cena w niebieskich nie powinna przekraczać 3** (4 jest możliwe, ale kupienie wymaga raty lub wymiany).
+- **Portfel mieści najwyżej 4 niebieskie** (`BLUE_N = 5`: piąta zamienia się w złotą; dziś wymiana daje `min(3, 4 − niebieskie)`, po zmianie ma być „dopłata w locie”, zob. wymiana-projekt.md). Dziecko nie „ma 6–8 niebieskich”: ma ich zwykle 0–4, a resztę już w złotych. Dlatego **cena w niebieskich nie powinna przekraczać 3** (4 jest możliwe, ale kupienie wymaga raty lub wymiany).
 - **10 złotych = 1 różowa** (`D.bar >= 10`). Różowa to więc 10 zł, czyli ok. 50 niebieskich.
 - Jedna rzecz = jedna cena w jednym kolorze. Raty (`D.part`) pozwalają odkładać po trochu, więc każda cena jest osiągalna.
 - Zarobek na rundę (5 zadań, `roundStars` + `ROUND_GOLD = 2`): szacunkowo 4–6 nb i 4–6 zł. **Wartość do sprawdzenia na telefonie**, nie mierzona.
@@ -18,7 +20,7 @@ Drabinka w każdym kolorze jest taka sama: **1, 2, 2, 3**.
 | 8 rzeczy | 1, 2, 2 (3 szt.) | 1, 2, 3 (3 szt.) | 1, 2 (2 szt.) |
 | 7 rzeczy (Letnie skarby) | 2, 2 (2 szt.) | 1, 2, 3 | 1, 2 |
 
-Dziecko uczy się jednej reguły: „w każdym zestawie są rzeczy za niebieskie, złote i różowe, a najtańsze kosztują jedną gwiazdkę”. Rzecz za **3 niebieskie** kosztuje dokładnie tyle, ile daje wymiana jednej złotej, więc wymiana nie zostawia reszty.
+Dziecko uczy się jednej reguły: „w każdym zestawie są rzeczy za niebieskie, złote i różowe, a najtańsze kosztują jedną gwiazdkę”. Najdroższa rzecz za niebieskie kosztuje 3 nb, czyli mniej niż jedna złota (5 nb): **drabinka jest spójna z kursem 5=1** (każda cena w nb jest tańsza od najtańszej rzeczy za złotą liczonej w nb: 1 zł = 5 nb). Złotą można zapłacić za każdą rzecz za niebieskie, a reszta wraca w niebieskich (zob. §4).
 Zestaw 8-rzeczowy to zestaw 12-rzeczowy bez czterech ostatnich pozycji (nb 3, zł 2, ró 2, ró 3). Przy rozszerzaniu 8 → 12 dokładamy właśnie je **na końcu**, więc żadna istniejąca rzecz nie zmienia ceny.
 
 ## 2. Co trzeba przecenić (tylko obniżki: 46 rzeczy)
@@ -87,23 +89,23 @@ Warzywa i Leśne mają zamrożone ceny `FROZEN` (Cebula, Ziemniak, Dzik, Lis). Z
 - W kodzie tabela `PRICE[n]` jest po pozycji. Po zmianach trzeba ją zastąpić jedną tabelą wzorca z wyjątkami per rzecz (`FROZEN` po id), bo „typ A” i „typ B” różnią się dziś właśnie ułożeniem pozycji 6–11.
 - Zestaw 8 nie ma różowej za 3, więc najdroższe różowe pojawia się dopiero po rozszerzeniu do 12.
 
-## 4. Wymiana 1 złota = 3 niebieskie: jak ją pokazać 6-latkowi
-Problem: dziecko zarabia 5 nb na złotą, a oddaje 1 zł za 3 nb, więc „traci”. Propozycje (bez zmiany kursu):
-1. **Rozmienianie, nie strata.** Złota gwiazdka pęka na 3 niebieskie jak banknot rozmieniany na drobne. Lektor: „Rozmieniamy! Jedna złota to trzy niebieskie.” Bez słów „kosztuje”, „tracisz”.
-2. **Trzy niebieskie = idealnie jedna rzecz.** Rzeczy za 3 nb (nowe w każdym zestawie) kupuje się jedną złotą bez reszty. Przy takiej rzeczy przycisk pokazuje `⭐ ➜ 🔵🔵🔵 = kupuję`.
-3. **Stały, widoczny napis** w portfelu sklepu: mały znaczek „1 złota = 3 niebieskie” (ikony, bez czytania), dotknięcie go odtwarza lektora. Dziś przycisk wymiany pojawia się dopiero w okienku zakupu, gdy brakuje niebieskich.
-4. **Pierwszy raz — krótka scenka** (raz, z lektorem), potem tylko przycisk.
-5. **Nigdy nie wymieniać samo**, zawsze po dotknięciu przez dziecko (jak dziś).
-6. Teksty lektora i scenka: zadanie `komunikat-wymiany-gwiazdek` w `CHATGPT.md` oraz osobny projekt wymiany (zob. pliki w `liczenie/ceny/` i commit „Projekt wymiany gwiazdek”).
+## 4. Wymiana przy kursie 5 = 1 (zastępuje wersję 1 zł = 3 nb)
+Jeden kurs, mówiony zawsze tak samo: **5 niebieskich = 1 złota**, w obie strony (5 nb zamieniają się w złotą same, złota „pęka” na 5 nb przy zakupie).
+- **Dopłata w locie, bez straty.** Wymiana działa tylko przy zakupie rzeczy za niebieskie, gdy brakuje niebieskich, a jest ≥1 złota. Złota pęka na 5 niebieskich: tyle, ile brakuje, idzie od razu na cenę, **reszta wraca do portfela**. Przykład: rzecz za 3 nb, dziecko ma 1 nb → złota pęka na 5, 2 idą na cenę, 1+3 = 4 zostają w portfelu. Portfel nigdy nie przekracza 4 nb, bo przy braku (`blue < cena`) zawsze `blue + 5 − cena ≤ 4`. Limit i kurs przestają się gryźć, nie ma straty i nie ma „rozmienienia na zapas”.
+- Wszędzie pada ta sama liczba **5** (portfel „x/5”, zakup, wymiana, lektor).
+- Wymiany „na zapas” (bez zakupu) nie ma, więc nie trzeba pokazywać drugiego kursu.
+- Rzeczy za złote/różowe: bez zmian (płaci się złotymi/różowymi).
+- Raty (`D.part`): brakuje = cena − wpłacone − niebieskie; reszta liczona tak samo.
 
 ## 5. Ryzyka
 - **Duże obniżki ró → nb w typie A** (22 rzeczy): dzieci, które już oszczędzały na te rzeczy, dostaną je taniej (to nie szkodzi), ale kupione wcześniej drożej nie dostają zwrotu. Można zignorować albo dać rodzicowi „zwrot różnicy”.
-- **Niebieskie 3 w portfelu 4-miejscowym**: dziecko z 1 nb i 1 zł kupi rzecz za 3 nb dopiero po wymianie (1 zł → 3 nb daje tylko `min(3, 4−1)` = 3, czyli 4 nb: wystarczy). Przy 2 nb + wymiana dostaje tylko 2, więc kupi przez raty. Do przetestowania.
+- **Dopłata w locie**: sprawdzić brzegi (0–4 nb w portfelu, raty, cena 1/2/3 nb); nigdy nie może wyjść >4 nb ani strata gwiazdek. Test regresji do napisania.
 - **Różowych jest nadal 92 rzeczy** (≈1/3 katalogu), każda za 10–30 zł. Przy 4–6 zł/rundę to 2–6 rund na jedną. Jeśli to za dużo, opcja: drabinka ró 1, 1, 2, 2 (tylko obniżki). Decyzja Arka.
 - **Szacunek zarobku** (4–6 nb + 4–6 zł na rundę) trzeba zmierzyć na telefonie (pierwszy zakup po 1–2 rundach, pierwsza wymiana po 3–4).
 - **Tryb „Tańszy sklep”** (`cfg.cheap`) połowi ceny w nb i zł, a różowe zamienia na 1 ró. Działa niezależnie, ale po zmianach wzorca ceny „tańsze” będą 1–2 nb.
 - **Zmiana nie jest dla stałych zestawów**: wdrożenie to ok. 46 pozycji w jednej tabeli, test regresji: ceny starych rzeczy nigdy nie rosną.
-- Liczby z `PERPLEXITY.md` (np. 5 nb = 1 zł) to ogólne zasady, nie dane z tej gry; kurs w grze to 3 nb za 1 zł przy wymianie i 5 nb za 1 zł przy zarobku.
+- Kurs w grze jest teraz jeden: 5 nb = 1 zł w obie strony. Zdania „1 złota = 3 niebieskie” (`sk_wymiana`, `V_WYMIANA`, `CLAUDE.md`, `STATUS.md` v1.54) trzeba wycofać.
+- Gracze z już zarobionymi nb nie tracą nic; zmienia się tylko to, co dostają przy wymianie (więcej niż dziś: 5 zamiast 3, reszta zostaje).
 
 ## 6. Proponowany kolejny krok
-Po akceptacji: jedna zmiana w `liczenie.js` (tabela wzorca + lista 46 obniżek), podbicie wersji, test, aktualizacja `STATUS.md`, `SKLEP.md`, `ceny/tabela-cen`.
+Po akceptacji (kolejność: najpierw wymiana 5=1 wg `wymiana-projekt.md`, potem ceny): jedna zmiana w `liczenie.js` (tabela wzorca + lista 46 obniżek), podbicie wersji, test, aktualizacja `STATUS.md`, `SKLEP.md`, `ceny/tabela-cen`.

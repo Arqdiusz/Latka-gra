@@ -1,72 +1,53 @@
-# Wymiana gwiazdek w sklepie — projekt (etap 1, bez zmian w kodzie)
+# Wymiana gwiazdek w sklepie — projekt v2 (kurs 5 = 1, etap 1, bez zmian w kodzie)
 
-Stan: v1.54+ (`XCHG_B = 3`, `showXchg`, `exchange()` w `liczenie.js`; przycisk `.buyXchg` w okienku zakupu).
-Zasady Arka: wymiana tylko w sklepie, 1 złota = 3 niebieskie (złotą zdobywa się za 5), te same reguły we wszystkich biomach, czytelne dla 6-latka (ikony, animacja, lektor, minimum tekstu).
+Decyzja Arka (2026-12-17): dziecko słyszy **zawsze to samo: 5 niebieskich = 1 złota**, w obie strony. Wymiana „1 złota = 3 niebieskie” (v1.54, `XCHG_B = 3`) znika. Powód: sprzeczne komunikaty (5 → złota w grze, 1 złota → 3 w sklepie).
 
-## Co jest dziś
-- Przycisk „złota ➜ 3 niebieskie” pojawia się TYLKO w okienku zakupu, gdy brakuje niebieskich i jest ≥1 złota.
-- Lektor wspomina o wymianie przy braku gwiazdek (`V_WYMIANA`).
-- Braki: dziecko, które nie wejdzie w okienko, nie wie, że wymiana istnieje; „➜” nie mówi nic o stracie ani zysku; nic nie pokazuje, że po wymianie starczy na zakup.
+## Problem
+Portfel mieści najwyżej 4 niebieskie (`BLUE_N = 5`: piąta zamienia się w złotą). Wymiana 1 zł → 5 nb wprost zderza się z limitem.
 
-## Pomysł przewodni
-Nie pokazujemy „straty”, tylko **„złota pęka na 3 niebieskie”** — dziecko widzi zysk: 1 gwiazdka zamienia się w kilka. Nigdy nie pokazujemy liczby „5”, „2 stracone” ani przeliczania. Reszta niebieskich po zakupie zostaje w portfelu (widać, że nic nie przepada).
+## Rozwiązanie: „dopłata w locie”
+Wymiany nie ma jako osobnej czynności. Jest **zakup złotą**: gdy dziecko kupuje rzecz za niebieskie, brakuje mu niebieskich i ma ≥1 złotą, w okienku pojawia się przycisk `★ ➜ ★★★★★`. Po stuknięciu:
+1. złota leci do środka okienka i **pęka na 5 niebieskich**,
+2. tyle niebieskich, ile brakowało do ceny, zostaje na cenie (rzecz kupiona),
+3. **reszta wraca do portfela** (fruwa po kolei do licznika).
 
-## (1) Odkrywanie wymiany
-1. **Przycisk w okienku zakupu** (jest) — wzmocnić: wyraźna ramka, złota gwiazdka z „pęknięciem” ➜ 3 niebieskie, delikatne pulsowanie. Gdy po wymianie będzie można kupić, dodatkowo zielony znaczek ✔ na przycisku (podpowiedź „tu się opłaca”).
-2. **Dotknięcie złotej gwiazdki w portfelu (na pasku sklepu)** otwiera dymek: złota ➜ 3 niebieskie + lektor. Działa w każdym biomie jednakowo, także gdy nic nie jest otwarte.
-3. **Pierwsze spotkanie**: gdy dziecko po raz pierwszy ma złotą, a brakuje niebieskich, okienko robi pokaz: złota sama „pęka” (bez dotykania), lektor tłumaczy; kolejny raz tylko krótka zachęta. Flaga `D.xchgSeen`.
-4. **Gdy brakuje niebieskich, a złotych brak** — przycisku nie ma, lektor mówi tylko o zbieraniu (jak dziś; nie kusimy czymś niedostępnym).
+Rachunek: niech `b` = niebieskie w portfelu, `c` = pozostała cena (cena − wpłacone raty), `b < c ≤ 3`. Po zakupie w portfelu `b + 5 − c`. Ponieważ `b < c`, wynik ≤ 4, więc **limit nigdy nie jest przekroczony i nic nie przepada**. Przykłady: cena 3, b=1 → zostaje 3; cena 2, b=0 → zostaje 3; cena 1, b=0 → zostaje 4.
+Wymiany „na zapas” nie ma (dziecko nie rozmienia bez zakupu), więc nie ma drugiego kursu do tłumaczenia.
 
-## (2) Wygląd i animacja
-- Przycisk: `[ ★złota ]  ➜  [ ★ ★ ★ niebieskie ]`, wszystko ikonami; ✔ gdy wystarczy na zakup.
-- Po stuknięciu: (a) złota leci z portfela do środka przycisku (jak dziś), (b) **„pęknięcie”**: błysk, 2–3 iskry, lekki obrót i powiększenie, dźwięk `magic` + dzwoneczek, (c) 3 niebieskie wylatują po kolei do portfela z rosnącym tonem (jak dziś `tick(5+k*3)`), każda z małym podskokiem licznika, (d) na końcu krótkie „brawo” (konfetti 6–8 sztuk, bez kart i okienek).
-- Jeśli po wymianie starcza na zakup: przycisk „Kupuję!” miga na zielono, lektor zachęca.
-- Całość ≤ 2,5 s, bez blokowania przycisku ✕ (wyjście bez skutków).
-- Liczba niebieskich w portfelu nigdy nie przekracza 4 (jak dziś, `xchgGet`) — gdy portfel prawie pełny, wymiana daje mniej niż 3; wtedy ikona pokazuje faktyczną liczbę gwiazdek (uczciwie), lektor nadal mówi „niebieskie gwiazdki”, bez liczby.
+## Spójne komunikaty (wszędzie ta sama liczba 5)
+- Licznik niebieskich w portfelu: `x/5` (jest).
+- Na przycisku: jedna złota ➜ pięć niebieskich (ikony 1 + 5).
+- Lektor: „Złota gwiazdka to pięć niebieskich.” Nigdy „trzy”.
+- Stały znaczek w pasku sklepu (ikony, bez czytania): ★ = ★★★★★, dotknięcie odtwarza lektora.
+- Zarobek w grze: 5 nb → złota sama (jak dziś), lektor mówi to samo zdanie.
 
-## (3) Wymiana odwrotna i „strata” — opcje
-| Opcja | Opis | Plusy / minusy |
-|---|---|---|
-| A (rekomendacja) | Zostaje 1 złota → 3 niebieskie; odwrotnie tylko automatycznie (5 niebieskich → 1 złota, jak dziś). | Zgodne z decyzją Arka, żadnej ręcznej „straty”; zero nowych reguł. |
-| B | Dodatkowa wymiana 5 niebieskich → 1 złota na życzenie. | Zbędne: dzieje się samo; ryzyko pomyłek. |
-| C | Wymiana 1 złota → 5 niebieskich (bez straty). | Łamie zasadę Arka (3=1) i ekonomię cen; odrzucone. |
-| D | „Bonus pierwszej wymiany” (+1 niebieska, tylko raz). | Miłe, ale niespójne („te same zasady wszędzie”); nie polecam. |
+## Odkrywanie
+1. Przycisk w okienku zakupu (jak dziś, wzmocniony ramką), ✔ zawsze (zakup jest zagwarantowany, bo 5 ≥ każda cena nb).
+2. Dotknięcie złotej w portfelu: dymek `★ = ★★★★★` + lektor.
+3. Pierwszy raz (`D.xchgSeen`): złota sama „pęka” w okienku, lektor tłumaczy; potem tylko zachęta.
+4. Brak złotych i niebieskich: przycisku nie ma, lektor mówi o zbieraniu.
 
-Rekomendacja: **A**. Strata znika z oczu dzięki (a) komunikatowi „pęka na 3” zamiast „kosztuje”, (b) zostawieniu reszty w portfelu, (c) ✔ tylko wtedy, gdy wymiana naprawdę pozwala kupić (dziecko nie wymienia „na zapas”, więc nie ma poczucia straty).
+## Animacja (≤ 2,5 s, ✕ działa zawsze)
+Złota z portfela → środek okienka, błysk + `sfx.magic` → 5 niebieskich wylatuje; pierwsze `c−b` leci na cenę (znika w rzeczy), pozostałe do portfela z rosnącym tonem → „Kupuję” kończy się zwykłym zakupem (brawo, bez kart).
 
-## (4) Teksty lektora (do dopisania w `lektor/teksty.txt` przy wdrożeniu)
+## Teksty lektora (do `lektor/teksty.txt` przy wdrożeniu)
 ```
-sk_wym_pokaz1 | Patrz! Złota gwiazdka pęka na trzy niebieskie!
-sk_wym_pokaz2 | Złota gwiazdka zamienia się w niebieskie. Stuknij!
-sk_wym_zacheta1 | Możesz wymienić złotą gwiazdkę na niebieskie!
-sk_wym_zacheta2 | Masz złotą gwiazdkę? Zamień ją na niebieskie!
-sk_wym_zacheta3 | Stuknij strzałkę, a złota pęknie na niebieskie.
+sk_wym_pokaz1 | Patrz! Jedna złota gwiazdka to pięć niebieskich!
+sk_wym_zacheta1 | Masz złotą gwiazdkę? Zapłać nią, a reszta wróci do ciebie!
+sk_wym_zacheta2 | Stuknij złotą gwiazdkę, a pęknie na pięć niebieskich.
+sk_wym_portfel | Jedna złota gwiazdka to pięć niebieskich.
+sk_wym_reszta | Reszta niebieskich wraca do ciebie!
 sk_wym_start | Pęka!
-sk_wym_koniec1 | Hura! Masz niebieskie gwiazdki!
-sk_wym_koniec2 | Brawo! Teraz możesz kupować!
-sk_wym_stac | Teraz ci wystarczy! Stuknij kupuję!
-sk_wym_portfel | Złota gwiazdka zamienia się w trzy niebieskie.
-```
-(Teksty bez liczby „pięć” i bez słowa „strata”; „trzy” tylko przy pokazie.)
-
-## (5) Szkic układu okienka zakupu
-```
-┌──────────────────────────────┐
-│                         [✕]  │
-│            [ obrazek ]       │
-│            nazwa rzeczy      │
-│        cena: ☆ ☆ ☆ (puste)   │
-│  ┌────────────────────────┐  │
-│  │ ★(złota) ➜ ★ ★ ★ (nieb.) │ ✔ ← gdy starczy│
-│  └────────────────────────┘  │   (pulsuje, ramka niebieska)
-│        [ Kupuję! / Zbieram ] │
-└──────────────────────────────┘
-Pasek sklepu:  [dom]  ★3(nieb.)  ★1(złota ← stuknij = dymek)  ★0(różowa)
-Dymek z portfela:  ( ★złota ➜ ★★★ niebieskie )  + lektor sk_wym_portfel
+sk_wym_koniec1 | Hura! Kupione!
 ```
 
-## Wdrożenie (etap 2, po akceptacji)
-1. CSS/HTML: wzmocnić `.buyXchg`, dodać ✔ i dymek `.xchgTip` w pasku.
-2. JS: dotyk złotej w portfelu → dymek; `D.xchgSeen` + pokaz; animacja „pęknięcia” w `exchange()`; ✔ gdy `D.blue + xchgGet() >= wymagane`.
-3. Lektor: nowe klucze do `teksty.txt` + warianty (`vary`).
-4. Test Playwright (360 i 390 px), zrzut przed/po, podbić wersję, STATUS.md.
+## Zmiany w kodzie (etap 2, po akceptacji)
+- `liczenie.js`: usunąć `XCHG_B`, `xchgGet`; `showXchg` pokazuje się, gdy `costCol==="b"`, `!canBuy`, `D.bar>=1`; `exchange()` robi dopłatę w locie (D.bar--, `need = nOf(c) − paidOf(it) − D.blue`, D.blue = D.blue + 5 − need… i oznacza zakup jak `buy`), animacja 5 gwiazdek, reszta do portfela.
+- `V_WYMIANA` (linia ~336) przepisać na „pięć”; `lektor/teksty.txt`: zmienić `sk_wymiana` („trzy niebieskie” → „pięć niebieskich”), dopisać klucze wyżej.
+- Dokumentacja do poprawki: `CLAUDE.md` (linia 36, `XCHG_B = 3`), `STATUS.md` (v1.54), `SKLEP.md`, nowy wpis w STATUS.
+- Zadanie `komunikat-wymiany-gwiazdek` w `CHATGPT.md`: teksty „trzy” zastąpić „pięć” (do uaktualnienia przy zleceniu).
+- Test Playwright (360/390 px): b=0..4 × cena 1..3 × raty; asercje: b_po ≤ 4, suma „wartości” (5·zł + nb) zmienia się dokładnie o cenę.
+
+## Ryzyka
+- Dziecko może uznać, że „zapłaciło za dużo”: dlatego reszta ma być widoczna i głośna (animacja, lektor).
+- Rzeczy za złote nadal płaci się złotymi (bez przeliczeń); nie mieszamy kursów.
