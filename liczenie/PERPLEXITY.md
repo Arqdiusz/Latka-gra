@@ -42,3 +42,12 @@ Instrukcja: wykonaj zadanie o statusie TODO, a wynik wpisz bezpośrednio do tego
 - Uwaga: liczby to punkt wyjścia z ogólnych zasad, nie sprawdzone wartości dla tej grupy wiekowej.
 
 ---
+
+## ZADANIE: proporcja-rzeczy-za-rozowe
+**Status:** TODO
+**Pytanie:** W grze edukacyjnej dla dzieci 3-6 lat są trzy waluty: niebieskie gwiazdki (zdobywane najłatwiej), złote (5 niebieskich = 1 złota), różowe (10 złotych = 1 różowa; zdobywa się je najciężej). Obecny rozkład 287 rzeczy w sklepie (v1.115): za niebieskie 97, za złote 98, za różowe 92. Arek chce, żeby rzeczy za różowe było mniej, a za złote stosunkowo więcej. Jak dobrać proporcje i ceny w trzech walutach, żeby (1) dziecko regularnie dostawało cel w zasięgu, (2) rzadkie różowe nagrody były wyjątkowe, ale nie frustrująco odległe, (3) sklep nie wydawał się pusty? Podaj rekomendowany podział (np. w procentach i liczbie rzeczy) oraz drabinkę cen w każdej walucie, z przykładami z innych gier lub badań.
+**Kontekst:** Pełna tabela cen: https://github.com/Arqdiusz/Latka-gra/blob/main/liczenie/ceny/tabela-cen-v1.115.md; wcześniejsze zalecenia: zadanie ekonomia-gwiazdek-i-ceny w tym pliku.
+**Format odpowiedzi:** po polsku, max 400 słów, lista z konkretnymi liczbami
+
+### WYNIK:
+*(Perplexity wpisuje tutaj odpowiedź)*
