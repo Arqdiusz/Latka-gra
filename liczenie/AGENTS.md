@@ -8,9 +8,8 @@ Koordynator (Claude) zarządza tym katalogiem. Każdy agent ma swój plik z zada
 
 ## Zasady
 - Claude dopisuje nowe zadania do pliku agenta i pushuje na main
-- Agent otwiera swój plik na GitHubie, wykonuje zadanie, wpisuje wynik w sekcji `### WYNIK`
-- Arek wkleja wynik agentowi i pyta: "Otwórz [link do pliku] i wykonaj zadanie [NAZWA]"
-- Claude czyta wyniki przy kolejnych wątkach kodowych
+- Agent otwiera swój plik na GitHubie, wykonuje zadanie, wpisuje wynik w sekcji `### WYNIK` i zmienia status na DONE bezpośrednio w pliku (GitHub web editor)
+- Arek informuje Claude słowem "gotowe" — Claude sam zagląda do pliku i działa
 
 ## Co agenci mogą robić
 - Research: jak robią inne gry edukacyjne dla 3-6 lat

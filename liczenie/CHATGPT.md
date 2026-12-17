@@ -1,5 +1,7 @@
 # Zadania dla ChatGPT
 
+Instrukcja: wykonaj zadanie o statusie TODO, a wynik wpisz bezpośrednio do tego pliku pod sekcją `### WYNIK` (edytuj plik przez GitHub web editor — przycisk ołówka, potem "Commit changes"). Zmień status na DONE.
+
 ---
 
 ## ZADANIE: ocena-tekstow-lektora
