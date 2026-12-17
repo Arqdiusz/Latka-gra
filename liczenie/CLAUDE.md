@@ -20,6 +20,8 @@ Gra dla dzieci w wieku **3–6 lat**: uczy **liczb i podstaw liczenia**. Po pols
 - Pilnuj wąskich i wysokich ekranów.
 - Bez PWA i bez trybu offline.
 
+- **Pomocnicy AI (Perplexity, ChatGPT FREE):** instrukcje i zadania dla nich zawsze zapisuj w plikach `.md` w repo (`AGENTS.md`, `PERPLEXITY.md`, `CHATGPT.md`, status TODO, pole `### WYNIK`), nie przez czat. Przed większą zmianą (ceny, UX, mechaniki) rozważ zadanie dla pomocników. Arek ma tylko wkleić agentowi gotowy blok z linkiem (w bloku kodu).
+
 ## Praca
 1. Zmiana i test (Playwright, `python3 -m http.server 8793` w katalogu repo, adres `/liczenie/`).
 2. Podbij wersję w `<title>` i `?v=` w `liczenie/index.html`.
