@@ -137,3 +137,11 @@ Ocena dotyczy dzieci w wieku 3–6 lat, ze szczególnym uwzględnieniem trzylatk
 6. **Sprawdzić długość nagrań i tempo.** Nawet prosty tekst może być trudny, jeśli lektor mówi szybko. Przy pytaniach i instrukcjach warto zostawić krótką pauzę na reakcję dziecka.
 
 **Wniosek:** większość krótkich komunikatów, nazw liczb, pochwał i zaklęć jest odpowiednia dla dzieci 3–6 lat. Najwięcej uproszczeń wymaga sekcja sklepu oraz dłuższe objaśnienia działań. Warto kierować się językiem prostym, konkretnym i ciepłym, ale nie infantylizować wypowiedzi.
+
+## ZADANIE: komunikat-wymiany-gwiazdek
+**Status:** TODO
+**Pytanie:** W grze dla dzieci 3-6 lat dziecko może w sklepie wymienić 1 złotą gwiazdkę na 3 niebieskie. Ma to być zakomunikowane tak, żeby 6-latek (słabo czyta) zrozumiał, a strata przy wymianie (1 złota → tylko 3 niebieskie) nie psuła mu radości. Zaproponuj: (1) 5 krótkich tekstów lektora (max 8 słów, proste czasowniki) zachęcających do wymiany i potwierdzających ją pozytywnie, (2) 3 pomysły jak ją przedstawić wizualnie/animacją bez tekstu, (3) 2 pomysły jak nie wywołać poczucia straty (np. nazwa, metafora "złota rozsypuje się na niebieskie").
+**Format odpowiedzi:** po polsku, 3 krótkie listy.
+
+### WYNIK:
+*(ChatGPT wpisuje tutaj odpowiedź)*
