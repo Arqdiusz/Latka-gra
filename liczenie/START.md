@@ -2,7 +2,7 @@
 
 **Najpierw przeczytaj `MAPA-KODU.md`** (gdzie co jest w kodzie, „gdzie zmienić X”), potem resztę.
 
-Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-17, v1.116**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
+Punkt startowy dla nowych programistów i modeli. Stan na **2026-12-17, v1.117**. Ten plik jest skrótem; szczegóły są w plikach z sekcji „Gdzie czego szukać”. Po każdej większej zmianie zaktualizuj datę, wersję i listę „Otwarte”.
 
 ## 1. Co to jest
 - **„Wesołe liczenie”**: gra dla dzieci **3–6 lat**, uczy liczb i podstaw liczenia (dodawanie, odejmowanie, „czego brakuje”, liczenie palcem na głos). Po polsku, w przeglądarce.

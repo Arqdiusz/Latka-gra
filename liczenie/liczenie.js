@@ -139,11 +139,11 @@
             // Przy odejmowaniu jest jedna ikona: pokaż kupiony przedmiot po lewej.
             out[0] = { sh: a };
         } else {
-            // Kupiona ikona jest pierwsza i wyznacza tło; druga może pochodzić z dowolnego zestawu.
-            // Pomijamy świeże zakupy, które jeszcze nie miały swojej planszy, i klawiatury.
-            const companions = SHOP_ALL.filter((it) => !it.kbd && !it.b.old && !NO_COUNT.has(it.id) && it.id !== a.id && shown(it) && !(D.own[it.id] && !D.own[it.id].n));
+            // v1.117: obie ikony są kupione. Pierwsza wyznacza tło; druga to inna kupiona rzecz
+            // (pomijamy świeże zakupy, które jeszcze nie miały swojej planszy); gdy nie ma innej, druga = ta sama.
+            const companions = own.filter((it) => it.id !== a.id && D.own[it.id].n);
             out[0] = { sh: a };
-            if (companions.length) out[1] = { sh: pick(companions) };
+            out[1] = { sh: companions.length ? pick(companions) : a };
         }
         const used = [a.id];
         used.forEach((id) => (D.own[id].n = (D.own[id].n || 0) + 1));
