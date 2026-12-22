@@ -5,6 +5,7 @@ Ostatnia aktualizacja: **2026-12-15**, wersja gry **v1.112** (`liczenie/index.ht
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.118 (2026-12-22): w sklepie zawsze jest widoczna niekupiona rzecz za różową gwiazdkę (gdy żadnej nie ma, ostatnia widoczna niekupiona staje się różową za 1). Gdy do odkrycia zostaje <= 15 rzeczy (`PINK_LOW`), różowe kosztują 2 (`pinkInfo`, `cost`). Kupione nie drożeją. `WL.cost` dostępne w testach.
 - v1.117 (2026-12-17): druga ikona w dodawaniu (`mixOwn`) zawsze z kupionych (wariant A wg Arka); gdy nie ma innej kupionej, obie to ta sama rzecz. Światy domyślne (`WORLDS`) bez zmian, dla gracza bez zakupów.
 - v1.116 (2026-12-17): 46 rzeczy z różowych do złotych (nowa cena 5 zł), rozkład nb 97 / zł 144 / ró 46; `ceny/tabela-cen-v1.116.md`.
 - v1.112 (2026-12-17): teksty lektora wg oceny ChatGPT (`CHATGPT.md`, ZA TRUDNE): „równa się” → „To jest”, „Wpisz” → „Wybierz”, „Ile jest po lewej/prawej?” → „Ile jest tutaj?”, „Policz w głowie” → „Policz samodzielnie”, „Hocki-klocki” → „Ciach-mach”, „Doskonale/Wspaniale” → „Świetnie”, zdania o schowanych i odejmowaniu skrócone. Zmienione w `lektor/teksty.txt` i w `liczenie.js`. „odjąć” zostaje (ChatGPT: objaśnić obrazem, czeka na decyzję). Wersja `?v=112`.

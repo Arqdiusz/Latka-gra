@@ -2348,7 +2348,23 @@
         shopResetArmed = false,
         shopBusy = false;
     const half = (n) => (cfg.cheap ? Math.ceil(n / 2) : n);
-    const cost = (it) => (it.free ? { b: 0, g: 0, p: 0 } : it.pk ? { b: 0, g: 0, p: cfg.cheap ? 1 : it.pk } : it.nb ? { b: half(it.nb), g: 0, p: 0 } : { b: 0, g: half(it.g), p: 0 });
+    // v1.118: w sklepie zawsze jest rzecz za różową gwiazdkę. Gdy do odkrycia zostaje mało (<= PINK_LOW), różowe kosztują 2.
+    // Gdy nie ma żadnej widocznej niekupionej różowej, ostatnia widoczna niekupiona staje się różowa. Kupione nie drożeją.
+    const PINK_LOW = 15;
+    function pinkInfo() {
+        const left = SHOP_ALL.filter((x) => !(x.b && x.b.old) && !NO_COUNT.has(x.id) && !x.free && !isOwn(x));
+        const vis = left.filter((x) => !x.kbd && shown(x));
+        const pick = vis.some((x) => x.pk) || !vis.length ? null : vis[vis.length - 1].id;
+        return { pick, low: left.length <= PINK_LOW };
+    }
+    const cost = (it) => {
+        if (it.free) return { b: 0, g: 0, p: 0 };
+        const own = isOwn(it) || (it.b && it.b.old);
+        const pi = own ? { pick: null, low: false } : pinkInfo();
+        const pk = it.pk || (pi.pick === it.id ? 1 : 0);
+        if (pk) return { b: 0, g: 0, p: cfg.cheap ? 1 : pi.low ? 2 : pk };
+        return it.nb ? { b: half(it.nb), g: 0, p: 0 } : { b: 0, g: half(it.g), p: 0 };
+    };
     const costCol = (c) => (c.p ? "p" : c.b ? "b" : "g");
     const has = (col) => (col === "p" ? D.pink : col === "b" ? D.blue : D.bar);
     const isOwn = (it) => !!(it.free || D.own[it.id]);
@@ -3189,5 +3205,5 @@
     applyFrame();
     fit();
     // do testów
-    window.WL = { get G() { return G; }, get D() { return D; }, cfg, CL, clipPlan, clipLen, say, pickTask, LV, startRound, goHome, starsFor, roundStars, VIS, begin: (t) => beginTask(t), SHOP, openShop, openBuy, SHOP_ALL };
+    window.WL = { get G() { return G; }, get D() { return D; }, cfg, CL, clipPlan, clipLen, say, pickTask, LV, startRound, goHome, starsFor, roundStars, VIS, begin: (t) => beginTask(t), SHOP, openShop, openBuy, SHOP_ALL, cost };
 })();
