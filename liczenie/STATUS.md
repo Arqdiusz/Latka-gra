@@ -1,10 +1,11 @@
 # STATUS — „Wesołe liczenie” (żywy dokument)
 
-Ostatnia aktualizacja: **2026-12-22**, wersja gry **v1.119** (`liczenie/index.html`).
+Ostatnia aktualizacja: **2026-12-22**, wersja gry **v1.122** (`liczenie/index.html`).
 **Nowi: najpierw `START.md`.** Szczegóły techniczne: `CLAUDE.md` (Status, Do zrobienia, styl grafik), plan sklepu: `SKLEP.md`.
 Podgląd: https://arqdiusz.github.io/Latka-gra/liczenie/
 
 ## Wersja i data
+- v1.122 (2026-12-22): nowy zestaw/biom **Dinozaury** (12 ikon di_*: tyranozaur, triceratops, diplodok, stegozaur, pterodaktyl, jajo, kość, wulkan, paproć, ząb, ślad łapy, raptor w skorupce; arkusz PNG 4x3 od Arka, skrypt `propozycje/narzedzia/dinozaury-arkusz-gladki.py` -> `assets/sklep/z_dinozaury.png`, NEAREST) + 3 tła SVG (`assets/karty/dinozaury1-3.svg`: słoneczna dżungla, zachód z wulkanem, bagno o poranku; `CARD_SVG.dinozaury`). Ceny jak inne zestawy 12 typu B (`priceOf` + `pinkSlots`). Start gry bez zmian (tła startu to osobne 3 SVG).
 - v1.121 (2026-12-22): zestawy krótsze niż 12 (8 i mniej) mają 3 różowe: pozycje 3 i 5 za 1 różową, ostatnia za 2 (`pinkSlots`); pełne 12 nadal 4 (2x1, 2x2). Maks. 2 widoczne różowe zachowane.
 - v1.120 (2026-12-22): paczki ~12 rzeczy mają 4 różowe: pozycje 3 i 5 za 1 różową, 9 i 11 za 2 różowe (krótsze zestawy: 3 za 1, 6 za 2); dawniej różowe poza tym → 3 złote (`pinkSlots`). Widać zawsze najwyżej 2 różowe; gdy żadnej nie ma, ostatnia widoczna niekupiona staje się różową za 1 (`pinkInfo`). Zastępuje v1.118 (próg PINK_LOW usunięty).
 - v1.118 (2026-12-22): w sklepie zawsze jest widoczna niekupiona rzecz za różową gwiazdkę (gdy żadnej nie ma, ostatnia widoczna niekupiona staje się różową za 1). Gdy do odkrycia zostaje <= 15 rzeczy (`PINK_LOW`), różowe kosztują 2 (`pinkInfo`, `cost`). Kupione nie drożeją. `WL.cost` dostępne w testach.

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="dinoSkyA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6FC3F7" />
+      <stop offset="100%" stop-color="#C8EEFF" />
+    </linearGradient>
+    <linearGradient id="dinoGroundA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8FD158" />
+      <stop offset="100%" stop-color="#70B53D" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="900" height="1600" fill="url(#dinoSkyA)" />
+
+  
+  <circle cx="715" cy="185" r="58" fill="#FFE67A" />
+  <circle cx="715" cy="185" r="82" fill="#FFE67A" opacity="0.25" />
+
+  
+  <g fill="#FFFFFF" opacity="0.93">
+    <path d="M95 235 h185 a30 30 0 0 0 0-60 a42 42 0 0 0-80-14 a36 36 0 0 0-68 18 a28 28 0 0 0-37 56 z" />
+    <path d="M510 295 h155 a26 26 0 0 0 0-52 a36 36 0 0 0-68-12 a30 30 0 0 0-58 15 a24 24 0 0 0-29 49 z" />
+  </g>
+
+  
+  <path d="M0 570 Q220 480 460 555 T900 500 L900 1600 L0 1600 Z" fill="#A3DC6E" />
+  <path d="M0 615 Q320 555 620 605 T900 570 L900 1600 L0 1600 Z" fill="#8CC854" />
+
+  
+  <path d="M0 660 Q450 625 900 665 L900 1600 L0 1600 Z" fill="url(#dinoGroundA)" />
+
+  
+  <g transform="translate(15, 345)">
+    <ellipse cx="95" cy="380" rx="88" ry="14" fill="#5B9B2E" opacity="0.55" />
+    <path d="M62 380 Q68 235 110 110 L132 118 Q94 240 90 380 Z" fill="#8E5B34" />
+    <g fill="#4E9E32">
+      <path d="M120 115 Q52 65 0 118 Q62 106 120 122 Z" />
+      <path d="M120 115 Q172 62 242 112 Q178 102 120 122 Z" />
+      <path d="M120 115 Q70 30 18 55 Q72 62 120 118 Z" />
+      <path d="M120 115 Q162 26 222 54 Q170 60 120 118 Z" />
+      <path d="M122 120 Q82 140 42 188 Q92 156 125 125 Z" />
+      <path d="M122 120 Q168 135 208 182 Q160 152 125 125 Z" />
+    </g>
+  </g>
+
+  
+  <g transform="translate(-10, 585)">
+    <ellipse cx="85" cy="155" rx="85" ry="13" fill="#5B9B2E" opacity="0.5" />
+    <path d="M15 155 Q55 75 145 55 Q95 95 45 155 Z" fill="#5BB543" />
+    <path d="M5 155 Q25 65 95 25 Q68 85 32 155 Z" fill="#6DC752" />
+    <path d="M35 155 Q95 110 175 118 Q110 135 55 155 Z" fill="#4A9934" />
+  </g>
+
+  
+  <g transform="translate(685, 360)">
+    <ellipse cx="120" cy="355" rx="88" ry="14" fill="#5B9B2E" opacity="0.55" />
+    <path d="M132 355 Q125 225 90 105 L112 98 Q150 220 158 355 Z" fill="#8E5B34" />
+    <g fill="#4E9E32">
+      <path d="M102 104 Q38 58 -18 112 Q45 98 102 110 Z" />
+      <path d="M102 104 Q158 55 218 105 Q162 96 102 110 Z" />
+      <path d="M102 104 Q55 22 4 48 Q56 56 102 108 Z" />
+      <path d="M102 104 Q146 20 198 46 Q150 54 102 108 Z" />
+      <path d="M100 108 Q62 128 24 172 Q70 144 102 114 Z" />
+      <path d="M100 108 Q145 124 182 168 Q138 140 102 114 Z" />
+    </g>
+  </g>
+
+  
+  <g transform="translate(725, 590)">
+    <ellipse cx="95" cy="145" rx="90" ry="13" fill="#5B9B2E" opacity="0.5" />
+    <path d="M165 145 Q125 68 35 48 Q85 90 135 145 Z" fill="#5BB543" />
+    <path d="M175 145 Q150 58 82 22 Q112 78 148 145 Z" fill="#6DC752" />
+    <path d="M145 145 Q85 102 12 112 Q72 128 125 145 Z" fill="#4A9934" />
+  </g>
+
+  
+  <g fill="#5B9B2E" opacity="0.45">
+    <ellipse cx="88" cy="1510" rx="22" ry="9" />
+    <ellipse cx="122" cy="1522" rx="14" ry="6" />
+    <ellipse cx="805" cy="1505" rx="24" ry="10" />
+  </g>
+</svg>

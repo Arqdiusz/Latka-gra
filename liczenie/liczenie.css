@@ -325,6 +325,7 @@ body.k-boisko { background: #4f9e44; }
 body.k-zima { background: #6fa8d8; }
 body.k-wies { background: #5fae4a; }
 body.k-gospodarstwo { background: #7fc15a; }
+body.k-dinozaury { background: #8fd158; }
 body.k-pupile { background: #d9a86a; }
 body.k-kosmos { background: #262a64; }
 body.k-safari { background: #e8c070; }
@@ -1163,7 +1164,7 @@ body.k-slodycze { background: #ffc0d8; }
 .shop[data-bio="las"] { --bio: linear-gradient(#bfe8a0, #5fae4a); }
 .shop[data-bio="plaza"] { --bio: linear-gradient(#9fe0ff 0 30%, #ffe2a0 30%, #f3c46e); }
 /* v1.26: strona biomu = karta biomu (tło z pierwszej karty, pixel art) */
-.shop[data-bio="podwoda"], .shop[data-bio="las"], .shop[data-bio="plaza"], .shop[data-bio="nawodzie"], .shop[data-bio="powietrze"], .shop[data-bio="ptaki"], .shop[data-bio="woda"],.shop[data-bio="boisko"], .shop[data-bio="zima"], .shop[data-bio="wies"] { background: var(--bio); image-rendering: pixelated; }
+.shop[data-bio="podwoda"], .shop[data-bio="las"], .shop[data-bio="plaza"], .shop[data-bio="nawodzie"], .shop[data-bio="powietrze"], .shop[data-bio="ptaki"], .shop[data-bio="woda"],.shop[data-bio="boisko"], .shop[data-bio="zima"], .shop[data-bio="wies"], .shop[data-bio="dinozaury"] { background: var(--bio); image-rendering: pixelated; }
 .shop[data-bio="podwoda"] { --bio: url("assets/karty/podwoda1.svg?v=2") center / cover, #68b6ef; }
 .shop[data-bio="las"] { --bio: url("assets/karty/las1.svg?v=2") center / cover, #7fd062; }
 .shop[data-bio="plaza"] { --bio: url("assets/karty/plaza1.svg?v=2") center / cover, #f2d08a; }
@@ -1322,3 +1323,6 @@ body.k-slodycze { background: #ffc0d8; }
 
 .buyXchg .gst { width: 30px; height: 30px; }
 .buyXchg .gst:first-child { width: 38px; height: 38px; }
+
+/* v1.122: Dinozaury */
+.shop[data-bio="dinozaury"] { --bio: url("assets/karty/dinozaury1.svg?v=1") center / cover, #8fd158; }

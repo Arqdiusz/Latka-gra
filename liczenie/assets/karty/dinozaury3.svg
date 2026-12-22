@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="dinoSkyC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A8CBEB" />
+      <stop offset="58%" stop-color="#DFD7EC" />
+      <stop offset="100%" stop-color="#F7CFD8" />
+    </linearGradient>
+    <linearGradient id="swampWaterC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9AC8D9" />
+      <stop offset="100%" stop-color="#76AFC4" />
+    </linearGradient>
+    <linearGradient id="swampShoreC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8EC775" />
+      <stop offset="100%" stop-color="#70AB58" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="900" height="1600" fill="url(#dinoSkyC)" />
+
+  
+  <ellipse cx="450" cy="540" rx="520" ry="85" fill="#FFFFFF" opacity="0.42" />
+
+  
+  <g fill="#6E7A99" opacity="0.72">
+    <path d="M230 250 Q268 228 302 252 Q272 246 254 258 L244 268 L234 256 Q210 248 182 256 Q205 232 230 250 Z" />
+    <path d="M620 205 Q648 188 672 206 Q650 202 637 211 L630 218 L623 210 Q606 204 585 210 Q602 192 620 205 Z" />
+  </g>
+
+  
+  <path d="M0 545 Q240 505 480 540 T900 520 L900 660 L0 660 Z" fill="#8FB0A2" opacity="0.65" />
+
+  
+  <path d="M0 565 Q450 545 900 570 L900 840 L0 840 Z" fill="url(#swampWaterC)" />
+
+  
+  <g fill="#FFFFFF" opacity="0.35">
+    <rect x="260" y="615" width="120" height="7" rx="3.5" />
+    <rect x="520" y="645" width="95" height="6" rx="3" />
+    <rect x="380" y="685" width="140" height="7" rx="3.5" />
+  </g>
+
+  
+  <path d="M0 735 Q450 705 900 740 L900 1600 L0 1600 Z" fill="url(#swampShoreC)" />
+
+  
+  <g transform="translate(10, 440)">
+    <ellipse cx="95" cy="320" rx="92" ry="14" fill="#5B9144" opacity="0.5" />
+    
+    <rect x="58" y="185" width="24" height="135" rx="6" fill="#7D6247" />
+    <g fill="#519450">
+      <path d="M70 190 Q22 145 -8 188 Q34 176 70 196 Z" />
+      <path d="M70 190 Q118 145 158 186 Q116 176 70 196 Z" />
+      <path d="M70 190 Q35 122 8 142 Q44 148 70 192 Z" />
+      <path d="M70 190 Q105 122 138 142 Q100 148 70 192 Z" />
+    </g>
+    
+    <g stroke="#4E8A42" stroke-width="5" stroke-linecap="round">
+      <line x1="115" y1="320" x2="106" y2="215" />
+      <line x1="132" y1="322" x2="132" y2="200" />
+      <line x1="148" y1="320" x2="158" y2="225" />
+    </g>
+    <rect x="126" y="210" width="12" height="30" rx="6" fill="#6E4A2E" />
+  </g>
+
+  
+  <g transform="translate(715, 455)">
+    <ellipse cx="90" cy="305" rx="90" ry="14" fill="#5B9144" opacity="0.5" />
+    
+    <rect x="108" y="175" width="24" height="130" rx="6" fill="#7D6247" />
+    <g fill="#519450">
+      <path d="M120 180 Q72 135 38 178 Q80 166 120 186 Z" />
+      <path d="M120 180 Q168 135 202 176 Q162 166 120 186 Z" />
+      <path d="M120 180 Q86 112 58 132 Q94 138 120 182 Z" />
+      <path d="M120 180 Q154 112 184 132 Q148 138 120 182 Z" />
+    </g>
+    
+    <g stroke="#4E8A42" stroke-width="5" stroke-linecap="round">
+      <line x1="42" y1="305" x2="34" y2="208" />
+      <line x1="58" y1="306" x2="58" y2="195" />
+      <line x1="74" y1="305" x2="84" y2="218" />
+    </g>
+    <rect x="52" y="205" width="12" height="28" rx="6" fill="#6E4A2E" />
+  </g>
+
+  
+  <g fill="#5B9144" opacity="0.45">
+    <ellipse cx="110" cy="1510" rx="22" ry="8" />
+    <ellipse cx="795" cy="1505" rx="20" ry="8" />
+  </g>
+</svg>

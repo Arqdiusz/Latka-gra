@@ -155,7 +155,7 @@
     // ── Karty biomów (v1.26): przedmiot trzyma swój biom, tło to losowa z 3 kart tego biomu ──
     const CARD_N = 3;
     const CARD_JPG = {}; // (gospodarstwo na SVG od v1.96)
-    const CARD_SVG = { podwoda: 1, las: 1, plaza: 1, nawodzie: 1, powietrze: 1, boisko: 1, zima: 1, wies: 1, kosmos: 1, slodycze: 1, safari: 1, pupile: 1, gospodarstwo: 1, ptaki: 1, woda: 1 }; // tła w SVG
+    const CARD_SVG = { podwoda: 1, las: 1, plaza: 1, nawodzie: 1, powietrze: 1, boisko: 1, zima: 1, wies: 1, kosmos: 1, slodycze: 1, safari: 1, pupile: 1, gospodarstwo: 1, dinozaury: 1, ptaki: 1, woda: 1 }; // tła w SVG
     const cardExt = (b) => (CARD_SVG[b] ? ".svg?v=2" : CARD_JPG[b] ? ".jpg?v=2" : ".png?v=1");
     function cardFor(things) {
         const s = things.find((x) => x && x.sh);
@@ -2280,6 +2280,8 @@
         // Domowe gospodarstwo (v1.88): 12 ikon od autora (pixel art, PNG, siatka 3x4) + 3 tła JPEG (sad, łąka z wiatrakiem, podwórko) — propozycje/narzedzia/gospodarstwo-arkusz-gladki.py -> assets/sklep/z_gospodarstwo.png
         ["gospodarstwo", "Domowe gospodarstwo", "gospodarstwo", [["dg_krowa","Krowa"],["dg_swinia","Świnia"],["dg_owca","Owca"],["dg_kon","Koń"],["dg_koza","Koza"],["dg_osiol","Osioł"],["dg_kogut","Kogut"],["dg_kura","Kura"],["dg_ges","Gęś"],["dg_kurczaczek","Kurczaczek"],["dg_pies","Pies pasterski"],["dg_indyk","Indyk"]]],
         // Domowe pupile (v1.85): 12 ikon od autora (pixel art, PNG, siatka 3x4) + 3 własne karty tła (pokój, ogródek, taras) — propozycje/narzedzia/pupile-arkusz-gladki.py -> assets/sklep/z_pupile.png
+        // Dinozaury (v1.122): 12 ikon od autora (pixel art, PNG 4x3, propozycje/narzedzia/dinozaury-arkusz-gladki.py -> assets/sklep/z_dinozaury.png) + 3 tła SVG (dżungla, zachód z wulkanem, bagno)
+        ["dinozaury", "Dinozaury", "dinozaury", [["di_tyranozaur","Tyranozaur"],["di_triceratops","Triceratops"],["di_diplodok","Diplodok"],["di_stegozaur","Stegozaur"],["di_pterodaktyl","Pterodaktyl"],["di_jajo","Jajo dinozaura"],["di_kosc","Kość"],["di_wulkan","Wulkan"],["di_paproc","Paproć"],["di_zab","Ząb"],["di_slad","Ślad łapy"],["di_raptor","Raptor w skorupce"]]],
         ["pupile", "Domowe pupile", "pupile", [["dp_pies","Piesek"],["dp_kot","Kotek"],["dp_krolik","Króliczek"],["dp_chomik","Chomik"],["dp_swinka","Świnka morska"],["dp_papuzka","Papużka"],["dp_rybka","Złota rybka"],["dp_zolw","Żółwik"],["dp_fretka","Fretka"],["dp_jez","Jeżyk"],["dp_mysz","Myszka"],["dp_kanarek","Kanarek"]]],
     ];
     const PRICE = {
@@ -2310,7 +2312,7 @@
         k_rakieta: { nb: 1 }, k_ksiezyc: { nb: 2 }, k_slonce: { g: 1 }, k_gwiazda: { g: 2 }, k_saturn: { g: 2 }, k_kosmita: { g: 3 }, k_ufo: { pk: 1 }, k_teleskop: { pk: 2 } };
     // v1.114: jednolity schemat cen (ceny/projekt-schematu-cen.md). Drabinka 1,2,2,3 w każdym kolorze, tylko obniżki (46 rzeczy).
     // Zestaw 8 (i Letnie skarby): pozycja 5 (2 zł) -> 2 nb. Zestaw 12 „typ B”: pozycje 7–8 (2 zł, 3 zł) -> 2 nb, 3 nb. Zestaw 12 „typ A”: pozycje 9–10 (1 ró, 2 ró) -> 2 nb, 3 nb.
-    const TYPE_B = new Set(["domowe", "slodycze", "skarby", "boisko", "zimanowe", "wpowietrzu", "wogrodzie", "gospodarstwo", "pupile"]);
+    const TYPE_B = new Set(["domowe", "slodycze", "skarby", "boisko", "zimanowe", "wpowietrzu", "wogrodzie", "gospodarstwo", "pupile", "dinozaury"]);
     // v1.119: w paczce (zestawie) ok. 12 rzeczy: 4 różowe (pozycje 3 i 5 za 1 różową, 9 i 11 za 2 różowe). Zestawy krótsze niż 12: 3 różowe (pozycje 3 i 5 za 1, ostatnia za 2).
     // Pozycje dobrane do odkrywania po 2 (visCount): widać zawsze najwyżej 2 różowe. Pozostałe, dawniej różowe, to 3 złote.
     function pinkSlots(p, len, i, setId) {
