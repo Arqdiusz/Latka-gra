@@ -1083,8 +1083,15 @@
     }
     function nextTask() {
         const t = pickTask(G.i);
-        if (t.news) showNews(t.news, () => G && beginTask(t));
-        else beginTask(t);
+        if (t.news) {
+            try {
+                showNews(t.news, () => G && beginTask(t));
+            } catch (e) {
+                // v1.118: błąd w ekranie „Nowość” nie może zawiesić gry
+                $(".news").hidden = true;
+                beginTask(t);
+            }
+        } else beginTask(t);
     }
 
     function beginTask(t) {
@@ -1851,7 +1858,7 @@
         eqs.className = "eqs";
         if (kind === "sub") {
             const its = [];
-            for (let i = 0; i < 5; i++) row.appendChild((its[i] = thing({ f: "apple" }, 44)));
+            for (let i = 0; i < 5; i++) row.appendChild((its[i] = thing({ sh: shopById("n_jablko") }, 44)));
             eqs.innerHTML = "<span>5</span><span style='color:#ff8a3d'>−</span><span>2</span><span>=</span><span class='r'>3</span>";
             eqs.style.visibility = "hidden";
             setTimeout(() => {
@@ -1867,7 +1874,7 @@
             }, 900);
             say("Teraz odejmujemy! Było pięć. Dwa zniknęły. Zostały trzy.");
         } else {
-            for (let i = 0; i < 3; i++) row.appendChild(thing({ f: "pear" }, 40));
+            for (let i = 0; i < 3; i++) row.appendChild(thing({ sh: shopById("n_gruszka") }, 40));
             const plus = document.createElement("b");
             plus.textContent = "+";
             plus.style.cssText = "font-size:34px;color:#2f8fe0;margin:0 4px";
@@ -3205,5 +3212,5 @@
     applyFrame();
     fit();
     // do testów
-    window.WL = { get G() { return G; }, get D() { return D; }, cfg, CL, clipPlan, clipLen, say, pickTask, LV, startRound, goHome, starsFor, roundStars, VIS, begin: (t) => beginTask(t), SHOP, openShop, openBuy, SHOP_ALL, cost };
+    window.WL = { get G() { return G; }, get D() { return D; }, cfg, CL, clipPlan, clipLen, say, pickTask, LV, startRound, goHome, showNews, starsFor, roundStars, VIS, begin: (t) => beginTask(t), SHOP, openShop, openBuy, SHOP_ALL, cost };
 })();
