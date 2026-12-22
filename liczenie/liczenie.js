@@ -2311,6 +2311,13 @@
     // v1.114: jednolity schemat cen (ceny/projekt-schematu-cen.md). Drabinka 1,2,2,3 w każdym kolorze, tylko obniżki (46 rzeczy).
     // Zestaw 8 (i Letnie skarby): pozycja 5 (2 zł) -> 2 nb. Zestaw 12 „typ B”: pozycje 7–8 (2 zł, 3 zł) -> 2 nb, 3 nb. Zestaw 12 „typ A”: pozycje 9–10 (1 ró, 2 ró) -> 2 nb, 3 nb.
     const TYPE_B = new Set(["domowe", "slodycze", "skarby", "boisko", "zimanowe", "wpowietrzu", "wogrodzie", "gospodarstwo", "pupile"]);
+    // v1.119: w paczce (zestawie) ok. 12 rzeczy: 4 różowe (pozycje 3 i 5 za 1 różową, 9 i 11 za 2 różowe). Zestawy krótsze: pozycja 3 za 1, 6 za 2.
+    // Pozycje dobrane do odkrywania po 2 (visCount): widać zawsze najwyżej 2 różowe. Pozostałe, dawniej różowe, to 3 złote.
+    function pinkSlots(p, len, i, setId) {
+        const map = len >= 10 ? { 3: 1, 5: 1, 9: 2, 11: 2 } : { 3: 1, 6: 2 };
+        if (map[i]) return { pk: map[i] };
+        return p.pk ? { g: 3 } : p;
+    }
     function priceOf(setId, len, i) {
         const base = PRICE[len][i];
         if (len === 8 && i === 4) return { nb: 2 };
@@ -2321,7 +2328,7 @@
         }
         return base;
     }
-    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=17", icon: id === "letnie" ? 1 : 0, sheetLength: its.length, items: its.map((entry, i) => entry && ({ id: entry[0], n: entry[1], i, ...(FROZEN[entry[0]] || priceOf(id, its.length, i)) })).filter((it) => it && !NO_COUNT.has(it.id)).map((it, pos) => ({ ...it, pos })) }));
+    SETS.forEach(([id, n, card, its]) => SHOP.push({ id, n, card, sheet: "assets/sklep/z_" + id + ".png?v=17", icon: id === "letnie" ? 1 : 0, sheetLength: its.length, items: its.map((entry, i) => entry && ({ id: entry[0], n: entry[1], i, ...pinkSlots(FROZEN[entry[0]] || priceOf(id, its.length, i), its.length, i, id) })).filter((it) => it && !NO_COUNT.has(it.id)).map((it, pos) => ({ ...it, pos })) }));
     const NEWSETS = SHOP.filter((b) => !b.old);
     // zestawy dostępne od początku; kolejne odblokowuje zagadka (po kupieniu 6 rzeczy z jakiegoś zestawu, najwyżej jeden zestaw dziennie)
     const START_SETS = ["domowe", "rybki", "slodycze", "owoce"];
@@ -2355,21 +2362,19 @@
         shopResetArmed = false,
         shopBusy = false;
     const half = (n) => (cfg.cheap ? Math.ceil(n / 2) : n);
-    // v1.118: w sklepie zawsze jest rzecz za różową gwiazdkę. Gdy do odkrycia zostaje mało (<= PINK_LOW), różowe kosztują 2.
-    // Gdy nie ma żadnej widocznej niekupionej różowej, ostatnia widoczna niekupiona staje się różowa. Kupione nie drożeją.
-    const PINK_LOW = 15;
+    // v1.119: gdy nie ma widocznej niekupionej różowej, ostatnia widoczna niekupiona staje się różową za 1.
     function pinkInfo() {
         const left = SHOP_ALL.filter((x) => !(x.b && x.b.old) && !NO_COUNT.has(x.id) && !x.free && !isOwn(x));
         const vis = left.filter((x) => !x.kbd && shown(x));
         const pick = vis.some((x) => x.pk) || !vis.length ? null : vis[vis.length - 1].id;
-        return { pick, low: left.length <= PINK_LOW };
+        return { pick };
     }
     const cost = (it) => {
         if (it.free) return { b: 0, g: 0, p: 0 };
         const own = isOwn(it) || (it.b && it.b.old);
-        const pi = own ? { pick: null, low: false } : pinkInfo();
+        const pi = own ? { pick: null } : pinkInfo();
         const pk = it.pk || (pi.pick === it.id ? 1 : 0);
-        if (pk) return { b: 0, g: 0, p: cfg.cheap ? 1 : pi.low ? 2 : pk };
+        if (pk) return { b: 0, g: 0, p: cfg.cheap ? 1 : pk };
         return it.nb ? { b: half(it.nb), g: 0, p: 0 } : { b: 0, g: half(it.g), p: 0 };
     };
     const costCol = (c) => (c.p ? "p" : c.b ? "b" : "g");
