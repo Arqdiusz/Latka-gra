@@ -2311,10 +2311,10 @@
     // v1.114: jednolity schemat cen (ceny/projekt-schematu-cen.md). Drabinka 1,2,2,3 w każdym kolorze, tylko obniżki (46 rzeczy).
     // Zestaw 8 (i Letnie skarby): pozycja 5 (2 zł) -> 2 nb. Zestaw 12 „typ B”: pozycje 7–8 (2 zł, 3 zł) -> 2 nb, 3 nb. Zestaw 12 „typ A”: pozycje 9–10 (1 ró, 2 ró) -> 2 nb, 3 nb.
     const TYPE_B = new Set(["domowe", "slodycze", "skarby", "boisko", "zimanowe", "wpowietrzu", "wogrodzie", "gospodarstwo", "pupile"]);
-    // v1.119: w paczce (zestawie) ok. 12 rzeczy: 4 różowe (pozycje 3 i 5 za 1 różową, 9 i 11 za 2 różowe). Zestawy krótsze: pozycja 3 za 1, 6 za 2.
+    // v1.119: w paczce (zestawie) ok. 12 rzeczy: 4 różowe (pozycje 3 i 5 za 1 różową, 9 i 11 za 2 różowe). Zestawy krótsze niż 12: 3 różowe (pozycje 3 i 5 za 1, ostatnia za 2).
     // Pozycje dobrane do odkrywania po 2 (visCount): widać zawsze najwyżej 2 różowe. Pozostałe, dawniej różowe, to 3 złote.
     function pinkSlots(p, len, i, setId) {
-        const map = len >= 10 ? { 3: 1, 5: 1, 9: 2, 11: 2 } : { 3: 1, 6: 2 };
+        const map = len >= 12 ? { 3: 1, 5: 1, 9: 2, 11: 2 } : { 3: 1, 5: 1, [len - 1]: 2 };
         if (map[i]) return { pk: map[i] };
         return p.pk ? { g: 3 } : p;
     }
